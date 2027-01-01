@@ -8,9 +8,11 @@ let sc: Parser<()> =
     |> Parse.skip_many
 
 let parser =
-  Lex.token(Lex.identifier(), sc)
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.token(Lex.identifier(), sc)
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "name  "

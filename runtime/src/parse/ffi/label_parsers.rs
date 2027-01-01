@@ -20,18 +20,7 @@ pub extern "C" fn reml_parse_label(
 ) -> *mut reml_parse_parser_t {
     labeled_parser(_name, _parser)
 }
-/// Attaches a diagnostic label using the alternate argument order.
-///
-/// # Notes
-///
-/// - Returns null if `_parser` is null.
-#[export_name = "reml_std_parse_label_with"]
-pub extern "C" fn reml_parse_label_with(
-    _parser: *mut reml_parse_parser_t,
-    _name: *const reml_string_t,
-) -> *mut reml_parse_parser_t {
-    labeled_parser(_name, _parser)
-}
+
 fn labeled_parser(
     _name: *const reml_string_t,
     _parser: *mut reml_parse_parser_t,

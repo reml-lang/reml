@@ -2,6 +2,7 @@ module Runtime.Smoke.AuthoringRandomCryptoIdentitySecond
 
 use std.identity.uuid as Identity
 use std.random as Random
+use std.random.uuid as RandomUuid
 
 // Rngの公開constructorは後続sliceが所有する。この関数をAOTへ残して
 // 3 consumer ABIのsymbol/型/ownershipを検証し、mainはOS entropy UUIDだけを実行する。
@@ -23,11 +24,11 @@ fn main() -> int !{random, time} {
       | Err(_) -> 2
       | Ok(roundtrip) -> {
           if Identity.format(roundtrip, UuidStyle.Hyphenated) != known then return 3
-          match Identity.v4() with
+          match RandomUuid.v4() with
           | Err(_) -> 4
           | Ok(v4) -> {
               if Identity.format(v4, UuidStyle.Hyphenated) == "" then return 5
-              match Identity.v7() with
+              match RandomUuid.v7() with
               | Err(_) -> 6
               | Ok(v7) -> if Identity.format(v7, UuidStyle.Hyphenated) == "" then 7 else 0
             }

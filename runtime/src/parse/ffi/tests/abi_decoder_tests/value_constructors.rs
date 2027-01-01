@@ -19,12 +19,6 @@ fn explicit_parse_value_constructors_have_stable_shapes() {
     assert_eq!(span.end, span.start);
     unsafe { dec_ref(span_value) };
 
-    let demand = reml_parse_stream_demand_hint();
-    let demand_ref = unsafe { &*(demand as *const reml_adt_t) };
-    assert_eq!(demand_ref.tag, 0);
-    assert!(demand_ref.payload.is_null());
-    unsafe { dec_ref(demand) };
-
     let payload = unsafe { super::super::reml_box_i64(42) };
     let outcome = reml_parse_stream_outcome(payload);
     assert_eq!(

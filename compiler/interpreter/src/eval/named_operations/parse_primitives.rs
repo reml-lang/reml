@@ -70,25 +70,6 @@ pub(in crate::eval) fn call(
                 "std.parse.fail_with_expectations argument mismatch",
             )),
         },
-        "std.parse.fail_error" => match args.as_slice() {
-            [MirValue::Record(error)] => {
-                let diagnostic = mir_parse_error_to_plan_diagnostic(error).map_err(|message| {
-                    at_expr(
-                        function_name,
-                        expr,
-                        "execution.mir.type_contract_missing",
-                        message,
-                    )
-                })?;
-                context.allocate(MirValue::Parser(ParserValue::Fail(Box::new(diagnostic))))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.fail_error argument mismatch",
-            )),
-        },
         "std.parse.attempt" => match args.as_slice() {
             [MirValue::Parser(parser)] => context.allocate(MirValue::Parser(ParserValue::Attempt(
                 Box::new(parser.clone()),
@@ -132,20 +113,6 @@ pub(in crate::eval) fn call(
                 expr,
                 "execution.mir.type_contract_missing",
                 "std.parse.label argument mismatch",
-            )),
-        },
-        "std.parse.label_with" => match args.as_slice() {
-            [MirValue::Parser(parser), MirValue::String(name)] => {
-                context.allocate(MirValue::Parser(ParserValue::Label {
-                    name: name.clone(),
-                    parser: Box::new(parser.clone()),
-                }))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.label_with argument mismatch",
             )),
         },
         "std.parse.trace" => match args.as_slice() {
@@ -263,28 +230,29 @@ pub(in crate::eval) fn call(
                 "std.parse.peek argument mismatch",
             )),
         },
-        "std.parse.space" | "std.parse.spaces0" | "std.parse.hspace0" | "std.parse.hspace1"
-        | "std.parse.vspace0" => match args.as_slice() {
-            [] => {
-                let class = if name.ends_with("hspace0") || name.ends_with("hspace1") {
-                    WhitespaceClass::Horizontal
-                } else if name.ends_with("vspace0") {
-                    WhitespaceClass::Vertical
-                } else {
-                    WhitespaceClass::Any
-                };
-                context.allocate(MirValue::Parser(ParserValue::WhitespaceClass {
-                    class,
-                    min: u32::from(name.ends_with("space") || name.ends_with("hspace1")),
-                }))
+        "std.parse.spaces0" | "std.parse.hspace0" | "std.parse.hspace1" | "std.parse.vspace0" => {
+            match args.as_slice() {
+                [] => {
+                    let class = if name.ends_with("hspace0") || name.ends_with("hspace1") {
+                        WhitespaceClass::Horizontal
+                    } else if name.ends_with("vspace0") {
+                        WhitespaceClass::Vertical
+                    } else {
+                        WhitespaceClass::Any
+                    };
+                    context.allocate(MirValue::Parser(ParserValue::WhitespaceClass {
+                        class,
+                        min: u32::from(name.ends_with("hspace1")),
+                    }))
+                }
+                _ => Err(at_expr(
+                    function_name,
+                    expr,
+                    "execution.mir.type_contract_missing",
+                    "std.parse whitespace argument mismatch",
+                )),
             }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse whitespace argument mismatch",
-            )),
-        },
+        }
         "std.parse.take" | "std.parse.take_codepoints" => match args.as_slice() {
             [MirValue::Int(count)] if *count <= i128::from(u32::MAX) => {
                 let count = u32::try_from((*count).max(0)).unwrap_or(0);
@@ -435,7 +403,7 @@ pub(in crate::eval) fn call(
                 "std.parse one_of/none_of argument mismatch",
             )),
         },
-        "std.parse.satisfy" | "std.parse.char_where" => match args.as_slice() {
+        "std.parse.satisfy" => match args.as_slice() {
             [MirValue::Closure(predicate)] => {
                 context.allocate(MirValue::Parser(ParserValue::Satisfy(predicate.clone())))
             }
@@ -459,7 +427,7 @@ pub(in crate::eval) fn call(
                 "std.parse.position argument mismatch",
             )),
         },
-        "std.parse.lexeme" | "std.parse.lexeme_with" => match args.as_slice() {
+        "std.parse.lexeme" => match args.as_slice() {
             [MirValue::Parser(first), MirValue::Parser(second)] => {
                 let (parser, space) = if name == "std.parse.lexeme" {
                     (second, first)
@@ -478,23 +446,6 @@ pub(in crate::eval) fn call(
                 format!("{name} argument mismatch"),
             )),
         },
-        "std.parse.padded" => match args.as_slice() {
-            [MirValue::Parser(parser), MirValue::Parser(space)] => {
-                context.allocate(MirValue::Parser(ParserValue::SkipL(
-                    Box::new(space.clone()),
-                    Box::new(ParserValue::SkipR(
-                        Box::new(parser.clone()),
-                        Box::new(space.clone()),
-                    )),
-                )))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.padded argument mismatch",
-            )),
-        },
         "std.parse.leading" => match args.as_slice() {
             [MirValue::Parser(space), MirValue::Parser(parser)] => {
                 context.allocate(MirValue::Parser(ParserValue::SkipL(
@@ -509,13 +460,8 @@ pub(in crate::eval) fn call(
                 "std.parse.leading argument mismatch",
             )),
         },
-        "std.parse.trim" | "std.parse.trim_with" => match args.as_slice() {
-            [MirValue::Parser(first), MirValue::Parser(second)] => {
-                let (space, parser) = if name.ends_with("trim_with") {
-                    (second, first)
-                } else {
-                    (first, second)
-                };
+        "std.parse.trim" => match args.as_slice() {
+            [MirValue::Parser(space), MirValue::Parser(parser)] => {
                 context.allocate(MirValue::Parser(ParserValue::SkipL(
                     Box::new(space.clone()),
                     Box::new(ParserValue::SkipR(
@@ -728,20 +674,6 @@ pub(in crate::eval) fn call(
                 "std.parse expect_keyword/expect_symbol argument mismatch",
             )),
         },
-        "std.parse.keyword_with" => match args.as_slice() {
-            [MirValue::String(text), MirValue::Parser(trailing)] => {
-                context.allocate(MirValue::Parser(ParserValue::Keyword {
-                    trailing: Box::new(trailing.clone()),
-                    text: text.clone(),
-                }))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.keyword_with argument mismatch",
-            )),
-        },
         "std.parse.token" => match args.as_slice() {
             [MirValue::Parser(value), MirValue::Parser(trailing)] => {
                 context.allocate(MirValue::Parser(ParserValue::Token {
@@ -770,20 +702,6 @@ pub(in crate::eval) fn call(
                 "std.parse.symbol argument mismatch",
             )),
         },
-        "std.parse.symbol_with" => match args.as_slice() {
-            [MirValue::String(text), MirValue::Parser(trailing)] => {
-                context.allocate(MirValue::Parser(ParserValue::Symbol {
-                    trailing: Box::new(trailing.clone()),
-                    text: text.clone(),
-                }))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.symbol_with argument mismatch",
-            )),
-        },
         "std.parse.rule" => match args.as_slice() {
             [MirValue::String(_), MirValue::Parser(parser)] => {
                 context.allocate(MirValue::Parser(parser.clone()))
@@ -793,17 +711,6 @@ pub(in crate::eval) fn call(
                 expr,
                 "execution.mir.type_contract_missing",
                 "std.parse.rule argument mismatch",
-            )),
-        },
-        "std.parse.rule_with" => match args.as_slice() {
-            [MirValue::Parser(parser), MirValue::String(_)] => {
-                context.allocate(MirValue::Parser(parser.clone()))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.rule_with argument mismatch",
             )),
         },
         _ => Err(at_expr(

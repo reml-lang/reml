@@ -1,32 +1,9 @@
-//! Typed CLI, environment, process, and terminal contracts.
+//! Environment, process, and terminal contracts.
 
 use super::*;
 use crate::stdlib::*;
 
 const VALUES: &[(&str, &str)] = &[
-    ("std.system.cli.command", "reml_std_system_cli_command"),
-    ("std.system.cli.dispatch", "reml_std_system_cli_dispatch"),
-    ("std.system.cli.flag", "reml_std_system_cli_flag"),
-    ("std.system.cli.map", "reml_std_system_cli_map"),
-    ("std.system.cli.option", "reml_std_system_cli_option"),
-    ("std.system.cli.parse", "reml_std_system_cli_parse"),
-    (
-        "std.system.cli.positional",
-        "reml_std_system_cli_positional",
-    ),
-    (
-        "std.system.cli.render_help",
-        "reml_std_system_cli_render_help",
-    ),
-    (
-        "std.system.cli.subcommand",
-        "reml_std_system_cli_subcommand",
-    ),
-    (
-        "std.system.cli.subcommands",
-        "reml_std_system_cli_subcommands",
-    ),
-    ("std.system.cli.zip", "reml_std_system_cli_zip"),
     ("std.system.env.cache_dir", "reml_std_system_env_cache_dir"),
     (
         "std.system.env.config_dir",
@@ -90,34 +67,19 @@ const VALUES: &[(&str, &str)] = &[
 ];
 
 const TYPES: &[&str] = &[
-    "ArgDecoder",
-    "CliCommand",
-    "CliError",
-    "CliErrorKind",
     "Child",
     "ChildScopeError",
-    "ExitCode",
     "OutputOptions",
     "ProcessOutput",
     "StandardStream",
     "StdioOptions",
     "TerminalError",
     "TerminalSize",
-    "ValueDecoder",
 ];
 
 const CHILD_SCOPE_ERRORS: &[&str] = &["Start", "Body", "Wait"];
 
 const CONSTRUCTORS: &[(&str, &[&str])] = &[
-    (
-        "CliErrorKind",
-        &[
-            "MissingArgument",
-            "UnknownFlag",
-            "UnknownCommand",
-            "ValueParseFailed",
-        ],
-    ),
     ("StandardStream", &["Stdin", "Stdout", "Stderr"]),
     ("ChildScopeError", CHILD_SCOPE_ERRORS),
 ];
@@ -165,7 +127,7 @@ fn value_surface(path: &str) -> SurfaceCatalogEntry {
         stability: Stability::Stable,
         namespace: path.rsplit_once('.').expect("flags path").0.into(),
         catalog_family: "system".into(),
-        subfamily: Some("cli".into()),
+        subfamily: None,
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::ValueIdentity,
         specification_owner: "libraries/std/system/reference.md".into(),
@@ -174,36 +136,7 @@ fn value_surface(path: &str) -> SurfaceCatalogEntry {
 
 fn type_surface(path: &str) -> SurfaceCatalogEntry {
     let named = |path: &str, arguments| TypeExpr::named(path, arguments);
-    let declaration = if path == "CliError" {
-        TypeDeclarationKind::Record {
-            fields: vec![
-                ("kind", named("CliErrorKind", vec![])),
-                ("message", named("Str", vec![])),
-                ("hint", named("Option", vec![named("Str", vec![])])),
-            ]
-            .into_iter()
-            .enumerate()
-            .map(|(layout_index, (name, ty))| RecordField {
-                name: name.into(),
-                ty,
-                layout_index,
-            })
-            .collect(),
-        }
-    } else if path == "CliErrorKind" {
-        TypeDeclarationKind::Sum {
-            constructors: CONSTRUCTORS[0]
-                .1
-                .iter()
-                .map(|variant| {
-                    SurfaceKey::from_category_path(
-                        StdlibCategory::Constructor,
-                        &format!("CliErrorKind::{variant}"),
-                    )
-                })
-                .collect(),
-        }
-    } else if path == "OutputOptions" {
+    let declaration = if path == "OutputOptions" {
         TypeDeclarationKind::Record {
             fields: vec![
                 ("max_stdout_bytes", named("UInt", vec![])),
@@ -237,7 +170,7 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
         }
     } else if path == "StandardStream" {
         TypeDeclarationKind::Sum {
-            constructors: CONSTRUCTORS[1]
+            constructors: CONSTRUCTORS[0]
                 .1
                 .iter()
                 .map(|variant| {
@@ -295,21 +228,6 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
             })
             .collect(),
         }
-    } else if path == "ExitCode" {
-        TypeDeclarationKind::Alias {
-            target: TypeExpr::named("Int", vec![]),
-        }
-    } else if path == "ValueDecoder" {
-        TypeDeclarationKind::Alias {
-            target: TypeExpr::Function {
-                parameters: vec![named("Str", vec![])],
-                result: Box::new(named(
-                    "Result",
-                    vec![TypeExpr::variable("T"), named("CliError", vec![])],
-                )),
-                effects: EffectSet::default(),
-            },
-        }
     } else if path == "Child" {
         TypeDeclarationKind::Opaque {
             layout_owner: "runtime/src/lib.rs::RuntimeSystemChildHandle".into(),
@@ -326,13 +244,9 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
                 })
                 .collect(),
         }
-    } else if matches!(path, "ArgDecoder" | "CliCommand") {
-        TypeDeclarationKind::Opaque {
-            layout_owner: format!("runtime/src/cli/mod.rs::{path}"),
-        }
     } else {
         TypeDeclarationKind::Opaque {
-            layout_owner: "runtime/src/cli".into(),
+            layout_owner: "runtime/src/lib.rs".into(),
         }
     };
     SurfaceCatalogEntry {
@@ -342,11 +256,6 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
         stability: Stability::Stable,
         namespace: if matches!(
             path,
-            "ArgDecoder" | "CliCommand" | "CliError" | "CliErrorKind" | "ExitCode" | "ValueDecoder"
-        ) {
-            "std.system.cli"
-        } else if matches!(
-            path,
             "Child" | "ChildScopeError" | "OutputOptions" | "ProcessOutput" | "StdioOptions"
         ) {
             "std.system.process"
@@ -355,15 +264,10 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
         }
         .into(),
         catalog_family: "system".into(),
-        subfamily: Some("cli".into()),
+        subfamily: None,
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Type(TypeDeclaration {
-            type_parameters: if matches!(path, "ArgDecoder" | "CliCommand" | "ValueDecoder") {
-                vec![TypeParameter {
-                    name: "T".into(),
-                    constraints: Vec::new(),
-                }]
-            } else if path == "ChildScopeError" {
+            type_parameters: if path == "ChildScopeError" {
                 vec![TypeParameter {
                     name: "E".into(),
                     constraints: Vec::new(),
@@ -386,11 +290,10 @@ fn constructor_surface(owner: &str, variant: &str, tag: u32) -> SurfaceCatalogEn
         stability: Stability::Stable,
         namespace: match owner {
             "StandardStream" => "std.system.terminal.StandardStream".into(),
-            "ChildScopeError" => "std.system.process.ChildScopeError".into(),
-            _ => format!("std.system.cli.{owner}"),
+            _ => "std.system.process.ChildScopeError".into(),
         },
         catalog_family: "system".into(),
-        subfamily: Some("cli".into()),
+        subfamily: None,
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Constructor(ConstructorDeclaration {
             owner_type: SurfaceKey::from_category_path(StdlibCategory::Type, owner),
@@ -411,69 +314,6 @@ fn constructor_surface(owner: &str, variant: &str, tag: u32) -> SurfaceCatalogEn
         }),
         specification_owner: "libraries/std/system/reference.md".into(),
     }
-}
-
-fn combinator_signature(path: &str) -> Option<Signature> {
-    let decoder = |ty| TypeExpr::named("ArgDecoder", vec![ty]);
-    let t = || TypeExpr::variable("T");
-    let u = || TypeExpr::variable("U");
-    let (type_parameters, parameters, result) = match path {
-        "std.system.cli.zip" => (
-            vec!["T", "U"],
-            vec![("left", decoder(t())), ("right", decoder(u()))],
-            decoder(TypeExpr::Tuple {
-                elements: vec![t(), u()],
-            }),
-        ),
-        "std.system.cli.map" => (
-            vec!["T", "U"],
-            vec![
-                ("decoder", decoder(t())),
-                (
-                    "transform",
-                    TypeExpr::Function {
-                        parameters: vec![t()],
-                        result: Box::new(u()),
-                        effects: EffectSet::default(),
-                    },
-                ),
-            ],
-            decoder(u()),
-        ),
-        "std.system.cli.subcommands" => (
-            vec!["T"],
-            vec![(
-                "commands",
-                TypeExpr::named("List", vec![TypeExpr::named("CliCommand", vec![t()])]),
-            )],
-            decoder(t()),
-        ),
-        _ => return None,
-    };
-    let ownership = OwnershipContract {
-        parameters: vec![Ownership::Borrowed; parameters.len()],
-        result: Ownership::Owned,
-    };
-    Some(Signature {
-        id: format!("{}-v1", path.replace('.', "-")),
-        type_parameters: type_parameters
-            .into_iter()
-            .map(|name| TypeParameter {
-                name: name.into(),
-                constraints: Vec::new(),
-            })
-            .collect(),
-        parameters: parameters
-            .into_iter()
-            .map(|(name, ty)| Parameter {
-                name: name.into(),
-                ty,
-            })
-            .collect(),
-        result,
-        effects: EffectSet::default(),
-        ownership,
-    })
 }
 
 fn value_frontend(path: &str) -> FrontendSemantics {
@@ -512,25 +352,12 @@ fn value_frontend(path: &str) -> FrontendSemantics {
             source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment".into(),
         };
     }
-    if let Some(signature) = combinator_signature(path) {
-        return FrontendSemantics {
-            surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-            signature: Some(signature),
-            binding: FrontendBinding::Generated,
-            registration_phase: RegistrationPhase::DependentValue,
-            depends_on: Vec::new(),
-            produces: Vec::new(),
-            aliases: Vec::new(),
-            fingerprint_policy: FingerprintPolicy::Exact,
-            source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli".into(),
-        };
-    }
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path), signature: process_status_signature(path),
-        binding: FrontendBinding::Custom { id: CustomSchemeId(format!("std.system.cli-family-schemes-v1:{path}")) },
+        binding: FrontendBinding::Custom { id: CustomSchemeId(format!("std.system-family-schemes-v1:{path}")) },
         registration_phase: RegistrationPhase::DependentValue, depends_on: Vec::new(), produces: Vec::new(), aliases: Vec::new(),
         fingerprint_policy: FingerprintPolicy::CustomScheme,
-        source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli".into(),
+        source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment".into(),
     }
 }
 
@@ -620,23 +447,15 @@ fn constructor_frontend(owner: &str, variant: &str) -> FrontendSemantics {
 }
 
 fn execution(path: &str) -> ExecutionContractV3 {
-    let cli = path.starts_with("std.system.cli.");
     let child_scope = path == "std.system.process.with_child";
     ExecutionContractV3 {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
         route: ExecutionRouteV3::DirectNative {
             abi_key: AbiKey::new(format!("abi:value:{path}")),
         },
-        availability: availability(cli && path != "std.system.cli.dispatch"),
+        availability: availability(false),
         evidence_policy: EvidencePolicy {
-            fixtures: if cli {
-                vec![
-                    "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml"
-                        .into(),
-                    "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-                        .into(),
-                ]
-            } else if child_scope {
+            fixtures: if child_scope {
                 vec!["tools/reml/tests/fixtures/reliability/io/verify_system_child_scope.sh".into()]
             } else {
                 vec!["runtime/src/lib.rs".into()]
@@ -645,9 +464,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
             owner: "SIC2-W9-system-flags-FG5".into(),
         },
         native_fallback: NativeFallbackPolicyV2::None,
-        backend_owner: if cli {
-            "compiler/backend/llvm/src/codegen/value/call.rs"
-        } else if child_scope {
+        backend_owner: if child_scope {
             "runtime/src/system_process_abi/child_scope.rs"
         } else {
             "runtime/src/lib.rs"
@@ -656,7 +473,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
     }
 }
 
-fn availability(public_mir: bool) -> AvailabilityContract {
+pub(super) fn availability(public_mir: bool) -> AvailabilityContract {
     let ev = |status, source: &str| AvailabilityEvidence {
         status,
         reason: if status == Availability::Supported {
@@ -732,96 +549,6 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
         ownership: Ownership::Copy,
     };
     let (parameters, result, ownership) = match path {
-        "std.system.cli.flag" => (
-            vec![string("name"), string("help")],
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.command" => (
-            vec![
-                string("name"),
-                string("about"),
-                ptr("decoder", Ownership::Borrowed),
-            ],
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.option" | "std.system.cli.positional" => (
-            vec![
-                string("name"),
-                string("help"),
-                ptr("value", Ownership::Borrowed),
-            ],
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.subcommand" => (
-            vec![string("name"), ptr("command", Ownership::Borrowed)],
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.zip" | "std.system.cli.map" | "std.system.cli.subcommands" => (
-            combinator_signature(path)
-                .expect("CLI combinator signature")
-                .parameters
-                .iter()
-                .map(|parameter| ptr(&parameter.name, Ownership::Borrowed))
-                .collect(),
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.parse" => (
-            vec![
-                ptr("command", Ownership::Borrowed),
-                ptr("args", Ownership::Borrowed),
-            ],
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.render_help" => (
-            vec![
-                ptr("command", Ownership::Borrowed),
-                AbiParameter {
-                    name: "width".into(),
-                    ty: AbiType::Scalar {
-                        scalar: AbiScalar::Usize,
-                    },
-                    ownership: Ownership::Copy,
-                },
-            ],
-            AbiType::Struct {
-                layout_id: "reml_string_t".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.system.cli.dispatch" => (
-            vec![
-                ptr("command", Ownership::Borrowed),
-                ptr("run", Ownership::Borrowed),
-            ],
-            AbiType::Scalar {
-                scalar: AbiScalar::I64,
-            },
-            Ownership::Copy,
-        ),
         "std.system.env.cache_dir" | "std.system.env.config_dir" => (
             vec![string("app")],
             AbiType::Pointer {
@@ -1024,9 +751,7 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
             abi_variant: "std-system-flags-v1".into(),
-            source_owner: if path.starts_with("std.system.cli.") {
-                "runtime/src/system_cli_abi.rs"
-            } else if path == "std.system.process.with_child" {
+            source_owner: if path == "std.system.process.with_child" {
                 "runtime/src/system_process_abi/child_scope.rs"
             } else {
                 "runtime/src/lib.rs"
@@ -1034,12 +759,10 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             .into(),
             implementation_hook: None,
         }],
-        runtime_owner: if path.starts_with("std.system.cli.") {
-            "runtime/src/system_cli_abi.rs"
-        } else if path == "std.system.process.with_child" {
+        runtime_owner: if path == "std.system.process.with_child" {
             "runtime/src/system_process_abi/child_scope.rs"
         } else {
-            "runtime/src/cli"
+            "runtime/src/lib.rs"
         }
         .into(),
         native_owner: "runtime/src/lib.rs".into(),
@@ -1054,57 +777,14 @@ mod tests {
     fn system_flags_contract_classifies_values_types_and_constructors() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 59);
-        assert_eq!(contract.frontend.len(), 59);
-        assert_eq!(contract.execution.len(), 35);
-        assert_eq!(contract.artifact_abis.len(), 35);
+        assert_eq!(contract.surfaces.len(), 38);
+        assert_eq!(contract.frontend.len(), 38);
+        assert_eq!(contract.execution.len(), 24);
+        assert_eq!(contract.artifact_abis.len(), 24);
         assert!(contract
             .execution
             .iter()
             .all(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. })));
-        for name in ["ArgDecoder", "CliCommand"] {
-            let surface = contract
-                .surfaces
-                .iter()
-                .find(|surface| surface.key.as_str() == format!("type:{name}"))
-                .expect("generic CLI type");
-            let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
-                panic!("{name} must be a type");
-            };
-            assert_eq!(declaration.type_parameters.len(), 1);
-            assert!(matches!(
-                declaration.declaration,
-                TypeDeclarationKind::Opaque { .. }
-            ));
-            assert_eq!(surface.namespace, "std.system.cli");
-        }
-        let value_decoder = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key.as_str() == "type:ValueDecoder")
-            .expect("ValueDecoder type");
-        let SurfaceDeclaration::Type(value_decoder) = &value_decoder.declaration else {
-            panic!("ValueDecoder must be a type");
-        };
-        assert_eq!(value_decoder.type_parameters.len(), 1);
-        assert!(matches!(
-            &value_decoder.declaration,
-            TypeDeclarationKind::Alias {
-                target: TypeExpr::Function { .. }
-            }
-        ));
-        let exit_code = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key.as_str() == "type:ExitCode")
-            .expect("ExitCode type");
-        assert!(matches!(
-            &exit_code.declaration,
-            SurfaceDeclaration::Type(TypeDeclaration {
-                declaration: TypeDeclarationKind::Alias { .. },
-                ..
-            })
-        ));
     }
 
     #[test]
@@ -1217,37 +897,5 @@ mod tests {
             panic!("explicit terminal ABI")
         };
         assert_eq!(result_ownership, Ownership::Copy);
-    }
-
-    #[test]
-    fn typed_cli_borrows_inputs_and_returns_owned_values() {
-        let contract = catalog_contract();
-        for (path, arity, borrowed_index) in [
-            ("std.system.cli.command", 3, 2),
-            ("std.system.cli.parse", 2, 0),
-            ("std.system.cli.render_help", 2, 0),
-            ("std.system.cli.subcommand", 2, 1),
-        ] {
-            let abi = contract
-                .artifact_abis
-                .iter()
-                .find(|abi| abi.logical_operation == path)
-                .expect("typed CLI ABI");
-            let AbiShape::Explicit {
-                parameters,
-                result_ownership: actual,
-                ..
-            } = &abi.shape
-            else {
-                panic!("explicit CLI ABI")
-            };
-            assert_eq!(parameters.len(), arity, "{path}");
-            assert_eq!(*actual, Ownership::Owned, "{path}");
-            assert_eq!(
-                parameters[borrowed_index].ownership,
-                Ownership::Borrowed,
-                "{path}"
-            );
-        }
     }
 }

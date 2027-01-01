@@ -1288,12 +1288,12 @@ Prelude の `print` と `println` はそれぞれ `std.io.print` と `std.io.pri
 
 **CLIの整形と、flags・diagnosticsの責務**
 
-- `CliCommand<T>` から `std.system.cli.render_help` で使用法を生成し、未知フラグや引数不足では `CliError.hint` に提案文を入れる。
+- `CliCommand<T>` から `std.cli.render_help` で使用法を生成し、未知フラグや引数不足では `CliError.hint` に提案文を入れる。
 - CLI 出力は diagnostics の CLI フォーマット規約に従い、`CliError` 由来診断は `cli.parse.failed` を既定とする。
 - `reml run` と `reml build` が標準エラーへ実行診断を書き込めなかった場合も、元の実行結果と終了値を保持する。`--outcome` には元の診断を記録する。
-- `CliCommand<T>` と `CliError` の意味論は [`std.system`](../system/reference.md) の `std.system.cli` 節を参照し、本節では表示順とテキスト整形を正本として扱う。
+- `CliCommand<T>` と `CliError` の意味論は [`std.cli`](../cli/reference.md) を参照し、本節では表示順とテキスト整形を正本として扱う。
 
-型と解析結果は[std.system §33](../system/reference.md#33-型付きcliと環境照会)、CLI診断のenvelope・transportは[std.system §34](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を読み合わせる。文字列を出力する関数と、解析失敗を診断へ写して整形する処理を分けて確認する。
+型と解析結果は[`std.cli`](../cli/reference.md)、CLI診断のenvelope・transportは[std.system §34](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を読み合わせる。文字列を出力する関数と、解析失敗を診断へ写して整形する処理を分けて確認する。
 
 出力の型・効果・ownerとengine / target、ヘルプ生成・hint・診断への写像の実装対応は実行台帳のF361で追跡する。個別の出力結果や過去の検証記録だけで、CLI整形全体や全環境の対応完了を判断しない。
 

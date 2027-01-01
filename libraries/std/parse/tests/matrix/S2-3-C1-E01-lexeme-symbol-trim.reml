@@ -8,13 +8,14 @@ let sc: Parser<()> =
     |> Parse.skip_many
 
 let parser =
-  Lex.string("let")
-    |> Lex.trim_with(sc)
-    |> then_with(Lex.identifier() |> Lex.lexeme_with(sc))
-    |> then_with(Lex.symbol(sc, "="))
-    |> then_with(Lex.int(10) |> Lex.lexeme_with(sc))
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.trim(sc, Lex.string("let"))
+      |> Parse.then(Lex.lexeme(sc, Lex.identifier()))
+      |> Parse.then(Lex.symbol(sc, "="))
+      |> Parse.then(Lex.lexeme(sc, Lex.int(10)))
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "  let  name = 42 "

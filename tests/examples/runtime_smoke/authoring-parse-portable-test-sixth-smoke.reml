@@ -27,7 +27,7 @@ fn main() -> int {
   let cut_here_reject_ok = match Parse.run(Parse.or(Parse.skip_l(Parse.cut_here(), Parse.string("a")), Parse.string("b")), "b", config).value with
     | Option.None -> true
     | Some(_) -> false
-  let delimited_ok = match Parse.run(Parse.delimited(Parse.string("("), Parse.string("body"), Parse.string(")")), "(body)", config).value with
+  let delimited_ok = match Parse.run(Parse.between(Parse.string("("), Parse.string("body"), Parse.string(")")), "(body)", config).value with
     | Some("body") -> true
     | _ -> false
   let diagnostic = Parse.run(Parse.fail_with_expectations("number required", List.push_back(List.empty(), "integer"), "word"), "word", config)

@@ -2198,45 +2198,6 @@ fn preflight_rejects_cyclic_graphs_and_unreachable_native_calls() {
 }
 
 #[test]
-fn numeric_parse_error_adapter_preserves_machine_metadata() {
-    let MirValue::Record(span) = mir_parser_span(None, 2, 8) else {
-        panic!("span must be a record");
-    };
-    let value = mir_parse_error_value(
-        "parser.number.overflow",
-        "numeric overflow: 999".into(),
-        span,
-        vec!["min: 0".into(), "max: 255".into()],
-        BTreeMap::from([(
-            "numeric".into(),
-            MirValue::Record(BTreeMap::from([
-                ("radix".into(), MirValue::Int(10)),
-                ("target".into(), MirValue::String("u8".into())),
-            ])),
-        )]),
-    );
-    let MirValue::Record(error) = value else {
-        panic!("parse error must be a record");
-    };
-    let diagnostic = mir_parse_error_to_plan_diagnostic(&error).expect("valid ParseError");
-    assert_eq!(diagnostic.code, "parser.number.overflow");
-    assert_eq!(diagnostic.message.as_deref(), Some("numeric overflow: 999"));
-    assert_eq!(
-        diagnostic.primary_span,
-        Some(PlanByteSpan { start: 2, end: 8 })
-    );
-    assert_eq!(diagnostic.notes, ["min: 0", "max: 255"]);
-    assert_eq!(
-        diagnostic.extensions["numeric"]["radix"],
-        serde_json::json!(10)
-    );
-    assert_eq!(
-        diagnostic.extensions["numeric"]["target"],
-        serde_json::json!("u8")
-    );
-}
-
-#[test]
 fn leaving_block_restores_shadowed_binding_after_defer_and_keeps_outer_assignment() {
     let program = program(serde_json::json!({"body":8,"exprs":[
         {"id":0,"ty":"i64","kind":{"kind":"literal","value":{"kind":"int","value":0,"raw":"0","base":"base10"}}},

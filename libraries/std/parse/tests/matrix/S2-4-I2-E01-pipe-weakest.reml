@@ -2,7 +2,7 @@ module Spec.Matrix.S2_4.I2.PipeWeakest
 
 use std.parse as Parse
 
-let sc = Parse.space()
+let sc = Parse.whitespace()
 fn sym(s: string) -> Parser<()> = Parse.symbol(sc, s)
 
 let int_value: Parser<int> =

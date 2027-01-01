@@ -17,8 +17,6 @@ pub(in crate::codegen) fn handles(kind: BuiltinCallKind) -> bool {
             | BuiltinCallKind::ParseU64
             | BuiltinCallKind::ParseRequireNfc
             | BuiltinCallKind::ParseSpanEmpty
-            | BuiltinCallKind::ParseStreamDemandHint
-            | BuiltinCallKind::ParseStreamOutcome
             | BuiltinCallKind::ParseStringCaseInsensitive
             | BuiltinCallKind::ParseWarnConfusable
     )
@@ -26,13 +24,12 @@ pub(in crate::codegen) fn handles(kind: BuiltinCallKind) -> bool {
 
 pub(in crate::codegen) fn arity_is_valid(kind: BuiltinCallKind, arity: usize) -> bool {
     match kind {
-        BuiltinCallKind::ParseSpanEmpty | BuiltinCallKind::ParseStreamDemandHint => arity == 0,
+        BuiltinCallKind::ParseSpanEmpty => arity == 0,
         BuiltinCallKind::ParseChar
         | BuiltinCallKind::ParseDoNotation
         | BuiltinCallKind::ParseExpectKeyword
         | BuiltinCallKind::ParseExpectSymbol
         | BuiltinCallKind::ParseRequireNfc
-        | BuiltinCallKind::ParseStreamOutcome
         | BuiltinCallKind::ParseStringCaseInsensitive
         | BuiltinCallKind::ParseWarnConfusable => arity == 1,
         BuiltinCallKind::ParseFailWithExpectations => arity == 3,
@@ -66,12 +63,6 @@ pub(in crate::codegen) fn emit(
         BuiltinCallKind::ParseSpanEmpty => {
             ("reml_std_parse_span_empty", "parse_span_empty", Vec::new())
         }
-        BuiltinCallKind::ParseStreamDemandHint => (
-            "reml_std_parse_stream_demand_hint",
-            "parse_stream_demand_hint",
-            Vec::new(),
-        ),
-        BuiltinCallKind::ParseStreamOutcome => outcome_arg(args, ssa, &pointer_ty, &mut instrs),
         _ => unreachable!("explicit parse lowering called for a non-explicit builtin"),
     };
     register_direct_call_decl(ssa, symbol, &pointer_ty, &call_args);
@@ -202,21 +193,6 @@ fn u64_args(
         "reml_std_parse_parse_u64",
         "parse_u64",
         vec![(pointer_ty.to_owned(), value), ("i64".into(), radix)],
-    )
-}
-
-fn outcome_arg(
-    args: &[EmittedValue],
-    ssa: &mut LlvmBuilder,
-    pointer_ty: &str,
-    instrs: &mut Vec<LlvmInstr>,
-) -> CallSpec {
-    let value = ensure_call_arg_pointer(args[0].clone(), ssa);
-    instrs.extend(value.instrs);
-    (
-        "reml_std_parse_stream_outcome",
-        "parse_stream_outcome",
-        vec![(pointer_ty.to_owned(), value.operand)],
     )
 }
 

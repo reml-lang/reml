@@ -21,8 +21,8 @@ fn sync() -> Parser<()> {
 
 let sync_point = Parse.sync_to(sync())
 
-let recover_missing_stmt = Parse.recover_missing(stmt(), sync(), ";", ())
-let recover_panic_stmt = Parse.panic_until(stmt(), sync(), ())
+let recover_missing_stmt = Parse.recover_with_insert(stmt(), sync(), ";", ())
+let recover_panic_stmt = Parse.recover_with_context(stmt(), sync(), "panic", ())
 
 let block =
   Parse.between(sym("{"), Parse.many(stmt()).map(_ => ()), sym("}"))

@@ -479,46 +479,6 @@ impl Machine<'_> {
                 };
                 self.allocate(value)
             }
-            "std.parse.stream.to_result" => match args.as_slice() {
-                [MirValue::Record(outcome)] => match outcome.get("result") {
-                    Some(MirValue::Constructor { name, args })
-                        if name == "Some" && args.len() == 1 =>
-                    {
-                        self.allocate(args[0].clone())
-                    }
-                    _ => Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "parse.stream.result_unavailable",
-                        "outcome is not complete or failed",
-                    )),
-                },
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "stream.to_result argument mismatch",
-                )),
-            },
-            "std.parse.stream.status" => match args.as_slice() {
-                [MirValue::Record(outcome)] => match outcome.get("status") {
-                    Some(MirValue::String(status)) => {
-                        self.allocate(MirValue::String(status.clone()))
-                    }
-                    _ => Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "parse.stream.outcome_invalid",
-                        "outcome has no status",
-                    )),
-                },
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "stream.status argument mismatch",
-                )),
-            },
             "std.parse.stream.resume_v2" | "std.parse.stream.resume_bytes_v2" => {
                 match args.as_slice() {
                     [MirValue::Constructor {
@@ -585,66 +545,6 @@ impl Machine<'_> {
                     "stream v2 terminal argument mismatch",
                 )),
             },
-            "std.parse.stream.to_result_v2" => match args.as_slice() {
-                [MirValue::Record(outcome)] => match outcome.get("result") {
-                    Some(MirValue::Constructor { name, args })
-                        if name == "Some" && args.len() == 1 =>
-                    {
-                        self.allocate(args[0].clone())
-                    }
-                    _ => Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "parse.stream.result_unavailable",
-                        "v2 outcome is not complete or failed",
-                    )),
-                },
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "stream.to_result_v2 argument mismatch",
-                )),
-            },
-            "std.parse.stream.status_v2" => match args.as_slice() {
-                [MirValue::Record(outcome)] => match outcome.get("status") {
-                    Some(MirValue::String(status)) => {
-                        self.allocate(MirValue::String(status.clone()))
-                    }
-                    _ => Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "parse.stream.outcome_invalid",
-                        "v2 outcome has no status",
-                    )),
-                },
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "stream.status_v2 argument mismatch",
-                )),
-            },
-            "std.parse.stream.rest_v2" => match args.as_slice() {
-                [MirValue::Record(outcome)] => outcome
-                    .get("rest")
-                    .cloned()
-                    .ok_or_else(|| {
-                        at_expr(
-                            &self.program.functions[function].wire.name,
-                            expr,
-                            "parse.stream.outcome_invalid",
-                            "v2 outcome has no rest",
-                        )
-                    })
-                    .and_then(|value| self.allocate(value)),
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "stream.rest_v2 argument mismatch",
-                )),
-            },
             "std.parse.stream.received_bytes_v2" | "std.parse.stream.reclaimed_bytes_v2" => {
                 match args.as_slice() {
                     [outcome] => {
@@ -682,56 +582,6 @@ impl Machine<'_> {
                     )),
                 }
             }
-            "std.parse.stream.DemandHint" => match args.as_slice() {
-                [] => self.allocate(MirValue::Constructor {
-                    name: "DemandHint.More".into(),
-                    args: Vec::new(),
-                }),
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "std.parse.stream.DemandHint argument mismatch",
-                )),
-            },
-            "std.parse.stream.StreamOutcome" => match args.as_slice() {
-                [value] => {
-                    let parse_result = MirValue::Record(BTreeMap::from([
-                        ("diagnostics".into(), MirValue::Array(Vec::new())),
-                        ("legacy_error".into(), none_value()),
-                        ("offset".into(), MirValue::Int(0)),
-                        ("recovered".into(), MirValue::Bool(false)),
-                        ("rest".into(), MirValue::String(String::new())),
-                        ("span".into(), none_value()),
-                        (
-                            "value".into(),
-                            MirValue::Constructor {
-                                name: "Some".into(),
-                                args: vec![value.clone()],
-                            },
-                        ),
-                    ]));
-                    self.allocate(MirValue::Record(BTreeMap::from([
-                        ("continuation".into(), none_value()),
-                        ("generation".into(), MirValue::Int(1)),
-                        ("metrics".into(), MirValue::Unit),
-                        (
-                            "result".into(),
-                            MirValue::Constructor {
-                                name: "Some".into(),
-                                args: vec![parse_result],
-                            },
-                        ),
-                        ("status".into(), MirValue::String("complete".into())),
-                    ])))
-                }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "std.parse.stream.StreamOutcome argument mismatch",
-                )),
-            },
             _ => Err(at_expr(
                 &self.program.functions[function].wire.name,
                 expr,

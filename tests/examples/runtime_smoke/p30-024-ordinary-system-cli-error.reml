@@ -1,9 +1,9 @@
 module Examples.RuntimeSmoke.P30024OrdinarySystemCliError
 
 fn main() -> int {
-  let decoder = std.system.cli.flag("verbose", "enable verbose output")
-  let cli = std.system.cli.command("reml", "Reml compiler", decoder)
-  match std.system.cli.parse(cli, base.builtin.list.singleton("--unknown")) with
+  let decoder = std.cli.flag("verbose", "enable verbose output")
+  let cli = std.cli.command("reml", "Reml compiler", decoder)
+  match std.cli.parse(cli, base.builtin.list.singleton("--unknown")) with
   | Ok(_) -> 1
   | Err(error) -> match error.kind with
     | CliErrorKind.UnknownFlag -> 0

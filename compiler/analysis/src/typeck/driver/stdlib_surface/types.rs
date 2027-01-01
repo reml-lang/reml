@@ -843,7 +843,6 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         ("TokenView", &[]),
         ("BinaryUInt", &[]),
         ("TypedToken", &["T"]),
-        ("DemandHint", &[]),
         ("Feeder", &[]),
         ("Continuation", &["T"]),
         ("StreamOutcome", &["T"]),
@@ -987,6 +986,11 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         env,
         span,
         &catalog_ref(v3::system_flags_catalog_contract),
+    );
+    apply_contract_types(
+        env,
+        span,
+        &catalog_ref(v3::cli_catalog_contract),
     );
     apply_contract_types(
         env,

@@ -13,34 +13,34 @@ fn main() -> int {
     "42",
   )
   let delimited_ok = has_value(
-    Parse.run(Parse.delimited(Parse.string("["), Parse.int10(), Parse.string("]")), "[42]", config),
+    Parse.run(Parse.between(Parse.string("["), Parse.int10(), Parse.string("]")), "[42]", config),
     "42",
   )
   let preceded_ok = has_value(
-    Parse.run(Parse.preceded(Parse.string("+"), Parse.int10()), "+42", config),
+    Parse.run(Parse.skip_l(Parse.string("+"), Parse.int10()), "+42", config),
     "42",
   )
   let terminated_ok = has_value(
-    Parse.run(Parse.terminated(Parse.int10(), Parse.string(";")), "42;", config),
+    Parse.run(Parse.skip_r(Parse.int10(), Parse.string(";")), "42;", config),
     "42",
   )
   let or_ok = has_value(
-    Parse.run(Parse.or_with(Parse.string("x"), Parse.string("a")), "a", config),
+    Parse.run(Parse.or(Parse.string("x"), Parse.string("a")), "a", config),
     "a",
   )
   let then_ok = match Parse.run(
-    Parse.then_with(Parse.string("a"), Parse.string("b")),
+    Parse.then(Parse.string("a"), Parse.string("b")),
     "ab",
     config,
   ).value with | Some(_) -> true | Option.None -> false
   let label_ok = has_value(
-    Parse.run(Parse.label_with(Parse.int10(), "number"), "42", config),
+    Parse.run(Parse.label("number", Parse.int10()), "42", config),
     "42",
   )
-  let label_failure = Parse.run(Parse.label_with(Parse.int10(), "number"), "x", config)
+  let label_failure = Parse.run(Parse.label("number", Parse.int10()), "x", config)
   let label_failure_ok = match label_failure.value with | Some(_) -> false | Option.None -> true
   let rule_ok = has_value(
-    Parse.run(Parse.rule_with(Parse.int10(), "number"), "42", config),
+    Parse.run(Parse.rule("number", Parse.int10()), "42", config),
     "42",
   )
   let trace_ok = has_value(Parse.run(Parse.trace(Parse.int10()), "42", config), "42")

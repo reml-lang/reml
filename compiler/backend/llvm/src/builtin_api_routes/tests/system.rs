@@ -75,23 +75,13 @@ fn retired_cli_and_environment_routes_are_absent() {
 #[test]
 fn canonical_cli_environment_and_process_direct_routes_resolve_v3_symbols() {
     for (path, symbol) in [
-        ("std.system.cli.flag", "reml_std_system_cli_flag"),
-        ("std.system.cli.command", "reml_std_system_cli_command"),
-        ("std.system.cli.dispatch", "reml_std_system_cli_dispatch"),
-        ("std.system.cli.option", "reml_std_system_cli_option"),
-        ("std.system.cli.parse", "reml_std_system_cli_parse"),
-        (
-            "std.system.cli.positional",
-            "reml_std_system_cli_positional",
-        ),
-        (
-            "std.system.cli.render_help",
-            "reml_std_system_cli_render_help",
-        ),
-        (
-            "std.system.cli.subcommand",
-            "reml_std_system_cli_subcommand",
-        ),
+        ("std.cli.flag", "reml_std_cli_flag"),
+        ("std.cli.command", "reml_std_cli_command"),
+        ("std.cli.option", "reml_std_cli_option"),
+        ("std.cli.parse", "reml_std_cli_parse"),
+        ("std.cli.positional", "reml_std_cli_positional"),
+        ("std.cli.render_help", "reml_std_cli_render_help"),
+        ("std.cli.subcommand", "reml_std_cli_subcommand"),
         ("std.system.env.cache_dir", "reml_std_system_env_cache_dir"),
         (
             "std.system.env.config_dir",
@@ -160,7 +150,7 @@ fn canonical_cli_environment_and_process_direct_routes_resolve_v3_symbols() {
         );
     }
     assert_ne!(
-        resolve_direct_symbol(StdApiId::from_canonical_path("std.system.cli.parse")),
+        resolve_direct_symbol(StdApiId::from_canonical_path("std.cli.parse")),
         resolve_direct_symbol(StdApiId::from_canonical_path("std.system.flags.parse"))
     );
     assert_ne!(
@@ -170,12 +160,12 @@ fn canonical_cli_environment_and_process_direct_routes_resolve_v3_symbols() {
 }
 
 #[test]
-fn eleven_system_cli_direct_routes_resolve_from_generated_projection() {
-    let routes = generated_v3_system::ROUTES
+fn cli_direct_routes_resolve_from_generated_projection() {
+    let routes = generated_v3_cli::ROUTES
         .iter()
-        .filter(|route| route.canonical_path.starts_with("std.system.cli."))
+        .filter(|route| route.canonical_path.starts_with("std.cli."))
         .collect::<Vec<_>>();
-    assert_eq!(routes.len(), 11);
+    assert_eq!(routes.len(), 10);
     for route in routes {
         assert_eq!(route.route, "direct_native", "{}", route.canonical_path);
         assert!(route.abi_key.is_some(), "{}", route.canonical_path);

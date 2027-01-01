@@ -21,13 +21,11 @@ fn stmt() -> Parser<()> {
 }
 
 let recover_default = Parse.recover_with_default(stmt(), sync(), ())
-let recover_until = Parse.recover_until(stmt(), sync(), ())
 let recover_insert = Parse.recover_with_insert(stmt(), sync(), "=", ())
 let recover_context = Parse.recover_with_context(stmt(), sync(), "expected statement", ())
 
 fn main() -> string {
   let _ = recover_default
-  let _ = recover_until
   let _ = recover_insert
   let _ = recover_context
   "ok"

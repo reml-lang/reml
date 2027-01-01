@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1867,
+    "library": 1834,
     "packages": 906,
-    "total": 2773
+    "total": 2740
   },
   "entries": [
     {
@@ -374,11 +374,11 @@
       "canonicalName": "ArgDecoder",
       "sourcePath": "ArgDecoder",
       "kind": "type",
-      "namespace": "std.system.cli",
+      "namespace": "std.cli",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
@@ -2189,77 +2189,77 @@
       "canonicalName": "CliCommand",
       "sourcePath": "CliCommand",
       "kind": "type",
-      "namespace": "std.system.cli",
+      "namespace": "std.cli",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
       "canonicalName": "CliError",
       "sourcePath": "CliError",
       "kind": "type",
-      "namespace": "std.system.cli",
+      "namespace": "std.cli",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
       "canonicalName": "CliErrorKind",
       "sourcePath": "CliErrorKind",
       "kind": "type",
-      "namespace": "std.system.cli",
+      "namespace": "std.cli",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
       "canonicalName": "CliErrorKind::MissingArgument",
       "sourcePath": "CliErrorKind.MissingArgument",
       "kind": "constructor",
-      "namespace": "std.system.cli.CliErrorKind",
+      "namespace": "std.cli.CliErrorKind",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
       "canonicalName": "CliErrorKind::UnknownCommand",
       "sourcePath": "CliErrorKind.UnknownCommand",
       "kind": "constructor",
-      "namespace": "std.system.cli.CliErrorKind",
+      "namespace": "std.cli.CliErrorKind",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
       "canonicalName": "CliErrorKind::UnknownFlag",
       "sourcePath": "CliErrorKind.UnknownFlag",
       "kind": "constructor",
-      "namespace": "std.system.cli.CliErrorKind",
+      "namespace": "std.cli.CliErrorKind",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
       "canonicalName": "CliErrorKind::ValueParseFailed",
       "sourcePath": "CliErrorKind.ValueParseFailed",
       "kind": "constructor",
-      "namespace": "std.system.cli.CliErrorKind",
+      "namespace": "std.cli.CliErrorKind",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
@@ -3033,17 +3033,6 @@
       }
     },
     {
-      "canonicalName": "DemandHint",
-      "sourcePath": "DemandHint",
-      "kind": "type",
-      "namespace": "parse",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md"
-      }
-    },
-    {
       "canonicalName": "DeviceLimits",
       "sourcePath": "DeviceLimits",
       "kind": "type",
@@ -3630,7 +3619,7 @@
       "canonicalName": "EntropyError",
       "sourcePath": "EntropyError",
       "kind": "type",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -3641,7 +3630,7 @@
       "canonicalName": "EntropyError::Internal",
       "sourcePath": "EntropyError.Internal",
       "kind": "constructor",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -3652,7 +3641,7 @@
       "canonicalName": "EntropyError::Unavailable",
       "sourcePath": "EntropyError.Unavailable",
       "kind": "constructor",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -4152,17 +4141,6 @@
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ExitCode",
-      "sourcePath": "ExitCode",
-      "kind": "type",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
       }
     },
     {
@@ -5940,7 +5918,7 @@
       "canonicalName": "IdentityError",
       "sourcePath": "IdentityError",
       "kind": "type",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -5951,7 +5929,7 @@
       "canonicalName": "IdentityError::ClockUnavailable",
       "sourcePath": "IdentityError.ClockUnavailable",
       "kind": "constructor",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -5962,7 +5940,7 @@
       "canonicalName": "IdentityError::Entropy",
       "sourcePath": "IdentityError.Entropy",
       "kind": "constructor",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -5973,7 +5951,7 @@
       "canonicalName": "IdentityError::Internal",
       "sourcePath": "IdentityError.Internal",
       "kind": "constructor",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -5984,7 +5962,7 @@
       "canonicalName": "IdentityError::InvalidTimestamp",
       "sourcePath": "IdentityError.InvalidTimestamp",
       "kind": "constructor",
-      "namespace": "std.identity.uuid",
+      "namespace": "std.random",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -14826,11 +14804,11 @@
       "canonicalName": "ValueDecoder",
       "sourcePath": "ValueDecoder",
       "kind": "type",
-      "namespace": "std.system.cli",
+      "namespace": "std.cli",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/system/reference.md"
+        "definition": "../../../libraries/std/cli/reference.md"
       }
     },
     {
@@ -26063,6 +26041,236 @@
       }
     },
     {
+      "canonicalName": "std.cli.command",
+      "sourcePath": "std.cli.command",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.flag",
+      "sourcePath": "std.cli.flag",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.map",
+      "sourcePath": "std.cli.map",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.option",
+      "sourcePath": "std.cli.option",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.parse",
+      "sourcePath": "std.cli.parse",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.positional",
+      "sourcePath": "std.cli.positional",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.render_help",
+      "sourcePath": "std.cli.render_help",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.subcommand",
+      "sourcePath": "std.cli.subcommand",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.subcommands",
+      "sourcePath": "std.cli.subcommands",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
+      "canonicalName": "std.cli.zip",
+      "sourcePath": "std.cli.zip",
+      "kind": "value",
+      "namespace": "std.cli",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "mir": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/cli/reference.md",
+        "module": "std.cli",
+        "alias": "Cli",
+        "use": "use std.cli as Cli"
+      }
+    },
+    {
       "canonicalName": "std.collections.buffer.max_by_key",
       "sourcePath": "std.collections.buffer.max_by_key",
       "kind": "value",
@@ -29567,52 +29775,6 @@
     {
       "canonicalName": "std.identity.uuid.to_bytes",
       "sourcePath": "std.identity.uuid.to_bytes",
-      "kind": "value",
-      "namespace": "std.identity.uuid",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "not_audited",
-        "mir": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/crypto-identity/reference.md",
-        "module": "std.identity.uuid",
-        "alias": "Uuid",
-        "use": "use std.identity.uuid as Uuid"
-      }
-    },
-    {
-      "canonicalName": "std.identity.uuid.v4",
-      "sourcePath": "std.identity.uuid.v4",
-      "kind": "value",
-      "namespace": "std.identity.uuid",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "not_audited",
-        "mir": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/crypto-identity/reference.md",
-        "module": "std.identity.uuid",
-        "alias": "Uuid",
-        "use": "use std.identity.uuid as Uuid"
-      }
-    },
-    {
-      "canonicalName": "std.identity.uuid.v7",
-      "sourcePath": "std.identity.uuid.v7",
       "kind": "value",
       "namespace": "std.identity.uuid",
       "stability": "stable",
@@ -34734,24 +34896,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.char_where",
-      "sourcePath": "std.parse.char_where",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.choice",
       "sourcePath": "std.parse.choice",
       "kind": "value",
@@ -34914,24 +35058,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.delimited",
-      "sourcePath": "std.parse.delimited",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.diagnostics_first_message",
       "sourcePath": "std.parse.diagnostics_first_message",
       "kind": "value",
@@ -35042,24 +35168,6 @@
     {
       "canonicalName": "std.parse.fail",
       "sourcePath": "std.parse.fail",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.fail_error",
-      "sourcePath": "std.parse.fail_error",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -35346,44 +35454,8 @@
       }
     },
     {
-      "canonicalName": "std.parse.keyword_with",
-      "sourcePath": "std.parse.keyword_with",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.label",
       "sourcePath": "std.parse.label",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.label_with",
-      "sourcePath": "std.parse.label_with",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -35474,24 +35546,6 @@
     {
       "canonicalName": "std.parse.lexeme",
       "sourcePath": "std.parse.lexeme",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.lexeme_with",
-      "sourcePath": "std.parse.lexeme_with",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -35706,24 +35760,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.map_with",
-      "sourcePath": "std.parse.map_with",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.none_of",
       "sourcePath": "std.parse.none_of",
       "kind": "value",
@@ -35744,42 +35780,6 @@
     {
       "canonicalName": "std.parse.not_followed_by",
       "sourcePath": "std.parse.not_followed_by",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.numeric_overflow_error",
-      "sourcePath": "std.parse.numeric_overflow_error",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.numeric_parse_error",
-      "sourcePath": "std.parse.numeric_parse_error",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -35924,42 +35924,6 @@
     {
       "canonicalName": "std.parse.or",
       "sourcePath": "std.parse.or",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.or_with",
-      "sourcePath": "std.parse.or_with",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.padded",
-      "sourcePath": "std.parse.padded",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -36138,44 +36102,8 @@
       }
     },
     {
-      "canonicalName": "std.parse.preceded",
-      "sourcePath": "std.parse.preceded",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.recover",
       "sourcePath": "std.parse.recover",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.recover_until",
-      "sourcePath": "std.parse.recover_until",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -36248,42 +36176,6 @@
     {
       "canonicalName": "std.parse.recovery.panic_block",
       "sourcePath": "std.parse.recovery.panic_block",
-      "kind": "value",
-      "namespace": "std.parse.recovery",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.recovery",
-        "alias": "Recovery",
-        "use": "use std.parse.recovery as Recovery"
-      }
-    },
-    {
-      "canonicalName": "std.parse.recovery.panic_until",
-      "sourcePath": "std.parse.recovery.panic_until",
-      "kind": "value",
-      "namespace": "std.parse.recovery",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.recovery",
-        "alias": "Recovery",
-        "use": "use std.parse.recovery as Recovery"
-      }
-    },
-    {
-      "canonicalName": "std.parse.recovery.recover_missing",
-      "sourcePath": "std.parse.recovery.recover_missing",
       "kind": "value",
       "namespace": "std.parse.recovery",
       "stability": "stable",
@@ -36446,24 +36338,6 @@
     {
       "canonicalName": "std.parse.rule",
       "sourcePath": "std.parse.rule",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.rule_with",
-      "sourcePath": "std.parse.rule_with",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -36714,24 +36588,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.skip_l_with",
-      "sourcePath": "std.parse.skip_l_with",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.skip_many",
       "sourcePath": "std.parse.skip_many",
       "kind": "value",
@@ -36752,42 +36608,6 @@
     {
       "canonicalName": "std.parse.skip_r",
       "sourcePath": "std.parse.skip_r",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.skip_r_with",
-      "sourcePath": "std.parse.skip_r_with",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.space",
-      "sourcePath": "std.parse.space",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -36873,42 +36693,6 @@
         "module": "std.parse",
         "alias": "Parse",
         "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.stream.DemandHint",
-      "sourcePath": "std.parse.stream.DemandHint",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
-      }
-    },
-    {
-      "canonicalName": "std.parse.stream.StreamOutcome",
-      "sourcePath": "std.parse.stream.StreamOutcome",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
       }
     },
     {
@@ -37110,24 +36894,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.stream.rest_v2",
-      "sourcePath": "std.parse.stream.rest_v2",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
-      }
-    },
-    {
       "canonicalName": "std.parse.stream.resume",
       "sourcePath": "std.parse.stream.resume",
       "kind": "value",
@@ -37272,42 +37038,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.stream.status",
-      "sourcePath": "std.parse.stream.status",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
-      }
-    },
-    {
-      "canonicalName": "std.parse.stream.status_v2",
-      "sourcePath": "std.parse.stream.status_v2",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
-      }
-    },
-    {
       "canonicalName": "std.parse.stream.take_continuation",
       "sourcePath": "std.parse.stream.take_continuation",
       "kind": "value",
@@ -37328,42 +37058,6 @@
     {
       "canonicalName": "std.parse.stream.take_continuation_v2",
       "sourcePath": "std.parse.stream.take_continuation_v2",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
-      }
-    },
-    {
-      "canonicalName": "std.parse.stream.to_result",
-      "sourcePath": "std.parse.stream.to_result",
-      "kind": "value",
-      "namespace": "std.parse.stream",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse.stream",
-        "alias": "Stream",
-        "use": "use std.parse.stream as Stream"
-      }
-    },
-    {
-      "canonicalName": "std.parse.stream.to_result_v2",
-      "sourcePath": "std.parse.stream.to_result_v2",
       "kind": "value",
       "namespace": "std.parse.stream",
       "stability": "stable",
@@ -37524,24 +37218,6 @@
       }
     },
     {
-      "canonicalName": "std.parse.symbol_with",
-      "sourcePath": "std.parse.symbol_with",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.take",
       "sourcePath": "std.parse.take",
       "kind": "value",
@@ -37614,44 +37290,8 @@
       }
     },
     {
-      "canonicalName": "std.parse.terminated",
-      "sourcePath": "std.parse.terminated",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
       "canonicalName": "std.parse.then",
       "sourcePath": "std.parse.then",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.then_with",
-      "sourcePath": "std.parse.then_with",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -37886,24 +37526,6 @@
     {
       "canonicalName": "std.parse.trim",
       "sourcePath": "std.parse.trim",
-      "kind": "value",
-      "namespace": "std.parse",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/parse/reference.md",
-        "module": "std.parse",
-        "alias": "Parse",
-        "use": "use std.parse as Parse"
-      }
-    },
-    {
-      "canonicalName": "std.parse.trim_with",
-      "sourcePath": "std.parse.trim_with",
       "kind": "value",
       "namespace": "std.parse",
       "stability": "stable",
@@ -39646,6 +39268,52 @@
       }
     },
     {
+      "canonicalName": "std.random.uuid.v4",
+      "sourcePath": "std.random.uuid.v4",
+      "kind": "value",
+      "namespace": "std.random.uuid",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "not_audited",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "not_audited",
+        "mir": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/crypto-identity/reference.md",
+        "module": "std.random.uuid",
+        "alias": "Uuid",
+        "use": "use std.random.uuid as Uuid"
+      }
+    },
+    {
+      "canonicalName": "std.random.uuid.v7",
+      "sourcePath": "std.random.uuid.v7",
+      "kind": "value",
+      "namespace": "std.random.uuid",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "not_audited",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "not_audited",
+        "mir": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/crypto-identity/reference.md",
+        "module": "std.random.uuid",
+        "alias": "Uuid",
+        "use": "use std.random.uuid as Uuid"
+      }
+    },
+    {
       "canonicalName": "std.random.weighted_index",
       "sourcePath": "std.random.weighted_index",
       "kind": "value",
@@ -39667,259 +39335,6 @@
         "module": "std.random",
         "alias": "Random",
         "use": "use std.random as Random"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.command",
-      "sourcePath": "std.system.cli.command",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.dispatch",
-      "sourcePath": "std.system.cli.dispatch",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.flag",
-      "sourcePath": "std.system.cli.flag",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.map",
-      "sourcePath": "std.system.cli.map",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.option",
-      "sourcePath": "std.system.cli.option",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.parse",
-      "sourcePath": "std.system.cli.parse",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.positional",
-      "sourcePath": "std.system.cli.positional",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.render_help",
-      "sourcePath": "std.system.cli.render_help",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.subcommand",
-      "sourcePath": "std.system.cli.subcommand",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.subcommands",
-      "sourcePath": "std.system.cli.subcommands",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
-      }
-    },
-    {
-      "canonicalName": "std.system.cli.zip",
-      "sourcePath": "std.system.cli.zip",
-      "kind": "value",
-      "namespace": "std.system.cli",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/system/reference.md",
-        "module": "std.system.cli",
-        "alias": "Cli",
-        "use": "use std.system.cli as Cli"
       }
     },
     {

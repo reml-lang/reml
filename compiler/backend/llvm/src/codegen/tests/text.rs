@@ -67,7 +67,7 @@ fn cli_decoder_copies_and_temporaries_use_generated_lifecycle_symbols() {
         true,
         &mut builder,
     );
-    assert!(format!("{retained:?}").contains("reml_std_system_cli_arg_decoder_retain_v1"));
+    assert!(format!("{retained:?}").contains("reml_std_cli_arg_decoder_retain_v1"));
 
     let expressions = [MirExpr {
         id: 1,
@@ -86,7 +86,7 @@ fn cli_decoder_copies_and_temporaries_use_generated_lifecycle_symbols() {
         .collect();
     let released =
         release_borrowed_call_temporary(1, "%temporary_decoder", &expr_map, &mut builder);
-    assert!(format!("{released:?}").contains("reml_std_system_cli_arg_decoder_release_v1"));
+    assert!(format!("{released:?}").contains("reml_std_cli_arg_decoder_release_v1"));
 }
 
 #[test]

@@ -145,7 +145,7 @@ Rust内部には`ParseState`を受け取るcallableを保持する実装があ�
 | 旧表記・処理の目的 | 現行の公開入口と返値 | 条件・境界 |
 | --- | --- | --- |
 | `Lex.grapheme()` | `std.parse::grapheme() -> Parser<string>` | 先頭の拡張書記素クラスタを1件消費し、独立所有の `string` を返す。`Parser<Grapheme>` ではない |
-| `Lex.char_where(pred)` | `std.parse::char_where(pred)` / `satisfy(pred)`、`Parser<char>` | 述語を満たすスカラ値1個を消費して返す。`satisfy` の述語・失敗契約は[`std.parse`](parse/reference.md) §8.1.9 |
+| `Lex.char_where(pred)` | `std.parse::satisfy(pred)`、`Parser<char>` | 述語を満たすスカラ値1個を消費して返す。`satisfy` の述語・失敗契約は[`std.parse`](parse/reference.md) §8.1.9 |
 | `Lex.unicode_category(cat)` / `unicode_script(name)` / `unicode_property(name)` | 同じ関数名を持つ `std.parse` の入口、`Parser<char>` | 受理する名前と範囲データは[`std.parse`](parse/reference.md) §8.1.11を参照。未知名や不一致を任意のASCII近似へ置き換えない |
 | `Lex.identifier(profile)` | `std.parse::identifier() -> Parser<string>` | プロファイルは `RunConfig` の `IdentifierProfile` で指定する。関数の引数へ渡さない |
 | `Lex.whitespace()` | `std.parse::whitespace() -> Parser<()>` | 既定ではUnicode White_Spaceを1文字以上消費。`ascii-compat`、0文字を許す別API、streamingの条件は[`std.parse`](parse/reference.md) §8.1.12を参照 |

@@ -20,7 +20,7 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 - `std_math/histogram/`: `std.math.histogram` を使う next richer statistics lane の practical representative
 - `std_math/correlation/`: `std.math.correlation` を使う richer statistics lane の practical representative
 - `std_math/linear_regression/`: `std.math.linear_regression` を使う richer statistics lane の practical representative
-- `std_system_flags/parse_flags/` は `std.system.cli` でフラグと位置引数を一緒に解析する例です。
+- `std_system_flags/parse_flags/` は `std.cli` でフラグと位置引数を一緒に解析する例です。
 - `std_parse/`: JSON subset、expression、configuration、template lexer、lossless CSTのcanonical practical representatives
 - `embedded_dsl/`: Markdown + Reml の埋め込み DSL 合成例。`embedded_dsl(...)` / `with_embedded(...)` / `EmbeddedMode::*` の current practical representative と振る舞い sample を含む
 - `std_platform_system_env/envcfg/`: `std.platform.system.env` の current practical representative
@@ -35,7 +35,7 @@ live test/guide 導線は `tests/examples/practical/std_io/` / `tests/examples/p
 
 `tests/examples/practical` は canonical sample スイートです。`canonical.reml` を持つ系列は、`docs/guides` から優先的に参照してよい実務代表例として扱います。
 
-`std.system.cli` の例は、フラグと位置引数、二つの位置引数を持つサブコマンド、異なる引数を持つ複数のサブコマンドを扱います。 [フラグと位置引数](std_system_flags/parse_flags/basic_ok.reml) [formatコマンド](std_system_flags/format/basic_ok.reml) [複数サブコマンド](std_system_flags/validate/basic_ok.reml)
+`std.cli` の例は、フラグと位置引数、二つの位置引数を持つサブコマンド、異なる引数を持つ複数のサブコマンドを扱います。 [フラグと位置引数](std_system_flags/parse_flags/basic_ok.reml) [formatコマンド](std_system_flags/format/basic_ok.reml) [複数サブコマンド](std_system_flags/validate/basic_ok.reml)
 
 `std_platform_system_env/envcfg/` は旧 `std.platform.system.env` practical bucket の current rename 先であり、現行 canonical owner である `std.platform.system.env` の practical representative として扱います。[env_merge_by_profile.reml](std_platform_system_env/envcfg/env_merge_by_profile.reml) を正本とし、`Env.platform_info()` と env-profile merge helper を組み合わせる成功例として固定します。
 

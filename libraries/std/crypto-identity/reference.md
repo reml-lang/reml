@@ -4,14 +4,15 @@
 
 ## 1. 適用範囲
 
-本章は、移植的な暗号学的 digest、UUID の表現・生成、決定的疑似乱数、OS entropy を使う secure random の正準公開面を定義する。各名前空間の役割は次のとおりである。
+本章は、移植的な暗号学的 digest、UUID の表現、決定的疑似乱数、OS entropy を使う UUID の生成と secure random の正準公開面を定義する。各名前空間の役割は次のとおりである。
 
 | 正準名前空間 | 扱う操作 | 詳細 |
 | --- | --- | --- |
 | `std.crypto.digest` | one-shot / streaming digest、parse / format、constant-time 比較 | §3 |
-| `std.identity.uuid` | UUID の表現・変換・生成 | §4・§5 |
+| `std.identity.uuid` | UUID の表現・変換 | §4・§5 |
 | `std.random` | 明示的な `Rng` owner を更新する決定的疑似乱数、sampling、state 操作 | §6・§7 |
 | `std.random.secure` | 決定的 `Rng` を使わず、OS entropy から生成する bytes・token | §8 |
+| `std.random.uuid` | OS entropy と時刻を使う UUID の生成 | §5 |
 
 鍵生成・署名・暗号化、一般用途の非暗号学的 hash は別の実装単位（slice）で定義する。本章の API へ暗黙に混在させない。
 
@@ -22,7 +23,8 @@
 | 役割 | 型 |
 | --- | --- |
 | digest の値・選択肢・失敗 | `DigestAlgorithm`、`DigestEncoding`、`SecretBytes`、`Digest`、`CryptoError` |
-| UUID の表現・生成と entropy の失敗 | `UuidStyle`、`UuidError`、`EntropyError`、`IdentityError` |
+| UUID の表現と変換の失敗（`std.identity.uuid`） | `UuidStyle`、`UuidError` |
+| UUID の生成と entropy の失敗（`std.random`） | `EntropyError`、`IdentityError` |
 | 決定的乱数・sampling・secure token の選択肢と失敗 | `RangeError`、`SampleError`、`TokenAlphabet`、`RandomAlgorithm` |
 | 内部表現を公開しない owner | `Hasher`、`Rng`、`SecretText` |
 
@@ -218,12 +220,30 @@ UUID の128 bit値、version、variant は変更しない。
 
 ## 5. UUID変換・生成 API
 
+変換は `std.identity.uuid`、生成は `std.random.uuid` にある。変換は値だけを扱い、生成は乱数と時刻を使うため、モジュールを分けている。
+
 ```reml
+// std.identity.uuid
 fn from_bytes(bytes: bytes) -> Result<Uuid, UuidError>
 fn parse(text: string) -> Result<Uuid, UuidError>
 fn to_bytes(value: Uuid) -> bytes
+
+// std.random.uuid
 fn v4() -> Result<Uuid, EntropyError> !{random}
 fn v7() -> Result<Uuid, IdentityError> !{random, time}
+```
+
+生成した値を文字列にする例を示す。
+
+```reml
+use std.identity.uuid as Uuid
+use std.random.uuid as RandomUuid
+
+fn main() -> int !{io, random} {
+  match RandomUuid.v4() with
+  | Ok(id) -> { println(Uuid.format(id)); 0 }
+  | Err(_) -> 1
+}
 ```
 
 **変換と受理する値。**

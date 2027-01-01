@@ -11,7 +11,7 @@
         "stability": "stable",
         "namespace": "std.system.process.ChildScopeError",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -45,7 +45,7 @@
         "stability": "stable",
         "namespace": "std.system.process.ChildScopeError",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -69,7 +69,7 @@
         "stability": "stable",
         "namespace": "std.system.process.ChildScopeError",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -98,85 +98,13 @@
         "specificationOwner": "libraries/std/system/reference.md"
       },
       {
-        "key": "constructor:CliErrorKind::MissingArgument",
-        "canonicalPath": "CliErrorKind::MissingArgument",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.system.cli.CliErrorKind",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:CliErrorKind",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 0
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "constructor:CliErrorKind::UnknownCommand",
-        "canonicalPath": "CliErrorKind::UnknownCommand",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.system.cli.CliErrorKind",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:CliErrorKind",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 2
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "constructor:CliErrorKind::UnknownFlag",
-        "canonicalPath": "CliErrorKind::UnknownFlag",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.system.cli.CliErrorKind",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:CliErrorKind",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 1
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "constructor:CliErrorKind::ValueParseFailed",
-        "canonicalPath": "CliErrorKind::ValueParseFailed",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.system.cli.CliErrorKind",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:CliErrorKind",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 3
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
         "key": "constructor:StandardStream::Stderr",
         "canonicalPath": "StandardStream::Stderr",
         "category": "constructor",
         "stability": "stable",
         "namespace": "std.system.terminal.StandardStream",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -194,7 +122,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal.StandardStream",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -212,7 +140,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal.StandardStream",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -224,37 +152,13 @@
         "specificationOwner": "libraries/std/system/reference.md"
       },
       {
-        "key": "type:ArgDecoder",
-        "canonicalPath": "ArgDecoder",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "declaration": {
-            "kind": "opaque",
-            "layout_owner": "runtime/src/cli/mod.rs::ArgDecoder"
-          }
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
         "key": "type:Child",
         "canonicalPath": "Child",
         "category": "type",
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -273,7 +177,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -295,137 +199,13 @@
         "specificationOwner": "libraries/std/system/reference.md"
       },
       {
-        "key": "type:CliCommand",
-        "canonicalPath": "CliCommand",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "declaration": {
-            "kind": "opaque",
-            "layout_owner": "runtime/src/cli/mod.rs::CliCommand"
-          }
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "type:CliError",
-        "canonicalPath": "CliError",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "record",
-            "fields": [
-              {
-                "name": "kind",
-                "ty": {
-                  "kind": "named",
-                  "path": "CliErrorKind",
-                  "arguments": []
-                },
-                "layoutIndex": 0
-              },
-              {
-                "name": "message",
-                "ty": {
-                  "kind": "named",
-                  "path": "Str",
-                  "arguments": []
-                },
-                "layoutIndex": 1
-              },
-              {
-                "name": "hint",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Str",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 2
-              }
-            ]
-          }
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "type:CliErrorKind",
-        "canonicalPath": "CliErrorKind",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "sum",
-            "constructors": [
-              "constructor:CliErrorKind::MissingArgument",
-              "constructor:CliErrorKind::UnknownFlag",
-              "constructor:CliErrorKind::UnknownCommand",
-              "constructor:CliErrorKind::ValueParseFailed"
-            ]
-          }
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "type:ExitCode",
-        "canonicalPath": "ExitCode",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "alias",
-            "target": {
-              "kind": "named",
-              "path": "Int",
-              "arguments": []
-            }
-          }
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
         "key": "type:OutputOptions",
         "canonicalPath": "OutputOptions",
         "category": "type",
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -478,7 +258,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -525,7 +305,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -548,7 +328,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -613,7 +393,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -666,7 +446,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -698,219 +478,13 @@
         "specificationOwner": "libraries/std/system/reference.md"
       },
       {
-        "key": "type:ValueDecoder",
-        "canonicalPath": "ValueDecoder",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "declaration": {
-            "kind": "alias",
-            "target": {
-              "kind": "function",
-              "parameters": [
-                {
-                  "kind": "named",
-                  "path": "Str",
-                  "arguments": []
-                }
-              ],
-              "result": {
-                "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  },
-                  {
-                    "kind": "named",
-                    "path": "CliError",
-                    "arguments": []
-                  }
-                ]
-              },
-              "effects": {
-                "effects": [],
-                "openRow": null
-              }
-            }
-          }
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.command",
-        "canonicalPath": "std.system.cli.command",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.dispatch",
-        "canonicalPath": "std.system.cli.dispatch",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.flag",
-        "canonicalPath": "std.system.cli.flag",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.map",
-        "canonicalPath": "std.system.cli.map",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.option",
-        "canonicalPath": "std.system.cli.option",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.parse",
-        "canonicalPath": "std.system.cli.parse",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.positional",
-        "canonicalPath": "std.system.cli.positional",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.render_help",
-        "canonicalPath": "std.system.cli.render_help",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.subcommand",
-        "canonicalPath": "std.system.cli.subcommand",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.subcommands",
-        "canonicalPath": "std.system.cli.subcommands",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
-        "key": "value:std.system.cli.zip",
-        "canonicalPath": "std.system.cli.zip",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.system.cli",
-        "catalogFamily": "system",
-        "subfamily": "cli",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/system/reference.md"
-      },
-      {
         "key": "value:std.system.env.cache_dir",
         "canonicalPath": "std.system.env.cache_dir",
         "category": "value",
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -924,7 +498,7 @@
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -938,7 +512,7 @@
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -952,7 +526,7 @@
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -966,7 +540,7 @@
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -980,7 +554,7 @@
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -994,7 +568,7 @@
         "stability": "stable",
         "namespace": "std.system.env",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1008,7 +582,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1022,7 +596,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1036,7 +610,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1050,7 +624,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1064,7 +638,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1078,7 +652,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1092,7 +666,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1106,7 +680,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1120,7 +694,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1134,7 +708,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1148,7 +722,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1162,7 +736,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1176,7 +750,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1190,7 +764,7 @@
         "stability": "stable",
         "namespace": "std.system.process",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1204,7 +778,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1218,7 +792,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1232,7 +806,7 @@
         "stability": "stable",
         "namespace": "std.system.terminal",
         "catalogFamily": "system",
-        "subfamily": "cli",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1296,78 +870,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:CliErrorKind::MissingArgument",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:CliErrorKind"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "constructor:CliErrorKind::UnknownCommand",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:CliErrorKind"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "constructor:CliErrorKind::UnknownFlag",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:CliErrorKind"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "constructor:CliErrorKind::ValueParseFailed",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:CliErrorKind"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
         "surfaceKey": "constructor:StandardStream::Stderr",
         "signature": null,
         "binding": {
@@ -1422,19 +924,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:ArgDecoder",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
         "surfaceKey": "type:Child",
         "signature": null,
         "binding": {
@@ -1449,58 +938,6 @@
       },
       {
         "surfaceKey": "type:ChildScopeError",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "type:CliCommand",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "type:CliError",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "type:CliErrorKind",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "type:ExitCode",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -1591,523 +1028,172 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:ValueDecoder",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.command",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.command"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.dispatch",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.dispatch"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.flag",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.flag"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.map",
-        "signature": {
-          "id": "std-system-cli-map-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            },
-            {
-              "name": "U",
-              "constraints": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "decoder",
-              "ty": {
-                "kind": "named",
-                "path": "ArgDecoder",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "transform",
-              "ty": {
-                "kind": "function",
-                "parameters": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ],
-                "result": {
-                  "kind": "variable",
-                  "name": "U"
-                },
-                "effects": {
-                  "effects": [],
-                  "openRow": null
-                }
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "ArgDecoder",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "U"
-              }
-            ]
-          },
-          "effects": {
-            "effects": [],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.option",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.option"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.parse",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.parse"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.positional",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.positional"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.render_help",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.render_help"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.subcommand",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.cli.subcommand"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.subcommands",
-        "signature": {
-          "id": "std-system-cli-subcommands-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "commands",
-              "ty": {
-                "kind": "named",
-                "path": "List",
-                "arguments": [
-                  {
-                    "kind": "named",
-                    "path": "CliCommand",
-                    "arguments": [
-                      {
-                        "kind": "variable",
-                        "name": "T"
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "ArgDecoder",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "T"
-              }
-            ]
-          },
-          "effects": {
-            "effects": [],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.zip",
-        "signature": {
-          "id": "std-system-cli-zip-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            },
-            {
-              "name": "U",
-              "constraints": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "left",
-              "ty": {
-                "kind": "named",
-                "path": "ArgDecoder",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "right",
-              "ty": {
-                "kind": "named",
-                "path": "ArgDecoder",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "U"
-                  }
-                ]
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "ArgDecoder",
-            "arguments": [
-              {
-                "kind": "tuple",
-                "elements": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  },
-                  {
-                    "kind": "variable",
-                    "name": "U"
-                  }
-                ]
-              }
-            ]
-          },
-          "effects": {
-            "effects": [],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
-      },
-      {
         "surfaceKey": "value:std.system.env.cache_dir",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.cache_dir"
+          "id": "std.system-family-schemes-v1:std.system.env.cache_dir"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.env.config_dir",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.config_dir"
+          "id": "std.system-family-schemes-v1:std.system.env.config_dir"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.env.current_dir",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.current_dir"
+          "id": "std.system-family-schemes-v1:std.system.env.current_dir"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.env.current_exe",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.current_exe"
+          "id": "std.system-family-schemes-v1:std.system.env.current_exe"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.env.get",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.get"
+          "id": "std.system-family-schemes-v1:std.system.env.get"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.env.home_dir",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.home_dir"
+          "id": "std.system-family-schemes-v1:std.system.env.home_dir"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.env.temp_dir",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.env.temp_dir"
+          "id": "std.system-family-schemes-v1:std.system.env.temp_dir"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.arg",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.arg"
+          "id": "std.system-family-schemes-v1:std.system.process.arg"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.args",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.args"
+          "id": "std.system-family-schemes-v1:std.system.process.args"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.command",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.command"
+          "id": "std.system-family-schemes-v1:std.system.process.command"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.cwd",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.cwd"
+          "id": "std.system-family-schemes-v1:std.system.process.cwd"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.env",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.env"
+          "id": "std.system-family-schemes-v1:std.system.process.env"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.exit_code",
@@ -2148,14 +1234,14 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.exit_code"
+          "id": "std.system-family-schemes-v1:std.system.process.exit_code"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.exit_signal",
@@ -2196,14 +1282,14 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.exit_signal"
+          "id": "std.system-family-schemes-v1:std.system.process.exit_signal"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.output",
@@ -2261,84 +1347,84 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.output"
+          "id": "std.system-family-schemes-v1:std.system.process.output"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.spawn",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.spawn"
+          "id": "std.system-family-schemes-v1:std.system.process.spawn"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.stdio",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.stdio"
+          "id": "std.system-family-schemes-v1:std.system.process.stdio"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.terminate",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.terminate"
+          "id": "std.system-family-schemes-v1:std.system.process.terminate"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.try_wait",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.try_wait"
+          "id": "std.system-family-schemes-v1:std.system.process.try_wait"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.wait",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.process.wait"
+          "id": "std.system-family-schemes-v1:std.system.process.wait"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.process.with_child",
@@ -2464,1429 +1550,45 @@
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.terminal.is_terminal"
+          "id": "std.system-family-schemes-v1:std.system.terminal.is_terminal"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.terminal.read_secret",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.terminal.read_secret"
+          "id": "std.system-family-schemes-v1:std.system.terminal.read_secret"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       },
       {
         "surfaceKey": "value:std.system.terminal.size",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.system.cli-family-schemes-v1:std.system.terminal.size"
+          "id": "std.system-family-schemes-v1:std.system.terminal.size"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment"
       }
     ],
     "execution": [
-      {
-        "surfaceKey": "value:std.system.cli.command",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.command"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.dispatch",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.dispatch"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.flag",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.flag"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.map",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.map"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.option",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.option"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.parse",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.parse"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.positional",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.positional"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.render_help",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.render_help"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.subcommand",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.subcommand"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.subcommands",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.subcommands"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
-      {
-        "surfaceKey": "value:std.system.cli.zip",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.system.cli.zip"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "N99で公開MIRの引数解析と値を照合",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/interpreter/src/eval/named_operations/system.rs"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "engine/target未監査",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact Rust providerを確認",
-                "owner": "SIC2-W9-system-flags-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml",
-            "tests/examples/runtime_smoke/std-canonical-system-flags-validate-smoke.reml"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W9-system-flags-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/value/call.rs"
-      },
       {
         "surfaceKey": "value:std.system.env.cache_dir",
         "route": {
@@ -6842,628 +4544,6 @@
     ],
     "artifactAbis": [
       {
-        "abiKey": "abi:value:std.system.cli.command",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.command"
-        },
-        "logicalOperation": "std.system.cli.command",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "name",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "about",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "decoder",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_command",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.dispatch",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.dispatch"
-        },
-        "logicalOperation": "std.system.cli.dispatch",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "command",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "run",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "scalar",
-            "scalar": "i64"
-          },
-          "result_ownership": "copy",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_dispatch",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.flag",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.flag"
-        },
-        "logicalOperation": "std.system.cli.flag",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "name",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "help",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_flag",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.map",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.map"
-        },
-        "logicalOperation": "std.system.cli.map",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "decoder",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "transform",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_map",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.option",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.option"
-        },
-        "logicalOperation": "std.system.cli.option",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "name",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "help",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "value",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_option",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.parse",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.parse"
-        },
-        "logicalOperation": "std.system.cli.parse",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "command",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "args",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_parse",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.positional",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.positional"
-        },
-        "logicalOperation": "std.system.cli.positional",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "name",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "help",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "value",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_positional",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.render_help",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.render_help"
-        },
-        "logicalOperation": "std.system.cli.render_help",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "command",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "width",
-              "ty": {
-                "kind": "scalar",
-                "scalar": "usize"
-              },
-              "ownership": "copy"
-            }
-          ],
-          "result": {
-            "kind": "struct",
-            "layout_id": "reml_string_t"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_render_help",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.subcommand",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.subcommand"
-        },
-        "logicalOperation": "std.system.cli.subcommand",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "name",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "command",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_subcommand",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.subcommands",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.subcommands"
-        },
-        "logicalOperation": "std.system.cli.subcommands",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "commands",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_subcommands",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.system.cli.zip",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.system.cli.zip"
-        },
-        "logicalOperation": "std.system.cli.zip",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "left",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "right",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_system_cli_zip",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-system-flags-v1",
-            "sourceOwner": "runtime/src/system_cli_abi.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/system_cli_abi.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
         "abiKey": "abi:value:std.system.env.cache_dir",
         "owner": {
           "kind": "surface",
@@ -7506,7 +4586,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7552,7 +4632,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7589,7 +4669,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7626,7 +4706,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7672,7 +4752,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7709,7 +4789,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7746,7 +4826,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7801,7 +4881,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7857,7 +4937,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7904,7 +4984,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -7960,7 +5040,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8023,7 +5103,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8070,7 +5150,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8117,7 +5197,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8173,7 +5253,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8220,7 +5300,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8276,7 +5356,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8332,7 +5412,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8379,7 +5459,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8435,7 +5515,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8555,7 +5635,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8601,7 +5681,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
@@ -8648,7 +5728,7 @@
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "runtime/src/cli",
+        "runtimeOwner": "runtime/src/lib.rs",
         "nativeOwner": "runtime/src/lib.rs"
       }
     ]

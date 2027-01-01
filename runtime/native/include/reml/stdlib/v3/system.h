@@ -6,28 +6,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_COMMAND_0 "reml_std_system_cli_command"
-void* reml_std_system_cli_command(reml_string_t name, reml_string_t about, void* decoder);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_DISPATCH_0 "reml_std_system_cli_dispatch"
-int64_t reml_std_system_cli_dispatch(void* command, void* run);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_FLAG_0 "reml_std_system_cli_flag"
-void* reml_std_system_cli_flag(reml_string_t name, reml_string_t help);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_MAP_0 "reml_std_system_cli_map"
-void* reml_std_system_cli_map(void* decoder, void* transform);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_OPTION_0 "reml_std_system_cli_option"
-void* reml_std_system_cli_option(reml_string_t name, reml_string_t help, void* value);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_PARSE_0 "reml_std_system_cli_parse"
-void* reml_std_system_cli_parse(void* command, void* args);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_POSITIONAL_0 "reml_std_system_cli_positional"
-void* reml_std_system_cli_positional(reml_string_t name, reml_string_t help, void* value);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_RENDER_HELP_0 "reml_std_system_cli_render_help"
-reml_string_t reml_std_system_cli_render_help(void* command, size_t width);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_SUBCOMMAND_0 "reml_std_system_cli_subcommand"
-void* reml_std_system_cli_subcommand(reml_string_t name, void* command);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_SUBCOMMANDS_0 "reml_std_system_cli_subcommands"
-void* reml_std_system_cli_subcommands(void* commands);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_ZIP_0 "reml_std_system_cli_zip"
-void* reml_std_system_cli_zip(void* left, void* right);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_ENV_CACHE_DIR_0 "reml_std_system_env_cache_dir"
 void* reml_std_system_env_cache_dir(reml_string_t app);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_ENV_CONFIG_DIR_0 "reml_std_system_env_config_dir"

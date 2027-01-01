@@ -12,6 +12,16 @@
       "nativeSources": "runtime/native/generated/v3/builtin.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/builtin.mk"
     },
+    "cli": {
+      "surfaceCount": 19,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/cli.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/cli.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/cli.h",
+      "nativeSources": "runtime/native/generated/v3/cli.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/cli.mk"
+    },
     "collections": {
       "surfaceCount": 37,
       "migrationStage": "full_plane",
@@ -123,7 +133,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/observability.mk"
     },
     "parse": {
-      "surfaceCount": 271,
+      "surfaceCount": 240,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/parse.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/parse.rs",
@@ -173,7 +183,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/random-crypto-identity.mk"
     },
     "system": {
-      "surfaceCount": 59,
+      "surfaceCount": 38,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/system.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/system.rs",

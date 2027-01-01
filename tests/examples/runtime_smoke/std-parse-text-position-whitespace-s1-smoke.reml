@@ -34,10 +34,10 @@ fn main() -> int {
   let spaces = match Parse.run(Parse.skip_l(Parse.spaces0(), Parse.string("x")), " \t\u{3000}x", config).value with
     | Some("x") -> true
     | _ -> false
-  let space_empty = match Parse.run(Parse.skip_l(Parse.space(), Parse.string("x")), "x", config).value with
+  let space_empty = match Parse.run(Parse.skip_l(Parse.whitespace(), Parse.string("x")), "x", config).value with
     | Option.None -> true
     | Some(_) -> false
-  let space_one = match Parse.run(Parse.skip_l(Parse.space(), Parse.string("x")), " x", config).value with
+  let space_one = match Parse.run(Parse.skip_l(Parse.whitespace(), Parse.string("x")), " x", config).value with
     | Some("x") -> true
     | _ -> false
   let horizontal = match Parse.run(Parse.skip_l(Parse.hspace0(), Parse.line_ending()), " \t\n", config).value with

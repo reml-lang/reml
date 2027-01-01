@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringParsePortableTestSeventeenth
 
-// C2 fresh AOT fixture: spaces0/Span/spanned and versioned stream factories/cancel.
+// C2 fresh AOT fixture: spaces0/Span/spanned and versioned stream cancel.
 
 use std.parse as Parse
 
@@ -50,12 +50,6 @@ fn verify_stream() -> Result<int, StreamAccessError> {
     config,
   ).value with | Some(true) -> true | _ -> false
 
-  let _demand = Parse.stream.DemandHint()
-  let synthetic = Parse.stream.StreamOutcome(42)
-  let synthetic_ok = match try Parse.stream.state(synthetic) with
-    | StreamState.Complete(parsed, _) -> parsed.value == Some(42)
-    | _ -> false
-
   let stream_config = Parse.stream.config(1024, 1024, 1024, 1024, 16)
   let pending_v1 = Parse.stream.run_stream(
     Parse.string("abc"),
@@ -99,8 +93,6 @@ fn verify_stream() -> Result<int, StreamAccessError> {
   then { let _ = println("portable parse test seventeenth=spaces-ascii-ng"); 1 }
   else if !(span_ok && empty_ok && spanned_ok)
   then { let _ = println("portable parse test seventeenth=span-ng"); 2 }
-  else if !synthetic_ok
-  then { let _ = println("portable parse test seventeenth=factory-ng"); 3 }
   else if !(cancel_v1_ok && cancel_v2_ok)
   then { let _ = println("portable parse test seventeenth=cancel-ng"); 4 }
   else { let _ = println("portable parse test seventeenth=ok"); 0 }

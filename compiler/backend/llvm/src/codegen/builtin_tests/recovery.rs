@@ -14,24 +14,12 @@ fn recovery_lowering_preserves_parser_string_value_abi_and_cleanup() {
             vec!["Parser<Int64>", "Parser<Int64>", "Parser<Int64>"],
         ),
         (
-            BuiltinCallKind::ParseRecoverUntil,
-            vec!["Parser<Int64>", "Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
             BuiltinCallKind::ParseRecoverWithInsert,
             vec!["Parser<Int64>", "Parser<Int64>", "Str", "Int64"],
         ),
         (
             BuiltinCallKind::ParseRecoverWithContext,
             vec!["Parser<Int64>", "Parser<Int64>", "Str", "Int64"],
-        ),
-        (
-            BuiltinCallKind::ParseRecoverMissing,
-            vec!["Parser<Int64>", "Parser<Int64>", "Str", "Int64"],
-        ),
-        (
-            BuiltinCallKind::ParsePanicUntil,
-            vec!["Parser<Int64>", "Parser<Int64>", "Int64"],
         ),
         (
             BuiltinCallKind::ParsePanicBlock,

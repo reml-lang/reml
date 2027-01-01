@@ -20,14 +20,10 @@ fn p50_parse_test_only_026_preserves_trace_trim_and_unicode_vspace_shared_plans(
     unsafe { dec_ref(traced_result.value) };
     reml_parse_parser_release(traced);
 
-    for reverse in [false, true] {
+    {
         let space = reml_std_parse_hspace0_v1();
         let body = reml_std_parse_string_v1(&literal_text);
-        let parser = if reverse {
-            reml_std_parse_trim_with_v1(body, space)
-        } else {
-            reml_std_parse_trim_v1(space, body)
-        };
+        let parser = reml_std_parse_trim_v1(space, body);
         reml_parse_parser_release(space);
         reml_parse_parser_release(body);
         let handle = runtime_plan_from_ptr(parser).expect("trim plan");

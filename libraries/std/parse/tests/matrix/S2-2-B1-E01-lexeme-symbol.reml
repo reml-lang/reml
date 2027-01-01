@@ -12,7 +12,7 @@ let parser =
   skip_r(
     map(
       then_(
-        padded(sym("x"), sc),
+        trim(sc, sym("x")),
         lexeme(sc, sym("y"))
       ),
       _ => ()

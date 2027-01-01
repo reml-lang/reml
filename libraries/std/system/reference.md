@@ -1,8 +1,8 @@
 # `std.system`
 
-> 正準名: `std.system.cli`, `std.system.env`, `std.system.process`, `std.system.terminal`
+> 正準名: `std.system.env`, `std.system.process`, `std.system.terminal`
 >
-> 目的: コマンドライン引数、環境変数、子プロセス、端末を扱う API を定める。
+> 目的: 環境変数、子プロセス、端末を扱う API を定める。
 
 権限の検査、監査の記録、ランタイムとの接続は処理系の内部にあり、プログラムからは操作の失敗として見える。その条件は[診断・監査・能力の内部契約](../../../runtime/reference/diagnostics-audit-capabilities.md)に書く。診断の値は [`std.errors`](../errors/reference.md)、構造化ログは [`std.observability`](../observability/reference.md) を使う。設定ファイルは [`std.encode`](../encode/reference.md) で自分の型に読む。
 
@@ -10,54 +10,27 @@
 
 | モジュール | 扱うもの |
 | --- | --- |
-| `std.system.cli` | 型付きのデコーダによる引数の解析とヘルプ |
 | `std.system.env` | 環境変数と、作業用などの場所 |
 | `std.system.process` | 子プロセスの起動、待機、終了 |
 | `std.system.terminal` | 端末かどうか、大きさ、秘密の入力 |
 
-OS に固有の操作は [`std.platform`](../platform/reference.md) にある。
+コマンドライン引数の解析は [`std.cli`](../cli/reference.md)、OS に固有の操作は [`std.platform`](../platform/reference.md) にある。
 
-## 33. 型付きCLIと環境照会
+## 33. 環境照会とプロセス
 
-`std.system.cli` のデコーダは、引数から読み取る値の型を指定する。`command` にデコーダを渡し、`parse` の成功結果から型付きの値を取得する。環境変数は `std.system.env.get` で参照する。
-
-### 33.1 解析エラー
+環境変数は `std.system.env.get` で参照する。コマンドライン引数は `argv()` で取得し、[`std.cli`](../cli/reference.md) で解析する。
 
 ```reml
-type CliError = {
-  kind: CliErrorKind,
-  message: string,
-  hint: Option<string>,
-}
-
-enum CliErrorKind =
-  | MissingArgument
-  | UnknownFlag
-  | UnknownCommand
-  | ValueParseFailed
+fn argv() -> List<string> !{process}
 ```
 
-`parse` の失敗は `Err(CliError)` で返る。利用側は `kind` で分岐し、`message` と任意の `hint` を表示に使える。返却値は入力のコマンドや引数列を破棄した後も使用できる。
+`argv()` は、プログラムの名前を除いた引数を呼ぶたびに新しい列で返す。UTF-8 にできない部分は置換文字になる。`use` は要らない。
 
-### 33.2 `std.system.cli` / `std.system.env` 正準公開面
+### 33.2 `std.system.env` 正準公開面
 
-`std.system.cli` は、型付き decoder を合成する正準公開面である。次は、正準 CLI・環境照会と `process.arg` の契約を示す宣言断片である。
+次は、環境照会と `process.arg` の契約を示す宣言断片である。
 
 ```reml
-opaque type ArgDecoder<T>
-opaque type CliCommand<T>
-
-fn std.system.cli.flag(name: string, help: string) -> ArgDecoder<bool>
-fn std.system.cli.command<T>(name: string, about: string, decode: ArgDecoder<T>) -> CliCommand<T>
-fn std.system.cli.option<T>(name: string, help: string, value: ValueDecoder<T>) -> ArgDecoder<Option<T>>
-fn std.system.cli.positional<T>(name: string, help: string, value: ValueDecoder<T>) -> ArgDecoder<T>
-fn std.system.cli.subcommand<T>(name: string, command: CliCommand<T>) -> ArgDecoder<T>
-fn std.system.cli.subcommands<T>(commands: List<CliCommand<T>>) -> ArgDecoder<T>
-fn std.system.cli.zip<T, U>(left: ArgDecoder<T>, right: ArgDecoder<U>) -> ArgDecoder<(T, U)>
-fn std.system.cli.map<T, U>(decoder: ArgDecoder<T>, transform: (T) -> U) -> ArgDecoder<U>
-fn std.system.cli.parse<T>(command: CliCommand<T>, args: List<string> = argv()) -> Result<T, CliError>
-fn std.system.cli.render_help<T>(command: CliCommand<T>, width: uint = 80) -> string
-fn std.system.cli.dispatch<T>(command: CliCommand<T>, run: (T) -> Result<ExitCode, Diagnostic>) -> ExitCode !{process}
 fn std.system.env.cache_dir(app: string) -> Result<Path, EnvError> !{runtime}
 fn std.system.env.config_dir(app: string) -> Result<Path, EnvError> !{runtime}
 fn std.system.env.current_dir() -> Result<Path, EnvError> !{runtime}
@@ -73,23 +46,7 @@ fn std.system.process.arg(command: Command, value: string) -> Command
 | 対象 | 正準化・型の共有 |
 | --- | --- |
 | `Text` | source spelling であり、この版の compiler 型契約では `string` へ正規化する |
-| `ValueDecoder<T>`・`ExitCode` | `ValueDecoder<T>` は純粋な `(string) -> Result<T, CliError>`、`ExitCode` は `int` の型 alias とする。compiler 内部ではこの基底 shape へ正規化し、型検査・ABI 選択を行う。decoder closure は通常の closure retain/release に従い、decode 失敗を panic や黙示既定値へ変換しない |
 | `Path`・`Command`・`EnvError` | それぞれ既存 [std.path](../path/reference.md) / [std.platform](../platform/reference.md)の正準 type identity を共有し、`std.system` 固有の同形別型を作らない。`Path` spelling は現 compiler の `Path` / `PathBuf` 正準 identity へ正規化する |
-
-**CLI の評価・所有・失敗**
-
-| 操作・対象 | 契約 |
-| --- | --- |
-| `parse` の `args` 省略 | 呼出し側で runtime 組み込み `argv()` を一度だけ評価し、明示的な第2引数へ展開する。空配列を渡したり、環境を複数回読んだりしてはならない |
-| `ArgDecoder<T>`・`CliCommand<T>` | immutable shared owner とする。構築時は入力を借用し、返却値が decoder 構成、文字列、クロージャ、入れ子のコマンドを保持する。copy は retain、scope 退出は release、最後の owner で一度だけ再帰的に破棄する |
-| `option` | 対応する引数がない場合は `Ok(None)` 相当を生成する。値がある場合だけ `ValueDecoder<T>` を一度呼ぶ |
-| `positional` | 不足は `CliErrorKind.MissingArgument` を返す。値のデコーダが失敗した場合は、デコーダが返した `CliError` を保持する |
-| `subcommand` | 先頭 token を名前と照合し、入れ子 command へ残りの token を渡す |
-| `subcommands` | 先頭トークンに一致するコマンドを、構築時に付けた名前で選ぶ。選んだコマンドだけに残りの引数を渡す。異なる結果型を持つコマンドは `map` で共通の型へ変換できる |
-| `zip` | 一つのコマンド内で引数を解析する二つのデコーダを組み合わせ、結果を左・右の順にタプルで返す。フラグとオプションは名前で、位置引数はデコーダに現れる順で割り当てる。名前付き引数があるときの `--` 以降は位置引数とする。サブコマンドの選択は先頭トークンで行い、選んだコマンド内で `zip` を使える |
-| `map` | 入力のデコーダが成功した場合だけ変換関数を一度呼ぶ。引数列の照合は各デコーダを呼ぶ前に済ませ、値の変換は左から右へ行う |
-| `render_help` | command 構成だけを読み、幅を1以上へ正規化して決定的な owned `string` を返す。ambient 端末幅を暗黙に読まない |
-| `dispatch` | `argv()` を一度だけ取得して `parse` し、成功時だけ `run` を一度呼ぶ。parse 失敗または `run` の `Err(Diagnostic)` は非ゼロの `ExitCode` へ写像する。process effect を持つが、runtime 内から process を強制終了しない |
 
 **環境照会と process builder**
 
@@ -104,7 +61,7 @@ fn std.system.process.arg(command: Command, value: string) -> Command
 
 `std.system.process.arg` は、入力 `Command` を呼出し中だけ借用する。既存の program、args、cwd、env を保持した新しい immutable `Command` owner を返す。入力 command は呼出し後も利用でき、返却 command の drop は入力 owner へ影響しない。
 
-`std.system.cli` と `std.system.env` はモジュールを指定して利用する。型と所有権、引数省略の評価、文字列とパスの扱いは F14・F86・F384・F396 に対応する。
+`std.system.env` はモジュールを指定して利用する。型と所有権、文字列とパスの扱いは F14・F86・F384・F396 に対応する。
 
 #### 33.2.1 `std.system.process` builder / execution 公開面
 
@@ -251,18 +208,11 @@ fn std.system.process.with_child<T, E>(
 
 ### 33.3 `std.platform.system` との役割分担
 
-引数は `std.system.cli` で解析し、環境変数は `std.system.env.get` で取得する。未設定と取得の失敗は別に扱う。環境変数の変更や OS に固有の情報には [`std.platform.system`](../platform/reference.md) を使う。
+引数は [`std.cli`](../cli/reference.md) で解析し、環境変数は `std.system.env.get` で取得する。未設定と取得の失敗は別に扱う。環境変数の変更や OS に固有の情報には [`std.platform.system`](../platform/reference.md) を使う。
 
 <a name="35-公開mir-flagsconfigenvironment-slice"></a>
 
-### 33.4 公開 MIR のフラグ・環境照会
-
-公開MIR engine における値操作と環境参照の契約を示す。この節で扱う操作と失敗の条件は次のとおりである。
-
-| 対象 | 公開MIR engine の契約 |
-| --- | --- |
-| 型付きCLIのデコーダ構築と合成、引数列を明示した `parse`、`render_help` | 純粋な値操作として実装する |
-| 未知 flag、位置引数不足 | panic ではなく `Err` を返す |
+### 33.4 公開 MIR の環境照会
 
 環境参照は、要求する capability と実行 profile ごとの読み取り元を分けて確認する。
 
@@ -274,4 +224,4 @@ fn std.system.process.with_child<T, E>(
 
 環境参照には、呼び出し元の `runtime` 効果と実行時の `environment` 権限が必要になる。
 
-値の公開型・失敗 carrier と操作 identity、profile の入力・権限検査と環境参照、診断・監査への接続は F19・F131・F286・F384・F396・F398 で照合する。ここに列挙した値操作の契約を、CLI 全操作・全 engine・全 target の実行確認へ広げない。
+失敗 carrier と操作 identity、profile の入力・権限検査と環境参照、診断・監査への接続は F19・F131・F286・F384・F396・F398 で照合する。ここに列挙した契約を、全 engine・全 target の実行確認へ広げない。

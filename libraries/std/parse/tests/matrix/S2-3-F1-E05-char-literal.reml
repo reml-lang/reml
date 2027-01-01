@@ -8,11 +8,12 @@ let sc: Parser<()> =
     |> Parse.skip_many
 
 let parser =
-  Lex.Parse.char_lit()
-    |> Lex.lexeme_with(sc)
-    |> then_with(Lex.Parse.char_lit() |> Lex.lexeme_with(sc))
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.lexeme(sc, Lex.Parse.char_lit())
+      |> Parse.then(Lex.lexeme(sc, Lex.Parse.char_lit()))
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "'a' '\\n'"

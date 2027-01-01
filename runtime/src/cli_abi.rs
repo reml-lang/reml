@@ -5,11 +5,11 @@ use super::{
     collections_set_into_ptr, config_string_array_from_value, config_string_from_value, dec_ref,
     inc_ref, p50_errors_record_fields, reml_adt_new, reml_adt_payload, reml_box_bool,
     reml_get_type_tag, reml_is_ctor_tag, reml_record_from, reml_result_err_payload,
-    reml_result_ok_payload, reml_tuple_from, reml_unbox_i64, reml_unbox_string, runtime_box_string,
+    reml_result_ok_payload, reml_tuple_from, reml_unbox_string, runtime_box_string,
     runtime_boxed_string_equals_abi, runtime_build_ptr_list_payload, runtime_collect_ptr_list,
     runtime_map_insert_owned_local, runtime_set_values, runtime_string_from_abi,
-    runtime_string_to_abi, Map_u002Eempty_map, Map_u002Eget, REML_TAG_ARRAY, REML_TAG_INT,
-    REML_TAG_LIST, REML_TAG_STRING, RESULT_TAG_ERR, RESULT_TAG_OK,
+    runtime_string_to_abi, Map_u002Eempty_map, Map_u002Eget, REML_TAG_ARRAY, REML_TAG_LIST,
+    REML_TAG_STRING, RESULT_TAG_ERR, RESULT_TAG_OK,
 };
 use crate::native_value_access::native_typed_payload;
 use reml_contracts::cli_decoder::{self, Command, Decoder, ErrorKind, Invocation};
@@ -268,7 +268,7 @@ fn runtime_cli_parse_command(command: &Command<CliCallback>, args: &[String]) ->
     }
 }
 
-/// Snapshot of the process argument vector used when `std.system.cli.parse` omits its arguments.
+/// Snapshot of the process argument vector returned by `argv()`.
 #[export_name = "argv"]
 pub extern "C" fn reml_runtime_system_argv() -> *mut c_void {
     let values = std::env::args_os()
@@ -284,8 +284,8 @@ pub extern "C" fn reml_runtime_system_argv() -> *mut c_void {
     }
 }
 
-#[export_name = "reml_std_system_cli_flag"]
-pub extern "C" fn reml_runtime_system_cli_flag(
+#[export_name = "reml_std_cli_flag"]
+pub extern "C" fn reml_runtime_cli_flag(
     name: crate::parse::ffi::reml_string_t,
     help: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
@@ -295,8 +295,8 @@ pub extern "C" fn reml_runtime_system_cli_flag(
     })
 }
 
-#[export_name = "reml_std_system_cli_command"]
-pub extern "C" fn reml_runtime_system_cli_command(
+#[export_name = "reml_std_cli_command"]
+pub extern "C" fn reml_runtime_cli_command(
     name: crate::parse::ffi::reml_string_t,
     about: crate::parse::ffi::reml_string_t,
     decoder: *mut c_void,
@@ -311,8 +311,8 @@ pub extern "C" fn reml_runtime_system_cli_command(
     })
 }
 
-#[export_name = "reml_std_system_cli_option"]
-pub extern "C" fn reml_runtime_system_cli_option(
+#[export_name = "reml_std_cli_option"]
+pub extern "C" fn reml_runtime_cli_option(
     name: crate::parse::ffi::reml_string_t,
     help: crate::parse::ffi::reml_string_t,
     value_decoder: *mut c_void,
@@ -327,8 +327,8 @@ pub extern "C" fn reml_runtime_system_cli_option(
     })
 }
 
-#[export_name = "reml_std_system_cli_positional"]
-pub extern "C" fn reml_runtime_system_cli_positional(
+#[export_name = "reml_std_cli_positional"]
+pub extern "C" fn reml_runtime_cli_positional(
     name: crate::parse::ffi::reml_string_t,
     help: crate::parse::ffi::reml_string_t,
     value_decoder: *mut c_void,
@@ -343,8 +343,8 @@ pub extern "C" fn reml_runtime_system_cli_positional(
     })
 }
 
-#[export_name = "reml_std_system_cli_subcommand"]
-pub extern "C" fn reml_runtime_system_cli_subcommand(
+#[export_name = "reml_std_cli_subcommand"]
+pub extern "C" fn reml_runtime_cli_subcommand(
     name: crate::parse::ffi::reml_string_t,
     command: *mut c_void,
 ) -> *mut c_void {
@@ -358,11 +358,8 @@ pub extern "C" fn reml_runtime_system_cli_subcommand(
     }]))
 }
 
-#[export_name = "reml_std_system_cli_zip"]
-pub extern "C" fn reml_runtime_system_cli_zip(
-    left: *mut c_void,
-    right: *mut c_void,
-) -> *mut c_void {
+#[export_name = "reml_std_cli_zip"]
+pub extern "C" fn reml_runtime_cli_zip(left: *mut c_void, right: *mut c_void) -> *mut c_void {
     let (Some(left), Some(right)) = (
         cli_arg_decoder_handle_from_value(left),
         cli_arg_decoder_handle_from_value(right),
@@ -375,8 +372,8 @@ pub extern "C" fn reml_runtime_system_cli_zip(
     ))
 }
 
-#[export_name = "reml_std_system_cli_map"]
-pub extern "C" fn reml_runtime_system_cli_map(
+#[export_name = "reml_std_cli_map"]
+pub extern "C" fn reml_runtime_cli_map(
     decoder: *mut c_void,
     transform: *mut c_void,
 ) -> *mut c_void {
@@ -389,8 +386,8 @@ pub extern "C" fn reml_runtime_system_cli_map(
     runtime_box_cli_arg_decoder(Decoder::Map(Arc::clone(&decoder.decoder), transform))
 }
 
-#[export_name = "reml_std_system_cli_subcommands"]
-pub extern "C" fn reml_runtime_system_cli_subcommands(commands: *mut c_void) -> *mut c_void {
+#[export_name = "reml_std_cli_subcommands"]
+pub extern "C" fn reml_runtime_cli_subcommands(commands: *mut c_void) -> *mut c_void {
     if !commands.is_null()
         && !matches!(
             unsafe { reml_get_type_tag(commands) },
@@ -413,11 +410,8 @@ pub extern "C" fn reml_runtime_system_cli_subcommands(commands: *mut c_void) -> 
     runtime_box_cli_arg_decoder(Decoder::Commands(copied))
 }
 
-#[export_name = "reml_std_system_cli_parse"]
-pub extern "C" fn reml_runtime_system_cli_parse(
-    command: *mut c_void,
-    args: *mut c_void,
-) -> *mut c_void {
+#[export_name = "reml_std_cli_parse"]
+pub extern "C" fn reml_runtime_cli_parse(command: *mut c_void, args: *mut c_void) -> *mut c_void {
     crate::callback::propagating(|| {
         let Some(command) = cli_command_handle_from_value(command) else {
             return runtime_cli_error_result(
@@ -456,8 +450,8 @@ fn read_cli_arguments(args: *mut c_void) -> Result<Vec<String>, String> {
         .collect()
 }
 
-#[export_name = "reml_std_system_cli_render_help"]
-pub extern "C" fn reml_runtime_system_cli_render_help(
+#[export_name = "reml_std_cli_render_help"]
+pub extern "C" fn reml_runtime_cli_render_help(
     command: *mut c_void,
     width: usize,
 ) -> crate::parse::ffi::reml_string_t {
@@ -467,47 +461,29 @@ pub extern "C" fn reml_runtime_system_cli_render_help(
     unsafe { runtime_string_to_abi(&cli_decoder::render_help(&command.command, width)) }
 }
 
-#[export_name = "reml_std_system_cli_dispatch"]
-pub extern "C" fn reml_runtime_system_cli_dispatch(command: *mut c_void, run: *mut c_void) -> i64 {
-    crate::callback::propagating(|| {
-        let Some(command) = cli_command_handle_from_value(command) else {
-            return 2;
-        };
-        if run.is_null() {
-            return 2;
-        }
-        let args = std::env::args_os()
-            .skip(1)
-            .map(|value| value.to_string_lossy().into_owned())
-            .collect::<Vec<_>>();
-        let parsed = runtime_cli_parse_command(&command.command, &args);
-        run_cli_parsed(parsed, run)
-    })
-}
-
-#[export_name = "reml_std_system_cli_arg_decoder_retain_v1"]
-pub unsafe extern "C" fn reml_runtime_system_cli_arg_decoder_retain(value: *mut c_void) {
+#[export_name = "reml_std_cli_arg_decoder_retain_v1"]
+pub unsafe extern "C" fn reml_runtime_cli_arg_decoder_retain(value: *mut c_void) {
     if cli_arg_decoder_handle_from_value(value).is_some() {
         unsafe { inc_ref(value) };
     }
 }
 
-#[export_name = "reml_std_system_cli_arg_decoder_release_v1"]
-pub unsafe extern "C" fn reml_runtime_system_cli_arg_decoder_release(value: *mut c_void) {
+#[export_name = "reml_std_cli_arg_decoder_release_v1"]
+pub unsafe extern "C" fn reml_runtime_cli_arg_decoder_release(value: *mut c_void) {
     if cli_arg_decoder_handle_from_value(value).is_some() {
         unsafe { dec_ref(value) };
     }
 }
 
-#[export_name = "reml_std_system_cli_command_retain_v1"]
-pub unsafe extern "C" fn reml_runtime_system_cli_command_retain(value: *mut c_void) {
+#[export_name = "reml_std_cli_command_retain_v1"]
+pub unsafe extern "C" fn reml_runtime_cli_command_retain(value: *mut c_void) {
     if cli_command_handle_from_value(value).is_some() {
         unsafe { inc_ref(value) };
     }
 }
 
-#[export_name = "reml_std_system_cli_command_release_v1"]
-pub unsafe extern "C" fn reml_runtime_system_cli_command_release(value: *mut c_void) {
+#[export_name = "reml_std_cli_command_release_v1"]
+pub unsafe extern "C" fn reml_runtime_cli_command_release(value: *mut c_void) {
     if cli_command_handle_from_value(value).is_some() {
         unsafe { dec_ref(value) };
     }
@@ -702,51 +678,6 @@ fn validated_cli_decoder_result(result: *mut c_void) -> *mut c_void {
     result
 }
 
-fn cli_dispatch_payload(parsed: *mut c_void) -> Result<*mut c_void, i64> {
-    if parsed.is_null() || !unsafe { reml_is_ctor_tag(parsed, RESULT_TAG_OK) } {
-        if !parsed.is_null() {
-            unsafe { dec_ref(parsed) };
-        }
-        return Err(2);
-    }
-    let payload = unsafe { reml_adt_payload(parsed) };
-    if !payload.is_null() {
-        unsafe { inc_ref(payload) };
-    }
-    unsafe { dec_ref(parsed) };
-    Ok(payload)
-}
-
-fn run_cli_parsed(parsed: *mut c_void, run: *mut c_void) -> i64 {
-    let payload = match cli_dispatch_payload(parsed) {
-        Ok(payload) => payload,
-        Err(code) => return code,
-    };
-    let mut arguments = [payload];
-    let outcome = unsafe { crate::callback::call(run, &mut arguments) };
-    if !payload.is_null() {
-        unsafe { dec_ref(payload) };
-    }
-    cli_dispatch_exit(outcome)
-}
-
-fn cli_dispatch_exit(outcome: *mut c_void) -> i64 {
-    if outcome.is_null() || !unsafe { reml_is_ctor_tag(outcome, RESULT_TAG_OK) } {
-        if !outcome.is_null() {
-            unsafe { dec_ref(outcome) };
-        }
-        return 1;
-    }
-    let exit_code = unsafe { reml_adt_payload(outcome) };
-    if exit_code.is_null() || unsafe { reml_get_type_tag(exit_code) } != REML_TAG_INT {
-        unsafe { dec_ref(outcome) };
-        return 1;
-    }
-    let exit_code = unsafe { reml_unbox_i64(exit_code) };
-    unsafe { dec_ref(outcome) };
-    exit_code
-}
-
 fn cli_record_from_owned(mut fields: [*mut c_void; 3]) -> *mut c_void {
     let record = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
     for value in fields {
@@ -778,9 +709,9 @@ fn cli_args_owner(values: &std::collections::BTreeMap<String, String>) -> *mut c
 }
 
 #[cfg(test)]
-mod p50_system_cli_generic_abi_tests {
+mod p50_cli_generic_abi_tests {
     use super::*;
-    use crate::{reml_box_i64, reml_unbox_bool, runtime_release_string_abi};
+    use crate::{reml_box_i64, reml_unbox_bool, reml_unbox_i64, runtime_release_string_abi};
 
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
@@ -808,21 +739,20 @@ mod p50_system_cli_generic_abi_tests {
     fn positional_args_preserve_decoded_values_and_render_deterministic_help() {
         let decoder =
             unsafe { reml_closure_new(std::ptr::null_mut(), decode_length as *mut c_void) };
-        let positional =
-            reml_runtime_system_cli_positional(text("input"), text("input value"), decoder);
+        let positional = reml_runtime_cli_positional(text("input"), text("input value"), decoder);
         unsafe { dec_ref(decoder) };
-        let command = reml_runtime_system_cli_command(text("reml"), text("compiler"), positional);
-        unsafe { reml_runtime_system_cli_arg_decoder_release(positional) };
+        let command = reml_runtime_cli_command(text("reml"), text("compiler"), positional);
+        unsafe { reml_runtime_cli_arg_decoder_release(positional) };
 
         let argument = unsafe { runtime_box_string("abc") };
         let mut arguments = [argument];
         let arguments = unsafe { reml_array_from(1, arguments.as_mut_ptr()) };
         unsafe { dec_ref(argument) };
-        let parsed = reml_runtime_system_cli_parse(command, arguments);
+        let parsed = reml_runtime_cli_parse(command, arguments);
         assert!(unsafe { reml_is_ctor_tag(parsed, RESULT_TAG_OK) });
         assert_eq!(unsafe { reml_unbox_i64(reml_adt_payload(parsed)) }, 3);
 
-        let help = reml_runtime_system_cli_render_help(command, 80);
+        let help = reml_runtime_cli_render_help(command, 80);
         let rendered = unsafe { runtime_string_from_abi(help) };
         assert!(rendered.contains("Usage: reml <input>"));
         assert!(rendered.contains("input value"));
@@ -830,18 +760,18 @@ mod p50_system_cli_generic_abi_tests {
 
         unsafe { dec_ref(parsed) };
         unsafe { dec_ref(arguments) };
-        unsafe { reml_runtime_system_cli_command_release(command) };
+        unsafe { reml_runtime_cli_command_release(command) };
     }
 
     #[test]
     fn subcommand_retains_the_nested_command_and_parses_remaining_args() {
-        let flag = reml_runtime_system_cli_flag(text("verbose"), text("verbose output"));
-        let child = reml_runtime_system_cli_command(text("serve"), text("serve app"), flag);
-        unsafe { reml_runtime_system_cli_arg_decoder_release(flag) };
-        let subcommand = reml_runtime_system_cli_subcommand(text("serve"), child);
-        unsafe { reml_runtime_system_cli_command_release(child) };
-        let root = reml_runtime_system_cli_command(text("tool"), text("tool root"), subcommand);
-        unsafe { reml_runtime_system_cli_arg_decoder_release(subcommand) };
+        let flag = reml_runtime_cli_flag(text("verbose"), text("verbose output"));
+        let child = reml_runtime_cli_command(text("serve"), text("serve app"), flag);
+        unsafe { reml_runtime_cli_arg_decoder_release(flag) };
+        let subcommand = reml_runtime_cli_subcommand(text("serve"), child);
+        unsafe { reml_runtime_cli_command_release(child) };
+        let root = reml_runtime_cli_command(text("tool"), text("tool root"), subcommand);
+        unsafe { reml_runtime_cli_arg_decoder_release(subcommand) };
 
         let mut values = [unsafe { runtime_box_string("serve") }, unsafe {
             runtime_box_string("--verbose")
@@ -850,13 +780,13 @@ mod p50_system_cli_generic_abi_tests {
         for value in values {
             unsafe { dec_ref(value) };
         }
-        let parsed = reml_runtime_system_cli_parse(root, arguments);
+        let parsed = reml_runtime_cli_parse(root, arguments);
         assert!(unsafe { reml_is_ctor_tag(parsed, RESULT_TAG_OK) });
         assert!(unsafe { reml_unbox_bool(reml_adt_payload(parsed)) });
 
         unsafe { dec_ref(parsed) };
         unsafe { dec_ref(arguments) };
-        unsafe { reml_runtime_system_cli_command_release(root) };
+        unsafe { reml_runtime_cli_command_release(root) };
     }
 }
 #[cfg(test)]
@@ -985,7 +915,9 @@ mod builder_owner_tests {
 #[cfg(test)]
 mod cli_boundary_tests {
     use super::*;
-    use crate::{config_string_from_value, reml_object_register_finalizer, reml_unbox_bool};
+    use crate::{
+        config_string_from_value, reml_object_register_finalizer, reml_unbox_bool, reml_unbox_i64,
+    };
     use std::sync::atomic::{AtomicUsize, Ordering};
     static CALLS: AtomicUsize = AtomicUsize::new(0);
     static RELEASED: AtomicUsize = AtomicUsize::new(0);
@@ -1036,7 +968,7 @@ mod cli_boundary_tests {
         for value in values {
             unsafe { dec_ref(value) };
         }
-        let parsed = reml_runtime_system_cli_parse(command, array);
+        let parsed = reml_runtime_cli_parse(command, array);
         unsafe { dec_ref(array) };
         parsed
     }
@@ -1052,49 +984,6 @@ mod cli_boundary_tests {
         );
         unsafe { dec_ref(result) };
     }
-    static RUN_MODE: AtomicUsize = AtomicUsize::new(0);
-    unsafe extern "C" fn run_outcome(
-        _env: *mut c_void,
-        argc: i64,
-        argv: *mut *mut c_void,
-    ) -> *mut c_void {
-        assert_eq!(argc, 1);
-        assert_eq!(unsafe { reml_unbox_i64(*argv) }, 17);
-        assert_eq!(RELEASED.load(Ordering::SeqCst), 0);
-        CALLS.fetch_add(1, Ordering::SeqCst);
-        match RUN_MODE.load(Ordering::SeqCst) {
-            0 => std::ptr::null_mut(),
-            1 => unsafe { reml_result_err_payload(track(runtime_box_string("err"), 4)) },
-            2 => unsafe { reml_result_ok_payload(track(runtime_box_string("bad exit"), 4)) },
-            3 => unsafe { reml_result_ok_payload(track(crate::reml_box_i64(7), 4)) },
-            4 => track(unsafe { crate::reml_box_i64(9) }, 4),
-            _ => unsafe { reml_result_ok_payload(std::ptr::null_mut()) },
-        }
-    }
-    #[test]
-    fn cli_dispatch_keeps_payload_alive_and_distinguishes_parse_and_run_exit_codes() {
-        let run = unsafe { reml_closure_new(std::ptr::null_mut(), run_outcome as *mut c_void) };
-        CALLS.store(0, Ordering::SeqCst);
-        RELEASED.store(0, Ordering::SeqCst);
-        assert_eq!(run_cli_parsed(std::ptr::null_mut(), run), 2);
-        let rejected = unsafe { reml_result_err_payload(track(runtime_box_string("parse"), 1)) };
-        assert_eq!(run_cli_parsed(rejected, run), 2);
-        assert_eq!(CALLS.load(Ordering::SeqCst), 0);
-        assert_eq!(RELEASED.load(Ordering::SeqCst), 1);
-        for (mode, expected) in [(0, 1), (1, 1), (2, 1), (3, 7), (4, 1), (5, 1)] {
-            RUN_MODE.store(mode, Ordering::SeqCst);
-            RELEASED.store(0, Ordering::SeqCst);
-            CALLS.store(0, Ordering::SeqCst);
-            let parsed = unsafe { reml_result_ok_payload(track(crate::reml_box_i64(17), 1)) };
-            assert_eq!(run_cli_parsed(parsed, run), expected);
-            assert_eq!(CALLS.load(Ordering::SeqCst), 1);
-            assert_eq!(
-                RELEASED.load(Ordering::SeqCst),
-                if mode == 0 || mode == 5 { 1 } else { 5 }
-            );
-        }
-        unsafe { dec_ref(run) };
-    }
     #[test]
     fn cli_option_checks_missing_and_duplicate_values_and_runs_decoder_once() {
         CALLS.store(0, Ordering::SeqCst);
@@ -1103,10 +992,10 @@ mod cli_boundary_tests {
             unsafe { reml_closure_new(std::ptr::null_mut(), length as *mut c_void) },
             1,
         );
-        let option = reml_runtime_system_cli_option(text("n"), text("数"), value);
+        let option = reml_runtime_cli_option(text("n"), text("数"), value);
         unsafe { dec_ref(value) };
-        let command = reml_runtime_system_cli_command(text("tool"), text("説明"), option);
-        unsafe { reml_runtime_system_cli_arg_decoder_release(option) };
+        let command = reml_runtime_cli_command(text("tool"), text("説明"), option);
+        unsafe { reml_runtime_cli_arg_decoder_release(option) };
         assert_eq!(RELEASED.load(Ordering::SeqCst), 0);
         let absent = parse(command, &[]);
         assert!(unsafe { reml_is_ctor_tag(absent, RESULT_TAG_OK) });
@@ -1134,7 +1023,7 @@ mod cli_boundary_tests {
             unsafe { dec_ref(result) };
         }
         assert_eq!(CALLS.load(Ordering::SeqCst), 2);
-        unsafe { reml_runtime_system_cli_command_release(command) };
+        unsafe { reml_runtime_cli_command_release(command) };
         assert_eq!(RELEASED.load(Ordering::SeqCst), 1);
     }
     #[test]
@@ -1144,10 +1033,10 @@ mod cli_boundary_tests {
             unsafe { reml_closure_new(std::ptr::null_mut(), invalid_result as *mut c_void) },
             1,
         );
-        let positional = reml_runtime_system_cli_positional(text("入力"), text("説明"), value);
+        let positional = reml_runtime_cli_positional(text("入力"), text("説明"), value);
         unsafe { dec_ref(value) };
-        let command = reml_runtime_system_cli_command(text("道具"), text("説明"), positional);
-        unsafe { reml_runtime_system_cli_arg_decoder_release(positional) };
+        let command = reml_runtime_cli_command(text("道具"), text("説明"), positional);
+        unsafe { reml_runtime_cli_arg_decoder_release(positional) };
         error(parse(command, &[]), 0, "必須引数が不足しています: 入力");
         error(
             parse(command, &["a", "b"]),
@@ -1161,18 +1050,18 @@ mod cli_boundary_tests {
             "ValueDecoder returned an invalid Result",
         );
         assert_eq!(RELEASED.load(Ordering::SeqCst), 6);
-        let help = reml_runtime_system_cli_render_help(command, 0);
+        let help = reml_runtime_cli_render_help(command, 0);
         let rendered = unsafe { runtime_string_from_abi(help) };
         assert!(rendered.lines().all(|s| s.chars().count() <= 1));
         assert!(rendered.contains("道\n具"));
         unsafe {
             crate::runtime_release_string_abi(help);
-            reml_runtime_system_cli_command_release(command);
+            reml_runtime_cli_command_release(command);
         }
         assert_eq!(RELEASED.load(Ordering::SeqCst), 7);
-        let flag = reml_runtime_system_cli_flag(text("v"), text("verbose"));
-        let command = reml_runtime_system_cli_command(text("tool"), text(""), flag);
-        unsafe { reml_runtime_system_cli_arg_decoder_release(flag) };
+        let flag = reml_runtime_cli_flag(text("v"), text("verbose"));
+        let command = reml_runtime_cli_command(text("tool"), text(""), flag);
+        unsafe { reml_runtime_cli_arg_decoder_release(flag) };
         let result = parse(command, &["--v", "--v"]);
         assert!(unsafe { reml_unbox_bool(reml_adt_payload(result)) });
         unsafe { dec_ref(result) };
@@ -1181,6 +1070,6 @@ mod cli_boundary_tests {
             3,
             "不明な引数が指定されました: plain",
         );
-        unsafe { reml_runtime_system_cli_command_release(command) };
+        unsafe { reml_runtime_cli_command_release(command) };
     }
 }

@@ -10,7 +10,7 @@ fn main() -> int {
   let recovery = Parse.recovery_profile.new(Parse.recovery_mode.collect(), 8)
   let config = Parse.run_config.with_recovery(Parse.run_config.default(), recovery)
   let single = Parse.run_partial(
-    Parse.recover_until(Parse.int10(), sync(), "fallback"),
+    Parse.recover(Parse.int10(), sync(), "fallback"),
     "x;rest",
     config,
   ).result

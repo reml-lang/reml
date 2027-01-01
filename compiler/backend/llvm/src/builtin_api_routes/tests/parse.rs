@@ -55,20 +55,20 @@ fn recursive_parser_constructor_resolves_to_a_direct_native_symbol() {
 }
 
 #[test]
-fn parse_routes_classify_84_direct_and_131_custom() {
+fn parse_routes_classify_direct_and_custom() {
     assert_eq!(
         generated_v3_parse::ROUTES
             .iter()
             .filter(|route| route.route == "direct_native")
             .count(),
-        84
+        79
     );
     assert_eq!(
         generated_v3_parse::ROUTES
             .iter()
             .filter(|route| route.route == "custom_llvm")
             .count(),
-        129
+        104
     );
     assert_eq!(
         generated_v3_parse::ROUTES
@@ -77,9 +77,9 @@ fn parse_routes_classify_84_direct_and_131_custom() {
             .count(),
         0
     );
-    assert_eq!(PARSE_CUSTOM_HANDLERS.len(), 117);
-    assert_eq!(PARSE_CUSTOM_EXPLICIT_HANDLERS.len(), 12);
-    assert_eq!(PARSE_CUSTOM_EXPLICIT_PATHS.len(), 12);
+    assert_eq!(PARSE_CUSTOM_HANDLERS.len(), 94);
+    assert_eq!(PARSE_CUSTOM_EXPLICIT_HANDLERS.len(), 10);
+    assert_eq!(PARSE_CUSTOM_EXPLICIT_PATHS.len(), 10);
     for (path, symbol) in [
         (
             "std.parse.stream.config_v2",
@@ -93,7 +93,6 @@ fn parse_routes_classify_84_direct_and_131_custom() {
             "std.parse.stream.run_stream_v2",
             "reml_std_parse_stream_run_v2_session",
         ),
-        ("std.parse.stream.rest_v2", "reml_std_parse_stream_rest_v2"),
         (
             "std.parse.stream.received_bytes_v2",
             "reml_std_parse_stream_received_bytes_checked_v2",

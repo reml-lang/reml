@@ -87,7 +87,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -96,11 +96,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -109,11 +109,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -122,7 +122,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -135,15 +135,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -283,7 +283,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -292,11 +292,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -305,11 +305,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -318,7 +318,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -331,15 +331,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -479,7 +479,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -488,11 +488,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -501,11 +501,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -514,7 +514,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -527,15 +527,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -675,7 +675,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -684,11 +684,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -697,11 +697,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -710,7 +710,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -723,15 +723,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -3806,7 +3806,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -3815,11 +3815,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -3828,11 +3828,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -3841,7 +3841,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -3854,15 +3854,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -3993,7 +3993,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4002,11 +4002,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4015,11 +4015,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4028,7 +4028,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -4041,15 +4041,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -4198,7 +4198,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4207,11 +4207,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4220,11 +4220,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4233,7 +4233,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -4246,15 +4246,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -4403,7 +4403,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4412,11 +4412,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4425,11 +4425,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4438,7 +4438,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -4451,15 +4451,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -4599,7 +4599,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4608,11 +4608,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4621,11 +4621,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4634,7 +4634,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -4647,15 +4647,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -4795,7 +4795,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4804,11 +4804,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4817,11 +4817,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -4830,7 +4830,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -4843,15 +4843,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -4991,7 +4991,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5000,11 +5000,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5013,11 +5013,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5026,7 +5026,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -5039,15 +5039,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -5196,7 +5196,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5205,11 +5205,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5218,11 +5218,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5231,7 +5231,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -5244,15 +5244,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -5401,7 +5401,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5410,11 +5410,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5423,11 +5423,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5436,7 +5436,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -5449,15 +5449,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -5602,7 +5602,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5611,11 +5611,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5624,11 +5624,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5637,7 +5637,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -5650,15 +5650,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -5798,7 +5798,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5807,11 +5807,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5820,11 +5820,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -5833,7 +5833,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -5846,15 +5846,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -5994,7 +5994,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6003,11 +6003,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6016,11 +6016,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6029,7 +6029,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -6042,15 +6042,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -6190,7 +6190,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6199,11 +6199,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6212,11 +6212,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6225,7 +6225,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -6238,15 +6238,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -6386,7 +6386,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6395,11 +6395,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6408,11 +6408,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6421,7 +6421,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -6434,15 +6434,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -6582,7 +6582,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6591,11 +6591,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6604,11 +6604,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6617,7 +6617,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -6630,15 +6630,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -6778,7 +6778,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6787,11 +6787,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6800,11 +6800,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6813,7 +6813,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -6826,15 +6826,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -6974,7 +6974,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6983,11 +6983,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -6996,11 +6996,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7009,7 +7009,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -7022,15 +7022,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -7170,7 +7170,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7179,11 +7179,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7192,11 +7192,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7205,7 +7205,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -7218,15 +7218,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -7366,7 +7366,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7375,11 +7375,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7388,11 +7388,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7401,7 +7401,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -7414,15 +7414,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -7562,7 +7562,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7571,11 +7571,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7584,11 +7584,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7597,7 +7597,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -7610,15 +7610,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -7758,7 +7758,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7767,11 +7767,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7780,11 +7780,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7793,7 +7793,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -7806,15 +7806,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -7946,7 +7946,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7955,11 +7955,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7968,11 +7968,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -7981,7 +7981,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -7994,15 +7994,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -8133,7 +8133,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8142,11 +8142,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8155,11 +8155,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8168,7 +8168,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -8181,15 +8181,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -8338,7 +8338,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8347,11 +8347,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8360,11 +8360,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8373,7 +8373,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -8386,15 +8386,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -8543,7 +8543,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8552,11 +8552,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8565,11 +8565,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8578,7 +8578,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -8591,15 +8591,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -8739,7 +8739,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8748,11 +8748,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8761,11 +8761,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8774,7 +8774,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -8787,15 +8787,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -8935,7 +8935,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8944,11 +8944,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8957,11 +8957,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -8970,7 +8970,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -8983,15 +8983,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -9131,7 +9131,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9140,11 +9140,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9153,11 +9153,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9166,7 +9166,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -9179,15 +9179,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -9336,7 +9336,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9345,11 +9345,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9358,11 +9358,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9371,7 +9371,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -9384,15 +9384,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -9541,7 +9541,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9550,11 +9550,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9563,11 +9563,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9576,7 +9576,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -9589,15 +9589,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -9742,7 +9742,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9751,11 +9751,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9764,11 +9764,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9777,7 +9777,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -9790,15 +9790,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -9938,7 +9938,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9947,11 +9947,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9960,11 +9960,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -9973,7 +9973,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -9986,15 +9986,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -10134,7 +10134,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10143,11 +10143,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10156,11 +10156,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10169,7 +10169,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -10182,15 +10182,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -10330,7 +10330,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10339,11 +10339,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10352,11 +10352,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10365,7 +10365,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -10378,15 +10378,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -10526,7 +10526,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10535,11 +10535,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10548,11 +10548,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10561,7 +10561,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -10574,15 +10574,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -10722,7 +10722,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10731,11 +10731,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10744,11 +10744,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10757,7 +10757,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -10770,15 +10770,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -10918,7 +10918,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10927,11 +10927,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10940,11 +10940,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -10953,7 +10953,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -10966,15 +10966,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -11114,7 +11114,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11123,11 +11123,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11136,11 +11136,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11149,7 +11149,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -11162,15 +11162,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -11310,7 +11310,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11319,11 +11319,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11332,11 +11332,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11345,7 +11345,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -11358,15 +11358,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -11506,7 +11506,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11515,11 +11515,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11528,11 +11528,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11541,7 +11541,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -11554,15 +11554,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -11702,7 +11702,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11711,11 +11711,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11724,11 +11724,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11737,7 +11737,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -11750,15 +11750,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },
@@ -11898,7 +11898,7 @@
                   "completionData": "CompletionItem.data.engines",
                   "engines": [
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "mir",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11907,11 +11907,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "native_aot",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11920,11 +11920,11 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "matrixまたはowner実装のdigest変更時にpublic E2Eを再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH1-PH6"
                     },
                     {
-                      "covered_operations": 207,
+                      "covered_operations": 177,
                       "engine": "llvm_jit",
                       "evidence_stage": "public_e2e",
                       "fallback_allowed": false,
@@ -11933,7 +11933,7 @@
                       "reason_code": "std.parse.availability.public_e2e_verified",
                       "reopen_condition": "provider image、lowering ABI、surface matrixの変更時に再実行する",
                       "status": "supported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-J"
                     },
                     {
@@ -11946,15 +11946,15 @@
                       "reason_code": "target.wasm.partial_provider_coverage",
                       "reopen_condition": "残る205 operationのportable providerとpublic E2Eを実装する",
                       "status": "unsupported",
-                      "total_operations": 207,
+                      "total_operations": 177,
                       "tracking_item": "PH7-W"
                     }
                   ],
                   "hoverProvider": true,
-                  "operationCount": 207,
+                  "operationCount": 177,
                   "schema": "reml.std.parse.availability/1",
                   "source": "libraries/std/parse/api/surface-fixture-matrix.csv",
-                  "sourceSha256": "d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af"
+                  "sourceSha256": "23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2"
                 }
               }
             },

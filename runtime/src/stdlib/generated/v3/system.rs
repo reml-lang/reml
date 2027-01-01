@@ -12,17 +12,6 @@ pub(crate) struct GeneratedV3ExpectedExport {
 
 #[rustfmt::skip]
 pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.command", symbol: "reml_std_system_cli_command", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.dispatch", symbol: "reml_std_system_cli_dispatch", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.flag", symbol: "reml_std_system_cli_flag", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.map", symbol: "reml_std_system_cli_map", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.option", symbol: "reml_std_system_cli_option", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.parse", symbol: "reml_std_system_cli_parse", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.positional", symbol: "reml_std_system_cli_positional", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.render_help", symbol: "reml_std_system_cli_render_help", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.subcommand", symbol: "reml_std_system_cli_subcommand", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.subcommands", symbol: "reml_std_system_cli_subcommands", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.system.cli.zip", symbol: "reml_std_system_cli_zip", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.system.env.cache_dir", symbol: "reml_std_system_env_cache_dir", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.system.env.config_dir", symbol: "reml_std_system_env_config_dir", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.system.env.current_dir", symbol: "reml_std_system_env_current_dir", abi_kind: "explicit", checked_symbol: None },
@@ -62,17 +51,6 @@ pub(crate) struct GeneratedV3Provider {
 
 #[rustfmt::skip]
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.command", logical_operation: "std.system.cli.command", symbol: "reml_std_system_cli_command", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.dispatch", logical_operation: "std.system.cli.dispatch", symbol: "reml_std_system_cli_dispatch", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.flag", logical_operation: "std.system.cli.flag", symbol: "reml_std_system_cli_flag", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.map", logical_operation: "std.system.cli.map", symbol: "reml_std_system_cli_map", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.option", logical_operation: "std.system.cli.option", symbol: "reml_std_system_cli_option", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.parse", logical_operation: "std.system.cli.parse", symbol: "reml_std_system_cli_parse", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.positional", logical_operation: "std.system.cli.positional", symbol: "reml_std_system_cli_positional", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.render_help", logical_operation: "std.system.cli.render_help", symbol: "reml_std_system_cli_render_help", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.subcommand", logical_operation: "std.system.cli.subcommand", symbol: "reml_std_system_cli_subcommand", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.subcommands", logical_operation: "std.system.cli.subcommands", symbol: "reml_std_system_cli_subcommands", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.system.cli.zip", logical_operation: "std.system.cli.zip", symbol: "reml_std_system_cli_zip", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.system.env.cache_dir", logical_operation: "std.system.env.cache_dir", symbol: "reml_std_system_env_cache_dir", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.system.env.config_dir", logical_operation: "std.system.env.config_dir", symbol: "reml_std_system_env_config_dir", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.system.env.current_dir", logical_operation: "std.system.env.current_dir", symbol: "reml_std_system_env_current_dir", role: "canonical", strength: "strong_rust", target: "native", features: &[] },

@@ -1,17 +1,14 @@
 module Spec.Matrix.S2_3.E1a.NumericParseError
 
 use std.parse as Parse
-use std.parse as Lex
+use base.builtin.list as List
 
 fn float_value() -> Parser<float> {
   let repr = "1e9999"
-  let span = Parse.span(0, 1, 1, 6, 1, 7)
-  Parse.fail_error(
-    Lex.numeric_parse_error(
-      repr,
-      "overflow",
-      span
-    )
+  Parse.fail_with_expectations(
+    "invalid numeric literal: {repr}",
+    List.push_back(List.empty(), "f64"),
+    repr,
   )
 }
 

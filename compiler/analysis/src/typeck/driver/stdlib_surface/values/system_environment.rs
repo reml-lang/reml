@@ -1,4 +1,4 @@
-//! Registers value bindings for `std.system.env`, `std.system.process`, and `std.system.terminal`.
+//! Registers value bindings for `argv`, `std.system.env`, `std.system.process`, and `std.system.terminal`.
 
 use super::*;
 
@@ -8,6 +8,14 @@ pub(in super::super::super) fn apply_std_system_environment(
 ) -> Result<(), ValueRegistryError> {
     let mut registry = ValueRegistryContext::new(env, var_gen);
     let str_ty = Type::builtin(BuiltinType::Str);
+    registry.register(
+        "argv",
+        Scheme::simple(Type::arrow(
+            Vec::new(),
+            Type::app("List", vec![str_ty.clone()]),
+        ))
+        .with_effects(["process"]),
+    )?;
     let path_ty = Type::app("Path", Vec::new());
     let env_error_ty = Type::app("EnvError", Vec::new());
     let result_of = |ok| Type::app("Result", vec![ok, env_error_ty.clone()]);

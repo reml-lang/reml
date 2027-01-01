@@ -1055,26 +1055,6 @@ impl TypecheckDriver {
             },
         );
         default_args.insert(
-            "std.system.cli.parse".to_string(),
-            DefaultArgInfo {
-                defaults: vec![
-                    None,
-                    Some(Expr::call(
-                        Expr::identifier(Ident {
-                            name: "argv".into(),
-                            span: default_span,
-                        }),
-                        Vec::new(),
-                        default_span,
-                    )),
-                ],
-                names: vec![Some("command".into()), Some("args".into())],
-                label_definitions: BTreeMap::new(),
-                label_module: None,
-                default_inputs: BTreeMap::new(),
-            },
-        );
-        default_args.insert(
             "std.concurrency.plan.builder.connect".to_string(),
             DefaultArgInfo {
                 defaults: vec![
@@ -27433,9 +27413,6 @@ fn find_core_parse_recover_hint(module: &Module) -> Option<TypecheckRecoverHint>
     if let Some(hint) = find_panic_block_hint(module) {
         return Some(hint);
     }
-    if let Some(hint) = find_panic_until_hint(module) {
-        return Some(hint);
-    }
     if let Some(sync) = find_sync_to_hint(module) {
         return Some(TypecheckRecoverHint {
             mode: Some("collect".to_string()),
@@ -27462,28 +27439,6 @@ fn find_panic_block_hint(module: &Module) -> Option<TypecheckRecoverHint> {
                     action: Some("skip".to_string()),
                     sync,
                     context: Some("panic_block".to_string()),
-                });
-            }
-        }
-    });
-    hint
-}
-
-/// Finds a recovery hint from Parse.panic_until.
-fn find_panic_until_hint(module: &Module) -> Option<TypecheckRecoverHint> {
-    let mut hint = None;
-    visit_module_exprs(module, &mut |expr| {
-        if hint.is_some() {
-            return;
-        }
-        if let ExprKind::Call { callee, args } = &expr.kind {
-            if matches_module_member(callee, "Parse", "panic_until") {
-                let sync = args.get(1).and_then(extract_sync_token);
-                hint = Some(TypecheckRecoverHint {
-                    mode: Some("collect".to_string()),
-                    action: Some("skip".to_string()),
-                    sync,
-                    context: Some("panic".to_string()),
                 });
             }
         }

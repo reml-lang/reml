@@ -25,7 +25,7 @@ fn main() -> int {
     | Some(span) -> span.start.byte == 0 && span.end.byte == 0
     | _ -> false
   let preceded_right = match Parse.run(
-    Parse.preceded(Parse.string("a"), Parse.string("b")),
+    Parse.skip_l(Parse.string("a"), Parse.string("b")),
     "ab",
     base_config,
   ).value with | Some("b") -> true | _ -> false
@@ -37,7 +37,7 @@ fn main() -> int {
     collect_config,
   ).result.value with | Some("recover") -> true | _ -> false
   let recovered_until = match Parse.run_partial(
-    Parse.recover_until(Parse.string("ok"), sync, "until"),
+    Parse.recover(Parse.string("ok"), sync, "until"),
     "bad;",
     collect_config,
   ).result.value with | Some("until") -> true | _ -> false

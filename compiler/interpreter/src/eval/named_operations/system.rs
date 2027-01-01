@@ -19,19 +19,17 @@ impl Machine<'_> {
             )
         };
         let value = match (operation, args.as_slice()) {
-            ("std.system.cli.flag", [name, help]) => {
+            ("std.cli.flag", [name, help]) => {
                 decoder_value("flag", [("name", name), ("help", help)])
             }
-            ("std.system.cli.option" | "std.system.cli.positional", [name, help, callback]) => {
-                let kind = operation
-                    .strip_prefix("std.system.cli.")
-                    .expect("CLI operation");
+            ("std.cli.option" | "std.cli.positional", [name, help, callback]) => {
+                let kind = operation.strip_prefix("std.cli.").expect("CLI operation");
                 decoder_value(
                     kind,
                     [("name", name), ("help", help), ("callback", callback)],
                 )
             }
-            ("std.system.cli.command", [name, about, decoder]) => adt(
+            ("std.cli.command", [name, about, decoder]) => adt(
                 "@CliCommand",
                 vec![record([
                     ("name", name),
@@ -39,19 +37,19 @@ impl Machine<'_> {
                     ("decoder", decoder),
                 ])],
             ),
-            ("std.system.cli.subcommand", [name, command]) => {
+            ("std.cli.subcommand", [name, command]) => {
                 decoder_value("subcommand", [("name", name), ("command", command)])
             }
-            ("std.system.cli.subcommands", [commands]) => {
+            ("std.cli.subcommands", [commands]) => {
                 decoder_value("subcommands", [("commands", commands)])
             }
-            ("std.system.cli.zip", [left, right]) => {
+            ("std.cli.zip", [left, right]) => {
                 decoder_value("zip", [("left", left), ("right", right)])
             }
-            ("std.system.cli.map", [decoder, callback]) => {
+            ("std.cli.map", [decoder, callback]) => {
                 decoder_value("map", [("decoder", decoder), ("callback", callback)])
             }
-            ("std.system.cli.render_help", [command, width]) => {
+            ("std.cli.render_help", [command, width]) => {
                 let command = read_command(command).ok_or_else(&mismatch)?;
                 let width = match width {
                     MirValue::UInt(width) => usize::try_from(*width).unwrap_or(usize::MAX),
@@ -60,7 +58,7 @@ impl Machine<'_> {
                 };
                 MirValue::String(cli_decoder::render_help(&command, width))
             }
-            ("std.system.cli.parse", [command, MirValue::Array(args)]) => {
+            ("std.cli.parse", [command, MirValue::Array(args)]) => {
                 let command = read_command(command).ok_or_else(&mismatch)?;
                 let Some(args) = args
                     .iter()

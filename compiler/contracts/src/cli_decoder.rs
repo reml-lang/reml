@@ -1,4 +1,4 @@
-//! Argument matching shared by the MIR and native implementations of std.system.cli.
+//! Argument matching shared by the MIR and native implementations of std.cli.
 use std::{collections::BTreeMap, sync::Arc};
 
 pub struct Command<C> {

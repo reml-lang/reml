@@ -21,7 +21,7 @@ pub(in crate::eval) fn call(
                 "std.parse.do_notation argument mismatch",
             )),
         },
-        "std.parse.then" | "std.parse.then_with" => match args.as_slice() {
+        "std.parse.then" => match args.as_slice() {
             [MirValue::Parser(left), MirValue::Parser(right)] => {
                 context.allocate(MirValue::Parser(ParserValue::Then(
                     Box::new(left.clone()),
@@ -35,7 +35,7 @@ pub(in crate::eval) fn call(
                 "std.parse.then argument mismatch",
             )),
         },
-        "std.parse.or" | "std.parse.or_with" => match args.as_slice() {
+        "std.parse.or" => match args.as_slice() {
             [MirValue::Parser(left), MirValue::Parser(right)] => {
                 context.allocate(MirValue::Parser(ParserValue::Or(
                     Box::new(left.clone()),
@@ -49,23 +49,7 @@ pub(in crate::eval) fn call(
                 "std.parse.or argument mismatch",
             )),
         },
-        "std.parse.preceded" | "std.parse.terminated" => match args.as_slice() {
-            [MirValue::Parser(left), MirValue::Parser(right)] => {
-                let parser = if name.ends_with("preceded") {
-                    ParserValue::SkipL(Box::new(left.clone()), Box::new(right.clone()))
-                } else {
-                    ParserValue::SkipR(Box::new(left.clone()), Box::new(right.clone()))
-                };
-                context.allocate(MirValue::Parser(parser))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse preceded/terminated argument mismatch",
-            )),
-        },
-        "std.parse.between" | "std.parse.delimited" => match args.as_slice() {
+        "std.parse.between" => match args.as_slice() {
             [MirValue::Parser(open), MirValue::Parser(parser), MirValue::Parser(close)] => context
                 .allocate(MirValue::Parser(ParserValue::SkipL(
                     Box::new(open.clone()),
@@ -183,7 +167,7 @@ pub(in crate::eval) fn call(
                 "std.parse.repeat argument mismatch",
             )),
         },
-        "std.parse.map" | "std.parse.map_with" => match args.as_slice() {
+        "std.parse.map" => match args.as_slice() {
             [MirValue::Parser(parser), MirValue::Closure(mapper)] => context.allocate(
                 MirValue::Parser(ParserValue::Map(Box::new(parser.clone()), mapper.clone())),
             ),
@@ -194,10 +178,7 @@ pub(in crate::eval) fn call(
                 "std.parse.map argument mismatch",
             )),
         },
-        "std.parse.skip_l"
-        | "std.parse.skip_l_with"
-        | "std.parse.skip_r"
-        | "std.parse.skip_r_with" => match args.as_slice() {
+        "std.parse.skip_l" | "std.parse.skip_r" => match args.as_slice() {
             [MirValue::Parser(left), MirValue::Parser(right)] => {
                 let parser = if name.contains("skip_l") {
                     ParserValue::SkipL(Box::new(left.clone()), Box::new(right.clone()))

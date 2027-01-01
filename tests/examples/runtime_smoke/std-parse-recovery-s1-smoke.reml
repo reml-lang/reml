@@ -51,7 +51,7 @@ fn main() -> int {
     | Some(_) -> false
   println("std.parse recovery checkpoint=recover-missing")
   let inserted = Parse.run_partial(
-    Parse.recovery.recover_missing(Parse.int10(), unit(";"), "=", "inserted"),
+    Parse.recover_with_insert(Parse.int10(), unit(";"), "=", "inserted"),
     "x;z",
     config,
   ).result
@@ -61,7 +61,7 @@ fn main() -> int {
   println("std.parse recovery checkpoint=panic-until")
   let panic = Parse.run(
     Parse.skip_l(
-      Parse.recovery.panic_until(Parse.int10(), unit(";"), "panic"),
+      Parse.recover_with_context(Parse.int10(), unit(";"), "panic", "panic"),
       Parse.string("z"),
     ),
     "bad;z",

@@ -1,6 +1,6 @@
 module Runtime.Smoke.StdCanonicalSystemFlagsValidate
 
-use std.system.cli as Cli
+use std.cli as Cli
 use base.builtin.list as List
 
 fn decode_text(value: string) -> Result<string, CliError> = Ok(value)

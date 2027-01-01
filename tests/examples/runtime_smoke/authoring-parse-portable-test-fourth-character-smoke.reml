@@ -16,7 +16,7 @@ fn main() -> int {
   let literal_reject_ok = match Parse.run(Parse.char_lit(), "'ab'", config).value with
     | Option.None -> true
     | Some(_) -> false
-  let where_parser = Parse.char_where(value => value == 'a')
+  let where_parser = Parse.satisfy(value => value == 'a')
   let where_ok = match Parse.run(where_parser, "a", config).value with
     | Some(value) -> value == 'a'
     | Option.None -> false

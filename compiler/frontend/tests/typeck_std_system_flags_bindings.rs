@@ -25,7 +25,7 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn cli_combinators_preserve_result_types() {
     let report = typecheck_source(
         r#"
-use std.system.cli as Cli
+use std.cli as Cli
 
 fn pair(left: ArgDecoder<bool>, right: ArgDecoder<string>) -> ArgDecoder<(bool, string)> =
     Cli.zip(left, right)

@@ -659,7 +659,7 @@ JSON field、必須envelope、位置表現の機械可読な正本は[`diagnosti
 
 `span_trace`、`notes`、`structured_hints`、`fixits`は、CLI / LSP / AI / CIが同じ情報粒度で診断を扱うための標準fieldである。`Hint`は短い補足文を区別する`string`意味aliasであり、実行時carrierを追加しない。構造化した`StructuredHint`とは別型である。
 
-`Uuid`はlowercase canonical textual UUIDを保持する`Str`意味aliasである。正準表記の文字列は[`std.identity.uuid`](../crypto-identity/reference.md)の`v4`と`format`で作る。任意文字列からの検証なし暗黙変換は提供しない。旧説明の「妥当でない文字列を生成する」という誤記を、この正準生成へ同期した。型aliasの通常展開と値の妥当性を検証する境界の関係はF220で判断する。現catalog/frontendが任意の`Str`を受理することを、本節の妥当性要件の撤去へ読み替えない。
+`Uuid`はlowercase canonical textual UUIDを保持する`Str`意味aliasである。正準表記の文字列は、[`std.random.uuid.v4`と`std.identity.uuid.format`](../crypto-identity/reference.md#5-uuid変換生成-api)で作る。任意文字列からの検証なし暗黙変換は提供しない。旧説明の「妥当でない文字列を生成する」という誤記を、この正準生成へ同期した。型aliasの通常展開と値の妥当性を検証する境界の関係はF220で判断する。現catalog/frontendが任意の`Str`を受理することを、本節の妥当性要件の撤去へ読み替えない。
 
 `ExpectationSummary`は表示済みmessageだけでなく、機械可読な`ExpectedToken`列を保持する。parser内部の候補集合を単一文字列へ不可逆に潰してはならない。`Recoverability.Recoverable`は同じ入力内で解析・検査を継続できること、`Recoverability.Fatal`は診断対象のartifactを公開できないことを表す。process全体の再試行可能性とは別契約である。
 

@@ -31,16 +31,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1004,
-    "types": 415,
+    "values": 973,
+    "types": 413,
     "constructors": 448,
-    "total": 1867,
-    "frontendObserved": 1867,
-    "backendDirectNative": 796,
-    "backendCustomLlvm": 252,
+    "total": 1834,
+    "frontendObserved": 1834,
+    "backendDirectNative": 790,
+    "backendCustomLlvm": 227,
     "backendUnclassified": 23,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 656,
+    "runtimeRustObserved": 650,
     "runtimeNativeCObserved": 123,
     "runtimeNativeHeaderObserved": 76,
     "findings": 23
@@ -116,7 +116,7 @@
       "category": "type",
       "sourcePath": "ArgDecoder",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2756,7 +2756,7 @@
       "category": "type",
       "sourcePath": "CliCommand",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2789,7 +2789,7 @@
       "category": "type",
       "sourcePath": "CliError",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2822,7 +2822,7 @@
       "category": "type",
       "sourcePath": "CliErrorKind",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2855,7 +2855,7 @@
       "category": "constructor",
       "sourcePath": "CliErrorKind.MissingArgument",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2888,7 +2888,7 @@
       "category": "constructor",
       "sourcePath": "CliErrorKind.UnknownCommand",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2921,7 +2921,7 @@
       "category": "constructor",
       "sourcePath": "CliErrorKind.UnknownFlag",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -2954,7 +2954,7 @@
       "category": "constructor",
       "sourcePath": "CliErrorKind.ValueParseFailed",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -4473,39 +4473,6 @@
       "sourcePath": "DecodeLimits",
       "stdApiId": null,
       "ownerNamespace": "std.text",
-      "runtimeOwner": "language.prelude",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "not_applicable",
-        "directSymbol": null,
-        "evidence": []
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "type",
-      "sourcePath": "DemandHint",
-      "stdApiId": null,
-      "ownerNamespace": "parse",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -6122,7 +6089,7 @@
       "category": "type",
       "sourcePath": "EntropyError",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -6155,7 +6122,7 @@
       "category": "constructor",
       "sourcePath": "EntropyError.Internal",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -6188,7 +6155,7 @@
       "category": "constructor",
       "sourcePath": "EntropyError.Unavailable",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -7542,39 +7509,6 @@
       "sourcePath": "ExecutionStrategy.Streaming",
       "stdApiId": null,
       "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "not_applicable",
-        "directSymbol": null,
-        "evidence": []
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "type",
-      "sourcePath": "ExitCode",
-      "stdApiId": null,
-      "ownerNamespace": "std.system.cli",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -10214,7 +10148,7 @@
       "category": "type",
       "sourcePath": "IdentityError",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -10247,7 +10181,7 @@
       "category": "constructor",
       "sourcePath": "IdentityError.ClockUnavailable",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -10280,7 +10214,7 @@
       "category": "constructor",
       "sourcePath": "IdentityError.Entropy",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -10313,7 +10247,7 @@
       "category": "constructor",
       "sourcePath": "IdentityError.Internal",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -10346,7 +10280,7 @@
       "category": "constructor",
       "sourcePath": "IdentityError.InvalidTimestamp",
       "stdApiId": null,
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -26054,7 +25988,7 @@
       "category": "type",
       "sourcePath": "ValueDecoder",
       "stdApiId": null,
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -32621,6 +32555,396 @@
           "status": "observed",
           "evidence": [
             "runtime/src/numeric/checked_convert.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.command",
+      "stdApiId": 16069810765623377283,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.command",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_command",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_command"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.flag",
+      "stdApiId": 8842031746694223804,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.flag",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_flag",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_flag"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.map",
+      "stdApiId": 4605608947850045036,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.map",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_map",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_map"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.option",
+      "stdApiId": 2159783280396141879,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.option",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_option",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_option"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.parse",
+      "stdApiId": 10603676353509547173,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.parse",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_parse",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_parse"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.positional",
+      "stdApiId": 14589995756112712424,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.positional",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_positional",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_positional"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.render_help",
+      "stdApiId": 16602822889316019800,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.render_help",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_render_help",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_render_help"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.subcommand",
+      "stdApiId": 16770759432830035433,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.subcommand",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_subcommand",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_subcommand"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.subcommands",
+      "stdApiId": 15564413107267724462,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.subcommands",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_subcommands",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_subcommands"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.zip",
+      "stdApiId": 10278577675019080121,
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.zip",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_cli_zip",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/cli.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_cli_zip"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/cli_abi.rs"
           ]
         },
         "nativeC": {
@@ -39304,84 +39628,6 @@
       "runtime": {
         "candidateSymbols": [
           "reml_std_identity_uuid_to_bytes_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/crypto_digest.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.identity.uuid.v4",
-      "stdApiId": 3773282050817557239,
-      "ownerNamespace": "std.identity.uuid",
-      "runtimeOwner": "std.identity.uuid",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_identity_uuid_v4_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/identity.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_identity_uuid_v4_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/crypto_digest.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.identity.uuid.v7",
-      "stdApiId": 3773283150329185450,
-      "ownerNamespace": "std.identity.uuid",
-      "runtimeOwner": "std.identity.uuid",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_identity_uuid_v7_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/identity.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_identity_uuid_v7_v1"
         ],
         "rust": {
           "status": "observed",
@@ -50427,41 +50673,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.char_where",
-      "stdApiId": 6785194653561728373,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.char_where",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.choice",
       "stdApiId": 5418392405878886222,
       "ownerNamespace": "std.parse",
@@ -50777,41 +50988,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.delimited",
-      "stdApiId": 5641401007159081456,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.delimited",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.diagnostics_first_message",
       "stdApiId": 16830928203677425914,
       "ownerNamespace": "std.parse",
@@ -51026,41 +51202,6 @@
       "stdApiId": 16310108667074002165,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.fail",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.fail_error",
-      "stdApiId": 851134725325621480,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.fail_error",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -51625,80 +51766,10 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.keyword_with",
-      "stdApiId": 12251919471286931741,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.keyword_with",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.label",
       "stdApiId": 16273232999322354389,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.label",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.label_with",
-      "stdApiId": 16965153111201338106,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.label_with",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -51878,41 +51949,6 @@
       "stdApiId": 14729727155004859555,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.lexeme",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.lexeme_with",
-      "stdApiId": 14805091492791746892,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.lexeme_with",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -52349,41 +52385,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.map_with",
-      "stdApiId": 8940037911335909310,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.map_with",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.none_of",
       "stdApiId": 16225492032916379381,
       "ownerNamespace": "std.parse",
@@ -52423,76 +52424,6 @@
       "stdApiId": 12642731929211799561,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.not_followed_by",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.numeric_overflow_error",
-      "stdApiId": 6736672247208615922,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.numeric_overflow_error",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.numeric_parse_error",
-      "stdApiId": 1349252190363168917,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.numeric_parse_error",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -52781,76 +52712,6 @@
       "stdApiId": 2202193705724787164,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.or",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.or_with",
-      "stdApiId": 6008237412681051757,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.or_with",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.padded",
-      "stdApiId": 2605367768939522243,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.padded",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -53223,80 +53084,10 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.preceded",
-      "stdApiId": 3138617397744620103,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.preceded",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.recover",
       "stdApiId": 1602079417601582115,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.recover",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.recover_until",
-      "stdApiId": 8068620591565551428,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.recover_until",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -53435,76 +53226,6 @@
       "category": "value",
       "sourcePath": "std.parse.recovery.panic_block",
       "stdApiId": 8182532259872039237,
-      "ownerNamespace": "std.parse.recovery",
-      "runtimeOwner": "std.parse.recovery",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.recovery.panic_until",
-      "stdApiId": 11426004339431219164,
-      "ownerNamespace": "std.parse.recovery",
-      "runtimeOwner": "std.parse.recovery",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.recovery.recover_missing",
-      "stdApiId": 953782582241863443,
       "ownerNamespace": "std.parse.recovery",
       "runtimeOwner": "std.parse.recovery",
       "frontend": {
@@ -53842,41 +53563,6 @@
       "stdApiId": 14473070645248497323,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.rule",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.rule_with",
-      "stdApiId": 15331096143592142324,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.rule_with",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -54383,41 +54069,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.skip_l_with",
-      "stdApiId": 9457545868382629534,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.skip_l_with",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.skip_many",
       "stdApiId": 6545311743361984184,
       "ownerNamespace": "std.parse",
@@ -54457,76 +54108,6 @@
       "stdApiId": 14685113162225563943,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.skip_r",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.skip_r_with",
-      "stdApiId": 7157366781500205568,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.skip_r_with",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.space",
-      "stdApiId": 16511348901949511933,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.space",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -54667,76 +54248,6 @@
       "stdApiId": 924190016312504604,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.spanned",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.DemandHint",
-      "stdApiId": 9778973508527622631,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.StreamOutcome",
-      "stdApiId": 11698369198960194071,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -55197,45 +54708,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.stream.rest_v2",
-      "stdApiId": 5290630395406961748,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_parse_stream_rest_v2",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/parse.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_parse_stream_rest_v2"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/parse/ffi/stream_runtime.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.stream.resume",
       "stdApiId": 16825880031025932558,
       "ownerNamespace": "std.parse.stream",
@@ -55548,84 +55020,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.stream.status",
-      "stdApiId": 13201438765032925067,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_parse_stream_status",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/parse.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_parse_stream_status"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/parse/ffi/stream_runtime.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.status_v2",
-      "stdApiId": 18116299073326434788,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_parse_stream_status_v2",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/parse.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_parse_stream_status_v2"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/parse/ffi/stream_runtime.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.stream.take_continuation",
       "stdApiId": 11233814927097665372,
       "ownerNamespace": "std.parse.stream",
@@ -55685,84 +55079,6 @@
       "runtime": {
         "candidateSymbols": [
           "reml_std_parse_stream_take_continuation_v2"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/parse/ffi/stream_runtime.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.to_result",
-      "stdApiId": 251195475054909572,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_parse_stream_to_result",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/parse.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_parse_stream_to_result"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/parse/ffi/stream_runtime.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.to_result_v2",
-      "stdApiId": 17009669767120072069,
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_parse_stream_to_result_v2",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/parse.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_parse_stream_to_result_v2"
         ],
         "rust": {
           "status": "observed",
@@ -56066,41 +55382,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.symbol_with",
-      "stdApiId": 2924988791933321406,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.symbol_with",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.take",
       "stdApiId": 5676612358855109326,
       "ownerNamespace": "std.parse",
@@ -56241,80 +55522,10 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.terminated",
-      "stdApiId": 1346338832739474776,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.terminated",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.then",
       "stdApiId": 1257655335028012478,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.then",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.then_with",
-      "stdApiId": 11304561057305415803,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.then_with",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -56806,41 +56017,6 @@
       "stdApiId": 13451266774029146993,
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.trim",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.trim_with",
-      "stdApiId": 2117144405194175894,
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.trim_with",
       "frontend": {
         "status": "observed",
         "evidence": [
@@ -59985,6 +59161,84 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.random.uuid.v4",
+      "stdApiId": 17842213329682334630,
+      "ownerNamespace": "std.random.uuid",
+      "runtimeOwner": "std.random.uuid",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_identity_uuid_v4_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/random.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_identity_uuid_v4_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/crypto_digest.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.random.uuid.v7",
+      "stdApiId": 17842212230170706419,
+      "ownerNamespace": "std.random.uuid",
+      "runtimeOwner": "std.random.uuid",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_identity_uuid_v7_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/random.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_identity_uuid_v7_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/crypto_digest.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.random.weighted_index",
       "stdApiId": 623260882866195827,
       "ownerNamespace": "std.random",
@@ -60010,435 +59264,6 @@
           "status": "observed",
           "evidence": [
             "runtime/src/crypto_digest.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.command",
-      "stdApiId": 17531981238462592040,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_command",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_command"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.dispatch",
-      "stdApiId": 13454635957207427329,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_dispatch",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_dispatch"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.flag",
-      "stdApiId": 3233173359611936357,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_flag",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_flag"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.map",
-      "stdApiId": 10120062282057889371,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_map",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_map"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.option",
-      "stdApiId": 9952173233028141574,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_option",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_option"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.parse",
-      "stdApiId": 6898163170366487470,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_parse",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_parse"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.positional",
-      "stdApiId": 3477651330431864837,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_positional",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_positional"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.render_help",
-      "stdApiId": 5074009432427275955,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_render_help",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_render_help"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.subcommand",
-      "stdApiId": 1887578358184758716,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_subcommand",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_subcommand"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.subcommands",
-      "stdApiId": 15298412856335611581,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_subcommands",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_subcommands"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.zip",
-      "stdApiId": 17114096429202064778,
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_system_cli_zip",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/system.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_system_cli_zip"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/system_cli_abi.rs"
           ]
         },
         "nativeC": {

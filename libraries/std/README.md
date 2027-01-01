@@ -10,7 +10,7 @@ Find public features in the [standard API index](../../docs/reference/stdlib-api
 | Text and syntax | [Strings](text/README.md), [parsing](parse/README.md), [encoding](encode/README.md) |
 | Computation | [Math](math/README.md), [numeric types](numeric/README.md), [time](time/README.md), [randomness, cryptography, and identifiers](crypto-identity/README.md) |
 | Input and output | [I/O](io/README.md), [paths](path/README.md), [networking](net/README.md), [databases](db/README.md) |
-| Execution environment | [Concurrency](concurrency/README.md), [system](system/README.md), [platform](platform/README.md), [foreign functions](interop/README.md), [audio](audio/README.md) |
+| Execution environment | [Concurrency](concurrency/README.md), [command line](cli/README.md), [system](system/README.md), [platform](platform/README.md), [foreign functions](interop/README.md), [audio](audio/README.md) |
 | Development support | [Logging](observability/README.md), [testing](testing/README.md) |
 
 ## Declarations and generated files

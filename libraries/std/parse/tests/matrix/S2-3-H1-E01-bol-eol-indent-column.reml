@@ -4,16 +4,18 @@ use std.parse as Parse
 use std.parse as Lex
 
 let parser =
-  Lex.bol()
-    |> then_with(Lex.string("head"))
-    |> then_with(Lex.eol())
-    |> then_with(Lex.Parse.line_ending())
-    |> then_with(Lex.Parse.indent_eq(1))
-    |> then_with(Lex.Parse.indent_gt(0))
-    |> then_with(Lex.column() |> map_with(_ => ()))
-    |> then_with(Lex.string("tail"))
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.bol()
+      |> Parse.then(Lex.string("head"))
+      |> Parse.then(Lex.eol())
+      |> Parse.then(Lex.Parse.line_ending())
+      |> Parse.then(Lex.Parse.indent_eq(1))
+      |> Parse.then(Lex.Parse.indent_gt(0))
+      |> Parse.then(Lex.column() |> Parse.map(_ => ()))
+      |> Parse.then(Lex.string("tail"))
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "head\ntail"

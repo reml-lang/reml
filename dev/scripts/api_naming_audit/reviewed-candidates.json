@@ -458,7 +458,7 @@
       "match": {
         "surface": "spec",
         "file": "libraries/std/parse/reference.md",
-        "observedName": ["DemandHint", "StreamOutcome", "PrecedenceBuilder", "OpLevel"]
+        "observedName": ["StreamOutcome", "PrecedenceBuilder", "OpLevel"]
       },
       "disposition": "justified-exception",
       "reason": "表とsignature内の公開PascalCase型参照を抽出器がmethod/functionとして分類したもので、型の命名規則には適合する。",

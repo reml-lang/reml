@@ -133,7 +133,6 @@
 
 ### 逐次解析の供給制御
 
-- **`DemandHint`** — 分割入力の供給を調整するためのヒント。不透明な値として提供され、サイズ等の内部情報を公開レコードのフィールドとして仮定しない。[std.parse §12](../../../libraries/std/parse/reference.md#12-stdparsestream)を参照。
 - **`FlowController`** — 移行期のストリーミングガイドで使われた、入力供給と解析の進行を調整する制御モデルの名称。現在の公開操作と継続の契約は[std.parse §12](../../../libraries/std/parse/reference.md#12-stdparsestream)を参照する。
 
 ## 実行環境と並行処理
@@ -231,7 +230,7 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 
 - **`reml`** — 利用者向けの実行・ビルド・検査等をまとめる公開CLI。各commandのstageと対応範囲は `reml commands inspect --output json` と[パッケージ管理と CLI](../../../tools/reml/reference/package-manager-cli.md)、実際の操作は[公開CLIガイド](../../guides/tooling/reml-cli-current.md)で確認する。
 - **`remlc`** — コンパイル段階の開発・互換検証に使う内部ツールの名称。利用者向けCLIの正準名は `reml` である。責務の違いは[パッケージ管理と CLI](../../../tools/reml/reference/package-manager-cli.md)と[公開CLIガイド](../../guides/tooling/reml-cli-current.md)を参照。
-- **`std.system.cli`** — 型付きデコーダーで CLI 引数を解析するモジュール。コマンドごとに得られる値の型を指定する。 [標準ライブラリ仕様](../../../libraries/std/system/reference.md#33-型付きcliと環境照会)
+- **`std.cli`** — 型付きデコーダーで CLI 引数を解析するモジュール。コマンドごとに得られる値の型を指定する。 [標準ライブラリ仕様](../../../libraries/std/cli/reference.md)
 - **`std.text.pretty`** — `Doc` を合成し、指定幅に応じて改行や字下げを選んで文字列へ描画するモジュール。formatterやコード生成に使い、Unicodeの表示幅はtext/unicodeの契約に従う。[std.text §12](../../../libraries/std/text/reference.md#12-stdtextpretty)を参照。
 
 ## 監査・移行関連

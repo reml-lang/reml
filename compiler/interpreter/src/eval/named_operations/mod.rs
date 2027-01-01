@@ -241,16 +241,16 @@ impl Machine<'_> {
             "std.parse.recursive" => {
                 self.call_parse_recursive_operation(function, expr, name, args)
             }
-            "std.system.cli.flag"
-            | "std.system.cli.command"
-            | "std.system.cli.parse"
-            | "std.system.cli.option"
-            | "std.system.cli.positional"
-            | "std.system.cli.subcommand"
-            | "std.system.cli.subcommands"
-            | "std.system.cli.zip"
-            | "std.system.cli.map"
-            | "std.system.cli.render_help" => self.call_cli_operation(function, expr, name, args),
+            "std.cli.flag"
+            | "std.cli.command"
+            | "std.cli.parse"
+            | "std.cli.option"
+            | "std.cli.positional"
+            | "std.cli.subcommand"
+            | "std.cli.subcommands"
+            | "std.cli.zip"
+            | "std.cli.map"
+            | "std.cli.render_help" => self.call_cli_operation(function, expr, name, args),
             "std.net.url.parse" | "std.net.url.build" | "std.net.url.to_text" => url::call(
                 &mut self.value_operation_context(function, expr),
                 name,
@@ -467,8 +467,6 @@ impl Machine<'_> {
                 args,
             ),
             "std.parse.parse_f64"
-            | "std.parse.numeric_overflow_error"
-            | "std.parse.numeric_parse_error"
             | "std.parse.parse_i64"
             | "std.parse.parse_u64"
             | "std.parse.require_nfc" => parse_numeric::call(
@@ -496,12 +494,10 @@ impl Machine<'_> {
             "std.parse.ok"
             | "std.parse.fail"
             | "std.parse.fail_with_expectations"
-            | "std.parse.fail_error"
             | "std.parse.attempt"
             | "std.parse.cut"
             | "std.parse.cut_here"
             | "std.parse.label"
-            | "std.parse.label_with"
             | "std.parse.trace"
             | "std.parse.eof"
             | "std.parse.bol"
@@ -513,7 +509,6 @@ impl Machine<'_> {
             | "std.parse.layout"
             | "std.parse.layout_token"
             | "std.parse.peek"
-            | "std.parse.space"
             | "std.parse.spaces0"
             | "std.parse.hspace0"
             | "std.parse.hspace1"
@@ -534,14 +529,10 @@ impl Machine<'_> {
             | "std.parse.one_of"
             | "std.parse.none_of"
             | "std.parse.satisfy"
-            | "std.parse.char_where"
             | "std.parse.position"
             | "std.parse.lexeme"
-            | "std.parse.lexeme_with"
-            | "std.parse.padded"
             | "std.parse.leading"
             | "std.parse.trim"
-            | "std.parse.trim_with"
             | "std.parse.identifier"
             | "std.parse.int10"
             | "std.parse.int"
@@ -558,36 +549,25 @@ impl Machine<'_> {
             | "std.parse.keyword"
             | "std.parse.expect_keyword"
             | "std.parse.expect_symbol"
-            | "std.parse.keyword_with"
             | "std.parse.token"
             | "std.parse.symbol"
-            | "std.parse.symbol_with"
-            | "std.parse.rule"
-            | "std.parse.rule_with" => parse_primitives::call(
+            | "std.parse.rule" => parse_primitives::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
             ),
             "std.parse.do_notation"
             | "std.parse.then"
-            | "std.parse.then_with"
             | "std.parse.or"
-            | "std.parse.or_with"
-            | "std.parse.preceded"
-            | "std.parse.terminated"
             | "std.parse.between"
-            | "std.parse.delimited"
             | "std.parse.choice"
             | "std.parse.opt"
             | "std.parse.lookahead"
             | "std.parse.not_followed_by"
             | "std.parse.repeat"
             | "std.parse.map"
-            | "std.parse.map_with"
             | "std.parse.skip_l"
-            | "std.parse.skip_l_with"
             | "std.parse.skip_r"
-            | "std.parse.skip_r_with"
             | "std.parse.skip_many"
             | "std.parse.many"
             | "std.parse.many1"
@@ -626,12 +606,9 @@ impl Machine<'_> {
                 args,
             ),
             "std.parse.recover"
-            | "std.parse.recover_until"
             | "std.parse.recover_with_default"
             | "std.parse.recover_with_insert"
             | "std.parse.recover_with_context"
-            | "std.parse.recovery.recover_missing"
-            | "std.parse.recovery.panic_until"
             | "std.parse.recovery.panic_block"
             | "std.parse.recovery.sync_to"
             | "std.parse.located"
@@ -691,22 +668,15 @@ impl Machine<'_> {
             | "std.parse.stream.cancel"
             | "std.parse.stream.take_continuation"
             | "std.parse.stream.take_continuation_v2"
-            | "std.parse.stream.to_result"
-            | "std.parse.stream.status"
             | "std.parse.stream.resume_v2"
             | "std.parse.stream.resume_bytes_v2"
             | "std.parse.stream.finish_v2"
             | "std.parse.stream.cancel_v2"
             | "std.parse.stream.feeder_error_v2"
-            | "std.parse.stream.to_result_v2"
-            | "std.parse.stream.status_v2"
             | "std.parse.stream.state"
             | "std.parse.stream.state_v2"
-            | "std.parse.stream.rest_v2"
             | "std.parse.stream.received_bytes_v2"
-            | "std.parse.stream.reclaimed_bytes_v2"
-            | "std.parse.stream.DemandHint"
-            | "std.parse.stream.StreamOutcome" => {
+            | "std.parse.stream.reclaimed_bytes_v2" => {
                 self.call_parse_stream_operation(function, expr, name, args)
             }
             name if reml_contracts::value_reads::contains(name) => {

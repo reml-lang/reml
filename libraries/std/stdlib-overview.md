@@ -33,7 +33,7 @@
 | 値を作り、失敗を扱う | [失敗値と伝播](errors/reference.md)、[コレクションと遅延列](collections/reference.md)。演算と時刻は[数値計算](math/reference.md)、[時刻・期間](time/reference.md)を参照する。 |
 | 文字列や入力を解析する | [文字列と Unicode](text/reference.md)で位置の単位を確認し、[パーサー](parse/reference.md)で入力、成功値、失敗と消費を確認する。 |
 | ファイルや通信を扱う | [パス](path/reference.md)で構築・検証の条件を確認し、[入出力](io/reference.md)や[ネットワーク](net/reference.md)の資源の寿命・終了条件へ進む。 |
-| 実行を構成し、状態を記録する | [システム](system/reference.md)でコマンドライン引数と環境変数、プロセスを探す。データの外部表現は[エンコード](encode/reference.md)、利用者向け構造化ログは[観測](observability/reference.md)を参照する。 |
+| 実行を構成し、状態を記録する | [引数の解析](cli/reference.md)でコマンドライン引数を、[システム](system/reference.md)で環境変数とプロセスを探す。データの外部表現は[エンコード](encode/reference.md)、利用者向け構造化ログは[観測](observability/reference.md)を参照する。 |
 | 非同期処理や開発支援を使う | [並行処理](concurrency/reference.md)でタスクの寿命と同期を、[テスト](testing/reference.md)で検査とフィクスチャを確認する。 |
 | C ABI や OS 固有機能を使う | [外部言語連携](interop/reference.md)で型・ABI・所有権を、[OS API](platform/reference.md)で対象環境と失敗の条件を確認する。 |
 
@@ -57,7 +57,8 @@
 
 - [`std.concurrency`](concurrency/reference.md): タスク、channel、同期、stream
 - [`std.encode`](encode/reference.md): JSON、CSV、バイナリなど
-- [`std.system`](system/reference.md): コマンドライン引数、環境変数、プロセス
+- [`std.cli`](cli/reference.md): コマンドライン引数の解析
+- [`std.system`](system/reference.md): 環境変数、プロセス、端末
 - [`std.observability`](observability/reference.md): 構造化ログ
 - [`std.crypto`、`std.identity`、`std.random`](crypto-identity/reference.md): ダイジェスト、UUID、乱数
 - [`std.testing`](testing/reference.md): 検査、フィクスチャ、決定的なテスト環境
@@ -170,7 +171,7 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 | `Core.Advanced.Async` | `std.concurrency.*` |
 | `Core.Advanced.Text.*` | `std.text.*` |
 | `Core.Advanced.Parse.*` | `std.parse.*` |
-| `Core.Advanced.Cli` | `std.system.cli` + `std.io.print` |
+| `Core.Advanced.Cli` | `std.cli` + `std.io.print` |
 | `Core.Advanced.Dsl` | `std.parse.embedded` + `std.testing` |
 
 ## 8. 相互参照

@@ -188,7 +188,7 @@ fn p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_owne
     assert_eq!(non_ascii_error.position.byte, 0);
     assert!(super::super::reml_parse_result_release(non_ascii));
 
-    let space = super::super::reml_parse_space();
+    let space = super::super::reml_std_parse_whitespace_v1();
     let unicode_space = run_text(space, "\u{3000}", std::ptr::null());
     assert!(!unicode_space.value.is_null());
     assert!(super::super::reml_parse_result_release(unicode_space));

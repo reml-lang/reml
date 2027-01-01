@@ -116,14 +116,14 @@ fn managed_cli_types_lower_copies_and_scope_exits_by_carrier() {
     let types = [
         (
             "CliCommand<Str>",
-            "reml_std_system_cli_command_retain_v1",
-            "reml_std_system_cli_command_release_v1",
+            "reml_std_cli_command_retain_v1",
+            "reml_std_cli_command_release_v1",
         ),
         ("CliError", "inc_ref", "dec_ref"),
         (
             "ArgDecoder<Bool>",
-            "reml_std_system_cli_arg_decoder_retain_v1",
-            "reml_std_system_cli_arg_decoder_release_v1",
+            "reml_std_cli_arg_decoder_retain_v1",
+            "reml_std_cli_arg_decoder_release_v1",
         ),
     ];
     for (index, (source_ty, retain_symbol, _)) in types.iter().enumerate() {

@@ -48,25 +48,5 @@
     "kind": "ParseKeyword",
     "operand": "%parse_symbol2",
     "type": "ptr"
-  },
-  {
-    "counter": 2,
-    "declarations": [
-      "declare ptr @reml_std_parse_symbol_with(ptr, ptr)"
-    ],
-    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_symbol_with2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_symbol_with\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\")] }]",
-    "kind": "ParseSymbolWith",
-    "operand": "%parse_symbol_with2",
-    "type": "ptr"
-  },
-  {
-    "counter": 2,
-    "declarations": [
-      "declare ptr @reml_std_parse_keyword_with(ptr, ptr)"
-    ],
-    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg0\" }, Call { result: Some(\"%parse_symbol_with2\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_keyword_with\", args: [(\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg1\")] }]",
-    "kind": "ParseKeywordWith",
-    "operand": "%parse_symbol_with2",
-    "type": "ptr"
   }
 ]

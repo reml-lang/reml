@@ -39,6 +39,7 @@ Each module documents its types, operations, effects, ownership rules, and error
 - [Standard APIs and execution contracts for language features](../../libraries/std/language-api-context.md)
 - [`base`](../../libraries/base/README.md)
 - [Standard library internals](../../libraries/std/internal.md)
+- [`std.cli`](../../libraries/std/cli/reference.md)
 - [`std.collections`](../../libraries/std/collections/reference.md)
 - [`std.concurrency`](../../libraries/std/concurrency/reference.md)
 - [`std.crypto` / `std.identity` / `std.random`](../../libraries/std/crypto-identity/reference.md)

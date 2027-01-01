@@ -2,48 +2,6 @@
 use super::*;
 
 #[test]
-fn numeric_error_preserves_radix_and_span_without_silent_correction() {
-    let span = super::super::make_span(2, 1, 3, 5, 1, 6);
-    let error = reml_std_parse_numeric_overflow_error_v1(
-        &string_arg("999"),
-        &string_arg("0"),
-        &string_arg("255"),
-        &string_arg("u8"),
-        10,
-        span,
-    );
-    let decoded = parse_error_ref_from_ptr(error.cast()).expect("overflow error");
-    assert_eq!(decoded.position.byte, 2);
-    assert!(decoded.message.contains("999"));
-    reml_parse_error_release(error);
-
-    for radix in [1, 37, i64::MAX] {
-        assert!(reml_std_parse_numeric_overflow_error_v1(
-            &string_arg("999"),
-            &string_arg("0"),
-            &string_arg("255"),
-            &string_arg("u8"),
-            radix,
-            span,
-        )
-        .is_null());
-    }
-    assert!(reml_std_parse_numeric_parse_error_v1(
-        &string_arg("x"),
-        &string_arg("invalid digit"),
-        std::ptr::null_mut(),
-    )
-    .is_null());
-    assert!(reml_std_parse_numeric_parse_error_v1(
-        std::ptr::null(),
-        &string_arg("invalid digit"),
-        span,
-    )
-    .is_null());
-    unsafe { dec_ref(span) };
-}
-
-#[test]
 fn explicit_parse_diagnostics_numeric_and_normalization_are_lossless() {
     let first = box_string_from_str("identifier");
     let second = box_string_from_str("number");

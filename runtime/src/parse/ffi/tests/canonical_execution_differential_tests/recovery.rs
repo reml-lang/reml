@@ -19,17 +19,7 @@ fn recovery_helpers_store_canonical_strategies_in_shared_plans() {
         } if token == ";"
     )));
 
-    let missing = reml_parse_recover_missing(failed, sync, &token, fallback);
-    let missing_plan = runtime_plan_from_ptr(missing).expect("missing recovery plan");
-    assert!(missing_plan.plan().nodes.iter().any(|node| matches!(
-        node,
-        PlanNode::RecoverDefault {
-            strategy: RecoveryStrategy::Insert { token },
-            ..
-        } if token == ";"
-    )));
-
-    let panic_until = reml_parse_panic_until(failed, sync, fallback);
+    let panic_until = reml_parse_recover_with_context(failed, sync, &string_arg("panic"), fallback);
     let panic_until_plan = runtime_plan_from_ptr(panic_until).expect("panic until plan");
     assert!(panic_until_plan.plan().nodes.iter().any(|node| matches!(
         node,
@@ -61,7 +51,6 @@ fn recovery_helpers_store_canonical_strategies_in_shared_plans() {
         failed,
         sync,
         inserted,
-        missing,
         panic_until,
         open,
         close,
@@ -79,7 +68,7 @@ fn structured_recovery_preserves_default_value_and_full_native_diagnostic() {
     let semicolon_text = string_arg(";");
     let semicolon = reml_std_parse_string_v1(&semicolon_text);
     let fallback = box_string_from_str("fallback");
-    let parser = reml_parse_recover_until(digits, semicolon, fallback.ptr());
+    let parser = reml_parse_recover(digits, semicolon, fallback.ptr());
     let result = run_registered_plan(parser, "x;", &recovery_config("collect"))
         .expect("registered recovery plan");
     assert_eq!(string_from_value(result.value), Some("fallback".into()));
@@ -114,11 +103,11 @@ fn native_result_sidecar_preserves_all_recovery_diagnostics() {
     let first_digits = reml_std_parse_int10_v1();
     let first_sync = reml_std_parse_string_v1(&semicolon_text);
     let first_fallback = box_string_from_str("first");
-    let first = reml_parse_recover_until(first_digits, first_sync, first_fallback.ptr());
+    let first = reml_parse_recover(first_digits, first_sync, first_fallback.ptr());
     let second_digits = reml_std_parse_int10_v1();
     let second_sync = reml_std_parse_string_v1(&semicolon_text);
     let second_fallback = box_string_from_str("second");
-    let second = reml_parse_recover_until(second_digits, second_sync, second_fallback.ptr());
+    let second = reml_parse_recover(second_digits, second_sync, second_fallback.ptr());
     let parser = reml_parse_then(first, second);
     let result = run_registered_plan(parser, "x;y;", &recovery_config("collect"))
         .expect("registered multi-recovery plan");

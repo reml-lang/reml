@@ -23,7 +23,6 @@ S1-CHAIN,std.parse.chainl1,pass
 S1-CHAIN,std.parse.chainr1,pass
 S1-UNSUPPORTED-RECOVERY,std.parse.char,pass
 S1-TEXT-LITERAL,std.parse.char_lit,pass
-S1-CHAR-WHERE,std.parse.char_where,pass
 S1-COMBINATOR,std.parse.choice,pass
 S1-TEXT-POSITION-WS,std.parse.column,pass
 S1-CORPUS-LISP,std.parse.comment_block,pass
@@ -35,7 +34,6 @@ G3-ARCH-E003,std.parse.cut,pass
 LEGACY-CUT,std.parse.cut,pass
 LEGACY-CUT-HERE,std.parse.cut_here,pass
 S1-RECOVERY,std.parse.cut_here,pass
-S1-COMBINATOR-DESUGAR,std.parse.delimited,pass
 G3-ARCH-E003,std.parse.diagnostics_first_message,pass
 G7-RECOVERY,std.parse.diagnostics_first_message,pass
 S1-CORPUS-LISP,std.parse.diagnostics_first_message,pass
@@ -59,7 +57,6 @@ S1-TEXT-POSITION-WS,std.parse.eol,pass
 S1-UNSUPPORTED-RECOVERY,std.parse.expect_keyword,pass
 S1-UNSUPPORTED-RECOVERY,std.parse.expect_symbol,pass
 S1-ERROR-PARTIAL,std.parse.fail,pass
-S1-ERROR-PARTIAL,std.parse.fail_error,pass
 S1-UNSUPPORTED-RECOVERY,std.parse.fail_with_expectations,pass
 S1-TEXT-LITERAL,std.parse.float,pass
 S1-UNICODE,std.parse.forbid_bidi_controls,pass
@@ -96,10 +93,8 @@ S1-LEXICAL-WRAPPER,std.parse.int10,pass
 S1-RECOVERY,std.parse.int10,pass
 S1-VALUE-ADAPTER,std.parse.int10,pass
 S1-TEXT-LITERAL,std.parse.int_auto,pass
-S1-LEXICAL-WRAPPER,std.parse.keyword_with,pass
 G3-ARCH-E003,std.parse.label,pass
 LEGACY-LABEL,std.parse.label,pass
-S1-COMBINATOR-DESUGAR,std.parse.label_with,pass
 S1-LAYOUT,std.parse.layout,pass
 S1-LAYOUT,std.parse.layout_token,pass
 S1-LEXICAL-WRAPPER,std.parse.leading,pass
@@ -107,7 +102,6 @@ S1-AUTH-CONFIG,std.parse.lex_profile.new,pass
 S1-COMBINATOR,std.parse.lex_profile.new,pass
 S1-LEXICAL-WRAPPER,std.parse.lex_profile.new,pass
 S1-LEXICAL-WRAPPER,std.parse.lexeme,pass
-S1-LEXICAL-WRAPPER,std.parse.lexeme_with,pass
 G5-LEXER,std.parse.lexer_output.to_json,pass
 G12-TEMPLATE,std.parse.lexer_spec.decode,pass
 G5-LEXER,std.parse.lexer_spec.decode,pass
@@ -130,11 +124,8 @@ S1-CORPUS-LISP,std.parse.map,pass
 S1-CORPUS-POSITION,std.parse.map,pass
 S1-PRECEDENCE,std.parse.map,pass
 S1-TEXT-LITERAL,std.parse.map,pass
-S1-COMBINATOR,std.parse.map_with,pass
 S1-CHAR-SET,std.parse.none_of,pass
 G3-LOOKAHEAD-OPTIONAL,std.parse.not_followed_by,pass
-S1-ERROR-PARTIAL,std.parse.numeric_overflow_error,pass
-S1-ERROR-PARTIAL,std.parse.numeric_parse_error,pass
 G11-OBSERVE,std.parse.observe,pass
 G11-OBSERVE,std.parse.observe_bytes,pass
 S1-AUTH-RECURSIVE,std.parse.ok,pass
@@ -150,8 +141,6 @@ S1-AUTH-RECURSIVE,std.parse.or,pass
 S1-CHAIN,std.parse.or,pass
 S1-CORPUS-LISP,std.parse.or,pass
 S1-PRECEDENCE,std.parse.or,pass
-S1-COMBINATOR-DESUGAR,std.parse.or_with,pass
-S1-LEXICAL-WRAPPER,std.parse.padded,pass
 S1-CORPUS-LISP,std.parse.parse_f64,pass
 S1-COMBINATOR,std.parse.parse_i64,pass
 S1-AUTH-CONFIG,std.parse.parse_limits.new,pass
@@ -159,11 +148,8 @@ S1-UNSUPPORTED-RECOVERY,std.parse.parse_u64,pass
 S1-TEXT-POSITION-WS,std.parse.peek,pass
 G3-POSITION-REPEAT,std.parse.position,pass
 S1-CORPUS-POSITION,std.parse.position,pass
-S1-COMBINATOR-DESUGAR,std.parse.preceded,pass
 LEGACY-RECOVERY,std.parse.recover,pass
 S1-RECOVERY,std.parse.recover,pass
-G7-RECOVERY,std.parse.recover_until,pass
-LEGACY-RECOVERY,std.parse.recover_until,pass
 LEGACY-RECOVERY,std.parse.recover_with_context,pass
 S1-RECOVERY,std.parse.recover_with_context,pass
 LEGACY-RECOVERY,std.parse.recover_with_default,pass
@@ -171,8 +157,6 @@ S1-RECOVERY,std.parse.recover_with_default,pass
 LEGACY-RECOVERY,std.parse.recover_with_insert,pass
 S1-RECOVERY,std.parse.recover_with_insert,pass
 S1-RECOVERY,std.parse.recovery.panic_block,pass
-S1-RECOVERY,std.parse.recovery.panic_until,pass
-S1-RECOVERY,std.parse.recovery.recover_missing,pass
 S1-RECOVERY,std.parse.recovery.sync_to,pass
 S1-AUTH-CONFIG,std.parse.recovery_mode.collect,pass
 S1-RECOVERY,std.parse.recovery_mode.collect,pass
@@ -187,7 +171,6 @@ S1-CORPUS-LISP,std.parse.recursive,pass
 G3-POSITION-REPEAT,std.parse.repeat,pass
 S1-UNSUPPORTED-RECOVERY,std.parse.require_nfc,pass
 S1-CORPUS-LISP,std.parse.rule,pass
-S1-COMBINATOR-DESUGAR,std.parse.rule_with,pass
 G12-CONFIG,std.parse.run,pass
 G12-EXPR,std.parse.run,pass
 G12-JSON,std.parse.run,pass
@@ -292,7 +275,6 @@ S1-RECOVERY,std.parse.skip_l,pass
 S1-TEXT-LITERAL,std.parse.skip_l,pass
 S1-TEXT-POSITION-WS,std.parse.skip_l,pass
 S1-TEXT-SLICE,std.parse.skip_l,pass
-S1-COMBINATOR,std.parse.skip_l_with,pass
 G12-CONFIG,std.parse.skip_many,pass
 S1-AUTH-CONFIG,std.parse.skip_many,pass
 S1-CORPUS-LISP,std.parse.skip_many,pass
@@ -304,17 +286,12 @@ G12-TEMPLATE,std.parse.skip_r,pass
 S1-AUTH-RECURSIVE,std.parse.skip_r,pass
 S1-CORPUS-LISP,std.parse.skip_r,pass
 S1-CORPUS-POSITION,std.parse.skip_r,pass
-S1-COMBINATOR,std.parse.skip_r_with,pass
-S1-TEXT-LITERAL,std.parse.space,pass
-S1-TEXT-POSITION-WS,std.parse.space,pass
 S1-TEXT-POSITION-WS,std.parse.spaces0,pass
 S1-ERROR-PARTIAL,std.parse.span,pass
 S1-VALUE-ADAPTER,std.parse.span,pass
 S1-UNSUPPORTED-RECOVERY,std.parse.span.empty,pass
 LEGACY-SPANNED,std.parse.spanned,pass
 S1-CORPUS-POSITION,std.parse.spanned,pass
-S1-UNSUPPORTED-RECOVERY,std.parse.stream.DemandHint,pass
-S1-UNSUPPORTED-RECOVERY,std.parse.stream.StreamOutcome,pass
 S1-STREAM-CANCEL,std.parse.stream.cancel,pass
 G10-BINARY,std.parse.stream.config,pass
 G9-STREAM,std.parse.stream.config,pass
@@ -332,12 +309,6 @@ G10-BINARY,std.parse.stream.resume_bytes,pass
 G10-BINARY,std.parse.stream.run_stream,pass
 G9-STREAM,std.parse.stream.run_stream,pass
 S1-STREAM-CANCEL,std.parse.stream.run_stream,pass
-G10-BINARY,std.parse.stream.status,pass
-G9-STREAM,std.parse.stream.status,pass
-S1-STREAM-CANCEL,std.parse.stream.status,pass
-S1-UNSUPPORTED-RECOVERY,std.parse.stream.status,pass
-G10-BINARY,std.parse.stream.to_result,pass
-G9-STREAM,std.parse.stream.to_result,pass
 G11-OBSERVE,std.parse.string,pass
 G12-EXPR,std.parse.string,pass
 G12-JSON,std.parse.string,pass
@@ -369,12 +340,10 @@ G3-ARCH-E003,std.parse.symbol,pass
 S1-AUTH-RECURSIVE,std.parse.symbol,pass
 S1-CORPUS-LISP,std.parse.symbol,pass
 S1-CORPUS-POSITION,std.parse.symbol,pass
-S1-LEXICAL-WRAPPER,std.parse.symbol_with,pass
 S1-TEXT-SLICE,std.parse.take,pass
 S1-TEXT-SLICE,std.parse.take_codepoints,pass
 S1-TEXT-SLICE,std.parse.take_while,pass
 S1-TEXT-SLICE,std.parse.take_while1,pass
-S1-COMBINATOR-DESUGAR,std.parse.terminated,pass
 G12-CONFIG,std.parse.then,pass
 G12-EXPR,std.parse.then,pass
 G12-JSON,std.parse.then,pass
@@ -384,7 +353,6 @@ LEGACY-THEN,std.parse.then,pass
 S1-AUTH-THEN,std.parse.then,pass
 S1-CORPUS-POSITION,std.parse.then,pass
 S1-LAYOUT,std.parse.then,pass
-S1-COMBINATOR-DESUGAR,std.parse.then_with,pass
 S1-TEXT-SLICE,std.parse.till,pass
 G12-CONFIG,std.parse.token,pass
 S1-CORPUS-LISP,std.parse.token,pass
@@ -399,7 +367,6 @@ G6-TOKEN,std.parse.tokenize,pass
 S1-TOKEN,std.parse.tokenize,pass
 S1-COMBINATOR-DESUGAR,std.parse.trace,pass
 S1-TEXT-LITERAL,std.parse.trim,pass
-S1-TEXT-LITERAL,std.parse.trim_with,pass
 S1-UNICODE,std.parse.unicode_category,pass
 S1-UNICODE,std.parse.unicode_property,pass
 S1-UNICODE,std.parse.unicode_script,pass
@@ -418,7 +385,6 @@ PH3-STREAM-LIFECYCLE,std.parse.stream.finish_v2,pass
 PH3-STREAM-EARLY-REST,std.parse.stream.received_bytes_v2,pass
 PH3-STREAM-EARLY-REST,std.parse.stream.reclaimed_bytes_v2,pass
 PH3-STREAM-CHECKPOINT,std.parse.stream.reclaimed_bytes_v2,pass
-PH3-STREAM-EARLY-REST,std.parse.stream.rest_v2,pass
 PH3-STREAM-BINARY-1G,std.parse.stream.resume_bytes_v2,pass
 PH3-STREAM-LIFECYCLE,std.parse.stream.resume_bytes_v2,pass
 PH3-STREAM-UTF8,std.parse.stream.resume_v2,pass
@@ -426,9 +392,6 @@ PH3-STREAM-LIFECYCLE,std.parse.stream.resume_v2,pass
 PH3-STREAM-TEXT-1G,std.parse.stream.run_stream_v2,pass
 PH3-STREAM-BINARY-1G,std.parse.stream.run_stream_v2,pass
 PH3-STREAM-LIFECYCLE,std.parse.stream.run_stream_v2,pass
-PH3-STREAM-LIFECYCLE,std.parse.stream.status_v2,pass
-PH3-STREAM-UTF8,std.parse.stream.to_result_v2,pass
-PH3-STREAM-EARLY-REST,std.parse.stream.to_result_v2,pass
 PH6-TF003,std.parse.token_decode,pass
 PH6-TF007,std.parse.token_decode,pass
 PH6-TF009,std.parse.token_decode,pass

@@ -39,6 +39,7 @@
 - [言語機能から参照する標準 API と実行契約](../../libraries/std/language-api-context.md)
 - [`base`](../../libraries/base/README.ja.md)
 - [標準ライブラリの内部実装](../../libraries/std/internal.md)
+- [`std.cli`](../../libraries/std/cli/reference.md)
 - [`std.collections`](../../libraries/std/collections/reference.md)
 - [`std.concurrency`](../../libraries/std/concurrency/reference.md)
 - [`std.crypto` / `std.identity` / `std.random`](../../libraries/std/crypto-identity/reference.md)

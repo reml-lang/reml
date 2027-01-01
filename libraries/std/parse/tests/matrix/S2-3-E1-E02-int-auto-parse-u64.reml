@@ -2,7 +2,7 @@ module Spec.Matrix.S2_3.E1.IntAutoParseU64
 
 use std.parse as Parse
 let sc: Parser<()> = Parse.skip_many(Parse.whitespace())
-let parser = Parse.lexeme_with(Parse.int_auto(), sc)
+let parser = Parse.lexeme(sc, Parse.int_auto())
 
 fn main() -> bool {
   let auto_ok =

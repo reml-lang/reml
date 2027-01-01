@@ -33484,7 +33484,7 @@ native既定は各1 MiBを保持し、超過後もpipeをdrainします。Golden
 
 継続教材は`session-report`です。読書セッションを表すテキストファイルを読み、題名と分数を検証し、設定に従って報告を生成します。CLIは入出力パス、検査専用モード、詳細度を受け取ります。設定ファイル、環境、コマンドラインの優先順位を解決し、タイムスタンプを記録します。出力は一時ファイルへ書いてから公開し、失敗時には途中成果物を残さず、意味のある終了値を返します。この小さなプログラムには実用CLIに必要な設計判断がほぼすべて現れます。
 
-Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.system.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
+Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
 
 現行公開`reml run --engine mir`では、選定した標準操作を実行できるようになりました。ただし、型検査、操作登録、実行エンジン対応、実行時能力は別々の契約です。本巻では成功例と、パストラバーサル、未知フラグ、不明設定プロファイル、能力不足、scoped handle失効の反例を対にして示します。未選定APIや未監査engineへ保証を広げません。
 
@@ -34346,7 +34346,7 @@ V09 の時刻・環境フィクスチャを公開 MIR で実行すると、`exec
 
 `argv[1]`の位置で分岐するコードは、ヘルプ、欠落引数、サブコマンド、オプション順序、`--`、Unicode、シェルのクォート処理を各所で再実装することになります。`CliSpec`と`CliValues`を分け、仕様を一箇所で構築します。
 
-`std.system.cli` では、`flag` や `positional` で引数のデコーダを作り、`command` に渡します。`parse` はコマンドと引数列を受け取り、成功時はデコーダが組み立てた型の値を返します。引数列を直接渡せるため、プロセスからの引数の取得を切り離して試験できます。
+`std.cli` では、`flag` や `positional` で引数のデコーダを作り、`command` に渡します。`parse` はコマンドと引数列を受け取り、成功時はデコーダが組み立てた型の値を返します。引数列を直接渡せるため、プロセスからの引数の取得を切り離して試験できます。
 
 ##### 対照例を作る
 
@@ -34362,7 +34362,7 @@ V09 の時刻・環境フィクスチャを公開 MIR で実行すると、`exec
 ```reml
 module Book.V09.FlagsSurface
 
-use std.system.cli as Cli
+use std.cli as Cli
 use base.builtin.list as List
 
 fn decode_text(value: string) -> Result<string, CliError> = Ok(value)
@@ -34427,7 +34427,7 @@ V09-B003は公開検査とMIR実行がともに終了値0です。正常解析�
 ```reml
 module Book.V09.FlagsArgvType
 
-use std.system.cli as Cli
+use std.cli as Cli
 
 fn main() -> int {
   let command = Cli.command("example", "CLI example", Cli.flag("verbose", "show details"))
@@ -34465,7 +34465,7 @@ V08で学んだ診断 envelope をCLIエラーにも適用します。メッセ�
 
 #### サブコマンドと環境の入力を試す
 
-`std.system.cli.zip` はデコーダの結果を組にまとめます。二つの位置引数を組み合わせると、デコーダを書いた順に入力が対応します。サブコマンドごとに異なる値は `std.system.cli.map` で共通の列挙型にまとめると、解析の後で処理を分岐できます。実装例は `tests/examples/practical/std_system_flags/parse_flags/basic_ok.reml` と `tests/examples/practical/std_system_flags/validate/basic_ok.reml` です。
+`std.cli.zip` はデコーダの結果を組にまとめます。二つの位置引数を組み合わせると、デコーダを書いた順に入力が対応します。サブコマンドごとに異なる値は `std.cli.map` で共通の列挙型にまとめると、解析の後で処理を分岐できます。実装例は `tests/examples/practical/std_system_flags/parse_flags/basic_ok.reml` と `tests/examples/practical/std_system_flags/validate/basic_ok.reml` です。
 
 環境変数を設定に取り込むときは、`std.system.env.get` の `Ok(Some(value))`、`Ok(None)`、`Err(error)` を区別します。既定値の適用は未設定の分岐に置き、照会の失敗は診断へ渡します。
 
@@ -43234,9 +43234,9 @@ token間の空白は、左tokenの後ろでも右tokenの前でもあります�
 
 一部のhelperだけが前置方式だと、通常の空白では偶然通っても、commentが複数続く位置や入力末尾で所有者が欠けることがあります。helperの名前や引数順から推測せず、仕様と小さなfixtureで開始・次位置を確かめます。
 
-#### `padded`とspanの範囲
+#### `trim`とspanの範囲
 
-`padded(p, space)`は前後の空白をまとめて吸収する糖衣APIです。単独の小さな入口には便利ですが、すでに後置空白を所有する`lexeme`や`symbol`と重ねると、同じ`space`を複数回呼ぶ構造になります。空白parserが0回でも成功できる場合は動作しても、誰がどの区間を所有したかが読みにくくなります。
+`trim(space, p)`は前後の空白をまとめて吸収する糖衣APIです。単独の小さな入口には便利ですが、すでに後置空白を所有する`lexeme`や`symbol`と重ねると、同じ`space`を複数回呼ぶ構造になります。空白parserが0回でも成功できる場合は動作しても、誰がどの区間を所有したかが読みにくくなります。
 
 さらに、診断やsource mappingでは二つの範囲を区別したい場合があります。
 
@@ -44854,13 +44854,13 @@ Recoveryのcurrent availabilityは、「実装済み」か「未実装」かの�
 
 | 証拠段階 | 対象 | 当時の結果 |
 | --- | --- | --- |
-| 仕様・型面 | `RecoveryProfile`、`ParseLimits`、5つの回復コンビネータ | 正準名と型が存在 |
-| frontend check | `S2-2-A3a-E01-recover-sugar.reml` | `recover_with_default`、`recover_until`、`recover_with_insert`、`recover_with_context` の4例で診断0、終了値0 |
+| 仕様・型面 | `RecoveryProfile`、`ParseLimits`、回復コンビネータ | 正準名と型が存在 |
+| frontend check | `S2-2-A3a-E01-recover-sugar.reml` | `recover_with_default`、`recover_with_insert`、`recover_with_context` などの4例で診断0、終了値0 |
 | typed設定のMIR実行 | `authoring-typed-parse-config-smoke.reml` | profileとlimitsを構築し、`Parse.run`が`42`を返して終了値0 |
 | RecoveryのMIR実行 | V12 Recovery 3 probe | 5 action、committed failure、limit 0、前進不能を値・metadata付きで検証し終了値0 |
 | runtime core | Rust `parse_combinator` test | sync metadata、default、insert FixIt、context、各limit、committed failure回復を確認 |
 
-2026年12月15日の再確認では、診断上限0と前進不能を扱う二つの検証例がMIRで終了値0を返しました。回復操作5件の例は行継続を直した一時コピーで試し、入力 `x;rest` では5件とも `recovered` が真、最終値は `.None` でした。入力を `x;` にすると、`recover`、`recover_with_default`、`recover_until`、`recover_with_context` の4件で代替値を確認でき、`recover_with_insert` の最終値は `.None` でした。
+2026年12月15日の再確認では、診断上限0と前進不能を扱う二つの検証例がMIRで終了値0を返しました。回復操作の例は行継続を直した一時コピーで試し、入力 `x;rest` ではどの操作でも `recovered` が真、最終値は `.None` でした。入力を `x;` にすると、`recover`、`recover_with_default`、`recover_with_context` で代替値を確認でき、`recover_with_insert` の最終値は `.None` でした。
 
 したがって、二つの主張を混ぜません。
 
@@ -45119,7 +45119,7 @@ Closed ── 今後も供給なし。EOFとして確定する
 
 `Continuation`（継続状態）には、単なるbyte offset以上の情報が要ります。少なくとも、未確定の字句・構文状態、現在位置、commit済み境界、必要なbuffer、memoや期待集合との対応、使用中の`RunConfig`を保持し、一貫して再開できなければなりません。checkpointは、その状態を保存または破棄できる安定境界です。前回と異なるgrammarや空白profileで再開したり、cancel済み継続を再利用したりする経路は拒否します。
 
-`DemandHint`（追加入力要求）は、parserから入力源への流量制御です。`min_bytes`は再判定に必要な最小量、`preferred_bytes`は呼び出し回数やcopyを減らすための希望量です。最小量を満たさなくても入力源が`Closed`なら待ち続けず、EOFとして完了判定へ進みます。逆に、希望量が大きいからといって無制限に先読みしてはいけません。
+追加入力要求は、parserから入力源への流量制御の考え方です。最小量は再判定に必要なbyte数、希望量は呼び出し回数やcopyを減らすための希望量です。最小量を満たさなくても入力源が`Closed`なら待ち続けず、EOFとして完了判定へ進みます。逆に、希望量が大きいからといって無制限に先読みしてはいけません。
 
 ここでbackpressure（逆方向の流量制御）が必要になります。parser側の未処理bufferが上限へ近づいたら、feederへ供給停止を伝えます。buffer bytes、継続数、checkpoint数、待機時間に上限を持たせ、超過時は診断付きでfail closedにします。`Pending`のまま進捗しない再開を無限に繰り返すことも許しません。
 
@@ -45167,7 +45167,7 @@ editorが必要だから即streaming、とは限りません。通常のtext edi
 
 #### 10.8 CapabilityとFail-closed
 
-仕様に`run_stream`、`resume`、`DemandHint`の型があることと、そのtargetで処理を実行できることは別です。capability（実行能力）は、runtimeが必要な資源やbridgeを提供できるかを表します。型検査は呼び方を確認しますが、入力源や継続を実際に運ぶABIまでは作りません。
+仕様に`run_stream`、`resume`の型があることと、そのtargetで処理を実行できることは別です。capability（実行能力）は、runtimeが必要な資源やbridgeを提供できるかを表します。型検査は呼び方を確認しますが、入力源や継続を実際に運ぶABIまでは作りません。
 
 可用性は少なくとも四段階に分けて記録します。
 
@@ -45196,7 +45196,7 @@ batch許容 ── capability不足 ── 入力が完了済みか確認
 
 batchへの切替を許す場合も、同じcallの内部に隠しません。callerが診断を記録し、入力完了とbatch用資源上限を再検証して、新しい実行として開始します。そうすればtest artifactへtarget profile、runtime revision、要求・検出capability、選択経路を残せます。
 
-現在のrepositoryでは、`std.parse.stream.run_stream`、`resume`、`DemandHint`のfrontend binding testがtypecheckを通ります。一方、公開runtimeの`reml_std_parse_run_stream`と`reml_std_parse_resume`はFeeder／Continuation ABI未接続のguardであり、`runtime.capability.unavailable`を返します。versioned envelopeが`CapabilityUnavailable`を返すtestもあります。したがって現時点のstreamingは設計比較と型表面の対象であって、Sproutのrunnable経路には含めません。
+現在のrepositoryでは、`std.parse.stream.run_stream`と`resume`のfrontend binding testがtypecheckを通ります。一方、公開runtimeの`reml_std_parse_run_stream`と`reml_std_parse_resume`はFeeder／Continuation ABI未接続のguardであり、`runtime.capability.unavailable`を返します。versioned envelopeが`CapabilityUnavailable`を返すtestもあります。したがって現時点のstreamingは設計比較と型表面の対象であって、Sproutのrunnable経路には含めません。
 
 この境界は「streamingが存在しない」という意味でもありません。内部runnerの状態遷移、型表面、capability probe、公開ABI guardはそれぞれ実在します。ただし、それらを足し合わせて公開end-to-end成功と呼ばず、Feeder／Continuation接続と正負fixtureが揃った時点で可用判定を更新します。
 
@@ -45210,7 +45210,7 @@ ASTかCSTか、batchかstreamingか、fail-fastかrecoveryかは、一つの成�
 | CLIで複数誤りを見せる | 位置付きASTと回復marker | 完了済み入力をbatch処理 | 上限付きrecovery | 同期点、進捗保証、synthetic位置、実行gate | 5 Recovery actionの通常MIR probeあり。二つのruntime-only上限は未公開 |
 | formatterでcommentを保つ | 要求levelを満たすlossless CST | 通常はbatch処理 | 原文・preview・修正版を分離 | trivia、render mode、round-trip oracle、AST link | regular MIRは選定source sliceをbyte round-trip。共有CST lifecycleはdeferred |
 | editorで中央編集へ追従 | identity付きCSTと意味AST | 差分再解析 | 編集中のbounded recovery | invalidation、offset更新、診断差分、全文oracle | LSP範囲編集あり。parserは現在、更新後全文を再解析 |
-| networkから未完入力を読む | 用途に応じASTまたはCST | streaming | `Pending`と確定EOFを分離 | continuation、DemandHint、backpressure、capability、分割位置test | bindingと内部runner testあり。公開Feeder／Continuation ABIはfail-closed |
+| networkから未完入力を読む | 用途に応じASTまたはCST | streaming | `Pending`と確定EOFを分離 | continuation、追加入力要求、backpressure、capability、分割位置test | bindingと内部runner testあり。公開Feeder／Continuation ABIはfail-closed |
 
 表は横方向に読みます。たとえば「formatterだからCST」だけで止めず、入力は完了済みなのでbatch、壊れた編集中sourceを表示するならrecovery、というように三軸を別々に決めます。CSTだからstreamingが必要なわけではなく、streamingだからCSTを保持するわけでもありません。
 
@@ -45238,7 +45238,7 @@ Sproutは、将来使うかもしれない機能を最初から積み上げる�
 | V2 複数診断 | CLIやeditorで一度に複数の誤りを示す | Located AST、setting separator、同期点、回復marker、診断・step上限 | 回復fixture、cascade上限、回復treeの実行拒否 |
 | V3 formatter | commentと表記を保って整形する | 要求levelのlossless CST、trivia、AST link、render mode | byte/token round-trip、idempotence、壊れたsourceのpreview |
 | V4 差分editor | 中央編集へ低遅延で追従する | node identity、invalidation、offset更新、診断差分 | 編集列、全文batchとの一致、再利用率とlatency計測 |
-| V5 remote入力 | 完了前の大きな入力を逐次処理する | Continuation、DemandHint、backpressure、cancel、capability gate | 分割位置を変えた同値試験、資源上限、公開ABIの正負fixture |
+| V5 remote入力 | 完了前の大きな入力を逐次処理する | Continuation、追加入力要求、backpressure、cancel、capability gate | 分割位置を変えた同値試験、資源上限、公開ABIの正負fixture |
 
 V1の完了条件は「正常な設定を読める」だけではありません。syntax failure、domain failure、末尾ごみ、入力上限超過を別の結果として観測し、不完全なASTを実行しないところまで含みます。この基準が、後の段階でも正しさを比較するbatch oracleになります。
 
@@ -46219,7 +46219,7 @@ chunk境界はtoken境界と一致しないものとして試します。
 | UTF-8 multibyteの途中 | `Pending`、先頭byteを保持 | scalarを一度だけdecode | encoding diagnostic |
 | stringの`\u00`途中 | escape状態を保持 | 残りを読んで再開 | unclosed escape |
 | block commentの`/`と`*`の間 | delimiter候補を保持 | comment開始として継続 | 通常の`/`かEOF規則で判定 |
-| length prefixの途中 | 必要byte数をDemandHintへ | 長さを確定 | truncated frame |
+| length prefixの途中 | 必要byte数を追加入力要求へ | 長さを確定 | truncated frame |
 
 各chunkを独立したBatch文書として渡してはいけません。位置が毎回先頭へ戻り、途中tokenを誤診し、commitや期待集合も失うからです。`Pending`は成功でも失敗でもなく、同じgrammar、config、入力identityで再開する継続と追加入力要求を返す状態です。
 
@@ -46229,9 +46229,9 @@ capability不足もrunner選択の一部です。`run_stream`には`runtime.stre
 
 application policyは三択を明記します。Streaming必須ならrequestを拒否し、利用可能なruntimeへrouteできるなら明示的に切り替えます。Batchを許すのは、upstreamがすでに完了済みfileへspoolし、file sizeとBatch資源上限を再検証できる場合だけです。その場合も別実行として監査記録を残します。
 
-受入testでは、frame分割位置を変えても非分割時とevent列・diagnosticが一致すること、peak buffer、最初のeventまでのlatency、DemandHint、停止・再開回数、cancel後の資源解放を観測します。総sizeだけをbenchmarkして選択を正当化しません。
+受入testでは、frame分割位置を変えても非分割時とevent列・diagnosticが一致すること、peak buffer、最初のeventまでのlatency、追加入力要求、停止・再開回数、cancel後の資源解放を観測します。総sizeだけをbenchmarkして選択を正当化しません。
 
-2026-08-25時点で、frontend内部runnerには`Pending`、正のDemandHint、continuation resume、完了を通すtestがあります。`std.parse.stream`の型表面もtypecheckされます。一方、公開runtimeのFeeder／Continuation ABIは未接続で、`run_stream`と`resume`は`runtime.capability.unavailable`を返します。したがってこの二層案は設計と内部状態遷移の証拠を持ちますが、Remlからの公開runnable経路とはみなしません。
+2026-08-25時点で、frontend内部runnerには`Pending`、正の追加入力要求、continuation resume、完了を通すtestがあります。`std.parse.stream`の型表面もtypecheckされます。一方、公開runtimeのFeeder／Continuation ABIは未接続で、`run_stream`と`resume`は`runtime.capability.unavailable`を返します。したがってこの二層案は設計と内部状態遷移の証拠を持ちますが、Remlからの公開runnable経路とはみなしません。
 
 #### 演習10: SproutへList valueを追加する
 

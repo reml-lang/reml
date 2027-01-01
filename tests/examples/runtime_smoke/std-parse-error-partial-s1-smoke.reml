@@ -1,24 +1,22 @@
 module Runtime.Smoke.StdParseErrorPartialS1
 
 use std.parse as Parse
+use base.builtin.list as List
 
 fn overflow_parser() -> Parser<int> {
-  Parse.fail_error(Parse.numeric_overflow_error(
-    "9223372036854775808",
-    "-9223372036854775808",
-    "9223372036854775807",
-    "i64",
-    10,
-    Parse.span(0, 1, 1, 19, 1, 20)
-  ))
+  Parse.fail_with_expectations(
+    "numeric overflow: 9223372036854775808",
+    List.push_back(List.empty(), "i64"),
+    "9223372036854775808"
+  )
 }
 
 fn invalid_parser() -> Parser<float> {
-  Parse.fail_error(Parse.numeric_parse_error(
-    "1e9999",
-    "overflow",
-    Parse.span(0, 1, 1, 6, 1, 7)
-  ))
+  Parse.fail_with_expectations(
+    "invalid numeric literal: 1e9999",
+    List.push_back(List.empty(), "f64"),
+    "1e9999"
+  )
 }
 
 fn plain_parser() -> Parser<int> {

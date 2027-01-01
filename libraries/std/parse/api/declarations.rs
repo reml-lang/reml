@@ -151,7 +151,6 @@ pub(super) fn contract() -> StdlibContractV3 {
     let spec = "libraries/std/parse/reference.md";
     let mut surfaces = [
         ("Continuation", &["T"][..]),
-        ("DemandHint", &[][..]),
         ("Feeder", &[][..]),
         ("IdentifierProfile", &[][..]),
         ("Input", &[][..]),

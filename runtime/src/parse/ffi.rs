@@ -16,10 +16,7 @@ pub use unicode_security::{
 };
 
 mod numeric_errors;
-pub use numeric_errors::{
-    reml_parse_parse_u64, reml_std_parse_numeric_overflow_error_v1,
-    reml_std_parse_numeric_parse_error_v1,
-};
+pub use numeric_errors::reml_parse_parse_u64;
 
 mod native_values;
 #[cfg(test)]
@@ -45,15 +42,12 @@ use native_strings::{
 };
 
 mod space_tokens;
-pub use space_tokens::{
-    reml_parse_keyword, reml_parse_keyword_with, reml_parse_symbol, reml_parse_symbol_with,
-};
+pub use space_tokens::{reml_parse_keyword, reml_parse_symbol};
 
 mod space_connection;
 pub use space_connection::{
-    reml_parse_lexeme, reml_parse_lexeme_with, reml_parse_padded, reml_parse_space_id,
-    reml_parse_sync_to, reml_parse_with_space, reml_std_parse_token_v1, reml_std_parse_trim_v1,
-    reml_std_parse_trim_with_v1,
+    reml_parse_lexeme, reml_parse_space_id, reml_parse_sync_to, reml_parse_with_space,
+    reml_std_parse_token_v1, reml_std_parse_trim_v1,
 };
 
 mod locations;
@@ -61,17 +55,13 @@ pub use locations::{reml_parse_location_map, reml_parse_location_merge, reml_par
 
 mod recovery_parsers;
 pub use recovery_parsers::{
-    reml_parse_panic_block, reml_parse_panic_until, reml_parse_recover, reml_parse_recover_missing,
-    reml_parse_recover_until, reml_parse_recover_with_context, reml_parse_recover_with_default,
-    reml_parse_recover_with_insert,
+    reml_parse_panic_block, reml_parse_recover, reml_parse_recover_with_context,
+    reml_parse_recover_with_default, reml_parse_recover_with_insert,
 };
 
 mod parser_boundaries;
 use parser_boundaries::parser_as_unit;
-pub use parser_boundaries::{
-    reml_parse_between, reml_parse_delimited, reml_parse_located, reml_parse_preceded,
-    reml_parse_spanned, reml_parse_terminated,
-};
+pub use parser_boundaries::{reml_parse_between, reml_parse_located, reml_parse_spanned};
 mod span_codec;
 #[cfg(test)]
 use span_codec::input_position_from_value;
@@ -104,7 +94,7 @@ pub use binary_parsers::{
 };
 
 mod label_parsers;
-pub use label_parsers::{reml_parse_label, reml_parse_label_with};
+pub use label_parsers::reml_parse_label;
 
 mod terminal_parsers;
 pub use terminal_parsers::{
@@ -202,9 +192,8 @@ pub use comment_parsers::{reml_std_parse_comment_block_v1, reml_std_parse_commen
 
 mod whitespace_parsers;
 pub use whitespace_parsers::{
-    reml_parse_space, reml_std_parse_hspace0_v1, reml_std_parse_hspace1_v1,
-    reml_std_parse_line_ending_v1, reml_std_parse_spaces0_v1, reml_std_parse_vspace0_v1,
-    reml_std_parse_whitespace_v1,
+    reml_std_parse_hspace0_v1, reml_std_parse_hspace1_v1, reml_std_parse_line_ending_v1,
+    reml_std_parse_spaces0_v1, reml_std_parse_vspace0_v1, reml_std_parse_whitespace_v1,
 };
 
 mod position_layout;
@@ -232,7 +221,7 @@ pub use config_trivia::{
 mod recursive_parser;
 pub use recursive_parser::{
     reml_parse_rec_cell_new, reml_parse_rec_cell_parser, reml_parse_rec_cell_set,
-    reml_parse_recursive, reml_parse_rule, reml_parse_rule_with,
+    reml_parse_recursive, reml_parse_rule,
 };
 
 mod plan_result_projection;
@@ -285,17 +274,21 @@ pub use stream_runtime::{
     reml_parse_stream_config_release, reml_parse_stream_config_release_v2,
     reml_parse_stream_config_retain, reml_parse_stream_config_v2,
     reml_parse_stream_continuation_drop, reml_parse_stream_continuation_release,
-    reml_parse_stream_continuation_release_v2, reml_parse_stream_demand_hint,
-    reml_parse_stream_feeder, reml_parse_stream_feeder_bytes, reml_parse_stream_feeder_drop,
+    reml_parse_stream_continuation_release_v2, reml_parse_stream_feeder,
+    reml_parse_stream_feeder_bytes, reml_parse_stream_feeder_drop,
     reml_parse_stream_feeder_error_v2, reml_parse_stream_feeder_release,
     reml_parse_stream_feeder_retain, reml_parse_stream_finish, reml_parse_stream_finish_v2,
-    reml_parse_stream_outcome, reml_parse_stream_outcome_drop, reml_parse_stream_outcome_release,
+    reml_parse_stream_outcome_drop, reml_parse_stream_outcome_release,
     reml_parse_stream_outcome_release_v2, reml_parse_stream_outcome_retain,
     reml_parse_stream_received_bytes_v2, reml_parse_stream_reclaimed_bytes_v2,
-    reml_parse_stream_rest_v2, reml_parse_stream_resume, reml_parse_stream_resume_bytes,
-    reml_parse_stream_resume_bytes_v2, reml_parse_stream_resume_v2, reml_parse_stream_run,
-    reml_parse_stream_run_v2_session, reml_parse_stream_status, reml_parse_stream_status_v2,
-    reml_parse_stream_to_result, reml_parse_stream_to_result_v2, reml_parse_stream_with_lex,
+    reml_parse_stream_resume, reml_parse_stream_resume_bytes, reml_parse_stream_resume_bytes_v2,
+    reml_parse_stream_resume_v2, reml_parse_stream_run, reml_parse_stream_run_v2_session,
+    reml_parse_stream_with_lex,
+};
+#[cfg(test)]
+pub(crate) use stream_runtime::{
+    reml_parse_stream_outcome, reml_parse_stream_rest_v2, reml_parse_stream_status,
+    reml_parse_stream_status_v2, reml_parse_stream_to_result, reml_parse_stream_to_result_v2,
 };
 
 #[cfg(test)]

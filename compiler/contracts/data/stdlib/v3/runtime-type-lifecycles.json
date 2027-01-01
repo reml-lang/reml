@@ -443,7 +443,7 @@
     },
     {
       "surfaceKey": "type:CliError",
-      "canonicalName": "std.system.cli.CliError",
+      "canonicalName": "std.cli.CliError",
       "typeToken": "CliError",
       "carrier": "reml-generic-arc",
       "cloneStrategy": "retain",
@@ -513,23 +513,23 @@
     },
     {
       "surfaceKey": "type:ArgDecoder",
-      "canonicalName": "std.system.cli.ArgDecoder",
+      "canonicalName": "std.cli.ArgDecoder",
       "typeToken": "ArgDecoder",
       "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_system_cli_arg_decoder_retain_v1",
-      "releaseSymbol": "reml_std_system_cli_arg_decoder_release_v1"
+      "retainSymbol": "reml_std_cli_arg_decoder_retain_v1",
+      "releaseSymbol": "reml_std_cli_arg_decoder_release_v1"
     },
     {
       "surfaceKey": "type:CliCommand",
-      "canonicalName": "std.system.cli.CliCommand",
+      "canonicalName": "std.cli.CliCommand",
       "typeToken": "CliCommand",
       "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_system_cli_command_retain_v1",
-      "releaseSymbol": "reml_std_system_cli_command_release_v1"
+      "retainSymbol": "reml_std_cli_command_retain_v1",
+      "releaseSymbol": "reml_std_cli_command_release_v1"
     },
     {
       "surfaceKey": "type:AddressError",
@@ -602,18 +602,8 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:ExitCode",
-      "canonicalName": "std.system.cli.ExitCode",
-      "typeToken": "ExitCode",
-      "carrier": "immediate-copy",
-      "cloneStrategy": "bit-copy",
-      "dropStrategy": "none",
-      "retainSymbol": null,
-      "releaseSymbol": null
-    },
-    {
       "surfaceKey": "type:ValueDecoder",
-      "canonicalName": "std.system.cli.ValueDecoder",
+      "canonicalName": "std.cli.ValueDecoder",
       "typeToken": "ValueDecoder",
       "carrier": "refcounted-runtime-closure",
       "cloneStrategy": "retain",

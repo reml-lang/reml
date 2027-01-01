@@ -31,14 +31,14 @@ fn main() -> int {
   let take_one_missing = no_text(Parse.run(Parse.take_while1(c => c == 'あ'), "A", config))
 
   let terminated_ok = has_text(
-    Parse.run_partial(Parse.terminated(Parse.string("値"), Parse.string(";")), "値;tail", config).result.value,
+    Parse.run_partial(Parse.skip_r(Parse.string("値"), Parse.string(";")), "値;tail", config).result.value,
     "値",
   )
   let terminated_left_fail = no_text(
-    Parse.run(Parse.terminated(Parse.string("値"), Parse.string(";")), "x;", config),
+    Parse.run(Parse.skip_r(Parse.string("値"), Parse.string(";")), "x;", config),
   )
   let terminated_right_fail = no_text(
-    Parse.run(Parse.terminated(Parse.string("値"), Parse.string(";")), "値x", config),
+    Parse.run(Parse.skip_r(Parse.string("値"), Parse.string(";")), "値x", config),
   )
 
   let then_ok = match Parse.run_partial(
@@ -48,8 +48,8 @@ fn main() -> int {
   ).result.value with
     | Some(pair) -> pair.0 == "あ" && pair.1 == "い"
     | Option.None -> false
-  let then_with_ok = match Parse.run_partial(
-    Parse.then_with(Parse.string("あ"), Parse.string("い")),
+  let then_second_ok = match Parse.run_partial(
+    Parse.then(Parse.string("あ"), Parse.string("い")),
     "あい!",
     config,
   ).result.value with
@@ -101,7 +101,7 @@ fn main() -> int {
 
   if !(take_unicode && take_zero && take_one && take_one_missing) then { let _ = println("portable parse test twenty-fourth=take-while-ng"); 1 }
   else if !(terminated_ok && terminated_left_fail && terminated_right_fail) then { let _ = println("portable parse test twenty-fourth=terminated-ng"); 2 }
-  else if !(then_ok && then_with_ok) then { let _ = println("portable parse test twenty-fourth=then-ng"); 3 }
+  else if !(then_ok && then_second_ok) then { let _ = println("portable parse test twenty-fourth=then-ng"); 3 }
   else if !(till_ok && till_empty && till_missing && till_nonconsuming) then { let _ = println("portable parse test twenty-fourth=till-ng"); 4 }
   else if !token_ok then { let _ = println("portable parse test twenty-fourth=token-value-span-ng"); 5 }
   else if !token_space_optional then { let _ = println("portable parse test twenty-fourth=token-space-ng"); 5 }

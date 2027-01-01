@@ -9,6 +9,8 @@ use std::sync::OnceLock;
 const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.errors.option", "base.builtin.option"),
     ("std.errors.result", "base.builtin.result"),
+    ("std.identity.uuid.v4", "std.random.uuid.v4"),
+    ("std.identity.uuid.v7", "std.random.uuid.v7"),
     ("std.interop.c.pointer", "base.intrinsics"),
     ("std.collections.array", "base.builtin.array"),
     ("std.collections.buffer", "base.builtin.buffer"),
@@ -32,6 +34,7 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.math.wrapping", "base.intrinsics.wrapping"),
     ("std.path.exists", "std.io.fs.exists"),
     ("std.path.is_safe_symlink", "std.io.fs.is_safe_symlink"),
+    ("std.system.cli", "std.cli"),
 ];
 
 /// Names that stayed while most of their module moved.
@@ -190,7 +193,7 @@ const RETIRED_ERROR_OPERATIONS: &[(&str, &str)] = &[
     ),
     (
         "std.errors.diagnostic.new_uuid",
-        "Diag.new_uuid は廃止されました。std.identity.uuid.v4 で作り、std.identity.uuid.format で文字列にしてください。",
+        "Diag.new_uuid は廃止されました。std.random.uuid.v4 で作り、std.identity.uuid.format で文字列にしてください。",
     ),
 ];
 
@@ -201,12 +204,192 @@ pub fn retired_error_operation_message(id: StdApiId) -> Option<&'static str> {
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
 }
 
+const RETIRED_PARSE_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.parse.keyword_with",
+        "Parse.keyword_with は廃止されました。Parse.keyword(space, text) に移行してください。",
+    ),
+    (
+        "std.parse.label_with",
+        "Parse.label_with は廃止されました。Parse.label(name, parser) に移行してください。",
+    ),
+    (
+        "std.parse.lexeme_with",
+        "Parse.lexeme_with は廃止されました。Parse.lexeme(space, parser) に移行してください。",
+    ),
+    (
+        "std.parse.map_with",
+        "Parse.map_with は廃止されました。Parse.map に移行してください。",
+    ),
+    (
+        "std.parse.or_with",
+        "Parse.or_with は廃止されました。Parse.or に移行してください。",
+    ),
+    (
+        "std.parse.rule_with",
+        "Parse.rule_with は廃止されました。Parse.rule(name, parser) に移行してください。",
+    ),
+    (
+        "std.parse.skip_l_with",
+        "Parse.skip_l_with は廃止されました。Parse.skip_l に移行してください。",
+    ),
+    (
+        "std.parse.skip_r_with",
+        "Parse.skip_r_with は廃止されました。Parse.skip_r に移行してください。",
+    ),
+    (
+        "std.parse.symbol_with",
+        "Parse.symbol_with は廃止されました。Parse.symbol(space, text) に移行してください。",
+    ),
+    (
+        "std.parse.then_with",
+        "Parse.then_with は廃止されました。Parse.then に移行してください。",
+    ),
+    (
+        "std.parse.trim_with",
+        "Parse.trim_with は廃止されました。Parse.trim(space, parser) に移行してください。",
+    ),
+    (
+        "std.parse.delimited",
+        "Parse.delimited は廃止されました。Parse.between に移行してください。",
+    ),
+    (
+        "std.parse.char_where",
+        "Parse.char_where は廃止されました。Parse.satisfy に移行してください。",
+    ),
+    (
+        "std.parse.space",
+        "Parse.space は廃止されました。Parse.whitespace に移行してください。",
+    ),
+    (
+        "std.parse.preceded",
+        "Parse.preceded は廃止されました。Parse.skip_l に移行してください。",
+    ),
+    (
+        "std.parse.terminated",
+        "Parse.terminated は廃止されました。Parse.skip_r に移行してください。",
+    ),
+    (
+        "std.parse.padded",
+        "Parse.padded は廃止されました。Parse.trim(space, parser) に移行してください。",
+    ),
+    (
+        "std.parse.recover_until",
+        "Parse.recover_until は廃止されました。Parse.recover に移行してください。",
+    ),
+    (
+        "std.parse.recovery.panic_until",
+        "Parse.recovery.panic_until は廃止されました。Parse.recover_with_context に \"panic\" を渡してください。",
+    ),
+    (
+        "std.parse.recovery.recover_missing",
+        "Parse.recovery.recover_missing は廃止されました。Parse.recover_with_insert に移行してください。",
+    ),
+    (
+        "std.parse.fail_error",
+        "Parse.fail_error は廃止されました。Parse.fail_with_expectations に移行してください。",
+    ),
+    (
+        "std.parse.numeric_overflow_error",
+        "Parse.numeric_overflow_error は廃止されました。Parse.fail_with_expectations に移行してください。",
+    ),
+    (
+        "std.parse.numeric_parse_error",
+        "Parse.numeric_parse_error は廃止されました。Parse.fail_with_expectations に移行してください。",
+    ),
+    (
+        "std.parse.parser.cut",
+        "Parse.parser.cut は廃止されました。Parse.cut に移行してください。",
+    ),
+    (
+        "std.parse.parser.map",
+        "Parse.parser.map は廃止されました。Parse.map に移行してください。",
+    ),
+    (
+        "std.parse.parser.or",
+        "Parse.parser.or は廃止されました。Parse.or に移行してください。",
+    ),
+    (
+        "std.parse.parser.pure",
+        "Parse.parser.pure は廃止されました。Parse.ok に移行してください。",
+    ),
+    (
+        "std.parse.parser.recover",
+        "Parse.parser.recover は廃止されました。Parse.recover に移行してください。",
+    ),
+    (
+        "std.parse.parser.repeat",
+        "Parse.parser.repeat は廃止されました。Parse.repeat に移行してください。",
+    ),
+    (
+        "std.parse.parser.then",
+        "Parse.parser.then は廃止されました。Parse.then に移行してください。",
+    ),
+    (
+        "std.parse.stream.feed",
+        "Parse.stream.feed は廃止されました。Parse.stream.resume に移行してください。",
+    ),
+    (
+        "std.parse.stream.start",
+        "Parse.stream.start は廃止されました。Parse.stream.run_stream に移行してください。",
+    ),
+    (
+        "std.parse.stream.status",
+        "Parse.stream.status は廃止されました。Parse.stream.state の StreamState を match で調べてください。",
+    ),
+    (
+        "std.parse.stream.status_v2",
+        "Parse.stream.status_v2 は廃止されました。Parse.stream.state_v2 の StreamState を match で調べてください。",
+    ),
+    (
+        "std.parse.stream.to_result",
+        "Parse.stream.to_result は廃止されました。Parse.stream.state の StreamState を match で調べてください。",
+    ),
+    (
+        "std.parse.stream.to_result_v2",
+        "Parse.stream.to_result_v2 は廃止されました。Parse.stream.state_v2 の StreamState を match で調べてください。",
+    ),
+    (
+        "std.parse.stream.rest_v2",
+        "Parse.stream.rest_v2 は廃止されました。Parse.stream.state_v2 の StreamState を match で調べてください。",
+    ),
+    (
+        "std.parse.stream.DemandHint",
+        "Parse.stream.DemandHint は廃止されました。入力の要求は StreamState.NeedMore で受け取ります。",
+    ),
+    (
+        "std.parse.stream.StreamOutcome",
+        "Parse.stream.StreamOutcome は廃止されました。結果は Parse.stream.run_stream で作ります。",
+    ),
+];
+
+/// 廃止した解析の操作に対応する案内を返す。
+pub fn retired_parse_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_PARSE_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
+const RETIRED_CLI_OPERATIONS: &[(&str, &str)] = &[(
+    "std.cli.dispatch",
+    "Cli.dispatch は廃止されました。Cli.parse(command, argv()) の結果を match で分けてください。",
+)];
+
+/// 廃止した引数解析の操作に対応する案内を返す。
+pub fn retired_cli_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_CLI_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
 /// 廃止した標準の操作の名前に対する案内を返す。移した操作には [`moved_library_path`] を使う。
 pub fn retired_operation_message(path: &str) -> Option<&'static str> {
     let id = StdApiId::from_canonical_path(path);
     retired_collection_message(id)
         .or_else(|| retired_text_operation_message(id))
         .or_else(|| retired_error_operation_message(id))
+        .or_else(|| retired_parse_operation_message(id))
+        .or_else(|| retired_cli_operation_message(id))
 }
 
 /// Owner of the standard I/O effect, distinct from any source-defined `Io` declaration.
@@ -264,6 +447,7 @@ impl StdApiTargetAvailability {
                 .iter()
                 .chain(RETIRED_TEXT_OPERATIONS)
                 .chain(RETIRED_ERROR_OPERATIONS)
+                .chain(RETIRED_PARSE_OPERATIONS)
                 .any(|(retired, _)| *retired == path)
         {
             return None;
@@ -603,12 +787,24 @@ mod tests {
     }
 
     #[test]
+    fn retired_parse_names_do_not_resolve_to_executable_operations() {
+        for &(path, hint) in RETIRED_PARSE_OPERATIONS {
+            assert_eq!(retired_operation_message(path), Some(hint));
+            assert_eq!(
+                canonical_value_path(StdApiId::from_canonical_path(path)),
+                None
+            );
+            assert_eq!(StdApiTargetAvailability::for_source_path(path), None);
+        }
+    }
+
+    #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_004);
-        assert_eq!(manifest.counts.types, 415);
+        assert_eq!(manifest.counts.values, 973);
+        assert_eq!(manifest.counts.types, 413);
         assert_eq!(manifest.counts.constructors, 448);
-        assert_eq!(manifest.counts.total, 1_867);
+        assert_eq!(manifest.counts.total, 1_834);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -672,7 +868,7 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 524),
+                (StdApiTargetAvailability::Pure, 493),
                 (StdApiTargetAvailability::WasiP2, 52),
                 (StdApiTargetAvailability::NativeOnly, 134),
                 (StdApiTargetAvailability::UnsupportedInitial, 294),

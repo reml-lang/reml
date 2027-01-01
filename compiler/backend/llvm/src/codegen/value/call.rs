@@ -2904,7 +2904,7 @@ fn convert_direct_result(
     let record_result_plan = if ssa.is_parse_result(ty)
         || matches!(
             call_name,
-            "reml_std_parse_parse_prefix_v1" | "reml_std_system_cli_parse"
+            "reml_std_parse_parse_prefix_v1" | "reml_std_cli_parse"
         ) {
         // 実装がすでにReml側の配置で値を返すため、ここで並べ替えない。
         None

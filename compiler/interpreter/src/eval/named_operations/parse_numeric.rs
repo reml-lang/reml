@@ -28,53 +28,6 @@ pub(in crate::eval) fn call(
                 "std.parse.parse_f64 argument mismatch",
             )),
         },
-        "std.parse.numeric_overflow_error" => match args.as_slice() {
-            [MirValue::String(digits), MirValue::String(min), MirValue::String(max), MirValue::String(target), MirValue::Int(radix), MirValue::Record(span)]
-                if (0..=255).contains(radix) =>
-            {
-                let numeric = MirValue::Record(BTreeMap::from([
-                    ("max".into(), MirValue::String(max.clone())),
-                    ("min".into(), MirValue::String(min.clone())),
-                    ("radix".into(), MirValue::Int(*radix)),
-                    ("target".into(), MirValue::String(target.clone())),
-                ]));
-                context.allocate(mir_parse_error_value(
-                    "parser.number.overflow",
-                    format!("numeric overflow: {digits}"),
-                    span.clone(),
-                    vec![format!("min: {min}"), format!("max: {max}")],
-                    BTreeMap::from([("numeric".into(), numeric)]),
-                ))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "numeric_overflow_error argument mismatch",
-            )),
-        },
-        "std.parse.numeric_parse_error" => match args.as_slice() {
-            [MirValue::String(repr), MirValue::String(cause), MirValue::Record(span)] => context
-                .allocate(mir_parse_error_value(
-                    "parser.number.invalid",
-                    format!("invalid numeric literal: {repr}"),
-                    span.clone(),
-                    Vec::new(),
-                    BTreeMap::from([(
-                        "numeric".into(),
-                        MirValue::Record(BTreeMap::from([(
-                            "cause".into(),
-                            MirValue::String(cause.clone()),
-                        )])),
-                    )]),
-                )),
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "numeric_parse_error argument mismatch",
-            )),
-        },
         "std.parse.parse_i64" => match args.as_slice() {
             [MirValue::String(value)] => context.allocate(match value.parse::<i64>() {
                 Ok(value) => MirValue::Constructor {

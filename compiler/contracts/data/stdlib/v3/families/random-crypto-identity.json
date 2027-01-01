@@ -200,9 +200,9 @@
         "canonicalPath": "EntropyError::Internal",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -223,9 +223,9 @@
         "canonicalPath": "EntropyError::Unavailable",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -246,9 +246,9 @@
         "canonicalPath": "IdentityError::ClockUnavailable",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -269,9 +269,9 @@
         "canonicalPath": "IdentityError::Entropy",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -292,9 +292,9 @@
         "canonicalPath": "IdentityError::Internal",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -315,9 +315,9 @@
         "canonicalPath": "IdentityError::InvalidTimestamp",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
@@ -853,9 +853,9 @@
         "canonicalPath": "EntropyError",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -894,9 +894,9 @@
         "canonicalPath": "IdentityError",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.identity.uuid",
+        "namespace": "std.random",
         "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
+        "subfamily": "random",
         "aliases": [],
         "declaration": {
           "kind": "type",
@@ -1289,34 +1289,6 @@
         "specificationOwner": "libraries/std/crypto-identity/reference.md"
       },
       {
-        "key": "value:std.identity.uuid.v4",
-        "canonicalPath": "std.identity.uuid.v4",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.identity.uuid",
-        "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/crypto-identity/reference.md"
-      },
-      {
-        "key": "value:std.identity.uuid.v7",
-        "canonicalPath": "std.identity.uuid.v7",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.identity.uuid",
-        "catalogFamily": "random-crypto-identity",
-        "subfamily": "uuid",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/crypto-identity/reference.md"
-      },
-      {
         "key": "value:std.random.float",
         "canonicalPath": "std.random.float",
         "category": "value",
@@ -1434,6 +1406,34 @@
         "category": "value",
         "stability": "stable",
         "namespace": "std.random",
+        "catalogFamily": "random-crypto-identity",
+        "subfamily": "random",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/crypto-identity/reference.md"
+      },
+      {
+        "key": "value:std.random.uuid.v4",
+        "canonicalPath": "std.random.uuid.v4",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.random.uuid",
+        "catalogFamily": "random-crypto-identity",
+        "subfamily": "random",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/crypto-identity/reference.md"
+      },
+      {
+        "key": "value:std.random.uuid.v7",
+        "canonicalPath": "std.random.uuid.v7",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.random.uuid",
         "catalogFamily": "random-crypto-identity",
         "subfamily": "random",
         "aliases": [],
@@ -3007,103 +3007,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.identity.uuid.v4",
-        "signature": {
-          "id": "std-identity-uuid-v4-v1",
-          "typeParameters": [],
-          "parameters": [],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "Uuid",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "EntropyError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "random"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:EntropyError"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.identity.uuid.v7",
-        "signature": {
-          "id": "std-identity-uuid-v7-v1",
-          "typeParameters": [],
-          "parameters": [],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "Uuid",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "IdentityError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "random",
-              "time"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:IdentityError"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
         "surfaceKey": "value:std.random.float",
         "signature": {
           "id": "std-random-float-v1",
@@ -3678,6 +3581,103 @@
           {
             "kind": "surface",
             "key": "type:Rng"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.random.uuid.v4",
+        "signature": {
+          "id": "std-random-uuid-v4-v1",
+          "typeParameters": [],
+          "parameters": [],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Uuid",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "EntropyError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "random"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:EntropyError"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.random.uuid.v7",
+        "signature": {
+          "id": "std-random-uuid-v7-v1",
+          "typeParameters": [],
+          "parameters": [],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Uuid",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "IdentityError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "random",
+              "time"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:IdentityError"
           }
         ],
         "produces": [],
@@ -5238,274 +5238,6 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.identity.uuid.v4",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.identity.uuid.v4"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current slice contract/providerで実装を確認",
-                "owner": "compiler/frontend",
-                "evidence": [
-                  "libraries/std/crypto-identity/api/values.rs"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "current slice contract/providerで実装を確認",
-                "owner": "compiler/interpreter",
-                "evidence": [
-                  "P50 C2"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "runtime",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "P50",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "compiler/backend/llvm",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "P50",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "P50",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "unsupported",
-                "reason": "portable providerを持たずfail closedとする",
-                "owner": "compiler/backend/llvm",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current slice contract/providerで実装を確認",
-                "owner": "runtime",
-                "evidence": [
-                  "P50 C1 provider implementation"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "unsupported",
-                "reason": "portable providerを持たずfail closedとする",
-                "owner": "compiler/backend/llvm",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/crypto_digest.rs"
-          ],
-          "requiredEngines": [
-            "frontend",
-            "direct_runtime"
-          ],
-          "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
-        "surfaceKey": "value:std.identity.uuid.v7",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.identity.uuid.v7"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current slice contract/providerで実装を確認",
-                "owner": "compiler/frontend",
-                "evidence": [
-                  "libraries/std/crypto-identity/api/values.rs"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "current slice contract/providerで実装を確認",
-                "owner": "compiler/interpreter",
-                "evidence": [
-                  "P50 C2"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "runtime",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "P50",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "compiler/backend/llvm",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "P50",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "C2でcross-layer evidenceを追加する",
-                "owner": "P50",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "unsupported",
-                "reason": "portable providerを持たずfail closedとする",
-                "owner": "compiler/backend/llvm",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current slice contract/providerで実装を確認",
-                "owner": "runtime",
-                "evidence": [
-                  "P50 C1 provider implementation"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "unsupported",
-                "reason": "portable providerを持たずfail closedとする",
-                "owner": "compiler/backend/llvm",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/crypto_digest.rs"
-          ],
-          "requiredEngines": [
-            "frontend",
-            "direct_runtime"
-          ],
-          "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
         "surfaceKey": "value:std.random.float",
         "route": {
           "kind": "direct_native",
@@ -6718,6 +6450,274 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.random.uuid.v4",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.random.uuid.v4"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current slice contract/providerで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "libraries/std/crypto-identity/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "current slice contract/providerで実装を確認",
+                "owner": "compiler/interpreter",
+                "evidence": [
+                  "P50 C2"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "runtime",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "P50",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "compiler/backend/llvm",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "P50",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "P50",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable providerを持たずfail closedとする",
+                "owner": "compiler/backend/llvm",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current slice contract/providerで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "P50 C1 provider implementation"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable providerを持たずfail closedとする",
+                "owner": "compiler/backend/llvm",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/crypto_digest.rs"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "direct_runtime"
+          ],
+          "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.random.uuid.v7",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.random.uuid.v7"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current slice contract/providerで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "libraries/std/crypto-identity/api/values.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "current slice contract/providerで実装を確認",
+                "owner": "compiler/interpreter",
+                "evidence": [
+                  "P50 C2"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "runtime",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "P50",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "compiler/backend/llvm",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "P50",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "C2でcross-layer evidenceを追加する",
+                "owner": "P50",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable providerを持たずfail closedとする",
+                "owner": "compiler/backend/llvm",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current slice contract/providerで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "P50 C1 provider implementation"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "portable providerを持たずfail closedとする",
+                "owner": "compiler/backend/llvm",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/crypto_digest.rs"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "direct_runtime"
+          ],
+          "owner": "P50-random-crypto-identity-portable-std-multi-layer-gap-002"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
         "surfaceKey": "value:std.random.weighted_index",
         "route": {
           "kind": "direct_native",
@@ -7429,80 +7429,6 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.identity.uuid.v4",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.identity.uuid.v4"
-        },
-        "logicalOperation": "std.identity.uuid.v4",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_identity_uuid_v4_v1",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-crypto-identity-v1",
-            "sourceOwner": "runtime/src/crypto_digest.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/crypto_digest.rs",
-        "nativeOwner": "not-applicable"
-      },
-      {
-        "abiKey": "abi:value:std.identity.uuid.v7",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.identity.uuid.v7"
-        },
-        "logicalOperation": "std.identity.uuid.v7",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_identity_uuid_v7_v1",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-crypto-identity-v1",
-            "sourceOwner": "runtime/src/crypto_digest.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/crypto_digest.rs",
-        "nativeOwner": "not-applicable"
-      },
-      {
         "abiKey": "abi:value:std.random.float",
         "owner": {
           "kind": "surface",
@@ -7962,6 +7888,80 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_std_random_split_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-crypto-identity-v1",
+            "sourceOwner": "runtime/src/crypto_digest.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/crypto_digest.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.random.uuid.v4",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.random.uuid.v4"
+        },
+        "logicalOperation": "std.random.uuid.v4",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_identity_uuid_v4_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-crypto-identity-v1",
+            "sourceOwner": "runtime/src/crypto_digest.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/crypto_digest.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.random.uuid.v7",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.random.uuid.v7"
+        },
+        "logicalOperation": "std.random.uuid.v7",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_identity_uuid_v7_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-crypto-identity-v1",

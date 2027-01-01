@@ -6,24 +6,32 @@ use std.parse as Lex
 let end_marker = Lex.string("END")
 
 let parser_till =
-  Lex.till(end_marker)
-    |> skip_r(end_marker)
-    |> rule_with("till")
+  Parse.rule(
+    "till",
+    Lex.till(end_marker)
+      |> skip_r(end_marker),
+  )
 
 let parser_take =
-  Lex.take(3)
-    |> skip_r(Lex.string("X"))
-    |> rule_with("take")
+  Parse.rule(
+    "take",
+    Lex.take(3)
+      |> skip_r(Lex.string("X")),
+  )
 
 let parser_codepoints =
-  Lex.Parse.take_codepoints(2)
-    |> skip_r(Lex.string("Z"))
-    |> rule_with("take_codepoints")
+  Parse.rule(
+    "take_codepoints",
+    Lex.Parse.take_codepoints(2)
+      |> skip_r(Lex.string("Z")),
+  )
 
 let parser_grapheme =
-  Lex.grapheme()
-    |> skip_r(Lex.string("!"))
-    |> rule_with("grapheme")
+  Parse.rule(
+    "grapheme",
+    Lex.grapheme()
+      |> skip_r(Lex.string("!")),
+  )
 
 fn is_some<T>(value: Option<T>) -> bool =
   match value with

@@ -8,6 +8,38 @@
     "unique": true
   },
   {
+    "family": "generated_v3_cli",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.cli.CliError\", carrier: \"reml-generic-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.cli.CliError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_cli",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.cli.ArgDecoder\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"reml_std_cli_arg_decoder_retain_v1\"), release_symbol: Some(\"reml_std_cli_arg_decoder_release_v1\") })",
+    "shared": true,
+    "type": "std.cli.ArgDecoder",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_cli",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.cli.CliCommand\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"reml_std_cli_command_retain_v1\"), release_symbol: Some(\"reml_std_cli_command_release_v1\") })",
+    "shared": true,
+    "type": "std.cli.CliCommand",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_cli",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.cli.ValueDecoder\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.cli.ValueDecoder",
+    "unique": false
+  },
+  {
     "family": "generated_v3_concurrency",
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.MutexGuard\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
@@ -709,46 +741,6 @@
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.random.SecretText\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
     "type": "std.random.SecretText",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.cli.CliError\", carrier: \"reml-generic-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": true,
-    "type": "std.system.cli.CliError",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.cli.ArgDecoder\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"reml_std_system_cli_arg_decoder_retain_v1\"), release_symbol: Some(\"reml_std_system_cli_arg_decoder_release_v1\") })",
-    "shared": true,
-    "type": "std.system.cli.ArgDecoder",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.cli.CliCommand\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"reml_std_system_cli_command_retain_v1\"), release_symbol: Some(\"reml_std_system_cli_command_release_v1\") })",
-    "shared": true,
-    "type": "std.system.cli.CliCommand",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.cli.ExitCode\", carrier: \"immediate-copy\", clone_strategy: \"bit-copy\", drop_strategy: \"none\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.cli.ExitCode",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.cli.ValueDecoder\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": true,
-    "type": "std.system.cli.ValueDecoder",
     "unique": false
   },
   {

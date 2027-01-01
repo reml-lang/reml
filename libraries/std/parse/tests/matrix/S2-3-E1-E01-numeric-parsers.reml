@@ -8,21 +8,21 @@ let sc: Parser<()> =
     |> Parse.skip_many
 
 let int10_value =
-  Lex.int10()
-    |> Lex.lexeme_with(sc)
-    |> map_with(Parse.parse_i64)
+  Lex.lexeme(sc, Lex.int10())
+    |> Parse.map(Parse.parse_i64)
 
 let float_value =
-  Lex.float()
-    |> Lex.lexeme_with(sc)
-    |> map_with(Parse.parse_f64)
+  Lex.lexeme(sc, Lex.float())
+    |> Parse.map(Parse.parse_f64)
 
 let parser =
-  int10_value
-    |> then_with(Lex.int(10) |> Lex.lexeme_with(sc))
-    |> then_with(float_value)
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    int10_value
+      |> Parse.then(Lex.lexeme(sc, Lex.int(10)))
+      |> Parse.then(float_value)
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "42 7 3.14"

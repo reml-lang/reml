@@ -377,7 +377,7 @@ fn stream_v2_preserves_bounded_recovery_and_diagnostic_excerpts() {
         length: 1,
     });
     let fallback = box_string_from_str("fallback");
-    let parser = reml_parse_recover_until(expected, sync, fallback.ptr());
+    let parser = reml_parse_recover(expected, sync, fallback.ptr());
     let config = reml_parse_stream_config_v2(2 * 1024 * 1024, 64, 64, 1024, false);
     assert!(!config.is_null());
     let feeder = reml_parse_stream_feeder(

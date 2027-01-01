@@ -2,10 +2,11 @@ module Runtime.Smoke.ErrorsDiagnosticBuilder
 use std.errors.diagnostic as Diag
 use std.identity.uuid as Uuid
 use std.io as Io
+use std.random.uuid as RandomUuid
 use std.text as Text
 
 fn main() -> int {
-  let uuid = match Uuid.v4() with
+  let uuid = match RandomUuid.v4() with
     | .Ok(id) -> Uuid.format(id)
     | .Err(_) -> ""
   let spare = Diag.builder("scope release")

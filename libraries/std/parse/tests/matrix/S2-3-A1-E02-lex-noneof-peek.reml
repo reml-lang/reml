@@ -9,12 +9,14 @@ fn is_b(c: char) -> bool {
 }
 
 let parser =
-  Lex.Parse.none_of("xyz")
-    |> then_with(Lex.peek())
-    |> then_with(Lex.satisfy(is_b))
-    |> then_with(Parse.eof())
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.Parse.none_of("xyz")
+      |> Parse.then(Lex.peek())
+      |> Parse.then(Lex.satisfy(is_b))
+      |> Parse.then(Parse.eof())
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "ab"

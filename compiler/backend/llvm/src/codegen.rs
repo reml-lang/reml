@@ -208,14 +208,11 @@ const INTRINSIC_PARSE_OK: &str = "@reml_std_parse_ok";
 const INTRINSIC_PARSE_OK_VALUE: &str = "@reml_std_parse_ok_value";
 const INTRINSIC_PARSE_RESULT_RETAIN: &str = "@reml_std_parse_result_retain";
 const INTRINSIC_PARSE_RESULT_RELEASE: &str = "@reml_std_parse_result_release";
-const INTRINSIC_PARSE_SPACE: &str = "@reml_std_parse_space";
 const INTRINSIC_PARSE_FAIL: &str = "@reml_std_parse_fail";
 const INTRINSIC_PARSE_FAIL_ERROR: &str = "@reml_std_parse_fail_error";
 const INTRINSIC_PARSE_EOF: &str = "@reml_std_parse_eof";
 const INTRINSIC_PARSE_RULE: &str = "@reml_std_parse_rule";
 const INTRINSIC_PARSE_LABEL: &str = "@reml_std_parse_label";
-const INTRINSIC_PARSE_RULE_WITH: &str = "@reml_std_parse_rule_with";
-const INTRINSIC_PARSE_LABEL_WITH: &str = "@reml_std_parse_label_with";
 const INTRINSIC_PARSE_THEN: &str = "@reml_std_parse_then";
 const INTRINSIC_PARSE_AND_THEN: &str = "@reml_std_parse_and_then";
 const INTRINSIC_PARSE_SKIP_L: &str = "@reml_std_parse_skip_l";
@@ -239,21 +236,13 @@ const INTRINSIC_PARSE_SEP_BY: &str = "@reml_std_parse_sep_by";
 const INTRINSIC_PARSE_SEP_BY1: &str = "@reml_std_parse_sep_by1";
 const INTRINSIC_PARSE_MANY_TILL: &str = "@reml_std_parse_many_till";
 const INTRINSIC_PARSE_BETWEEN: &str = "@reml_std_parse_between";
-const INTRINSIC_PARSE_PRECEDED: &str = "@reml_std_parse_preceded";
-const INTRINSIC_PARSE_TERMINATED: &str = "@reml_std_parse_terminated";
-const INTRINSIC_PARSE_DELIMITED: &str = "@reml_std_parse_delimited";
 const INTRINSIC_PARSE_RECOVER: &str = "@reml_std_parse_recover";
 const INTRINSIC_PARSE_RECOVER_WITH_DEFAULT: &str = "@reml_std_parse_recover_with_default";
-const INTRINSIC_PARSE_RECOVER_UNTIL: &str = "@reml_std_parse_recover_until";
 const INTRINSIC_PARSE_RECOVER_WITH_INSERT: &str = "@reml_std_parse_recover_with_insert";
 const INTRINSIC_PARSE_RECOVER_WITH_CONTEXT: &str = "@reml_std_parse_recover_with_context";
-const INTRINSIC_PARSE_RECOVER_MISSING: &str = "@reml_std_parse_recover_missing";
-const INTRINSIC_PARSE_PANIC_UNTIL: &str = "@reml_std_parse_panic_until";
 const INTRINSIC_PARSE_PANIC_BLOCK: &str = "@reml_std_parse_panic_block";
 const INTRINSIC_PARSE_SYNC_TO: &str = "@reml_std_parse_sync_to";
 const INTRINSIC_PARSE_LEXEME: &str = "@reml_std_parse_lexeme";
-const INTRINSIC_PARSE_LEXEME_WITH: &str = "@reml_std_parse_lexeme_with";
-const INTRINSIC_PARSE_PADDED: &str = "@reml_std_parse_padded";
 const INTRINSIC_PARSE_LOOKAHEAD: &str = "@reml_std_parse_lookahead";
 const INTRINSIC_PARSE_NOT_FOLLOWED_BY: &str = "@reml_std_parse_not_followed_by";
 const INTRINSIC_PARSE_CHAINL1: &str = "@reml_std_parse_chainl1";
@@ -265,8 +254,6 @@ const INTRINSIC_PARSE_WITH_SPACE: &str = "@reml_std_parse_with_space";
 const INTRINSIC_PARSE_SPACE_ID: &str = "@reml_std_parse_space_id";
 const INTRINSIC_PARSE_SYMBOL: &str = "@reml_std_parse_symbol";
 const INTRINSIC_PARSE_KEYWORD: &str = "@reml_std_parse_keyword";
-const INTRINSIC_PARSE_SYMBOL_WITH: &str = "@reml_std_parse_symbol_with";
-const INTRINSIC_PARSE_KEYWORD_WITH: &str = "@reml_std_parse_keyword_with";
 const INTRINSIC_PARSE_LEX_SATISFY: &str = "@reml_std_parse_satisfy_v1";
 const INTRINSIC_PARSE_LEX_UNICODE_CATEGORY: &str = "@reml_std_parse_unicode_category_v1";
 const INTRINSIC_PARSE_LEX_UNICODE_SCRIPT: &str = "@reml_std_parse_unicode_script_v1";
@@ -301,12 +288,8 @@ const INTRINSIC_PARSE_LEX_CONFIG_LEXEME: &str = "@reml_std_parse_config_lexeme_v
 const INTRINSIC_PARSE_LEX_CONFIG_SYMBOL: &str = "@reml_std_parse_config_symbol_v1";
 const INTRINSIC_PARSE_LEX_SKIP_MANY: &str = "@reml_std_parse_skip_many_v1";
 const INTRINSIC_PARSE_LEX_TRIM: &str = "@reml_std_parse_trim_v1";
-const INTRINSIC_PARSE_LEX_TRIM_WITH: &str = "@reml_std_parse_trim_with_v1";
 const INTRINSIC_PARSE_LEX_TOKEN: &str = "@reml_std_parse_token_v1";
 const INTRINSIC_PARSE_LEX_IDENTIFIER: &str = "@reml_std_parse_identifier_v1";
-const INTRINSIC_PARSE_LEX_NUMERIC_OVERFLOW_ERROR: &str =
-    "@reml_std_parse_numeric_overflow_error_v1";
-const INTRINSIC_PARSE_LEX_NUMERIC_PARSE_ERROR: &str = "@reml_std_parse_numeric_parse_error_v1";
 const INTRINSIC_PARSE_LEX_INT10: &str = "@reml_std_parse_int10_v1";
 const INTRINSIC_PARSE_LEX_INT_AUTO: &str = "@reml_std_parse_int_auto_v1";
 const INTRINSIC_PARSE_LEX_INT: &str = "@reml_std_parse_int_v1";
@@ -15015,18 +14998,12 @@ pub(super) enum BuiltinCallKind {
     ParseU64,
     ParseRequireNfc,
     ParseSpanEmpty,
-    ParseStreamDemandHint,
-    ParseStreamOutcome,
     ParseStringCaseInsensitive,
     ParseWarnConfusable,
-    ParseSpace,
     ParseFail,
-    ParseFailError,
     ParseEof,
     ParseRule,
     ParseLabel,
-    ParseRuleWith,
-    ParseLabelWith,
     ParseThen,
     ParseAndThen,
     ParseSkipL,
@@ -15046,21 +15023,13 @@ pub(super) enum BuiltinCallKind {
     ParseSepBy1,
     ParseManyTill,
     ParseBetween,
-    ParsePreceded,
-    ParseTerminated,
-    ParseDelimited,
     ParseRecover,
     ParseRecoverWithDefault,
-    ParseRecoverUntil,
     ParseRecoverWithInsert,
     ParseRecoverWithContext,
-    ParseRecoverMissing,
-    ParsePanicUntil,
     ParsePanicBlock,
     ParseSyncTo,
     ParseLexeme,
-    ParseLexemeWith,
-    ParsePadded,
     ParseLookahead,
     ParseNotFollowedBy,
     ParseChainl1,
@@ -15070,8 +15039,6 @@ pub(super) enum BuiltinCallKind {
     ParseSpan,
     ParseSymbol,
     ParseKeyword,
-    ParseSymbolWith,
-    ParseKeywordWith,
     LexSatisfy,
     LexUnicodeCategory,
     LexUnicodeScript,
@@ -15104,12 +15071,9 @@ pub(super) enum BuiltinCallKind {
     LexConfigSymbol,
     LexSkipMany,
     LexTrim,
-    LexTrimWith,
     LexToken,
     LexIdentifier,
     LexForbidBidiControls,
-    LexNumericOverflowError,
-    LexNumericParseError,
     LexInt10,
     LexIntAuto,
     LexInt,
@@ -16760,16 +16724,10 @@ fn emit_parse_method_call_inner(
                 "sep_by1" | "sepBy1" => BuiltinCallKind::ParseSepBy1,
                 "many_till" | "manyTill" => BuiltinCallKind::ParseManyTill,
                 "between" => BuiltinCallKind::ParseBetween,
-                "preceded" => BuiltinCallKind::ParsePreceded,
-                "terminated" => BuiltinCallKind::ParseTerminated,
-                "delimited" => BuiltinCallKind::ParseDelimited,
                 "recover" => BuiltinCallKind::ParseRecover,
                 "recover_with_default" => BuiltinCallKind::ParseRecoverWithDefault,
-                "recover_until" => BuiltinCallKind::ParseRecoverUntil,
                 "recover_with_insert" => BuiltinCallKind::ParseRecoverWithInsert,
                 "recover_with_context" => BuiltinCallKind::ParseRecoverWithContext,
-                "recover_missing" => BuiltinCallKind::ParseRecoverMissing,
-                "panic_until" => BuiltinCallKind::ParsePanicUntil,
                 "panic_block" => BuiltinCallKind::ParsePanicBlock,
                 "lookahead" => BuiltinCallKind::ParseLookahead,
                 "not_followed_by" | "notFollowedBy" => BuiltinCallKind::ParseNotFollowedBy,
@@ -16946,50 +16904,6 @@ fn emit_parse_binary_parser_string_value_call(
             (ssa.pointer_type(), until),
             (ssa.pointer_type(), detail),
             (ssa.pointer_type(), value),
-        ],
-    });
-    Some(EmittedValue {
-        ty: ssa.pointer_type(),
-        operand: result,
-        instrs,
-    })
-}
-
-/// Emits a three-argument parse call with two parsers and a recovery value.
-fn emit_parse_binary_parser_value_call(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-    callee: &str,
-    context: &str,
-) -> Option<EmittedValue> {
-    if args.len() != 3 {
-        return None;
-    }
-    ssa.register_decl(format!(
-        "declare {} {}({}, {}, {})",
-        ssa.pointer_type(),
-        callee,
-        ssa.pointer_type(),
-        ssa.pointer_type(),
-        ssa.pointer_type()
-    ));
-    let (parser, mut instrs) =
-        emit_parse_parser_arg(emit_value_expr(args[0], expr_map, ssa), ssa, context);
-    let (until, more) =
-        emit_parse_parser_arg(emit_value_expr(args[1], expr_map, ssa), ssa, context);
-    instrs.extend(more);
-    let value = emit_boxed_value_expr(args[2], expr_map, ssa);
-    instrs.extend(value.instrs);
-    let result = ssa.new_tmp("parse_recover_value");
-    instrs.push(LlvmInstr::Call {
-        result: Some(result.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: callee.into(),
-        args: vec![
-            (ssa.pointer_type(), parser),
-            (ssa.pointer_type(), until),
-            (ssa.pointer_type(), value.operand),
         ],
     });
     Some(EmittedValue {
@@ -17428,12 +17342,8 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::ParseOpBuilderBuild => {
             builtin::precedence::op_builder_build(args, expr_map, ssa)
         }
-        BuiltinCallKind::ParseSpace => builtin::parse_primitive::space(args, ssa),
         BuiltinCallKind::ParseOk => builtin::parse_primitive::ok(args, expr_map, ssa),
         BuiltinCallKind::ParseFail => builtin::parse_primitive::fail(args, expr_map, ssa),
-        BuiltinCallKind::ParseFailError => {
-            builtin::parse_primitive::fail_error(args, expr_map, ssa)
-        }
         BuiltinCallKind::ParseEof => unreachable!("handled by shared parse lowering"),
         BuiltinCallKind::ParseChar
         | BuiltinCallKind::ParseDoNotation
@@ -17443,17 +17353,12 @@ fn emit_builtin_call_inner(
         | BuiltinCallKind::ParseU64
         | BuiltinCallKind::ParseRequireNfc
         | BuiltinCallKind::ParseSpanEmpty
-        | BuiltinCallKind::ParseStreamDemandHint
-        | BuiltinCallKind::ParseStreamOutcome
         | BuiltinCallKind::ParseStringCaseInsensitive
         | BuiltinCallKind::ParseWarnConfusable => {
             unreachable!("handled by explicit parse lowering")
         }
         BuiltinCallKind::ParseRule => builtin::parse_primitive::rule(args, expr_map, ssa),
         BuiltinCallKind::ParseLabel => builtin::parse_primitive::label(args, expr_map, ssa),
-        BuiltinCallKind::ParseRuleWith | BuiltinCallKind::ParseLabelWith => {
-            builtin::parse_primitive::rule_with(kind, args, expr_map, ssa)
-        }
         BuiltinCallKind::ParseThen
         | BuiltinCallKind::ParseAndThen
         | BuiltinCallKind::ParseSkipL
@@ -17475,19 +17380,9 @@ fn emit_builtin_call_inner(
             builtin::parse_composition::many_till(args, expr_map, ssa)
         }
         BuiltinCallKind::ParseBetween => builtin::parse_composition::between(args, expr_map, ssa),
-        BuiltinCallKind::ParsePreceded => builtin::parse_composition::preceded(args, expr_map, ssa),
-        BuiltinCallKind::ParseTerminated => {
-            builtin::parse_composition::terminated(args, expr_map, ssa)
-        }
-        BuiltinCallKind::ParseDelimited => {
-            builtin::parse_composition::delimited(args, expr_map, ssa)
-        }
         BuiltinCallKind::ParseRecover => builtin::parse_recovery::recover(args, expr_map, ssa),
         BuiltinCallKind::ParseRecoverWithDefault => {
             builtin::parse_recovery::recover_with_default(args, expr_map, ssa)
-        }
-        BuiltinCallKind::ParseRecoverUntil => {
-            builtin::parse_recovery::recover_until(args, expr_map, ssa)
         }
         BuiltinCallKind::ParseRecoverWithInsert => {
             builtin::parse_recovery::recover_with_insert(args, expr_map, ssa)
@@ -17495,22 +17390,11 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::ParseRecoverWithContext => {
             builtin::parse_recovery::recover_with_context(args, expr_map, ssa)
         }
-        BuiltinCallKind::ParseRecoverMissing => {
-            builtin::parse_recovery::recover_missing(args, expr_map, ssa)
-        }
-        BuiltinCallKind::ParsePanicUntil => {
-            builtin::parse_recovery::panic_until(args, expr_map, ssa)
-        }
         BuiltinCallKind::ParsePanicBlock => {
             builtin::parse_recovery::panic_block(args, expr_map, ssa)
         }
         BuiltinCallKind::ParseSyncTo => builtin::parse_recovery::sync_to(args, expr_map, ssa),
         BuiltinCallKind::ParseLexeme => builtin::parse_adapters::lexeme(args, expr_map, ssa),
-        BuiltinCallKind::ParseLexemeWith => {
-            builtin::parse_adapters::lexeme_with(args, expr_map, ssa)
-        }
-        BuiltinCallKind::ParsePadded => builtin::parse_adapters::padded(args, expr_map, ssa),
-        BuiltinCallKind::LexTrimWith => builtin::parse_adapters::trim_with(args, expr_map, ssa),
         BuiltinCallKind::ParseLookahead => builtin::parse_adapters::lookahead(args, expr_map, ssa),
         BuiltinCallKind::ParseNotFollowedBy => {
             builtin::parse_adapters::not_followed_by(args, expr_map, ssa)
@@ -17522,9 +17406,6 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::ParseSpan => builtin::parse_position::span(args, expr_map, ssa),
         BuiltinCallKind::ParseSymbol | BuiltinCallKind::ParseKeyword => {
             builtin::parse_position::symbol(kind, args, expr_map, ssa)
-        }
-        BuiltinCallKind::ParseSymbolWith | BuiltinCallKind::ParseKeywordWith => {
-            builtin::parse_position::symbol_with(kind, args, expr_map, ssa)
         }
         BuiltinCallKind::LexSatisfy
         | BuiltinCallKind::LexTakeWhile
@@ -17562,12 +17443,6 @@ fn emit_builtin_call_inner(
         | BuiltinCallKind::LexStringLit
         | BuiltinCallKind::LexStringRaw
         | BuiltinCallKind::LexCharLit => builtin::lex_simple::emit(kind, args, ssa),
-        BuiltinCallKind::LexNumericOverflowError => {
-            builtin::lex_numeric::numeric_overflow_error(args, expr_map, ssa)
-        }
-        BuiltinCallKind::LexNumericParseError => {
-            builtin::lex_numeric::numeric_parse_error(args, expr_map, ssa)
-        }
         BuiltinCallKind::LexCommentBlock => {
             builtin::lex_comment::comment_block(args, expr_map, ssa)
         }
@@ -27228,16 +27103,10 @@ fn resolve_inline_parse_method_kind(field: &str) -> Option<BuiltinCallKind> {
         "sep_by1" | "sepBy1" => Some(BuiltinCallKind::ParseSepBy1),
         "many_till" | "manyTill" => Some(BuiltinCallKind::ParseManyTill),
         "between" => Some(BuiltinCallKind::ParseBetween),
-        "preceded" => Some(BuiltinCallKind::ParsePreceded),
-        "terminated" => Some(BuiltinCallKind::ParseTerminated),
-        "delimited" => Some(BuiltinCallKind::ParseDelimited),
         "recover" => Some(BuiltinCallKind::ParseRecover),
         "recover_with_default" => Some(BuiltinCallKind::ParseRecoverWithDefault),
-        "recover_until" => Some(BuiltinCallKind::ParseRecoverUntil),
         "recover_with_insert" => Some(BuiltinCallKind::ParseRecoverWithInsert),
         "recover_with_context" => Some(BuiltinCallKind::ParseRecoverWithContext),
-        "recover_missing" => Some(BuiltinCallKind::ParseRecoverMissing),
-        "panic_until" => Some(BuiltinCallKind::ParsePanicUntil),
         "panic_block" => Some(BuiltinCallKind::ParsePanicBlock),
         "lookahead" => Some(BuiltinCallKind::ParseLookahead),
         "not_followed_by" | "notFollowedBy" => Some(BuiltinCallKind::ParseNotFollowedBy),
@@ -27431,51 +27300,6 @@ fn emit_inline_parse_ternary_parser_call(
     })
 }
 
-/// Emits a binary parse call with a string argument for inline input.
-fn emit_inline_parse_binary_parser_string_call(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-    callee: &str,
-    context: &str,
-) -> Option<EmittedValue> {
-    if args.len() != 3 {
-        return None;
-    }
-    let decl = format!(
-        "declare {} {}({}, {}, {})",
-        ssa.pointer_type(),
-        callee,
-        ssa.pointer_type(),
-        ssa.pointer_type(),
-        ssa.pointer_type()
-    );
-    ssa.register_decl(decl);
-    let parser_value = emit_array_element_expr(&args[0], ssa);
-    let until_value = emit_array_element_expr(&args[1], ssa);
-    let token_value = emit_array_element_expr(&args[2], ssa);
-    let (parser_ptr, mut instrs) = emit_parse_parser_arg(parser_value, ssa, context);
-    let (until_ptr, until_instrs) = emit_parse_parser_arg(until_value, ssa, context);
-    let (token_ptr, token_instrs) = emit_parse_string_ptr_arg(token_value, ssa, context);
-    instrs.extend(until_instrs);
-    instrs.extend(token_instrs);
-    let result = ssa.new_tmp("parse_recover");
-    instrs.push(LlvmInstr::Call {
-        result: Some(result.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: callee.into(),
-        args: vec![
-            (ssa.pointer_type(), parser_ptr),
-            (ssa.pointer_type(), until_ptr),
-            (ssa.pointer_type(), token_ptr),
-        ],
-    });
-    Some(EmittedValue {
-        ty: ssa.pointer_type(),
-        operand: result,
-        instrs,
-    })
-}
-
 fn emit_inline_parse_binary_parser_string_value_call(
     args: &[serde_json::Value],
     ssa: &mut LlvmBuilder,
@@ -27601,9 +27425,6 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::ParseRule | BuiltinCallKind::ParseLabel => {
             builtin::parse_primitive::inline_rule(kind, args, ssa)
         }
-        BuiltinCallKind::ParseRuleWith | BuiltinCallKind::ParseLabelWith => {
-            builtin::parse_primitive::inline_rule_with(kind, args, ssa)
-        }
         BuiltinCallKind::ParseThen
         | BuiltinCallKind::ParseAndThen
         | BuiltinCallKind::ParseSkipL
@@ -27623,17 +27444,9 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::ParseSepBy1 => builtin::parse_composition::inline_sep_by1(args, ssa),
         BuiltinCallKind::ParseManyTill => builtin::parse_composition::inline_many_till(args, ssa),
         BuiltinCallKind::ParseBetween => builtin::parse_composition::inline_between(args, ssa),
-        BuiltinCallKind::ParsePreceded => builtin::parse_composition::inline_preceded(args, ssa),
-        BuiltinCallKind::ParseTerminated => {
-            builtin::parse_composition::inline_terminated(args, ssa)
-        }
-        BuiltinCallKind::ParseDelimited => builtin::parse_composition::inline_delimited(args, ssa),
         BuiltinCallKind::ParseRecover => builtin::parse_recovery::inline_recover(args, ssa),
         BuiltinCallKind::ParseRecoverWithDefault => {
             builtin::parse_recovery::inline_recover_with_default(args, ssa)
-        }
-        BuiltinCallKind::ParseRecoverUntil => {
-            builtin::parse_recovery::inline_recover_until(args, ssa)
         }
         BuiltinCallKind::ParseRecoverWithInsert => {
             builtin::parse_recovery::inline_recover_with_insert(args, ssa)
@@ -27641,16 +27454,9 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::ParseRecoverWithContext => {
             builtin::parse_recovery::inline_recover_with_context(args, ssa)
         }
-        BuiltinCallKind::ParseRecoverMissing => {
-            builtin::parse_recovery::inline_recover_missing(args, ssa)
-        }
-        BuiltinCallKind::ParsePanicUntil => builtin::parse_recovery::inline_panic_until(args, ssa),
         BuiltinCallKind::ParsePanicBlock => builtin::parse_recovery::inline_panic_block(args, ssa),
         BuiltinCallKind::ParseSyncTo => builtin::parse_recovery::inline_sync_to(args, ssa),
         BuiltinCallKind::ParseLexeme => builtin::parse_adapters::inline_lexeme(args, ssa),
-        BuiltinCallKind::ParseLexemeWith => builtin::parse_adapters::inline_lexeme_with(args, ssa),
-        BuiltinCallKind::ParsePadded => builtin::parse_adapters::inline_padded(args, ssa),
-        BuiltinCallKind::LexTrimWith => builtin::parse_adapters::inline_trim_with(args, ssa),
         BuiltinCallKind::LexToken => builtin::parse_adapters::inline_token(args, ssa),
         BuiltinCallKind::ParseLookahead => builtin::parse_adapters::inline_lookahead(args, ssa),
         BuiltinCallKind::ParseNotFollowedBy => {
@@ -27663,12 +27469,6 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::ParseSpan => builtin::parse_position::inline_span(args, ssa),
         BuiltinCallKind::ParseSymbol | BuiltinCallKind::ParseKeyword => {
             builtin::parse_position::inline_symbol(kind, args, ssa)
-        }
-        BuiltinCallKind::LexNumericOverflowError => {
-            builtin::lex_numeric::inline_overflow_error(args, ssa)
-        }
-        BuiltinCallKind::LexNumericParseError => {
-            builtin::lex_numeric::inline_parse_error(args, ssa)
         }
         _ => None,
     }

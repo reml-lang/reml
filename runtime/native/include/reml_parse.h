@@ -60,8 +60,6 @@ void reml_std_parse_parser_release(reml_std_parse_parser_t* parser);
 reml_std_parse_parser_t* reml_std_parse_ok(void);
 /** @brief Creates a parser that always succeeds with the given value. */
 reml_std_parse_parser_t* reml_std_parse_ok_value(void* value);
-/** @brief Creates a parser for whitespace. */
-reml_std_parse_parser_t* reml_std_parse_space(void);
 /** @brief Creates a parser that fails with the given message. */
 reml_std_parse_parser_t* reml_std_parse_fail(const reml_string_t* msg);
 /** @brief Creates a parser that fails with an existing error. */
@@ -120,16 +118,6 @@ reml_std_parse_parser_t* reml_std_parse_between(
     reml_std_parse_parser_t* p,
     reml_std_parse_parser_t* close
 );
-/** @brief Creates a parser that runs a preceding parser before the target parser. */
-reml_std_parse_parser_t* reml_std_parse_preceded(reml_std_parse_parser_t* pre, reml_std_parse_parser_t* p);
-/** @brief Creates a parser that requires a terminator after the target parser. */
-reml_std_parse_parser_t* reml_std_parse_terminated(reml_std_parse_parser_t* p, reml_std_parse_parser_t* post);
-/** @brief Creates a delimited parser that returns the middle result of `a b c`. */
-reml_std_parse_parser_t* reml_std_parse_delimited(
-    reml_std_parse_parser_t* a,
-    reml_std_parse_parser_t* b,
-    reml_std_parse_parser_t* c
-);
 /** @brief Creates a recovery parser that synchronizes using `until`. */
 reml_std_parse_parser_t* reml_std_parse_recover(reml_std_parse_parser_t* p, reml_std_parse_parser_t* until);
 /** @brief Creates a recovery parser that supplies a default value. */
@@ -137,8 +125,6 @@ reml_std_parse_parser_t* reml_std_parse_recover_with_default(
     reml_std_parse_parser_t* p,
     reml_std_parse_parser_t* until
 );
-/** @brief Creates a recovery parser that skips to `until` and resumes parsing. */
-reml_std_parse_parser_t* reml_std_parse_recover_until(reml_std_parse_parser_t* p, reml_std_parse_parser_t* until);
 /** @brief Creates a recovery parser that inserts a token. */
 reml_std_parse_parser_t* reml_std_parse_recover_with_insert(
     reml_std_parse_parser_t* p,
@@ -151,14 +137,6 @@ reml_std_parse_parser_t* reml_std_parse_recover_with_context(
     reml_std_parse_parser_t* until,
     const reml_string_t* message
 );
-/** @brief Creates a parser that recovers from a missing token. */
-reml_std_parse_parser_t* reml_std_parse_recover_missing(
-    reml_std_parse_parser_t* p,
-    reml_std_parse_parser_t* until,
-    const reml_string_t* token
-);
-/** @brief Creates a parser that synchronizes to `until` in panic mode. */
-reml_std_parse_parser_t* reml_std_parse_panic_until(reml_std_parse_parser_t* p, reml_std_parse_parser_t* until);
 /** @brief Creates a panic-mode recovery parser that uses block boundaries. */
 reml_std_parse_parser_t* reml_std_parse_panic_block(
     reml_std_parse_parser_t* p,
@@ -179,8 +157,6 @@ reml_std_parse_parser_t* reml_std_parse_position(void);
 reml_std_parse_parser_t* reml_std_parse_spanned(reml_std_parse_parser_t* p);
 /** @brief Creates a lexeme parser that uses `space`. */
 reml_std_parse_parser_t* reml_std_parse_lexeme(reml_std_parse_parser_t* space, reml_std_parse_parser_t* p);
-/** @brief Creates a parser that allows leading and trailing whitespace. */
-reml_std_parse_parser_t* reml_std_parse_padded(reml_std_parse_parser_t* p, reml_std_parse_parser_t* space);
 /** @brief Creates a parser that applies a synchronization point parser. */
 reml_std_parse_parser_t* reml_std_parse_sync_to(reml_std_parse_parser_t* sync);
 /** @brief Creates a parser that applies a map function. */
@@ -315,60 +291,12 @@ reml_std_parse_parser_t* reml_std_parse_skip_many_v1(reml_std_parse_parser_t* p)
 /** @brief Creates a parser that applies whitespace parsers around `p` and returns its result. */
 reml_std_parse_parser_t* reml_std_parse_trim_v1(reml_std_parse_parser_t* space, reml_std_parse_parser_t* p);
 reml_std_parse_parser_t* reml_std_parse_trim_v1(reml_std_parse_parser_t* space, reml_std_parse_parser_t* p);
-reml_std_parse_parser_t* reml_std_parse_trim_with_v1(reml_std_parse_parser_t* p, reml_std_parse_parser_t* space);
 /** @brief Creates a parser that applies a space parser after a token parser. */
 reml_std_parse_parser_t* reml_std_parse_token_v1(reml_std_parse_parser_t* p, reml_std_parse_parser_t* space);
 reml_std_parse_parser_t* reml_std_parse_token_v1(reml_std_parse_parser_t* p, reml_std_parse_parser_t* space);
 /** @brief Creates a lexer parser for identifiers. */
 reml_std_parse_parser_t* reml_std_parse_identifier_v1(void);
 reml_std_parse_parser_t* reml_std_parse_identifier_v1(void);
-
-/**
- * @brief Creates a diagnostic object for numeric overflow.
- *
- * @param[in] digits Input digit string.
- * @param[in] min Lower bound as a string.
- * @param[in] max Upper bound as a string.
- * @param[in] target Target type name.
- * @param[in] radix Number base.
- * @param[in] span Opaque error span.
- * @return Newly created parse error.
- */
-reml_std_parse_error_t* reml_std_parse_numeric_overflow_error_v1(
-    const reml_string_t* digits,
-    const reml_string_t* min,
-    const reml_string_t* max,
-    const reml_string_t* target,
-    int64_t radix,
-    void* span
-);
-reml_std_parse_error_t* reml_std_parse_numeric_overflow_error_v1(
-    const reml_string_t* digits,
-    const reml_string_t* min,
-    const reml_string_t* max,
-    const reml_string_t* target,
-    int64_t radix,
-    void* span
-);
-
-/**
- * @brief Creates a diagnostic object for a numeric parse failure.
- *
- * @param[in] repr Original representation.
- * @param[in] cause Reason for the failure.
- * @param[in] span Opaque error span.
- * @return Newly created parse error.
- */
-reml_std_parse_error_t* reml_std_parse_numeric_parse_error_v1(
-    const reml_string_t* repr,
-    const reml_string_t* cause,
-    void* span
-);
-reml_std_parse_error_t* reml_std_parse_numeric_parse_error_v1(
-    const reml_string_t* repr,
-    const reml_string_t* cause,
-    void* span
-);
 
 /**
  * @brief Creates a span object representing a range of input.

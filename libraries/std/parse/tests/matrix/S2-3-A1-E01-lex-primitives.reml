@@ -17,14 +17,16 @@ fn is_tail(c: char) -> bool {
 }
 
 let parser =
-  Lex.string("let")
-    |> then_with(Lex.satisfy(is_space))
-    |> then_with(Lex.Parse.take_while1(is_name))
-    |> then_with(Lex.Parse.one_of("+-"))
-    |> then_with(Parse.take_while(is_tail))
-    |> then_with(Lex.Parse.line_ending())
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.string("let")
+      |> Parse.then(Lex.satisfy(is_space))
+      |> Parse.then(Lex.Parse.take_while1(is_name))
+      |> Parse.then(Lex.Parse.one_of("+-"))
+      |> Parse.then(Parse.take_while(is_tail))
+      |> Parse.then(Lex.Parse.line_ending())
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> string {
   let input = "let x+abc123\n"

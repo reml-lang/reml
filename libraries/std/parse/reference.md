@@ -35,15 +35,15 @@
 
 <!-- BEGIN GENERATED STD.PARSE AVAILABILITY -->
 schema: `reml.std.parse.availability/1`<br>
-source SHA-256: `d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af`<br>
-operation count: `207`
+source SHA-256: `23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2`<br>
+operation count: `177`
 
 | engine | status | evidence stage | coverage | reason code | tracking | fallback |
 | --- | --- | --- | ---: | --- | --- | --- |
-| `mir` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `native_aot` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `llvm_jit` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
-| `wasm` | `unsupported` | `public_e2e` | 4 / 207 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
+| `mir` | `supported` | `public_e2e` | 177 / 177 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `native_aot` | `supported` | `public_e2e` | 177 / 177 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `llvm_jit` | `supported` | `public_e2e` | 177 / 177 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
+| `wasm` | `unsupported` | `public_e2e` | 4 / 177 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
 <!-- END GENERATED STD.PARSE AVAILABILITY -->
 
 Wasmの`4 / 207`は、一部の操作に証拠があることを示す。engine全体の判定は`unsupported`のままであり、個別操作の判定と読み分ける。
@@ -96,12 +96,12 @@ Wasmの`4 / 207`は、一部の操作に証拠があることを示す。engine�
 | 実行を設定する | `RunConfig`, `RunConfigExtensions` |
 | 解析単位に名前を付け、実行する | `rule`, `label`, `parse`, `parse_all` |
 | パーサーを合成する | `map`, `and_then`, `or`, `many`, `optional` |
-| lexer境界のsugarを使う | `lexeme`, `symbol`, `padded`, `with_space`, `space_id` |
+| lexer境界のsugarを使う | `lexeme`, `symbol`, `trim`, `with_space`, `space_id` |
 | 下位領域の契約を読む | `std.parse.stream`, `std.parse.plugin`, `std.parse.embedded`, `std.parse.recovery`, `std.parse.op` |
 
-選択combinatorの正準operationは`std.parse.or`である。これは[portable parseの確定済み判断](decisions/p50-parse-portable-std-multi-layer-gap-001-architecture-decision.md)と、§8.3.1の名前互換表に従う。旧説明の`or_else`はこの正準名へ同期する。旧名の互換aliasや移行の扱いは実行台帳F82へ残し、ここで新しいaliasを追加したり、既存入口の廃止を決めたりしない。
+選択combinatorの正準operationは`std.parse.or`である。これは[portable parseの確定済み判断](decisions/p50-parse-portable-std-multi-layer-gap-001-architecture-decision.md)に従う。旧説明の`or_else`はこの正準名へ同期する。旧名の互換aliasや移行の扱いは実行台帳F82へ残し、ここで新しいaliasを追加したり、既存入口の廃止を決めたりしない。
 
-`parse` / `optional` / `with_space` / `space_id`など、一覧の表記と公開登録・sugarとの対応は実行台帳F309で照合する。生成された209操作のavailabilityは、その生成元が対象とする操作集合の情報であり、この一覧の全表記が同名で呼び出せるという保証にはしない。
+`parse` / `optional` / `with_space` / `space_id`など、一覧の表記と公開登録・sugarとの対応は実行台帳F309で照合する。生成されたavailabilityは、その生成元が対象とする操作集合の情報であり、この一覧の全表記が同名で呼び出せるという保証にはしない。
 
 ## 5. 主要型
 
@@ -462,11 +462,11 @@ fn run_config.with_limits(config: RunConfig, limits: ParseLimits) -> RunConfig
 | --- | --- |
 | 成功・失敗・入力終端を表す | `ok` / `fail` / `eof` |
 | ruleと診断名・再帰を扱う | `rule` / `label` / `recursive` |
-| 順番に組み合わせる | `then_` / `then_with` / `and_then` / `between` / `preceded` / `terminated` / `skip_l` / `skip_r` |
+| 順番に組み合わせる | `then_` / `and_then` / `between` / `skip_l` / `skip_r` |
 | 選択・省略・反復を扱う | `or` / `optional` / `many` / `many1` |
 | 入力の状態を検査・復元する | `peek` / `position` / `bol` / `attempt` |
 | 値と位置を保持・変換する | `spanned` / `located` / `location.map` / `location.merge` |
-| 失敗から回復する | `recover` / `recover_until` / `recover_with_context` / `recover_with_default` |
+| 失敗から回復する | `recover` / `recover_with_insert` / `recover_with_context` / `recover_with_default` |
 
 ```reml
 fn ok<T>(v: T) -> Parser<T>
@@ -477,12 +477,9 @@ fn label<T>(name: string, p: Parser<T>) -> Parser<T>
 fn recursive<T>(name: string, build: fn(Parser<T>) -> Parser<T>) -> Parser<T>
 
 fn then_<A, B>(p: Parser<A>, q: Parser<B>) -> Parser<(A, B)>
-fn then_with<A, B>(p: Parser<A>, q: Parser<B>) -> Parser<(A, B)>
 fn and_then<A, B>(p: Parser<A>, f: A -> Parser<B>) -> Parser<B>
 fn attempt<A>(p: Parser<A>) -> Parser<A>
 fn between<L, A, R>(left: Parser<L>, body: Parser<A>, right: Parser<R>) -> Parser<A>
-fn preceded<A, B>(prefix: Parser<A>, parser: Parser<B>) -> Parser<B>
-fn terminated<A, B>(parser: Parser<A>, terminator: Parser<B>) -> Parser<A>
 fn skip_l<A, B>(p: Parser<A>, q: Parser<B>) -> Parser<B>
 fn skip_r<A, B>(p: Parser<A>, q: Parser<B>) -> Parser<A>
 fn or<A>(p: Parser<A>, q: Parser<A>) -> Parser<A>
@@ -497,7 +494,7 @@ fn position() -> Parser<Span>
 fn bol() -> Parser<()>
 
 fn recover<A>(parser: Parser<A>, until: Parser<()>, fallback: A) -> Parser<A>
-fn recover_until<A>(parser: Parser<A>, until: Parser<()>, fallback: A) -> Parser<A>
+fn recover_with_insert<A>(parser: Parser<A>, until: Parser<()>, token: string, fallback: A) -> Parser<A>
 fn recover_with_context<A>(parser: Parser<A>, until: Parser<()>, message: string, fallback: A) -> Parser<A>
 fn recover_with_default<A>(parser: Parser<A>, until: Parser<()>, fallback: A) -> Parser<A>
 ```
@@ -532,7 +529,7 @@ fn location.merge<A>(item: Located<A>, other: Span) -> Located<A>
 **入力の制御と合成。**
 
 - `peek`と`position`は入力を消費しない。`peek`はEOFで`None`、それ以外は次のUnicode scalarを`Some(char)`で返す。`position`は現在位置をzero-width `Span`として返す。
-- `preceded`は`prefix`の成功値を破棄して右parserの値だけを返す。左失敗時は右を実行せず、consumed / committed状態を保持する。
+- `skip_l`は左の成功値を破棄して右の値を、`skip_r`は右の成功値を破棄して左の値を返す。左が失敗したときは右を実行せず、consumed / committed状態を保持する。
 - `many`系は、本体parserが空成功した場合に安定失敗とし、無限ループを防ぐ。
 - `attempt`は未commitの失敗についてだけ入力checkpointを復元し、期待のoffsetと期待集合を保持する。`cut`後のcommitted failureは復元しない。
 - `between`は`left`、`body`、`right`の順に実行して`body`の値だけを返す。3 parserを呼出し中だけ借用し、生成parserが各ownerを保持する。
@@ -540,7 +537,7 @@ fn location.merge<A>(item: Located<A>, other: Span) -> Located<A>
 
 **回復。**
 
-- 回復4面は元parserの失敗後に`until`へ同期し、callerからborrowした`fallback`の独立snapshotを返す。`recover_with_context`だけが`message`を診断contextへ追加する。同期parserの空成功、同期点未到達、EOF、診断上限超過は無限反復せずfail-closedにする。
+- 回復4面は元parserの失敗後に`until`へ同期し、callerからborrowした`fallback`の独立snapshotを返す。`recover_with_context`は`message`を診断contextへ追加し、`recover_with_insert`は補う`token`を挿入の修復候補に残す。同期parserの空成功、同期点未到達、EOF、診断上限超過は無限反復せずfail-closedにする。
 
 **LocatedとSpanの所有。**
 
@@ -559,19 +556,15 @@ fn location.merge<A>(item: Located<A>, other: Span) -> Located<A>
 
 | 目的 | 操作 |
 | --- | --- |
-| 左右の値を選ぶ | `skip_l_with` / `skip_r_with` |
 | 区切り・終端・破棄を伴って反復する | `sep_by` / `sep_by1` / `many_till` / `skip_many` |
 | 先読み・終端までの走査を行う | `not_followed_by` / `till` |
 | predicateに従って走査する | `take_while` / `take_while1` |
-| 空白・trivia・commentを扱う | `space` / `token` / `comment_line` / `comment_block` |
+| 空白・trivia・commentを扱う | `whitespace` / `token` / `comment_line` / `comment_block` |
 | 長さを指定して取り出す | `take` / `take_codepoints` |
 
 ```reml
-fn skip_l_with<A, B>(p: Parser<A>, q: Parser<B>) -> Parser<B>
-fn skip_r_with<A, B>(p: Parser<A>, q: Parser<B>) -> Parser<A>
 fn sep_by<A, S>(p: Parser<A>, separator: Parser<S>) -> Parser<List<A>>
 fn sep_by1<A, S>(p: Parser<A>, separator: Parser<S>) -> Parser<List<A>>
-fn space() -> Parser<()>
 fn many_till<A, E>(p: Parser<A>, end: Parser<E>) -> Parser<List<A>>
 fn not_followed_by<A>(p: Parser<A>) -> Parser<()>
 fn take_while(predicate: char -> bool) -> Parser<string>
@@ -594,7 +587,7 @@ fn take_codepoints(count: int) -> Parser<string>
 
 **左右の値と順序。**
 
-- `terminated`は左右順に実行し、右の成功値を破棄して左の値を返す。`then_`と`then_with`は両方の値を順序どおりowned tupleへ保持する。入力parserは呼出し中だけborrowし、生成parserが必要なownerを保持する。
+- `then_`は両方の値を順序どおりowned tupleへ保持する。入力parserは呼出し中だけborrowし、生成parserが必要なownerを保持する。
 
 **先読みと終端までの走査。**
 
@@ -607,7 +600,7 @@ fn take_codepoints(count: int) -> Parser<string>
 
 **空白・trivia・comment。**
 
-- `space`はUnicode White_Spaceを1文字以上消費して`Unit`を返す。`ascii-compat` lex profileではASCII空白だけを受理し、空入力または非空白先頭では非消費・非commitで失敗する。
+- 1文字以上の空白は[`whitespace`](#8112-空白-parser-api)で読む。
 - `token`はtext parserの値とその成功spanをowned tupleにした後、`space: Parser<()>`を後続triviaとして実行する。spaceの非消費・非commit失敗はtriviaなしとして成功を保持し、消費済みまたはcommit失敗は全体の失敗にする。tupleのnested value / `Span`はtuple ownerが保持する。このwrapperはbatch text実行の正本であり、span付きshared-plan nodeがないengineはstreamingで黙示fallbackせず`unsupported_plan`でfail-closeする。`token_any`はこれと異なりtoken-input primitiveである。
 - `comment_line`、`comment_block`は本章§9のlexer境界に属する。
 - `comment_line`の`prefix`と`comment_block`の`open` / `close`は空文字列を許さない。`comment_block`の`nested=true`は同じ非空`open` / `close`による入れ子だけを数え、終端欠落を消費済み失敗として返す。
@@ -616,11 +609,6 @@ fn take_codepoints(count: int) -> Parser<string>
 
 - `take`はtext入力のUTF-8 byte数を指定し、指定位置がcode point境界である場合だけ、その範囲を新しいowned `string`として返す。binary入力のbyte取得は`std.parse.bytes.take`を使う。`take_codepoints`はUnicode scalar数を指定してowned `string`を返す。両APIとも0は空`string`による非消費成功、負値・入力不足・`take`の非UTF-8境界は非消費失敗であり、負値を0へ丸めない。
 
-**互換表記と廃止手続き。**
-
-- `skip_l_with` / `skip_r_with`はそれぞれ`skip_l` / `skip_r`と同じtyped loweringおよびruntime ownerへ収束する互換spellingである。
-- `_with` variantは将来の追加引数用別APIではなく、現行2引数combinatorの互換surfaceを正準caseへ揃えるため保持する。意味差が不要になった場合は通常のdeprecation手続きを経る。
-
 ### 8.1.2 commit・終端・診断補助 API
 
 ここでは、commit境界、終端・文字列の検査、builder callback、診断の取り出しを扱う。消費とcommitの関係は§8.2、回復との整合は§15に従う。
@@ -628,9 +616,8 @@ fn take_codepoints(count: int) -> Parser<string>
 | 目的 | 操作 |
 | --- | --- |
 | commit境界を扱う | `cut` / `cut_here` |
-| 前後のparserでbodyを囲む | `delimited` |
 | builder callbackでparserを組み立てる | `do_notation` |
-| 入力終端・正準改行を検査する | `eof` / `eol` |
+| 入力終端・行末を検査する | `eof` / `eol` |
 | 期待する文字列へ完全一致する | `expect_keyword` |
 | 最初の診断messageを取り出す | `diagnostics_first_message` |
 
@@ -639,7 +626,6 @@ fn take_codepoints(count: int) -> Parser<string>
 ```reml
 fn cut<T>(parser: Parser<T>) -> Parser<T>
 fn cut_here() -> Parser<()>
-fn delimited<A, B, C>(open: Parser<A>, body: Parser<B>, close: Parser<C>) -> Parser<B>
 fn diagnostics_first_message<T>(result: ParseResult<T>) -> string
 fn do_notation<T, U>(build: fn(fn(Parser<T>) -> T) -> Parser<U>) -> Parser<U>
 fn eof() -> Parser<()>
@@ -655,13 +641,13 @@ fn expect_keyword(text: string) -> Parser<()>
 **入力の検査。**
 
 - `eof`は入力終端だけで、入力を消費せず`Unit`成功する。
-- `eol`はLFとCRLFをそれぞれ1つの正準line endingとして受理し、CRLFの途中では成功しない。`expect_keyword`の空文字列は空成功し、それ以外は完全一致だけをUnit成功として返す。
+- `eol`は入力を消費せず、次がLFかCRのとき、または入力終端のときに`Unit`成功する。`bol`と対になる位置の検査であり、改行を読み進めるときは`line_ending`を使う。`expect_keyword`の空文字列は空成功し、それ以外は完全一致だけをUnit成功として返す。
 
 **診断からの文字列取得。**
 
 - `diagnostics_first_message`は入力resultを保持せず、最初の診断messageを独立したowned `string`として返す。診断がなければ空文字列を返す。
 
-**拡張名・入力制御・診断の照合（F315）:** 正準名と互換route、反復/走査の進捗・byte/scalar境界、commit/終端・完全一致、callback/temporary ownerと診断文字列の投影は実行台帳F315で追跡する。型の受理と、一部の失敗/成功・span・文字列は、確認した範囲を分ける。全callback一回性・所有収支・診断/engine対応へ広げない。選定MIRでは、CRLFを消費してbyte位置2へ進む比較と、診断がない場合の空文字列比較が期待結果と一致しなかった。上の規則は維持し、処理系・provider・consumerの対応をF315で照合する。基本面はF314、公開名はF309、入力位置はF311、build同一性はF286とも照合する。
+**拡張名・入力制御・診断の照合（F315）:** 正準名と互換route、反復/走査の進捗・byte/scalar境界、commit/終端・完全一致、callback/temporary ownerと診断文字列の投影は実行台帳F315で追跡する。型の受理と、一部の失敗/成功・span・文字列は、確認した範囲を分ける。全callback一回性・所有収支・診断/engine対応へ広げない。選定MIRでは、診断がない場合の空文字列比較が期待結果と一致しなかった。上の規則は維持し、処理系・provider・consumerの対応をF315で照合する。基本面はF314、公開名はF309、入力位置はF311、build同一性はF286とも照合する。
 
 ### 8.1.3 failure・字句・Unicode補助 API
 
@@ -670,7 +656,7 @@ fn expect_keyword(text: string) -> Parser<()>
 | 目的 | 操作 |
 | --- | --- |
 | 指定文字列に一致する | `expect_symbol` |
-| 診断内容を持つ失敗parserを作る | `fail` / `fail_error` / `fail_with_expectations` |
+| 診断内容を持つ失敗parserを作る | `fail` / `fail_with_expectations` |
 | 浮動小数点の字句を取り出す | `float` |
 | 残余入力の双方向制御文字を検査する | `forbid_bidi_controls` |
 | 先頭の拡張書記素を取り出す | `grapheme` |
@@ -681,7 +667,6 @@ fn expect_keyword(text: string) -> Parser<()>
 ```reml
 fn expect_symbol(text: string) -> Parser<()>
 fn fail<T>(message: string) -> Parser<T>
-fn fail_error<T>(error: ParseError) -> Parser<T>
 fn fail_with_expectations<T>(message: string, expected: List<string>, unexpected: string) -> Parser<T>
 fn float() -> Parser<string>
 fn forbid_bidi_controls() -> Parser<()>
@@ -752,13 +737,13 @@ fn int10() -> Parser<string>
 
 ### 8.1.5 keyword・label・layout wrapper API
 
-引数順の異なる互換面、空白を読む順序、成功値と失敗診断の扱いを確認する。`int_auto`の返値は、基数と字句を組にした値である。
+空白を読む順序、成功値と失敗診断の扱いを確認する。`int_auto`の返値は、基数と字句を組にした値である。
 
 | 目的 | 操作 |
 | --- | --- |
 | 基数を自動判定して字句を取り出す | `int_auto` |
-| keywordの境界と後続空白を扱う | `keyword` / `keyword_with` |
-| 失敗時の期待値へ名前を付ける | `label` / `label_with` |
+| keywordの境界と後続空白を扱う | `keyword` |
+| 失敗時の期待値へ名前を付ける | `label` |
 | 空白を先に読みbody値を返す | `leading` |
 
 次は型と引数を示す宣言であり、単独の実行プログラムではない。
@@ -766,9 +751,7 @@ fn int10() -> Parser<string>
 ```reml
 fn int_auto() -> Parser<(int, string)>
 fn keyword<S>(space: Parser<S>, text: string) -> Parser<()>
-fn keyword_with<S>(text: string, space: Parser<S>) -> Parser<()>
 fn label<T>(name: string, parser: Parser<T>) -> Parser<T>
-fn label_with<T>(parser: Parser<T>, name: string) -> Parser<T>
 fn leading<T>(space: Parser<()>, parser: Parser<T>) -> Parser<T>
 ```
 
@@ -776,9 +759,9 @@ fn leading<T>(space: Parser<()>, parser: Parser<T>) -> Parser<T>
 
 - `int_auto`は`0b` / `0o` / `0x`をそれぞれ2 / 8 / 16進、それ以外を10進として読み、基数とseparatorを含む字句をowned tuple `(int, string)`で返す。prefixだけ、先頭・連続・末尾separator、基数外digit、Unicode digitは有効字句へ丸めず、成功時の`string`はtupleから独立したowned値である。
 
-**引数順と共有所有。**
+**入力の借用と共有所有。**
 
-- `keyword`と`keyword_with`、`label`と`label_with`はそれぞれ引数順だけが異なる同一意味面である。文字列と入力parserはcall中だけborrowし、生成parserが必要な内容とparser ownerを保持する。
+- `keyword`と`label`の文字列と入力parserはcall中だけborrowし、生成parserが必要な内容とparser ownerを保持する。
 
 **keywordの境界と後続空白。**
 
@@ -799,7 +782,7 @@ fn leading<T>(space: Parser<()>, parser: Parser<T>) -> Parser<T>
 | 目的 | 操作 |
 | --- | --- |
 | 空白と識別子の設定を保持する | `lex_profile.new` |
-| bodyの後で空白を試す | `lexeme` / `lexeme_with` |
+| bodyの後で空白を試す | `lexeme` |
 | lexer仕様を読み込む | `lexer_spec.decode` |
 | lexer出力を文字列へ投影する | `lexer_output.to_json` |
 | LFまたはCRLFを1単位で読む | `line_ending` |
@@ -811,7 +794,6 @@ fn leading<T>(space: Parser<()>, parser: Parser<T>) -> Parser<T>
 ```reml
 fn lex_profile.new(whitespace: Parser<()>, identifier: IdentifierProfile) -> LexProfile
 fn lexeme<S, T>(space: Parser<S>, parser: Parser<T>) -> Parser<T>
-fn lexeme_with<T, S>(parser: Parser<T>, space: Parser<S>) -> Parser<T>
 fn lexer_output.to_json(output: LexerOutput, lossless: bool) -> string
 fn lexer_spec.decode(specification: string) -> Result<LexerSpec, string>
 fn line_ending() -> Parser<()>
@@ -825,7 +807,7 @@ fn location.map<A, B>(item: Located<A>, map: fn(A) -> B) -> Located<B>
 
 **bodyの後続空白。**
 
-- `lexeme`と`lexeme_with`は引数順だけが異なる同一意味面であり、bodyの成功後にspace parserを試してbody値を返す。spaceの非消費・非commit失敗は空白なしとして許容し、消費またはcommit後の失敗は伝播する。生成parserは借用したspace/body parserの共有ownerを保持し、caller ownerを消費しない。
+- `lexeme`はbodyの成功後にspace parserを試してbody値を返す。spaceの非消費・非commit失敗は空白なしとして許容し、消費またはcommit後の失敗は伝播する。生成parserは借用したspace/body parserの共有ownerを保持し、caller ownerを消費しない。
 
 **lexerの入出力。**
 
@@ -857,7 +839,7 @@ fn location.map<A, B>(item: Located<A>, map: fn(A) -> B) -> Located<B>
 | 値を調べて入力位置を復元する | `lookahead` |
 | 0回以上または1回以上反復する | `many` / `many1` |
 | 終端まで反復する | `many_till` |
-| 成功値をcallbackで変換する | `map` / `map_with` |
+| 成功値をcallbackで変換する | `map` |
 | 文字集合に含まれないscalarを読む | `none_of` |
 
 次は型と引数を示す宣言であり、単独の実行プログラムではない。
@@ -869,7 +851,6 @@ fn many<T>(parser: Parser<T>) -> Parser<List<T>>
 fn many1<T>(parser: Parser<T>) -> Parser<List<T>>
 fn many_till<T, U>(parser: Parser<T>, end: Parser<U>) -> Parser<List<T>>
 fn map<T, U>(parser: Parser<T>, map: fn(T) -> U) -> Parser<U>
-fn map_with<T, U>(parser: Parser<T>, map: fn(T) -> U) -> Parser<U>
 fn none_of(characters: string) -> Parser<char>
 ```
 
@@ -890,7 +871,7 @@ fn none_of(characters: string) -> Parser<char>
 
 **callbackと結果の所有。**
 
-- `map`と`map_with`は同じ意味面であり、入力parserとcallbackを共有保持する。parser成功ごとにcallbackを一度だけ呼び、そのowned返却値を結果とする。nullまたはclosureでないcallbackをUnit変換へ丸めずfail closeする。
+- `map`は入力parserとcallbackを共有保持する。parser成功ごとにcallbackを一度だけ呼び、そのowned返却値を結果とする。nullまたはclosureでないcallbackをUnit変換へ丸めずfail closeする。
 
 **文字集合による除外。**
 
@@ -903,7 +884,6 @@ fn none_of(characters: string) -> Parser<char>
 | 目的 | 操作 |
 | --- | --- |
 | 後続parserの成功を禁止する | `not_followed_by` |
-| 数値診断を構築する | `numeric_overflow_error` / `numeric_parse_error` |
 | textまたはbytes入力を観測する | `observe` / `observe_bytes` |
 | 入力を消費せず値を返す | `ok` |
 | 文字集合に含まれるscalarを読む | `one_of` |
@@ -913,8 +893,6 @@ fn none_of(characters: string) -> Parser<char>
 
 ```reml
 fn not_followed_by<T>(parser: Parser<T>) -> Parser<()>
-fn numeric_overflow_error(digits: string, min: string, max: string, target: string, radix: int, span: Span) -> ParseError
-fn numeric_parse_error(repr: string, cause: string, span: Span) -> ParseError
 fn observe<T>(parser: Parser<T>, input: string, config: RunConfig) -> string
 fn observe_bytes<T>(parser: Parser<T>, input: bytes, config: RunConfig) -> string
 fn ok<T>(value: T) -> Parser<T>
@@ -925,10 +903,6 @@ fn op.op_builder.new() -> OpBuilder
 **否定先読みの失敗境界。**
 
 - `not_followed_by`は入力parserを共有保持する。子parserが非commit失敗した場合だけzero-width Unit成功し、子parserが成功した場合は開始位置で非消費失敗する。子parserがcommitした失敗は隠さない。
-
-**数値診断の入力検査と所有。**
-
-- numeric error constructorは入力文字列と正準`Span`を呼出し中だけborrowし、内容を複製したowned `ParseError` graphを返す。overflowの`radix`は2〜36に限り、不正文字列carrier、不正Span、範囲外radixを空文字列、zero span、端値へsilent補正しない。
 
 **観測JSONと資源上限。**
 
@@ -961,7 +935,7 @@ profileの永続更新、再帰の構築、有界反復、rule context、NFC検�
 | 同期tokenを加えたprofileを作る | `recovery_profile.with_sync_token` |
 | placeholderを使ってparserを構築する | `recursive` |
 | 最小・最大回数を指定して反復する | `repeat` |
-| rule contextを付ける | `rule` / `rule_with` |
+| rule contextを付ける | `rule` |
 | 正規化せずNFCか検査する | `require_nfc` |
 | predicateに合うscalarを読む | `satisfy` |
 
@@ -973,7 +947,6 @@ fn recursive<T>(name: string, build: fn(Parser<T>) -> Parser<T>) -> Parser<T>
 fn repeat<T>(parser: Parser<T>, min: int, max: Option<int>) -> Parser<List<T>>
 fn require_nfc(value: string) -> Result<string, StringError>
 fn rule<T>(name: string, parser: Parser<T>) -> Parser<T>
-fn rule_with<T>(parser: Parser<T>, name: string) -> Parser<T>
 fn satisfy(predicate: fn(char) -> bool) -> Parser<char>
 ```
 
@@ -993,9 +966,9 @@ fn satisfy(predicate: fn(char) -> bool) -> Parser<char>
 
 - `repeat`の`min`は0以上、`Some(max)`は`max >= min`を要求する。`None`だけが無制限を表し、native ABIでは`-1`だけをそのsentinelとして使う。それ以外の負値や逆転範囲はnullで拒否する。`Some(0)`と`min=0`は本体を実行せず空Listで成功し、反復本体の空成功は有限・無制限とも`parse.repeat.empty_success`で停止する。
 
-**rule contextと引数順。**
+**rule context。**
 
-- `rule`と`rule_with`は引数順だけが異なる同一意味面である。入力parserとnameをborrowし、成功値・消費・commitを変えず、rule contextとshared planを保持するowned parserを返す。
+- `rule`は入力parserとnameをborrowし、成功値・消費・commitを変えず、rule contextとshared planを保持するowned parserを返す。
 
 **NFCの検査。**
 
@@ -1007,15 +980,13 @@ fn satisfy(predicate: fn(char) -> bool) -> Parser<char>
 
 ### 8.1.10 空白・Span・stream終端 factory API
 
-空白の0文字成功、位置範囲の生成、位置付き成功値、streamの互換factoryと取消しを扱う。Spanの不正入力と、streamの世代・一回終端を別々に確認する。
+空白の0文字成功、位置範囲の生成、位置付き成功値、streamの取消しを扱う。Spanの不正入力と、streamの世代・一回終端を別々に確認する。
 
 | 目的 | 操作 |
 | --- | --- |
 | 0文字以上の空白を読む | `spaces0` |
 | 位置範囲を作る | `span` / `span.empty` |
 | 成功値と実際の範囲を組にする | `spanned` |
-| 既定の入力要求を作る | `stream.DemandHint` |
-| 互換v1完了outcomeを作る | `stream.StreamOutcome` |
 | 対応世代のsessionを取り消す | `stream.cancel` / `stream.cancel_v2` |
 
 次は型と引数を示す宣言であり、単独の実行プログラムではない。
@@ -1025,19 +996,17 @@ fn spaces0() -> Parser<()>
 fn span(start_byte: int, start_line: int, start_column: int, end_byte: int, end_line: int, end_column: int) -> Span
 fn span.empty() -> Span
 fn spanned<T>(parser: Parser<T>) -> Parser<(T, Span)>
-fn stream.DemandHint() -> DemandHint
-fn stream.StreamOutcome<T>(value: T) -> StreamOutcome<T>
 fn stream.cancel<T>(continuation: Continuation<T>) -> StreamOutcome<T>
 fn stream.cancel_v2<T>(continuation: Continuation<T>) -> StreamOutcome<T>
 ```
 
 **共通の返却値と解放。**
 
-- Span、Parser、DemandHint、StreamOutcomeの返却値はcaller-ownedである。nested値、位置record、session、診断は最後のownerのdropで一度だけ解放する。
+- Span、Parser、StreamOutcomeの返却値はcaller-ownedである。nested値、位置record、session、診断は最後のownerのdropで一度だけ解放する。
 
 **0文字以上の空白。**
 
-- `spaces0`は0文字以上のUnicode White_Spaceを消費する。空入力または非空白先頭ではzero-width Unit成功し、`space`の1文字以上契約とは区別する。`RunConfig`のlex profileが`ascii-compat`ならASCII whitespaceだけを対象にする。
+- `spaces0`は0文字以上のUnicode White_Spaceを消費する。空入力または非空白先頭ではzero-width Unit成功し、`whitespace`の1文字以上契約とは区別する。`RunConfig`のlex profileが`ascii-compat`ならASCII whitespaceだけを対象にする。
 
 **Spanの生成と検査。**
 
@@ -1047,11 +1016,6 @@ fn stream.cancel_v2<T>(continuation: Continuation<T>) -> StreamOutcome<T>
 **成功値と実際の範囲。**
 
 - `spanned`は入力parserをborrowして共有保持し、成功値と実際に消費した半開区間をnested ownerとして保持するowned tuple parserを返す。
-
-**streamの互換factory。**
-
-- `stream.DemandHint()`は既定`More`を表すsealed opaque owned factoryであり、private fieldやraw tagを公開しない。
-- `stream.StreamOutcome(value)`は互換synthetic-complete factoryで、入力値をborrowしてretainし、独立したowned v1 outcomeを返す。
 
 **世代に対応した取消し。**
 
@@ -1066,7 +1030,7 @@ fn stream.cancel_v2<T>(continuation: Continuation<T>) -> StreamOutcome<T>
 | 目的 | 操作 |
 | --- | --- |
 | 値と入力状態を保ってtraceを付ける | `trace` |
-| 本体の前後で空白を読む | `trim` / `trim_with` |
+| 本体の前後で空白を読む | `trim` |
 | Unicode categoryでscalarを選ぶ | `unicode_category` |
 | Unicode propertyでscalarを選ぶ | `unicode_property` |
 | Unicode scriptでscalarを選ぶ | `unicode_script` |
@@ -1078,7 +1042,6 @@ fn stream.cancel_v2<T>(continuation: Continuation<T>) -> StreamOutcome<T>
 ```reml
 fn trace<T>(parser: Parser<T>) -> Parser<T>
 fn trim<T>(space: Parser<()>, parser: Parser<T>) -> Parser<T>
-fn trim_with<T>(parser: Parser<T>, space: Parser<()>) -> Parser<T>
 fn unicode_category(name: string) -> Parser<char>
 fn unicode_property(name: string) -> Parser<char>
 fn unicode_script(name: string) -> Parser<char>
@@ -1092,7 +1055,7 @@ fn warn_confusable(identifier: string) -> () !{audit}
 
 **前後の空白と本体値。**
 
-- `trim`と`trim_with`は引数順だけが異なる同一意味面である。`space`、本体、`space`の順に実行し、本体の値だけを返す。両parserをborrowして共有保持し、shared planでも`SkipRight(SkipLeft(space, parser), space)`として前後の空白、消費、commit、診断をbatch実行と一致させる。
+- `trim`は`space`、本体、`space`の順に実行し、本体の値だけを返す。両parserをborrowして共有保持し、shared planでも`SkipRight(SkipLeft(space, parser), space)`として前後の空白、消費、commit、診断をbatch実行と一致させる。
 
 **Unicode名と判定単位。**
 
@@ -1232,25 +1195,42 @@ type ParseResultWithRest<T> = {
 
 **消費・commitとrunnerの照合（F321）:** 通常の失敗による選択、資源/callback異常による中断、入力種別・EOF/limit、結果とrestの生成・所有は実行台帳F321で追跡する。上限を省略した呼出しと明示した呼出しは、MIRとDarwin arm64 LLVM AOTで検証した。検証した上限・targetはC66の実施記録を参照する。公開名とsugarはF309、結果の生成はF310、消費commitはF315/F318、availability/build同一性はF308/F286とも照合する。
 
-### 8.3.1 `parser.*` 名前互換
+### 8.3.1 外した名前と置き換え先
 
-次の階層名は新しいoperation ownerやnative symbolを作らず、右辺の既存 `std.parse` 正準operationへ解決する。
+同じ働きに二つ以上の名前があった操作は、一つに揃えた。外した名前は別名として残していない。使うと、型検査が置き換え先を示す。
 
-この表は、互換名から正準名への対応を読むためのものである。型と引数は右列の署名に従い、実行時の規則は対応する正準operationと共有する。
+| 外した名前 | 置き換え先 |
+| --- | --- |
+| `keyword_with(text, space)` | `keyword(space, text)` |
+| `symbol_with(text, space)` | `symbol(space, text)` |
+| `label_with(parser, name)` | `label(name, parser)` |
+| `rule_with(parser, name)` | `rule(name, parser)` |
+| `lexeme_with(parser, space)` | `lexeme(space, parser)` |
+| `trim_with(parser, space)`、`padded(parser, space)` | `trim(space, parser)` |
+| `map_with`、`or_with`、`then_with`、`skip_l_with`、`skip_r_with` | `map`、`or`、`then`、`skip_l`、`skip_r` |
+| `preceded`、`terminated`、`delimited` | `skip_l`、`skip_r`、`between` |
+| `space()`、`char_where` | `whitespace()`、`satisfy` |
+| `recover_until(parser, until, fallback)` | `recover(parser, until, fallback)` |
+| `recovery.recover_missing(parser, until, token, fallback)` | `recover_with_insert(parser, until, token, fallback)` |
+| `recovery.panic_until(parser, until, fallback)` | `recover_with_context(parser, until, "panic", fallback)` |
+| `fail_error`、`numeric_overflow_error`、`numeric_parse_error` | `fail_with_expectations(message, expected, unexpected)` |
+| `parser.cut`、`parser.map`、`parser.or`、`parser.recover`、`parser.repeat`、`parser.then` | `parser.`を除いた名前 |
+| `parser.pure` | `ok` |
+| `stream.start`、`stream.feed` | `stream.run_stream`、`stream.resume` |
+| `stream.status`、`stream.to_result` | `stream.state` |
+| `stream.status_v2`、`stream.to_result_v2`、`stream.rest_v2` | `stream.state_v2` |
+| `stream.StreamOutcome(value)` | `stream.run_stream`で`ok(value)`を実行する |
+| `stream.DemandHint()`と型`DemandHint` | なし。取り出せる値がなかった |
 
-| 互換綴り | 正準operation | 正準署名 |
-|---|---|---|
-| `std.parse.parser.cut` | `std.parse.cut` | `fn cut<T>(parser: Parser<T>) -> Parser<T>` |
-| `std.parse.parser.map` | `std.parse.map` | `fn map<A, B>(parser: Parser<A>, map: fn(A) -> B) -> Parser<B>` |
-| `std.parse.parser.or` | `std.parse.or` | `fn or<T>(left: Parser<T>, right: Parser<T>) -> Parser<T>` |
-| `std.parse.parser.pure` | `std.parse.ok` | `fn ok<T>(value: T) -> Parser<T>` |
-| `std.parse.parser.recover` | `std.parse.recover` | `fn recover<T>(parser: Parser<T>, until: Parser<()>, with: T) -> Parser<T>` |
-| `std.parse.parser.repeat` | `std.parse.repeat` | `fn repeat<T>(parser: Parser<T>, min: int, max: Option<int>) -> Parser<List<T>>` |
-| `std.parse.parser.then` | `std.parse.then` | `fn then<A, B>(first: Parser<A>, second: Parser<B>) -> Parser<(A, B)>` |
+`parser.preceded(…)`、`parser.terminated(…)`、`parser.delimited(…)`、`parser.recover_until(…)`、`parser.recover_missing(…)`、`parser.panic_until(…)`のメソッド表記も同じ置き換え先に移る。
 
-`Recovery<T>`、`Range<usize>`、2引数版 `recover` はこの互換面の型ではない。
+次の組は名前が似ていても働きが違うので、両方を残している。
 
-互換綴りは型検査後に正準operation identityへ正規化し、contract、MIR、backend route、availability、diagnostic、lifecycleを二重登録しない。
+- `recover`と`recover_with_default`: 診断に残る回復の種類が違う。前者は読み飛ばし、後者は既定値である。
+- `eol`と`line_ending`: 前者は行末の検査で、入力を消費しない。後者は改行を消費する。
+- `expect_keyword`・`expect_symbol`と`keyword`・`symbol`: 前者は後続の空白を読まない。
+- `token_*`と`token_view_*`: 返す値の型が違う。
+- v1とv2のstream: v2は読み終えた窓を回収し、供給の抑制を状態として返す。
 
 ### 8.3.2 Binary parser API
 
@@ -1340,7 +1320,7 @@ fn bytes.length_prefixed_u16_le<T>(body: Parser<T>, max_length: int) -> Parser<T
 
 ### 9.1 受け先の決定
 
-- `lexeme`, `symbol`, `padded` は parser 側で最も頻用されるため `std.parse` に置く。
+- `lexeme`, `symbol`, `trim` は parser 側で最も頻用されるため `std.parse` に置く。
 
 使い方や規則を確認する際は、次の入口から個別契約へ進む。
 
@@ -1437,20 +1417,18 @@ type ConfigTriviaProfile = {
 
 | 入口 | 空白処理・設定の役割 | 返値 |
 | --- | --- | --- |
-| `padded` | 本体の前後に空白parserを組み合わせる | 本体の値`A` |
+| `trim` | 本体の前後に空白parserを組み合わせる | 本体の値`A` |
 | `lexeme` | 本体の後に空白parserを試す | 本体の値`A` |
 | `symbol` | 固定記号の後に空白parserを実行する | `()` |
-| `symbol_with` | `symbol`と同じ操作を引数順違いで指定する | `()` |
 | `with_space` | parser全体へ既定の空白parserを紐付ける | 設定を紐付けた`Parser<A>` |
 | `space_id` | 空白parserの安定IDを得る | `ParserId` |
 
 次は公開署名とメソッドの宣言であり、単独の実行プログラムではない。
 
 ```reml
-fn padded<A>(p: Parser<A>, space: Parser<()>) -> Parser<A>
+fn trim<A>(space: Parser<()>, p: Parser<A>) -> Parser<A>
 fn lexeme<A>(space: Parser<()>, p: Parser<A>) -> Parser<A>
 fn symbol(space: Parser<()>, s: string) -> Parser<()>
-fn symbol_with(s: string, space: Parser<()>) -> Parser<()>
 
 impl<A> Parser<A> {
   fn with_space(self, space: Parser<()>) -> Parser<A>
@@ -1461,13 +1439,13 @@ impl Parser<()> {
 }
 ```
 
-- `padded` は前後空白をまとめて吸収する最小糖衣である。
+- `trim` は前後空白をまとめて吸収する最小糖衣である。
 - `lexeme` は後置空白だけを処理し、字句境界の標準 API とする。本体成功後に空白parserを試し、本体の値だけを返す。空白parserが非消費・非commitで失敗した場合は空白なしとして許容し、消費またはcommit後の失敗は伝播する。
-- `symbol` と `symbol_with` は引数順だけが異なる。記号をbyte-exactに消費した後で`space`を実行し、両方が成功した場合だけ`Unit`を返す。`space`の非消費・非commit失敗も、記号を消費した後の失敗として伝播する。入力parserと文字列は構築時に借用し、生成したowned parserが必要な状態を保持する。nullまたは不正parserを通常の空白parserとして黙示採用しない。
+- `symbol` は記号をbyte-exactに消費した後で`space`を実行し、両方が成功した場合だけ`Unit`を返す。`space`の非消費・非commit失敗も、記号を消費した後の失敗として伝播する。入力parserと文字列は構築時に借用し、生成したowned parserが必要な状態を保持する。nullまたは不正parserを通常の空白parserとして黙示採用しない。
 - `with_space` は parser 全体に既定空白 parser を紐付ける。
 - `space_id` は空白 parser の安定 ID を返し、CLI / LSP / streaming / testing の間で同じ空白プロファイルを共有する。
 
-各操作の根拠は、[`lexeme`のP50-010確定判断](decisions/p50-parse-portable-std-test-only-010-architecture-decision.md)、[`symbol`のP50-023確定判断](decisions/p50-parse-portable-std-test-only-023-architecture-decision.md)、[`padded`のP50-013確定判断](decisions/p50-parse-portable-std-test-only-013-architecture-decision.md)を参照する。
+各操作の根拠は、[`lexeme`のP50-010確定判断](decisions/p50-parse-portable-std-test-only-010-architecture-decision.md)、[`symbol`のP50-023確定判断](decisions/p50-parse-portable-std-test-only-023-architecture-decision.md)、[`trim`の前身`padded`のP50-013確定判断](decisions/p50-parse-portable-std-test-only-013-architecture-decision.md)を参照する。
 
 ### 9.3 `RunConfig.extensions["lex"]` との関係
 
@@ -1676,7 +1654,7 @@ fn regex_token(pattern: Regex, to_token: string -> Token) -> Parser<Token>
 
 ## 12. `std.parse.stream`
 
-この節は、分割された入力の供給と、解析状態の継続・終了を扱う。バッチ解析と共有する基本契約を踏まえ、streaming固有の状態、入力供給の手掛かりである`DemandHint`、flow制御を確認する。
+この節は、分割された入力の供給と、解析状態の継続・終了を扱う。バッチ解析と共有する基本契約を踏まえ、streaming固有の状態、flow制御を確認する。
 
 | 確認したいこと | 参照先 |
 | --- | --- |
@@ -1697,7 +1675,7 @@ fn regex_token(pattern: Regex, to_token: string -> Token) -> Parser<Token>
 
 ### 12.2 位置付け
 
-- `std.parse.stream` は分割入力、継続、DemandHint、backpressure、incremental reparse を扱う正本である。
+- `std.parse.stream` は分割入力、継続、backpressure、incremental reparse を扱う正本である。
 - バッチ解析の基本契約は `std.parse` に残し、本節は streaming 経路に固有の state と flow 制御に集中する。
 - runtime 共有キーや flow control は能力の検査と接続し、表示・transport は診断の出力へ委譲する。
 
@@ -1718,18 +1696,9 @@ fn regex_token(pattern: Regex, to_token: string -> Token) -> Parser<Token>
 - `run_stream(parser, feeder, config)`
 - `take_continuation(outcome)`, `resume(continuation, chunk)`, `resume_bytes(continuation, chunk)`, `finish(continuation)`, `cancel(continuation)`
 - `state(outcome)`
-- `DemandHint`, `StreamOutcome`
+- 結果の型`StreamOutcome<T>`
 
-**名前互換。**
-
-`start`と`feed`は新しいstate carrierを作らない名前互換である。
-
-| 互換綴り | 正準operation | 正準署名 |
-|---|---|---|
-| `std.parse.stream.start` | `std.parse.stream.run_stream` | `fn start<T>(parser: Parser<T>, feeder: Feeder, config: StreamingConfig) -> StreamOutcome<T>` |
-| `std.parse.stream.feed` | `std.parse.stream.resume` | `fn feed<T>(continuation: Continuation<T>, chunk: string) -> StreamOutcome<T>` |
-
-互換綴りは型検査後に右辺のoperation identityへ正規化する。旧draftのmutable `StreamParser<T>`、`Text`、`Result<List<T>, ParseError>`は公開面へ導入しない。stream state、診断、上限、所有権、target availabilityはそれぞれ`run_stream`と`resume`の正本を共有し、新しいnative symbolを作らない。
+旧綴りの`start`と`feed`は外した。置き換え先は[§8.3.1](#831-外した名前と置き換え先)に示す。旧draftのmutable `StreamParser<T>`、`Text`、`Result<List<T>, ParseError>`は公開面へ導入しない。
 
 **実験的なv2。** `config_v2` と `run_stream_v2` を明示して選ぶ。入力供給の `feeder` / `feeder_bytes` はv1とv2で共用する。`require_eof = true` で入力末尾までの確認を要求し、`false` で早期完了と読み残しの取得を選ぶ。
 
@@ -1752,7 +1721,7 @@ fn with_lex(config: StreamingConfig, profile: LexProfile) -> StreamingConfig
 
 `state_v2` の `Ok(StreamState.Complete(parsed, rest))` から、解析結果と読み残しを取得できる。`parsed.span` のバイト位置は入力全体を基準とし、先頭部分の回収後も変わらない。`rest` は早期完了時の未消費バイト列を所有し、元の結果を解放した後も利用できる。
 
-**stream入口の照合（F329）:** v1 / v2の完全署名・公開型、`start` / `feed`の正準operationへの正規化、世代・入力mode・状態と返値の対応、absolute位置とowned restは実行台帳F329で追跡する。同じ公開型名の受理や一部の実行値を、世代間の互換性、continuationの一意性、全owner・targetの適合とは扱わない。
+**stream入口の照合（F329）:** v1 / v2の完全署名・公開型、世代・入力mode・状態と返値の対応、absolute位置とowned restは実行台帳F329で追跡する。同じ公開型名の受理や一部の実行値を、世代間の互換性、continuationの一意性、全owner・targetの適合とは扱わない。
 
 ### 12.4 設計補足
 
@@ -1797,7 +1766,6 @@ fn with_lex(config: StreamingConfig, profile: LexProfile) -> StreamingConfig
 
 - `Continuation<T>` はコピーできない一意所有のハンドルである。`resume` 系はハンドルを短期借用する。`NeedMore` または v2 の `Backpressure` の間は再利用でき、終端結果を返した後はセッションが無効になる。`finish`、`cancel`、`finish_v2`、`cancel_v2`、`feeder_error_v2` はハンドルの所有権を消費する。移動後の束縛の利用は型検査で拒否する。未終端のハンドルを破棄した場合はセッションも解放される。
 - `Feeder` は `feeder` / `feeder_bytes` だけが生成する opaque な不変共有値である。copy は同じ typed-ARC owner を retain し、最後の owner の drop で初期chunkとprivate feeder stateを一度だけ解放する。公開fieldやcallback record literalは持たない。
-- `DemandHint` は runtime provider が生成する sealed opaque value であり、現行の引数なし `DemandHint()` は既定値 factory としてのみ扱う。`min_bytes`、`preferred_bytes`、frame分類を公開record fieldとして固定せず、詳細queryとchecked factoryはP50のstream関数sliceで決定する。
 
 **継続取得権と未取得session。**
 
@@ -1805,13 +1773,13 @@ fn with_lex(config: StreamingConfig, profile: LexProfile) -> StreamingConfig
 - 取得済みなら `Err(StreamAccessError.ContinuationAlreadyTaken)` を返す。終端状態や、既存の継続で再開した操作の結果には `Err(StreamAccessError.ContinuationUnavailable)` を返す。世代違いと直前の操作エラーは `state` と同じ型付きの理由を返す。世代違いで拒否された場合は正しい入口から取得できる。
 - 取得前に結果の最後の所有者が解放されると、セッションも回収される。取得後のセッションは継続が所有する。 `Ok` を開かずに捨てた場合も、この継続が解放される。 [公開回帰例](../../../tests/examples/runtime_smoke/std-parse-stream-take-continuation-smoke.reml)
 
-共有outcomeをcopyすることと、一意なcontinuationを取得することは別の操作である。取得権の共有・一回移譲、move後の拒否、未取得sessionの回収、opaque型の生成制限は実行台帳F330で照合する。`DemandHint`のfactoryや将来の詳細queryを、公開record fieldの許可と読み替えない。
+共有outcomeをcopyすることと、一意なcontinuationを取得することは別の操作である。取得権の共有・一回移譲、move後の拒否、未取得sessionの回収、opaque型の生成制限は実行台帳F330で照合する。
 
 **入力chunkと終端の意味。**
 
-バイト入力の `feeder_bytes`、`resume_bytes`、`resume_bytes_v2` は不変の `bytes` を受け取る。解析結果に含まれるバイト列と、`StreamState.Complete`・`rest_v2` から取得する未消費分も不変の所有値である。 [v1・v2 の公開実行例](../../../tests/examples/runtime_smoke/std-parse-stream-bytes-smoke.reml)
+バイト入力の `feeder_bytes`、`resume_bytes`、`resume_bytes_v2` は不変の `bytes` を受け取る。解析結果に含まれるバイト列と、`StreamState.Complete` から取得する未消費分も不変の所有値である。 [v1・v2 の公開実行例](../../../tests/examples/runtime_smoke/std-parse-stream-bytes-smoke.reml)
 
-- `feed` はチャンクをsessionのバッファへコピーする。呼出し側は復帰後に元のチャンクを解放できる。公開テキスト入口の `feeder` / `resume` には `string` を渡し、`feeder_bytes` / `resume_bytes` はバイナリ解析に使う。共有テキスト実行器にバイト単位で入力する場合は、UTF-8の文字の途中で分割しても続きのバイトを待つ。入力終了時に文字が不完全ならUTF-8の診断を返す。
+- `resume` はチャンクをsessionのバッファへコピーする。呼出し側は復帰後に元のチャンクを解放できる。公開テキスト入口の `feeder` / `resume` には `string` を渡し、`feeder_bytes` / `resume_bytes` はバイナリ解析に使う。共有テキスト実行器にバイト単位で入力する場合は、UTF-8の文字の途中で分割しても続きのバイトを待つ。入力終了時に文字が不完全ならUTF-8の診断を返す。
 - v1では初期チャンクの `finished = true` または `finish` で入力終端を確定する。例えば `string("ok")` に `"ok-rest"` を供給すると、終端の確定時に余りの先頭で失敗する。文法が余りを消費する場合は成功する。チャンク境界の位置が変わっても、先読み、再試行、コミット、任意項目、末尾確認の結果は同じになる。
 - 空チャンクは入力終端を確定しない。空入力が確定すると、`whitespace()` は非消費で失敗し、`spaces0()` は0バイトで成功する。
 - `line_ending()` はLFまたはCRLFを1改行として扱う。`"\r"` まで受け取った段階では `NeedMore` で、続くLFを合わせて2バイト消費すると行が1進む。CRの直後に入力が終わった場合は一括解析と同じ位置で失敗する。成功範囲のバイト位置は元のUTF-8入力を基準とし、終端を含まない。
@@ -1853,17 +1821,9 @@ v2の早期完了は、[§12.3の位置と未消費入力](#123-初期-api-範�
 
 - `run_stream` / `run_stream_v2` はparser、feeder、対応世代configを呼出し中だけ借用し、内部の解析状態を所有する新しい `StreamOutcome<T>` を返す。初期チャンクを受理して追加入力を待つ状態になり、`finished = true` が指定されている場合は、その呼出しで終端評価する。v2で初期チャンクが `Backpressure` になった場合は、`take_continuation_v2` で継続を取得して上限内のチャンクを再送し、入力の終わりに `finish_v2` を呼ぶ。初期チャンクの `finished = true` も受理前には適用しない。世代違い、null、不正configは `parse.stream.argument_invalid`、v2で有限の保持上限を証明できない文法は `parse.stream.v2.unsupported_plan` で失敗する。後続の入力は、開始時と同じテキスト用またはバイナリ用の入口に渡す。
 
-**旧照会の移行とネイティブABI。**
+**結果の照会。**
 
-状態文字列を読んでいた箇所は `state` または `state_v2` を呼び、`Ok` に含まれる状態と `Err` の理由を照合する。完了時の `Complete` が解析結果と読み残しを保持し、解析失敗時の `Failed` が診断を保持する。
-
-| 旧照会 | ネイティブABIの有効時の返値 | ネイティブABIの無効時の返値 |
-| --- | --- | --- |
-| `rest_v2` | 未消費バイト列を所有する `bytes`。読み残しがなければ空 | null |
-| `status` / `status_v2` | 対応世代の状態を表す `string` | `"failed"` |
-| `to_result` / `to_result_v2` | 終端結果から独立して所有する `ParseResult<T>` | 値と診断がともにnull |
-
-ネイティブABIの旧照会は元の結果を借用する。`to_result` 系は完了または解析失敗の結果を受け取る。
+状態は `state` または `state_v2` で調べる。`Ok` に含まれる状態と `Err` の理由を照合する。完了時の `Complete` が解析結果と読み残しを保持し、解析失敗時の `Failed` が診断を保持する。状態を文字列で返す `status` 系と、結果だけを取り出す `to_result` 系・`rest_v2` は、ネイティブABIの入口とともに外した。
 
 **文字列parserの照合とstreamability。**
 
@@ -2165,8 +2125,6 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 
 - `recover`
 - `recover_with_insert<T>(parser: Parser<T>, until: Parser<()>, token: string, fallback: T) -> Parser<T>`
-- `recovery.recover_missing<T>(parser: Parser<T>, until: Parser<()>, token: string, fallback: T) -> Parser<T>`
-- `recovery.panic_until<T>(parser: Parser<T>, until: Parser<()>, fallback: T) -> Parser<T>`
 - `recovery.panic_block<T>(parser: Parser<T>, open: Parser<()>, close: Parser<()>, fallback: T) -> Parser<T>`
 - `recovery.sync_to(sync: Parser<()>) -> Parser<()>`
 
@@ -2213,9 +2171,9 @@ parser planの結果envelopeはversion 2とし、診断ごとに次を保持す�
 
 **操作ごとの回復と同期。**
 
-`recover_with_insert`と`recovery.recover_missing`は同じinsert recovery意味論を持つ。
+`recover_with_insert`は、指定した`token`を補ったものとして回復し、診断に挿入の修復候補を残す。
 
-`recovery.panic_until`は同期点までskipし、`recovery.panic_block`はopen/closeのnestingを追跡して対応するcloseまでskipする。
+`recover_with_context`は同期点までskipし、`recovery.panic_block`はopen/closeのnestingを追跡して対応するcloseまでskipする。
 
 `recovery.sync_to`は同期parserが成功した範囲を消費してUnitを返す。
 
@@ -2468,4 +2426,4 @@ package・identity・snapshotとABIの既決事項は[P50 official parseの設�
 
 lexer境界の`lexeme` / `symbol` / `with_space` / `space_id`は、基礎面で扱う機能として残す。各表記と公開入口・sugarの対応は§3とF309を参照する。embedded DSLの通常利用は`std.parse.embedded`が担当する。
 
-旧`Core.Parser`から`Core.Parse`へのalias案内は、旧APIの移行時点の説明として読む。5.0.0での旧API互換終了に従い、現在の公開入口は`std.parse`である。現行`std.parse`内の名前互換は§8.3.1で別に定める。
+旧`Core.Parser`から`Core.Parse`へのalias案内は、旧APIの移行時点の説明として読む。5.0.0での旧API互換終了に従い、現在の公開入口は`std.parse`である。`std.parse`の中で外した名前は§8.3.1に示す。

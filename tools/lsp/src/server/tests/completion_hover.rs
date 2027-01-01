@@ -266,7 +266,7 @@ fn std_math_completion_requires_qualified_prefix() {
 #[test]
 fn std_parse_completion_and_hover_expose_generated_availability() {
     let items = build_std_parse_completion_items("std.parse.");
-    assert_eq!(items.len(), 207);
+    assert_eq!(items.len(), 177);
     let run = items
         .iter()
         .find(|item| item["label"] == "std.parse.run")

@@ -13,6 +13,7 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
         };
     }
     collect_types!(generated_v3_builtin);
+    collect_types!(generated_v3_cli);
     collect_types!(generated_v3_collections);
     collect_types!(generated_v3_concurrency);
     collect_types!(generated_v3_encode);
@@ -273,7 +274,7 @@ fn three_platform_signal_records_resolve_generic_refcount_lifecycles() {
 }
 
 #[test]
-fn managed_system_cli_types_resolve_carrier_specific_lifecycles() {
+fn managed_cli_types_resolve_carrier_specific_lifecycles() {
     for token in [
         "CliError",
     ] {
@@ -287,13 +288,13 @@ fn managed_system_cli_types_resolve_carrier_specific_lifecycles() {
     for (token, retain, release) in [
         (
             "ArgDecoder<Bool>",
-            "reml_std_system_cli_arg_decoder_retain_v1",
-            "reml_std_system_cli_arg_decoder_release_v1",
+            "reml_std_cli_arg_decoder_retain_v1",
+            "reml_std_cli_arg_decoder_release_v1",
         ),
         (
             "CliCommand<Str>",
-            "reml_std_system_cli_command_retain_v1",
-            "reml_std_system_cli_command_release_v1",
+            "reml_std_cli_command_retain_v1",
+            "reml_std_cli_command_release_v1",
         ),
     ] {
         let lifecycle = resolve_type_lifecycle(token).expect(token);

@@ -315,11 +315,11 @@ mod tests {
     fn projects_availability_for_all_engines_from_generated_matrix() {
         let projection = projection().expect("availability projection");
         validate_projection(&projection).expect("availability projection valid");
-        assert_eq!(projection.operation_count, 207);
+        assert_eq!(projection.operation_count, 177);
         assert_eq!(projection.engines.len(), 4);
-        assert_eq!(projection.engines[0].covered_operations, 207);
-        assert_eq!(projection.engines[1].covered_operations, 207);
-        assert_eq!(projection.engines[2].covered_operations, 207);
+        assert_eq!(projection.engines[0].covered_operations, 177);
+        assert_eq!(projection.engines[1].covered_operations, 177);
+        assert_eq!(projection.engines[2].covered_operations, 177);
         assert_eq!(
             projection.engines[2].status,
             StdParseAvailabilityStatus::Supported

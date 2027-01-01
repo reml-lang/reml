@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1004,
-    "types": 415,
+    "values": 973,
+    "types": 413,
     "constructors": 448,
-    "total": 1867
+    "total": 1834
   },
   "entries": [
     {
@@ -341,28 +341,28 @@
       "category": "constructor",
       "sourcePath": "CliErrorKind.MissingArgument",
       "identityPath": "CliErrorKind::MissingArgument",
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CliErrorKind.UnknownCommand",
       "identityPath": "CliErrorKind::UnknownCommand",
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CliErrorKind.UnknownFlag",
       "identityPath": "CliErrorKind::UnknownFlag",
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CliErrorKind.ValueParseFailed",
       "identityPath": "CliErrorKind::ValueParseFailed",
-      "ownerNamespace": "std.system.cli.CliErrorKind",
+      "ownerNamespace": "std.cli.CliErrorKind",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -719,14 +719,14 @@
       "category": "constructor",
       "sourcePath": "EntropyError.Internal",
       "identityPath": "EntropyError::Internal",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "EntropyError.Unavailable",
       "identityPath": "EntropyError::Unavailable",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -1230,28 +1230,28 @@
       "category": "constructor",
       "sourcePath": "IdentityError.ClockUnavailable",
       "identityPath": "IdentityError::ClockUnavailable",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "IdentityError.Entropy",
       "identityPath": "IdentityError::Entropy",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "IdentityError.Internal",
       "identityPath": "IdentityError::Internal",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "IdentityError.InvalidTimestamp",
       "identityPath": "IdentityError::InvalidTimestamp",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3159,7 +3159,7 @@
     {
       "category": "type",
       "sourcePath": "ArgDecoder",
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3357,19 +3357,19 @@
     {
       "category": "type",
       "sourcePath": "CliCommand",
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CliError",
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CliErrorKind",
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3530,12 +3530,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "DemandHint",
-      "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Diagnostic",
       "ownerNamespace": "std.errors.diagnostic",
       "runtimeOwner": "language.prelude"
@@ -3645,7 +3639,7 @@
     {
       "category": "type",
       "sourcePath": "EntropyError",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3694,12 +3688,6 @@
       "category": "type",
       "sourcePath": "ExecutionStrategy",
       "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ExitCode",
-      "ownerNamespace": "std.system.cli",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3951,7 +3939,7 @@
     {
       "category": "type",
       "sourcePath": "IdentityError",
-      "ownerNamespace": "std.identity.uuid",
+      "ownerNamespace": "std.random",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5319,7 +5307,7 @@
     {
       "category": "type",
       "sourcePath": "ValueDecoder",
-      "ownerNamespace": "std.system.cli",
+      "ownerNamespace": "std.cli",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6560,6 +6548,66 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.cli.command",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.command"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.flag",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.flag"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.map",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.option",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.option"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.parse",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.parse"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.positional",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.positional"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.render_help",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.render_help"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.subcommand",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.subcommand"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.subcommands",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.subcommands"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.cli.zip",
+      "ownerNamespace": "std.cli",
+      "runtimeOwner": "std.cli.zip"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.collections.buffer.max_by_key",
       "ownerNamespace": "std.collections.buffer",
       "runtimeOwner": "std.collections.buffer"
@@ -7587,18 +7635,6 @@
     {
       "category": "value",
       "sourcePath": "std.identity.uuid.to_bytes",
-      "ownerNamespace": "std.identity.uuid",
-      "runtimeOwner": "std.identity.uuid"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.identity.uuid.v4",
-      "ownerNamespace": "std.identity.uuid",
-      "runtimeOwner": "std.identity.uuid"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.identity.uuid.v7",
       "ownerNamespace": "std.identity.uuid",
       "runtimeOwner": "std.identity.uuid"
     },
@@ -9032,12 +9068,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.char_where",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.char_where"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.choice",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.choice"
@@ -9092,12 +9122,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.delimited",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.delimited"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.diagnostics_first_message",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.diagnostics_first_message"
@@ -9137,12 +9161,6 @@
       "sourcePath": "std.parse.fail",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.fail"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.fail_error",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.fail_error"
     },
     {
       "category": "value",
@@ -9236,21 +9254,9 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.keyword_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.keyword_with"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.label",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.label"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.label_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.label_with"
     },
     {
       "category": "value",
@@ -9281,12 +9287,6 @@
       "sourcePath": "std.parse.lexeme",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.lexeme"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.lexeme_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.lexeme_with"
     },
     {
       "category": "value",
@@ -9356,12 +9356,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.map_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.map_with"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.none_of",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.none_of"
@@ -9371,18 +9365,6 @@
       "sourcePath": "std.parse.not_followed_by",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.not_followed_by"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.numeric_overflow_error",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.numeric_overflow_error"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.numeric_parse_error",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.numeric_parse_error"
     },
     {
       "category": "value",
@@ -9431,18 +9413,6 @@
       "sourcePath": "std.parse.or",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.or"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.or_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.or_with"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.padded",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.padded"
     },
     {
       "category": "value",
@@ -9500,21 +9470,9 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.preceded",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.preceded"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.recover",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.recover"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.recover_until",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.recover_until"
     },
     {
       "category": "value",
@@ -9537,18 +9495,6 @@
     {
       "category": "value",
       "sourcePath": "std.parse.recovery.panic_block",
-      "ownerNamespace": "std.parse.recovery",
-      "runtimeOwner": "std.parse.recovery"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.recovery.panic_until",
-      "ownerNamespace": "std.parse.recovery",
-      "runtimeOwner": "std.parse.recovery"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.recovery.recover_missing",
       "ownerNamespace": "std.parse.recovery",
       "runtimeOwner": "std.parse.recovery"
     },
@@ -9605,12 +9551,6 @@
       "sourcePath": "std.parse.rule",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.rule"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.rule_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.rule_with"
     },
     {
       "category": "value",
@@ -9692,12 +9632,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.skip_l_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.skip_l_with"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.skip_many",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.skip_many"
@@ -9707,18 +9641,6 @@
       "sourcePath": "std.parse.skip_r",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.skip_r"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.skip_r_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.skip_r_with"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.space",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.space"
     },
     {
       "category": "value",
@@ -9743,18 +9665,6 @@
       "sourcePath": "std.parse.spanned",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.spanned"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.DemandHint",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.StreamOutcome",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
     },
     {
       "category": "value",
@@ -9824,12 +9734,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.stream.rest_v2",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.stream.resume",
       "ownerNamespace": "std.parse.stream",
       "runtimeOwner": "std.parse.stream"
@@ -9878,18 +9782,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.stream.status",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.status_v2",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.stream.take_continuation",
       "ownerNamespace": "std.parse.stream",
       "runtimeOwner": "std.parse.stream"
@@ -9897,18 +9789,6 @@
     {
       "category": "value",
       "sourcePath": "std.parse.stream.take_continuation_v2",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.to_result",
-      "ownerNamespace": "std.parse.stream",
-      "runtimeOwner": "std.parse.stream"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.stream.to_result_v2",
       "ownerNamespace": "std.parse.stream",
       "runtimeOwner": "std.parse.stream"
     },
@@ -9962,12 +9842,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.symbol_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.symbol_with"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.take",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.take"
@@ -9992,21 +9866,9 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.parse.terminated",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.terminated"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.parse.then",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.then"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.then_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.then_with"
     },
     {
       "category": "value",
@@ -10085,12 +9947,6 @@
       "sourcePath": "std.parse.trim",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.trim"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.trim_with",
-      "ownerNamespace": "std.parse",
-      "runtimeOwner": "std.parse.trim_with"
     },
     {
       "category": "value",
@@ -10580,75 +10436,21 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.random.uuid.v4",
+      "ownerNamespace": "std.random.uuid",
+      "runtimeOwner": "std.random.uuid"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.random.uuid.v7",
+      "ownerNamespace": "std.random.uuid",
+      "runtimeOwner": "std.random.uuid"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.random.weighted_index",
       "ownerNamespace": "std.random",
       "runtimeOwner": "std.random.weighted_index"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.command",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.dispatch",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.flag",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.map",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.option",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.parse",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.positional",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.render_help",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.subcommand",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.subcommands",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.cli.zip",
-      "ownerNamespace": "std.system.cli",
-      "runtimeOwner": "std.system.cli"
     },
     {
       "category": "value",

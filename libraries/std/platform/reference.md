@@ -724,7 +724,7 @@ P30 の `removalAuthorized=false` を維持し、source を削除・deprecated �
 
 | target | 現在の契約 |
 | --- | --- |
-| `std.system.env.cache_dir`、`config_dir`、`get`、`temp_dir` | [std.system §33.2 の環境照会](../system/reference.md#332-stdsystemcli--stdsystemenv-正準公開面) |
+| `std.system.env.cache_dir`、`config_dir`、`get`、`temp_dir` | [std.system §33.2 の環境照会](../system/reference.md#332-stdsystemenv-正準公開面) |
 | `std.system.process.spawn` | [std.system §33.2.1 の builder / execution](../system/reference.md#3321-stdsystemprocess-builder--execution-公開面) |
 | `std.system.process.wait` | [std.system §33.2.2 の待機契約](../system/reference.md#3322-process-wait--terminal-公開面) |
 

@@ -103,19 +103,12 @@ fn precedence_lowering_preserves_builder_abi_and_owned_fixity() {
 fn primitive_lowering_preserves_parser_string_and_unit_abi() {
     let mut outputs = Vec::new();
     for (kind, source_types) in [
-        (BuiltinCallKind::ParseSpace, vec![]),
         (BuiltinCallKind::ParseOk, vec![]),
         (BuiltinCallKind::ParseOk, vec!["Unit"]),
         (BuiltinCallKind::ParseOk, vec!["Int64"]),
         (BuiltinCallKind::ParseFail, vec!["Str"]),
-        (BuiltinCallKind::ParseFailError, vec!["ParseError"]),
         (BuiltinCallKind::ParseRule, vec!["Str", "Parser<Int64>"]),
         (BuiltinCallKind::ParseLabel, vec!["Str", "Parser<Int64>"]),
-        (BuiltinCallKind::ParseRuleWith, vec!["Parser<Int64>", "Str"]),
-        (
-            BuiltinCallKind::ParseLabelWith,
-            vec!["Parser<Int64>", "Str"],
-        ),
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),
@@ -245,18 +238,6 @@ fn composition_lowering_preserves_callback_parser_and_repeat_abi() {
             vec!["Parser<Int64>", "Parser<Int64>", "Parser<Int64>"],
         ),
         (
-            BuiltinCallKind::ParsePreceded,
-            vec!["Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
-            BuiltinCallKind::ParseTerminated,
-            vec!["Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
-            BuiltinCallKind::ParseDelimited,
-            vec!["Parser<Int64>", "Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
             BuiltinCallKind::ParseMap,
             vec!["Parser<Int64>", "(Int64) -> Unit"],
         ),
@@ -335,18 +316,6 @@ fn adapter_lowering_preserves_parser_arguments_and_cleanup() {
     for (kind, source_types) in [
         (
             BuiltinCallKind::ParseLexeme,
-            vec!["Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
-            BuiltinCallKind::ParseLexemeWith,
-            vec!["Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
-            BuiltinCallKind::ParsePadded,
-            vec!["Parser<Int64>", "Parser<Int64>"],
-        ),
-        (
-            BuiltinCallKind::LexTrimWith,
             vec!["Parser<Int64>", "Parser<Int64>"],
         ),
         (BuiltinCallKind::ParseLookahead, vec!["Parser<Int64>"]),
@@ -737,83 +706,6 @@ fn lex_config_nested_calls_preserve_evaluation_and_instruction_order() {
         "declarations":ssa.module_decls.borrow().entries});
     let expected: serde_json::Value = serde_json::from_str(include_str!(
         "../../../tests/fixtures/lex_config_nested_lowering.json"
-    ))
-    .unwrap();
-    assert_eq!(actual, expected);
-}
-
-#[test]
-fn lex_numeric_lowering_preserves_string_scalar_span_order() {
-    let mut outputs = Vec::new();
-    for (kind, source_types) in [
-        (
-            BuiltinCallKind::LexNumericOverflowError,
-            vec!["Str", "Str", "Str", "Str", "Int64", "Span"],
-        ),
-        (
-            BuiltinCallKind::LexNumericParseError,
-            vec!["Str", "Str", "Span"],
-        ),
-    ] {
-        let context = CodegenContext::new(
-            crate::target_machine::TargetMachineBuilder::new().build(),
-            Vec::new(),
-        );
-        let mut ssa = LlvmBuilder::new(&context.llvm_shared_context(), "lex_numeric_fixture");
-        let values: Vec<_> = source_types
-            .iter()
-            .enumerate()
-            .map(|(id, ty)| {
-                let name = format!("arg{id}");
-                // Use the opaque carrier pointer already supplied by the MIR binder.
-                let llvm_ty =
-                    map_type_token_to_llvm(ty, &ssa).unwrap_or_else(|| ssa.pointer_type());
-                ssa.bind_local(
-                    name.clone(),
-                    LocalBinding {
-                        ptr: String::new(),
-                        value_operand: Some(format!("%arg{id}")),
-                        ty: llvm_ty,
-                        source_ty: Some((*ty).into()),
-                        is_parse_parser: false,
-                    },
-                );
-                MirExpr {
-                    id,
-                    span: None,
-                    ty: (*ty).into(),
-                    std_api_id: None,
-                    runtime_call_id: None,
-                    kind: MirExprKind::Identifier { summary: name },
-                }
-            })
-            .collect();
-        let expr_map: HashMap<_, _> = values.iter().map(|v| (v.id, v)).collect();
-        let args: Vec<_> = (0..source_types.len()).collect();
-        let value = emit_builtin_call_with_result(kind, &args, &expr_map, &mut ssa, None).unwrap();
-        assert!(ssa.lowering_diagnostics.borrow().is_empty(), "{kind:?}");
-        assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-        assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        let counter = ssa.counter;
-        let decls = ssa.module_decls.borrow().entries.clone();
-        assert!(emit_builtin_call_with_result(
-            kind,
-            &vec![usize::MAX; args.len() + 1],
-            &expr_map,
-            &mut ssa,
-            None
-        )
-        .is_none());
-        assert_eq!(ssa.counter, counter);
-        assert_eq!(ssa.module_decls.borrow().entries, decls);
-        assert!(ssa.lowering_diagnostics.borrow().is_empty());
-        assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-        assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        outputs.push(serde_json::json!({"kind":format!("{kind:?}"),"type":value.ty,"operand":value.operand,"instructions":format!("{:?}",value.instrs),"declarations":decls,"counter":counter}));
-    }
-    let actual = serde_json::Value::Array(outputs);
-    let expected: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/lex_numeric_lowering.json"
     ))
     .unwrap();
     assert_eq!(actual, expected);
@@ -1232,11 +1124,6 @@ fn explicit_parse_lowering_preserves_scalar_string_pointer_abi_and_rejection() {
         ),
         (BuiltinCallKind::ParseU64, vec!["Str", "Int64"]),
         (BuiltinCallKind::ParseSpanEmpty, vec![]),
-        (BuiltinCallKind::ParseStreamDemandHint, vec![]),
-        (
-            BuiltinCallKind::ParseStreamOutcome,
-            vec!["StreamOutcome<Int64>"],
-        ),
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),

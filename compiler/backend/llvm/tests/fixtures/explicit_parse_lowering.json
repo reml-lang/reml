@@ -98,25 +98,5 @@
     "kind": "ParseSpanEmpty",
     "operand": "%parse_span_empty1",
     "type": "ptr"
-  },
-  {
-    "counter": 1,
-    "declarations": [
-      "declare ptr @reml_std_parse_stream_demand_hint()"
-    ],
-    "instructions": "[Call { result: Some(\"%parse_stream_demand_hint1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_stream_demand_hint\", args: [] }]",
-    "kind": "ParseStreamDemandHint",
-    "operand": "%parse_stream_demand_hint1",
-    "type": "ptr"
-  },
-  {
-    "counter": 1,
-    "declarations": [
-      "declare ptr @reml_std_parse_stream_outcome(ptr)"
-    ],
-    "instructions": "[Call { result: Some(\"%parse_stream_outcome1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_stream_outcome\", args: [(\"ptr\", \"%arg0\")] }]",
-    "kind": "ParseStreamOutcome",
-    "operand": "%parse_stream_outcome1",
-    "type": "ptr"
   }
 ]

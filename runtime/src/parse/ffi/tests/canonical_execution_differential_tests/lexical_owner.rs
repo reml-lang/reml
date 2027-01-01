@@ -49,7 +49,7 @@ fn p50_parse_test_only_006_preserves_commit_lexical_and_callback_ownership() {
     let open = reml_std_parse_string_v1(&string_arg("("));
     let body = reml_std_parse_string_v1(&string_arg("body"));
     let close = reml_std_parse_string_v1(&string_arg(")"));
-    let delimited = super::super::reml_parse_delimited(open, body, close);
+    let delimited = super::super::reml_parse_between(open, body, close);
     for parser in [open, body, close] {
         reml_parse_parser_release(parser);
     }
@@ -384,11 +384,9 @@ fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership() 
 
     let space = super::super::reml_std_parse_hspace0_v1();
     let keyword = super::super::reml_parse_keyword(space, &string_arg("let"));
-    let keyword_with = super::super::reml_parse_keyword_with(&string_arg("let"), space);
     super::super::reml_parse_parser_release(space);
     assert!(!keyword.is_null());
-    assert!(!keyword_with.is_null());
-    for parser in [keyword, keyword_with] {
+    for parser in [keyword] {
         let ok = run_text(parser, "let ");
         assert!(!ok.value.is_null());
         assert!(super::super::reml_parse_result_release(ok));
@@ -400,15 +398,11 @@ fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership() 
         assert!(super::super::reml_parse_result_release(boundary));
     }
     assert!(super::super::reml_parse_keyword(std::ptr::null_mut(), &string_arg("let")).is_null());
-    assert!(
-        super::super::reml_parse_keyword_with(&string_arg("let"), std::ptr::null_mut()).is_null()
-    );
 
     let label_body = super::super::reml_std_parse_string_v1(&string_arg("x"));
     let label = super::super::reml_parse_label(&string_arg("named-x"), label_body);
-    let label_with = super::super::reml_parse_label_with(label_body, &string_arg("named-x"));
     super::super::reml_parse_parser_release(label_body);
-    for parser in [label, label_with] {
+    for parser in [label] {
         let ok = run_text(parser, "x");
         assert_eq!(string_from_value(ok.value), Some("x".into()));
         assert!(super::super::reml_parse_result_release(ok));
@@ -461,9 +455,7 @@ fn p50_parse_test_only_009_preserves_tuple_keyword_label_and_layout_ownership() 
     for parser in [
         int_auto,
         keyword,
-        keyword_with,
         label,
-        label_with,
         layout,
         block,
         newline,
@@ -492,10 +484,9 @@ fn p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership() 
     let space = super::super::reml_std_parse_hspace1_v1();
     let body = super::super::reml_std_parse_int10_v1();
     let lexeme = super::super::reml_parse_lexeme(space, body);
-    let lexeme_with = super::super::reml_parse_lexeme_with(body, space);
     super::super::reml_parse_parser_release(space);
     super::super::reml_parse_parser_release(body);
-    for parser in [lexeme, lexeme_with] {
+    for parser in [lexeme] {
         let success = run_prefix(parser, "42  !");
         assert_eq!(string_from_value(success.value), Some("42".into()));
         assert!(super::super::reml_parse_result_release(success));
@@ -569,7 +560,7 @@ fn p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership() 
     assert_eq!(string_from_value(field_ptr(mapped, 2)), Some("42".into()));
     unsafe { dec_ref(mapped) };
 
-    for parser in [lexeme, lexeme_with, line_ending, located] {
+    for parser in [lexeme, line_ending, located] {
         super::super::reml_parse_parser_release(parser);
     }
 }

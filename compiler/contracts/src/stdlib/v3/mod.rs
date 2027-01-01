@@ -27,6 +27,8 @@ mod collections_set_catalog;
 mod collections_table_catalog;
 #[path = "../../../../../libraries/std/concurrency/api/channel_atomic.rs"]
 mod concurrency_channel_atomic_catalog;
+#[path = "../../../../../libraries/std/cli/api/values.rs"]
+mod cli_catalog;
 #[path = "../../../../../libraries/std/concurrency/api/declarations.rs"]
 mod concurrency_declarations_catalog;
 #[path = "../../../../../libraries/std/concurrency/api/parallel.rs"]
@@ -348,6 +350,7 @@ pub use record_layout::*;
 pub use record_order::*;
 pub use runtime_type_lifecycles::*;
 pub use surface::*;
+pub use cli_catalog::catalog_contract as cli_catalog_contract;
 pub use system_flags_catalog::catalog_contract as system_flags_catalog_contract;
 pub use testing_catalog::catalog_contract as testing_catalog_contract;
 pub use text_catalog::catalog_contract as text_catalog_contract;
@@ -488,6 +491,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     encode_catalog_contract,
     errors_catalog_contract,
     system_flags_catalog_contract,
+    cli_catalog_contract,
     testing_catalog_contract,
 ];
 
@@ -542,6 +546,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let encode = catalog_ref(encode_catalog_contract).clone();
     let errors = catalog_ref(errors_catalog_contract).clone();
     let system_flags = catalog_ref(system_flags_catalog_contract).clone();
+    let cli = catalog_ref(cli_catalog_contract).clone();
     let testing = catalog_ref(testing_catalog_contract).clone();
     contract.surfaces.extend(io.surfaces);
     contract.frontend.extend(io.frontend);
@@ -649,6 +654,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(system_flags.frontend);
     contract.execution.extend(system_flags.execution);
     contract.artifact_abis.extend(system_flags.artifact_abis);
+    contract.surfaces.extend(cli.surfaces);
+    contract.frontend.extend(cli.frontend);
+    contract.execution.extend(cli.execution);
+    contract.artifact_abis.extend(cli.artifact_abis);
     contract.surfaces.extend(testing.surfaces);
     contract.frontend.extend(testing.frontend);
     contract.execution.extend(testing.execution);

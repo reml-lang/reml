@@ -131,13 +131,7 @@ fn lexeme_preserves_body_success_only_for_an_empty_uncommitted_trailing_failure(
         (consuming_space, "x ?", 2, false, false),
         (committed_space, "x?", 1, false, true),
     ] {
-        for (name, args) in [
-            ("std.parse.lexeme", vec![trailing.clone(), body.clone()]),
-            (
-                "std.parse.lexeme_with",
-                vec![body.clone(), trailing.clone()],
-            ),
-        ] {
+        for (name, args) in [("std.parse.lexeme", vec![trailing.clone(), body.clone()])] {
             let MirValue::Parser(parser) =
                 machine.call_named_operation(0, expr, name, args).unwrap()
             else {

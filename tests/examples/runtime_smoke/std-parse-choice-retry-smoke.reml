@@ -16,23 +16,23 @@ fn verify_retry() -> Result<int, StreamAccessError> {
   let config = Parse.run_config.default()
   let b = Parse.string("b")
   let c = Parse.string("c")
-  let left = Parse.preceded(Parse.string("a"), b)
+  let left = Parse.skip_l(Parse.string("a"), b)
   let right = Parse.string("ac")
   let retry = Parse.or(Parse.attempt(left), right)
-  let cut_left = Parse.preceded(Parse.cut_here(), left)
-  let empty_left = Parse.preceded(Parse.string(""), Parse.string("z"))
-  let successful_lookahead = Parse.lookahead(Parse.preceded(Parse.cut_here(), Parse.string("a")))
+  let cut_left = Parse.skip_l(Parse.cut_here(), left)
+  let empty_left = Parse.skip_l(Parse.string(""), Parse.string("z"))
+  let successful_lookahead = Parse.lookahead(Parse.skip_l(Parse.cut_here(), Parse.string("a")))
   let ordinary = succeeds(Parse.or(empty_left, right), "ac", "ac") &&
     fails(Parse.or(left, right), "ac") &&
     succeeds(retry, "ac", "ac") &&
     fails(Parse.or(Parse.attempt(cut_left), right), "ac")
   let lookahead = succeeds(Parse.or(Parse.lookahead(left), right), "ac", "ac") &&
-    succeeds(Parse.or(Parse.preceded(successful_lookahead, b), right), "ac", "ac") &&
+    succeeds(Parse.or(Parse.skip_l(successful_lookahead, b), right), "ac", "ac") &&
     fails(Parse.or(Parse.lookahead(cut_left), right), "ac")
 
   let unicode_prefix = Parse.string("あ")
-  let far = Parse.attempt(Parse.preceded(unicode_prefix, b))
-  let other_far = Parse.attempt(Parse.preceded(unicode_prefix, c))
+  let far = Parse.attempt(Parse.skip_l(unicode_prefix, b))
+  let other_far = Parse.attempt(Parse.skip_l(unicode_prefix, c))
   let near = Parse.string("z")
   let tied = Parse.located(Parse.choice([far, other_far, far]))
   let different = Parse.located(Parse.or(far, near))

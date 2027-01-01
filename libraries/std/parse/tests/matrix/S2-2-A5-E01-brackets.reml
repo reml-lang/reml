@@ -9,9 +9,9 @@ fn sym(text: string) -> Parser<()> {
 }
 
 let wrapped = Parse.between(sym("("), sym("x"), sym(")"))
-let preceded_value = Parse.preceded(sym("@"), sym("y"))
-let terminated_value = Parse.terminated(sym("z"), sym(";"))
-let delimited_value = Parse.delimited(sym("<"), sym("w"), sym(">"))
+let preceded_value = Parse.skip_l(sym("@"), sym("y"))
+let terminated_value = Parse.skip_r(sym("z"), sym(";"))
+let delimited_value = Parse.between(sym("<"), sym("w"), sym(">"))
 
 let parser =
   Parse.skip_r(

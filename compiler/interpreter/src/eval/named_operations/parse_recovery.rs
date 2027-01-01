@@ -10,28 +10,26 @@ pub(in crate::eval) fn call(
     let function_name = context.function_name;
     let expr = context.expr;
     match name {
-        "std.parse.recover" | "std.parse.recover_until" | "std.parse.recover_with_default" => {
-            match args.as_slice() {
-                [MirValue::Parser(parser), MirValue::Parser(until), with] => {
-                    context.allocate(MirValue::Parser(ParserValue::Recover {
-                        parser: Box::new(parser.clone()),
-                        until: Box::new(until.clone()),
-                        with: Box::new(with.clone()),
-                        action: if name.ends_with("default") {
-                            RecoveryActionValue::Default
-                        } else {
-                            RecoveryActionValue::Skip
-                        },
-                    }))
-                }
-                _ => Err(at_expr(
-                    function_name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "std.parse recovery argument mismatch",
-                )),
+        "std.parse.recover" | "std.parse.recover_with_default" => match args.as_slice() {
+            [MirValue::Parser(parser), MirValue::Parser(until), with] => {
+                context.allocate(MirValue::Parser(ParserValue::Recover {
+                    parser: Box::new(parser.clone()),
+                    until: Box::new(until.clone()),
+                    with: Box::new(with.clone()),
+                    action: if name.ends_with("default") {
+                        RecoveryActionValue::Default
+                    } else {
+                        RecoveryActionValue::Skip
+                    },
+                }))
             }
-        }
+            _ => Err(at_expr(
+                function_name,
+                expr,
+                "execution.mir.type_contract_missing",
+                "std.parse recovery argument mismatch",
+            )),
+        },
         "std.parse.recover_with_insert" | "std.parse.recover_with_context" => {
             match args.as_slice() {
                 [MirValue::Parser(parser), MirValue::Parser(until), MirValue::String(detail), with] =>
@@ -56,38 +54,6 @@ pub(in crate::eval) fn call(
                 )),
             }
         }
-        "std.parse.recovery.recover_missing" => match args.as_slice() {
-            [MirValue::Parser(parser), MirValue::Parser(until), MirValue::String(token), with] => {
-                context.allocate(MirValue::Parser(ParserValue::Recover {
-                    parser: Box::new(parser.clone()),
-                    until: Box::new(until.clone()),
-                    with: Box::new(with.clone()),
-                    action: RecoveryActionValue::Insert(token.clone()),
-                }))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.recovery.recover_missing argument mismatch",
-            )),
-        },
-        "std.parse.recovery.panic_until" => match args.as_slice() {
-            [MirValue::Parser(parser), MirValue::Parser(until), with] => {
-                context.allocate(MirValue::Parser(ParserValue::Recover {
-                    parser: Box::new(parser.clone()),
-                    until: Box::new(until.clone()),
-                    with: Box::new(with.clone()),
-                    action: RecoveryActionValue::Context("panic".into()),
-                }))
-            }
-            _ => Err(at_expr(
-                function_name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "std.parse.recovery.panic_until argument mismatch",
-            )),
-        },
         "std.parse.recovery.panic_block" => match args.as_slice() {
             [MirValue::Parser(parser), MirValue::Parser(open), MirValue::Parser(close), with] => {
                 context.allocate(MirValue::Parser(ParserValue::RecoverBlock {

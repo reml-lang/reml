@@ -30,8 +30,6 @@ use std.parse as Parse
 fn use_streaming(parser: Parser<int>, feeder: Feeder, cont: Continuation<int>, cfg: StreamingConfig) -> int {
   let _: StreamOutcome<int> = Parse.stream.run_stream(parser, feeder, cfg)
   let _: StreamOutcome<int> = Parse.stream.resume(cont, "more")
-  let _: DemandHint = Parse.stream.DemandHint()
-  let _: StreamOutcome<int> = Parse.stream.StreamOutcome(0)
   0
 }
 "#,

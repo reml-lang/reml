@@ -3933,35 +3933,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.then_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.then_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.then argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.then_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.or",
       "operation_count": 1,
       "operations": [
@@ -3991,93 +3962,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.or_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.or_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.or argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.or_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.preceded",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.preceded",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse preceded/terminated argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.preceded",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.terminated",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.terminated",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse preceded/terminated argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.terminated",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.between",
       "operation_count": 1,
       "operations": [
@@ -4096,35 +3980,6 @@
       "trace": [
         {
           "detail": "std.parse.between",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.delimited",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.delimited",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse between/delimited argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.delimited",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -4339,35 +4194,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.map_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.map_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.map argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.map_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.skip_l",
       "operation_count": 1,
       "operations": [
@@ -4397,35 +4223,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.skip_l_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.skip_l_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse skip argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.skip_l_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.skip_r",
       "operation_count": 1,
       "operations": [
@@ -4444,35 +4241,6 @@
       "trace": [
         {
           "detail": "std.parse.skip_r",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.skip_r_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.skip_r_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse skip argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.skip_r_with",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -5329,64 +5097,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.numeric_overflow_error",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.numeric_overflow_error",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "numeric_overflow_error argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.numeric_overflow_error",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.numeric_parse_error",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.numeric_parse_error",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "numeric_parse_error argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.numeric_parse_error",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.parse_i64",
       "operation_count": 1,
       "operations": [
@@ -5592,35 +5302,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.fail_error",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.fail_error",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.fail_error argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.fail_error",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.attempt",
       "operation_count": 1,
       "operations": [
@@ -5726,35 +5407,6 @@
       "trace": [
         {
           "detail": "std.parse.label",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.label_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.label_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.label_with argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.label_with",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -6074,35 +5726,6 @@
       "trace": [
         {
           "detail": "std.parse.peek",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.space",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.space",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse whitespace argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.space",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -6694,35 +6317,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.char_where",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.char_where",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.satisfy argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.char_where",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.position",
       "operation_count": 1,
       "operations": [
@@ -6781,64 +6375,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.lexeme_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.lexeme_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.lexeme_with argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.lexeme_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.padded",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.padded",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.padded argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.padded",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.leading",
       "operation_count": 1,
       "operations": [
@@ -6886,35 +6422,6 @@
       "trace": [
         {
           "detail": "std.parse.trim",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.trim_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.trim_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse trim argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.trim_with",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -7390,35 +6897,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.keyword_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.keyword_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.keyword_with argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.keyword_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.token",
       "operation_count": 1,
       "operations": [
@@ -7477,35 +6955,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.symbol_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.symbol_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.symbol_with argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.symbol_with",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.rule",
       "operation_count": 1,
       "operations": [
@@ -7524,35 +6973,6 @@
       "trace": [
         {
           "detail": "std.parse.rule",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.rule_with",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.rule_with",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.rule_with argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.rule_with",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -7584,35 +7004,6 @@
       "trace": [
         {
           "detail": "std.parse.recover",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.recover_until",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.recover_until",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse recovery argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.recover_until",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -7700,64 +7091,6 @@
       "trace": [
         {
           "detail": "std.parse.recover_with_context",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.recovery.recover_missing",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.recovery.recover_missing",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.recovery.recover_missing argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.recovery.recover_missing",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.recovery.panic_until",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.recovery.panic_until",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.recovery.panic_until argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.recovery.panic_until",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -8613,64 +7946,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.stream.to_result",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.to_result",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "stream.to_result argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.to_result",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.stream.status",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.status",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "stream.status argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.status",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.stream.resume_v2",
       "operation_count": 1,
       "operations": [
@@ -8844,93 +8119,6 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.parse.stream.to_result_v2",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.to_result_v2",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "stream.to_result_v2 argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.to_result_v2",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.stream.status_v2",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.status_v2",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "stream.status_v2 argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.status_v2",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.stream.rest_v2",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.rest_v2",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "stream.rest_v2 argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.rest_v2",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
       "name": "std.parse.stream.received_bytes_v2",
       "operation_count": 1,
       "operations": [
@@ -8978,64 +8166,6 @@
       "trace": [
         {
           "detail": "std.parse.stream.reclaimed_bytes_v2",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.stream.DemandHint",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.DemandHint",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.stream.DemandHint argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.DemandHint",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.parse.stream.StreamOutcome",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.parse.stream.StreamOutcome",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "std.parse.stream.StreamOutcome argument mismatch"
-      },
-      "trace": [
-        {
-          "detail": "std.parse.stream.StreamOutcome",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -9488,12 +8618,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.system.cli.flag",
+      "name": "std.cli.flag",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.system.cli.flag",
+          "operation_path": "std.cli.flag",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -9501,11 +8631,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.system.cli.flag argument mismatch"
+        "message": "std.cli.flag argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.system.cli.flag",
+          "detail": "std.cli.flag",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -9517,12 +8647,12 @@
     {
       "allocation_bytes": 51,
       "allocation_count": 1,
-      "name": "std.system.cli.command",
+      "name": "std.cli.command",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.system.cli.command",
+          "operation_path": "std.cli.command",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -9533,7 +8663,7 @@
       },
       "trace": [
         {
-          "detail": "std.system.cli.command",
+          "detail": "std.cli.command",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -9545,12 +8675,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.system.cli.parse",
+      "name": "std.cli.parse",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.system.cli.parse",
+          "operation_path": "std.cli.parse",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -9558,11 +8688,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.system.cli.parse argument mismatch"
+        "message": "std.cli.parse argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.system.cli.parse",
+          "detail": "std.cli.parse",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",

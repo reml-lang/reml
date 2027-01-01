@@ -4,6 +4,15 @@
 
 ## 未リリース
 
+- **互換性のない変更:** UUID を作る `v4` と `v7` を、`std.identity.uuid` から `std.random.uuid` に移しました。乱数と時刻を使うためです。古い名前は `language.module.moved` で拒否し、移動先を案内します。解析、変換、表示は `std.identity.uuid` のままです。[参照資料](libraries/std/crypto-identity/reference.md#5-uuid変換生成-api)
+- **互換性のない変更:** `std.system.cli` を `std.cli` に移しました。`use std.cli as Cli` と書きます。古い名前は `language.module.moved` で拒否し、移動先を案内します。[引数の解析](libraries/std/cli/reference.md)
+  - `Cli.parse` の引数列を省略できなくしました。プログラムに渡された引数は `Cli.parse(command, argv())` と書いて渡します。
+  - `Cli.dispatch` と型 `ExitCode` をなくしました。`Cli.parse` の結果を `match` で分けて処理を呼びます。終了コードは `int` です。
+- **互換性のない変更:** `std.parse` から、ほかの操作と同じ働きの名前を外しました。使うと、型検査が代わりの操作を案内します。[外した名前の一覧](libraries/std/parse/reference.md#831-外した名前と置き換え先)
+  - 引数の順だけが違う `keyword_with`、`symbol_with`、`lexeme_with`、`label_with`、`rule_with`、`trim_with` は、`_with` のない操作を使います。引数の順が変わります。例: `Parse.symbol_with("+", space)` は `Parse.symbol(space, "+")` と書きます。`map_with`、`or_with`、`then_with`、`skip_l_with`、`skip_r_with` は、名前から `_with` を取るだけです。
+  - `preceded` は `skip_l`、`terminated` は `skip_r`、`delimited` は `between`、`padded(parser, space)` は `trim(space, parser)`、`space` は `whitespace`、`char_where` は `satisfy`、`recover_until` は `recover` を使います。メソッドの書き方も同じです。
+  - 失敗の値を組み立てる `fail_error`、`numeric_parse_error`、`numeric_overflow_error` は `fail_with_expectations` に置き換えます。
+  - ストリームの状態は `stream.state` と `stream.state_v2` で調べます。`status`、`to_result`、`rest_v2` の系列と、`stream.DemandHint` をなくしました。
 - **互換性のない変更:** ファイルや `Reader`、`Writer` を使う操作を、`std.encode` と `std.path` から `std.io` へ移しました。古い名前は `language.module.moved` で拒否し、移動先を案内します。
   - `std.encode.csv` は `std.io.csv` になりました。`use std.io.csv as Csv` と書きます。型 `CsvReader`、`CsvReadMode`、`CsvReadError` の名前と、エラーの `code`（`std.encode.csv.*`）は変わりません。
   - `std.encode.json` の `read` と `write` は `std.io.json` へ、`std.encode.binary` の `read` と `write` は `std.io.binary` へ移しました。文字列や `bytes` を変換する `parse`、`encode`、`read_i32` などは、これまでの場所にあります。
@@ -20,7 +29,7 @@
 - **互換性のない変更:** `std.errors.diagnostic` を、入出力、時刻、乱数を使わないモジュールにしました。
   - `Diagnostic` から `timestamp` をなくしました。値はいつも0で、時刻を表していませんでした。`reml` が出力する診断の JSON の `timestamp` は変わりません。
   - `Diag.emit` をなくしました。`Diag.render` で文字列にし、`std.io.eprintln` などで出力します。
-  - `Diag.new_uuid` をなくしました。`std.identity.uuid.v4` で作り、`std.identity.uuid.format` で文字列にします。
+  - `Diag.new_uuid` をなくしました。`std.random.uuid.v4` で作り、`std.identity.uuid.format` で文字列にします。
 - **互換性のない変更:** 正規表現を `std.text.regex` にまとめ、`official.text.regex` をなくしました。`use std.text.regex as Regex` と書き、パッケージの依存は要りません。[正規表現の操作](libraries/std/text/reference.md#10-stdtextregex)
   - `find`（位置）、`captures`（グループ）、`replace`（置換）を使えるようにしました。`compile` 以外は `Result` で包まず、結果をそのまま返します。`replace` だけは、パターンにないグループを指定したときに `Err` を返します。
   - 置き換える件数は、`replace` の最後の引数に `Some(2)` のように渡します。`None` ですべて置き換えます。

@@ -80,7 +80,6 @@ plan verifier自体にもnode、edge、depth、constant count / bytes、source m
 | `std.parse.eof` | `eof` | `text` | `g3_migration` |
 | `std.parse.eol` | `boundary` | `text` | `production_hardening_s1` |
 | `std.parse.fail` | `fail` | `text` | `production_hardening_s1` |
-| `std.parse.fail_error` | `fail` | `text` | `production_hardening_s1` |
 | `std.parse.float` | `float` | `text` | `production_hardening_s1` |
 | `std.parse.forbid_bidi_controls` | `forbid_bidi_controls` | `text` | `production_hardening_s1` |
 | `std.parse.grapheme` | `grapheme` | `text` | `production_hardening_s1` |
@@ -114,8 +113,6 @@ plan verifier自体にもnode、edge、depth、constant count / bytes、source m
 | `std.parse.position` | `position` | `text` | `g3_migration` |
 | `std.parse.recover_with_default` | `recover_default` | `text` | `g3_migration` |
 | `std.parse.recovery.panic_block` | `recover_block` | `text` | `production_hardening_s1` |
-| `std.parse.recovery.panic_until` | `recover_default` | `text` | `production_hardening_s1` |
-| `std.parse.recovery.recover_missing` | `recover_default` | `text` | `production_hardening_s1` |
 | `std.parse.recovery.sync_to` | `sync_to` | `text` | `production_hardening_s1` |
 | `std.parse.many` | `repeat` | `text` | `g3_migration` |
 | `std.parse.repeat` | `repeat` | `text` | `g3_migration` |
@@ -123,7 +120,6 @@ plan verifier自体にもnode、edge、depth、constant count / bytes、source m
 | `std.parse.sep_by` | `separated` | `text` | `g3_migration` |
 | `std.parse.skip_l` | `skip_left` | `text` | `g3_migration` |
 | `std.parse.skip_r` | `skip_right` | `text` | `g3_migration` |
-| `std.parse.space` | `whitespace` | `text` | `production_hardening_s1` |
 | `std.parse.spaces0` | `whitespace` | `text` | `production_hardening_s1` |
 | `std.parse.take` | `take_text` | `text` | `production_hardening_s1` |
 | `std.parse.take_codepoints` | `take_codepoints` | `text` | `production_hardening_s1` |
@@ -132,7 +128,6 @@ plan verifier自体にもnode、edge、depth、constant count / bytes、source m
 | `std.parse.then` | `then` | `text` | `g3_migration` |
 | `std.parse.till` | `till` | `text` | `production_hardening_s1` |
 | `std.parse.trim` | `skip_left` | `text` | `production_hardening_s1` |
-| `std.parse.trim_with` | `skip_left` | `text` | `production_hardening_s1` |
 | `std.parse.token_any` | `token_any` | `tokens` | `g6_token_input` |
 | `std.parse.token_kind` | `token_kind` | `tokens` | `g6_token_input` |
 | `std.parse.token_lexeme` | `token_lexeme` | `tokens` | `g6_token_input` |

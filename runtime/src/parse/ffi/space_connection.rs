@@ -48,62 +48,6 @@ pub extern "C" fn reml_parse_lexeme(
     parser_into_ptr(combinator::lexeme(space, parser))
 }
 
-/// Creates a lexeme parser with lexical whitespace using the alternate argument order.
-///
-/// # Notes
-///
-/// - Returns null if either pointer is null.
-#[export_name = "reml_std_parse_lexeme_with"]
-pub extern "C" fn reml_parse_lexeme_with(
-    _parser: *mut reml_parse_parser_t,
-    _space: *mut reml_parse_parser_t,
-) -> *mut reml_parse_parser_t {
-    let Some(SpaceInputs { parser, space }) = body_then_space(_parser, _space) else {
-        return std::ptr::null_mut();
-    };
-
-    parser_into_ptr(combinator::lexeme(space, parser))
-}
-
-fn register_padded(
-    parser: FfiParser,
-    shared: Option<(RuntimePlanHandle, RuntimePlanHandle)>,
-) -> *mut reml_parse_parser_t {
-    match shared {
-        Some((body, whitespace)) => {
-            let leading = binary_runtime_plan(whitespace.clone(), body, |left, right| {
-                PlanNode::SkipLeft { left, right }
-            });
-            parser_into_ptr_with_plan(
-                parser,
-                binary_runtime_plan(leading, whitespace, |left, right| PlanNode::SkipRight {
-                    left,
-                    right,
-                }),
-            )
-        }
-        None => parser_into_ptr(parser),
-    }
-}
-/// Creates a parser that also consumes leading and trailing whitespace.
-///
-/// # Notes
-///
-/// - Returns null if either pointer is null.
-#[export_name = "reml_std_parse_padded"]
-pub extern "C" fn reml_parse_padded(
-    _parser: *mut reml_parse_parser_t,
-    _space: *mut reml_parse_parser_t,
-) -> *mut reml_parse_parser_t {
-    let shared = runtime_plan_from_ptr(_parser).zip(runtime_plan_from_ptr(_space));
-    let Some(SpaceInputs { parser, space }) = body_then_space(_parser, _space) else {
-        return std::ptr::null_mut();
-    };
-
-    let parser = combinator::padded(parser, space);
-    register_padded(parser, shared)
-}
-
 fn register_sync(parser: FfiParser, shared: Option<RuntimePlanHandle>) -> *mut reml_parse_parser_t {
     match shared {
         Some(plan) => parser_into_ptr_with_plan(
@@ -187,22 +131,6 @@ pub extern "C" fn reml_std_parse_trim_v1(
     let space_plan = runtime_plan_from_ptr(_space);
     let parser_plan = runtime_plan_from_ptr(_parser);
     let Some(SpaceInputs { parser, space }) = space_then_body(_space, _parser) else {
-        return std::ptr::null_mut();
-    };
-
-    let parser = combinator::padded(parser, space);
-    register_trim(parser, space_plan, parser_plan)
-}
-
-/// Consumes leading whitespace and parses the lexeme using the alternate argument order.
-#[no_mangle]
-pub extern "C" fn reml_std_parse_trim_with_v1(
-    _parser: *mut reml_parse_parser_t,
-    _space: *mut reml_parse_parser_t,
-) -> *mut reml_parse_parser_t {
-    let parser_plan = runtime_plan_from_ptr(_parser);
-    let space_plan = runtime_plan_from_ptr(_space);
-    let Some(SpaceInputs { parser, space }) = body_then_space(_parser, _space) else {
         return std::ptr::null_mut();
     };
 

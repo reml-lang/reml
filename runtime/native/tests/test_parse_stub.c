@@ -54,7 +54,7 @@ static void test_symbol_success_and_failure(void) {
 static void test_then_map_pipeline(void) {
     TEST_BEGIN("then/map parser composes and succeeds");
 
-    reml_std_parse_parser_t* space = reml_std_parse_space();
+    reml_std_parse_parser_t* space = reml_std_parse_whitespace_v1();
     reml_std_parse_parser_t* symbol = reml_std_parse_symbol(space, &(reml_string_t){.data = "token", .length = 5});
     reml_std_parse_parser_t* mapped = reml_std_parse_map(symbol, NULL);
     reml_std_parse_parser_t* ok = reml_std_parse_ok();

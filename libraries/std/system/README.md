@@ -1,6 +1,6 @@
-# std.system の引数・環境・プロセス
+# std.system の環境・プロセス
 
-コマンドライン引数、環境変数、子プロセス、端末の宣言を扱う。プロセスやシグナルの権限は [実行プロファイル](../../../runtime/profiles/system/README.md)に従う。
+環境変数、子プロセス、端末の宣言を扱う。引数の解析は [std.cli](../cli/README.md) にある。プロセスやシグナルの権限は [実行プロファイル](../../../runtime/profiles/system/README.md)に従う。
 
 [利用者向けの契約](reference.md) · [宣言](api/) · [生成した契約](../../../compiler/contracts/data/stdlib/v3/families/system.json) · [実装](../../../runtime/src/system/) · [ABI](../../../runtime/src/stdlib/system/abi.rs) · [型検査](../../../compiler/frontend/tests/example_sources.rs) · [適合例と期待値](tests/)
 

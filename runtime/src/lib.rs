@@ -282,19 +282,19 @@ pub use system_process_abi::{
     reml_runtime_system_process_terminate, reml_runtime_system_process_try_wait,
     reml_runtime_system_process_wait,
 };
-mod system_cli_abi;
-pub use system_cli_abi::{
+mod cli_abi;
+pub use cli_abi::{
     reml_runtime_cli_builder_arg, reml_runtime_cli_builder_build, reml_runtime_cli_builder_command,
     reml_runtime_cli_builder_flag, reml_runtime_cli_builder_release,
     reml_runtime_cli_builder_retain, reml_runtime_cli_spec_release, reml_runtime_cli_spec_retain,
     reml_runtime_flags_builder, reml_runtime_flags_get_arg, reml_runtime_flags_get_flag,
     reml_runtime_flags_parse, reml_runtime_system_argv,
-    reml_runtime_system_cli_arg_decoder_release, reml_runtime_system_cli_arg_decoder_retain,
-    reml_runtime_system_cli_command, reml_runtime_system_cli_command_release,
-    reml_runtime_system_cli_command_retain, reml_runtime_system_cli_dispatch,
-    reml_runtime_system_cli_flag, reml_runtime_system_cli_option, reml_runtime_system_cli_parse,
-    reml_runtime_system_cli_positional, reml_runtime_system_cli_render_help,
-    reml_runtime_system_cli_subcommand,
+    reml_runtime_cli_arg_decoder_release, reml_runtime_cli_arg_decoder_retain,
+    reml_runtime_cli_command, reml_runtime_cli_command_release,
+    reml_runtime_cli_command_retain,
+    reml_runtime_cli_flag, reml_runtime_cli_option, reml_runtime_cli_parse,
+    reml_runtime_cli_positional, reml_runtime_cli_render_help,
+    reml_runtime_cli_subcommand,
 };
 mod concurrency_sync_abi;
 #[cfg(all(test, not(feature = "metrics")))]

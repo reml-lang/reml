@@ -4,19 +4,25 @@ use std.parse as Parse
 use std.parse as Lex
 
 let parser_category =
-  Lex.unicode_category("Lu")
-    |> skip_r(Lex.string("!"))
-    |> rule_with("unicode_category")
+  Parse.rule(
+    "unicode_category",
+    Lex.unicode_category("Lu")
+      |> skip_r(Lex.string("!")),
+  )
 
 let parser_script =
-  Lex.unicode_script("Han")
-    |> skip_r(Lex.string("!"))
-    |> rule_with("unicode_script")
+  Parse.rule(
+    "unicode_script",
+    Lex.unicode_script("Han")
+      |> skip_r(Lex.string("!")),
+  )
 
 let parser_property =
-  Lex.unicode_property("White_Space")
-    |> skip_r(Lex.string("!"))
-    |> rule_with("unicode_property")
+  Parse.rule(
+    "unicode_property",
+    Lex.unicode_property("White_Space")
+      |> skip_r(Lex.string("!")),
+  )
 
 fn is_some<T>(value: Option<T>) -> bool =
   match value with

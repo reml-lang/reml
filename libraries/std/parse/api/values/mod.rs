@@ -304,18 +304,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(TypeExpr::primitive(PrimitiveType::Char)),
             Vec::new(),
         ),
-        "std.parse.char_where" => (
-            Vec::new(),
-            vec![parameter(
-                "predicate",
-                function(
-                    vec![TypeExpr::primitive(PrimitiveType::Char)],
-                    TypeExpr::primitive(PrimitiveType::Bool),
-                ),
-            )],
-            parser(TypeExpr::primitive(PrimitiveType::Char)),
-            vec![Ownership::Borrowed],
-        ),
         "std.parse.choice" => (
             vec![type_parameter("T")],
             vec![parameter(
@@ -336,24 +324,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             Vec::new(),
             parser(TypeExpr::primitive(PrimitiveType::Unit)),
             Vec::new(),
-        ),
-        "std.parse.delimited" => (
-            vec![
-                type_parameter("A"),
-                type_parameter("B"),
-                type_parameter("C"),
-            ],
-            vec![
-                parameter("open", parser(variable("A"))),
-                parameter("body", parser(variable("B"))),
-                parameter("close", parser(variable("C"))),
-            ],
-            parser(variable("B")),
-            vec![
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
         ),
         "std.parse.diagnostics_first_message" => (
             vec![type_parameter("T")],
@@ -406,12 +376,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 "message",
                 TypeExpr::primitive(PrimitiveType::String),
             )],
-            parser(variable("T")),
-            vec![Ownership::Borrowed],
-        ),
-        "std.parse.fail_error" => (
-            vec![type_parameter("T")],
-            vec![parameter("error", named("ParseError", Vec::new()))],
             parser(variable("T")),
             vec![Ownership::Borrowed],
         ),
@@ -501,29 +465,11 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(TypeExpr::primitive(PrimitiveType::Unit)),
             vec![Ownership::Borrowed, Ownership::Borrowed],
         ),
-        "std.parse.keyword_with" => (
-            vec![type_parameter("S")],
-            vec![
-                parameter("text", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("space", parser(variable("S"))),
-            ],
-            parser(TypeExpr::primitive(PrimitiveType::Unit)),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
         "std.parse.label" => (
             vec![type_parameter("T")],
             vec![
                 parameter("name", TypeExpr::primitive(PrimitiveType::String)),
                 parameter("parser", parser(variable("T"))),
-            ],
-            parser(variable("T")),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.label_with" => (
-            vec![type_parameter("T")],
-            vec![
-                parameter("parser", parser(variable("T"))),
-                parameter("name", TypeExpr::primitive(PrimitiveType::String)),
             ],
             parser(variable("T")),
             vec![Ownership::Borrowed, Ownership::Borrowed],
@@ -569,15 +515,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             vec![
                 parameter("space", parser(variable("S"))),
                 parameter("parser", parser(variable("T"))),
-            ],
-            parser(variable("T")),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.lexeme_with" => (
-            vec![type_parameter("T"), type_parameter("S")],
-            vec![
-                parameter("parser", parser(variable("T"))),
-                parameter("space", parser(variable("S"))),
             ],
             parser(variable("T")),
             vec![Ownership::Borrowed, Ownership::Borrowed],
@@ -657,7 +594,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(named("List", vec![variable("T")])),
             vec![Ownership::Borrowed, Ownership::Borrowed],
         ),
-        "std.parse.map" | "std.parse.map_with" => (
+        "std.parse.map" => (
             vec![type_parameter("T"), type_parameter("U")],
             vec![
                 parameter("parser", parser(variable("T"))),
@@ -680,40 +617,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             vec![parameter("parser", parser(variable("T")))],
             parser(TypeExpr::primitive(PrimitiveType::Unit)),
             vec![Ownership::Borrowed],
-        ),
-        "std.parse.numeric_overflow_error" => (
-            Vec::new(),
-            vec![
-                parameter("digits", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("min", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("max", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("target", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("radix", TypeExpr::primitive(PrimitiveType::Int)),
-                parameter("span", named("Span", Vec::new())),
-            ],
-            named("ParseError", Vec::new()),
-            vec![
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Copy,
-                Ownership::Borrowed,
-            ],
-        ),
-        "std.parse.numeric_parse_error" => (
-            Vec::new(),
-            vec![
-                parameter("repr", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("cause", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("span", named("Span", Vec::new())),
-            ],
-            named("ParseError", Vec::new()),
-            vec![
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
         ),
         "std.parse.observe" => (
             vec![type_parameter("T")],
@@ -779,20 +682,11 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(named("Option", vec![variable("T")])),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.or" | "std.parse.or_with" => (
+        "std.parse.or" => (
             vec![type_parameter("T")],
             vec![
                 parameter("left", parser(variable("T"))),
                 parameter("right", parser(variable("T"))),
-            ],
-            parser(variable("T")),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.padded" => (
-            vec![type_parameter("T")],
-            vec![
-                parameter("parser", parser(variable("T"))),
-                parameter("space", parser(TypeExpr::primitive(PrimitiveType::Unit))),
             ],
             parser(variable("T")),
             vec![Ownership::Borrowed, Ownership::Borrowed],
@@ -872,16 +766,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(named("Span", Vec::new())),
             Vec::new(),
         ),
-        "std.parse.preceded" => (
-            vec![type_parameter("A"), type_parameter("B")],
-            vec![
-                parameter("prefix", parser(variable("A"))),
-                parameter("parser", parser(variable("B"))),
-            ],
-            parser(variable("B")),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.recover" | "std.parse.recover_until" | "std.parse.recover_with_default" => (
+        "std.parse.recover" | "std.parse.recover_with_default" => (
             vec![type_parameter("T")],
             vec![
                 parameter("parser", parser(variable("T"))),
@@ -911,7 +796,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 Ownership::Borrowed,
             ],
         ),
-        "std.parse.recover_with_insert" | "std.parse.recovery.recover_missing" => (
+        "std.parse.recover_with_insert" => (
             vec![type_parameter("T")],
             vec![
                 parameter("parser", parser(variable("T"))),
@@ -922,20 +807,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(variable("T")),
             vec![
                 Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
-        ),
-        "std.parse.recovery.panic_until" => (
-            vec![type_parameter("T")],
-            vec![
-                parameter("parser", parser(variable("T"))),
-                parameter("until", parser(TypeExpr::primitive(PrimitiveType::Unit))),
-                parameter("fallback", variable("T")),
-            ],
-            parser(variable("T")),
-            vec![
                 Ownership::Borrowed,
                 Ownership::Borrowed,
                 Ownership::Borrowed,
@@ -1030,7 +901,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             ),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.rule" | "std.parse.rule_with" => (
+        "std.parse.rule" => (
             vec![type_parameter("T")],
             if path.ends_with("_with") {
                 vec![
@@ -1155,7 +1026,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(named("List", vec![variable("A")])),
             vec![Ownership::Borrowed, Ownership::Borrowed],
         ),
-        "std.parse.skip_l" | "std.parse.skip_l_with" => (
+        "std.parse.skip_l" => (
             vec![type_parameter("A"), type_parameter("B")],
             vec![
                 parameter("left", parser(variable("A"))),
@@ -1170,7 +1041,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(TypeExpr::primitive(PrimitiveType::Unit)),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.skip_r" | "std.parse.skip_r_with" => (
+        "std.parse.skip_r" => (
             vec![type_parameter("A"), type_parameter("B")],
             vec![
                 parameter("left", parser(variable("A"))),
@@ -1178,12 +1049,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             ],
             parser(variable("A")),
             vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.space" => (
-            Vec::new(),
-            Vec::new(),
-            parser(TypeExpr::primitive(PrimitiveType::Unit)),
-            Vec::new(),
         ),
         "std.parse.spaces0" => (
             Vec::new(),
@@ -1217,18 +1082,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 "Tuple",
                 vec![variable("T"), named("Span", Vec::new())],
             )),
-            vec![Ownership::Borrowed],
-        ),
-        "std.parse.stream.DemandHint" => (
-            Vec::new(),
-            Vec::new(),
-            named("DemandHint", Vec::new()),
-            Vec::new(),
-        ),
-        "std.parse.stream.StreamOutcome" => (
-            vec![type_parameter("T")],
-            vec![parameter("value", variable("T"))],
-            named("StreamOutcome", vec![variable("T")]),
             vec![Ownership::Borrowed],
         ),
         "std.parse.stream.cancel" | "std.parse.stream.cancel_v2" => (
@@ -1351,15 +1204,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             ),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.stream.rest_v2" => (
-            vec![type_parameter("T")],
-            vec![parameter(
-                "outcome",
-                named("StreamOutcome", vec![variable("T")]),
-            )],
-            TypeExpr::primitive(PrimitiveType::Bytes),
-            vec![Ownership::Borrowed],
-        ),
         "std.parse.stream.resume" | "std.parse.stream.resume_v2" => (
             vec![type_parameter("T")],
             vec![
@@ -1407,24 +1251,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             ),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.stream.status" | "std.parse.stream.status_v2" => (
-            vec![type_parameter("T")],
-            vec![parameter(
-                "outcome",
-                named("StreamOutcome", vec![variable("T")]),
-            )],
-            TypeExpr::primitive(PrimitiveType::String),
-            vec![Ownership::Borrowed],
-        ),
-        "std.parse.stream.to_result" | "std.parse.stream.to_result_v2" => (
-            vec![type_parameter("T")],
-            vec![parameter(
-                "outcome",
-                named("StreamOutcome", vec![variable("T")]),
-            )],
-            named("ParseResult", vec![variable("T")]),
-            vec![Ownership::Borrowed],
-        ),
         "std.parse.string" | "std.parse.string_case_insensitive" => (
             Vec::new(),
             vec![parameter(
@@ -1464,15 +1290,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(TypeExpr::primitive(PrimitiveType::Unit)),
             vec![Ownership::Borrowed, Ownership::Borrowed],
         ),
-        "std.parse.symbol_with" => (
-            Vec::new(),
-            vec![
-                parameter("text", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("space", parser(TypeExpr::primitive(PrimitiveType::Unit))),
-            ],
-            parser(TypeExpr::primitive(PrimitiveType::Unit)),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
         "std.parse.take" | "std.parse.take_codepoints" => (
             Vec::new(),
             vec![parameter("count", TypeExpr::primitive(PrimitiveType::Int))],
@@ -1491,16 +1308,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(TypeExpr::primitive(PrimitiveType::String)),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.terminated" => (
-            vec![type_parameter("A"), type_parameter("B")],
-            vec![
-                parameter("parser", parser(variable("A"))),
-                parameter("terminator", parser(variable("B"))),
-            ],
-            parser(variable("A")),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.then" | "std.parse.then_with" => (
+        "std.parse.then" => (
             vec![type_parameter("A"), type_parameter("B")],
             vec![
                 parameter("left", parser(variable("A"))),
@@ -1526,15 +1334,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             vec![
                 parameter("space", parser(TypeExpr::primitive(PrimitiveType::Unit))),
                 parameter("parser", parser(variable("T"))),
-            ],
-            parser(variable("T")),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "std.parse.trim_with" => (
-            vec![type_parameter("T")],
-            vec![
-                parameter("parser", parser(variable("T"))),
-                parameter("space", parser(TypeExpr::primitive(PrimitiveType::Unit))),
             ],
             parser(variable("T")),
             vec![Ownership::Borrowed, Ownership::Borrowed],
@@ -1720,7 +1519,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.trace"
                     | "std.parse.trim"
-                    | "std.parse.trim_with"
                     | "std.parse.unicode_category"
                     | "std.parse.unicode_property"
                     | "std.parse.unicode_script"
@@ -1744,9 +1542,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.take_while"
                     | "std.parse.take_while1"
-                    | "std.parse.terminated"
                     | "std.parse.then"
-                    | "std.parse.then_with"
                     | "std.parse.till"
                     | "std.parse.token"
                     | "std.parse.token_any"
@@ -1759,7 +1555,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.string_raw"
                     | "std.parse.string_raw_hash"
                     | "std.parse.symbol"
-                    | "std.parse.symbol_with"
                     | "std.parse.take"
                     | "std.parse.take_codepoints"
             ) {
@@ -1772,10 +1567,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.stream.state_v2"
                     | "std.parse.stream.take_continuation"
                     | "std.parse.stream.take_continuation_v2"
-                    | "std.parse.stream.status"
-                    | "std.parse.stream.status_v2"
-                    | "std.parse.stream.to_result"
-                    | "std.parse.stream.to_result_v2"
                     | "std.parse.string"
                     | "std.parse.string_case_insensitive"
             ) {
@@ -1785,7 +1576,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 "std.parse.stream.finish_v2"
                     | "std.parse.stream.received_bytes_v2"
                     | "std.parse.stream.reclaimed_bytes_v2"
-                    | "std.parse.stream.rest_v2"
                     | "std.parse.stream.resume"
                     | "std.parse.stream.resume_bytes"
                     | "std.parse.stream.resume_bytes_v2"
@@ -1809,8 +1599,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.span"
                     | "std.parse.span.empty"
                     | "std.parse.spanned"
-                    | "std.parse.stream.DemandHint"
-                    | "std.parse.stream.StreamOutcome"
                     | "std.parse.stream.cancel"
                     | "std.parse.stream.cancel_v2"
             ) {
@@ -1820,11 +1608,8 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 "std.parse.sep_by"
                     | "std.parse.sep_by1"
                     | "std.parse.skip_l"
-                    | "std.parse.skip_l_with"
                     | "std.parse.skip_many"
                     | "std.parse.skip_r"
-                    | "std.parse.skip_r_with"
-                    | "std.parse.space"
             ) {
                 "p50-parse-test-only-018"
             } else if matches!(
@@ -1846,7 +1631,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.repeat"
                     | "std.parse.require_nfc"
                     | "std.parse.rule"
-                    | "std.parse.rule_with"
                     | "std.parse.run"
                     | "std.parse.run_bytes"
             ) {
@@ -1855,8 +1639,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.recover_with_insert"
                     | "std.parse.recovery.panic_block"
-                    | "std.parse.recovery.panic_until"
-                    | "std.parse.recovery.recover_missing"
                     | "std.parse.recovery.sync_to"
                     | "std.parse.recovery_mode.collect"
                     | "std.parse.recovery_mode.fail_fast"
@@ -1868,9 +1650,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 "std.parse.parse_u64"
                     | "std.parse.peek"
                     | "std.parse.position"
-                    | "std.parse.preceded"
                     | "std.parse.recover"
-                    | "std.parse.recover_until"
                     | "std.parse.recover_with_context"
                     | "std.parse.recover_with_default"
             ) {
@@ -1880,8 +1660,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 "std.parse.op.precedence"
                     | "std.parse.opt"
                     | "std.parse.or"
-                    | "std.parse.or_with"
-                    | "std.parse.padded"
                     | "std.parse.parse_f64"
                     | "std.parse.parse_i64"
                     | "std.parse.parse_limits.default"
@@ -1891,8 +1669,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             } else if matches!(
                 path,
                 "std.parse.not_followed_by"
-                    | "std.parse.numeric_overflow_error"
-                    | "std.parse.numeric_parse_error"
                     | "std.parse.observe"
                     | "std.parse.observe_bytes"
                     | "std.parse.ok"
@@ -1908,7 +1684,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.many1"
                     | "std.parse.many_till"
                     | "std.parse.map"
-                    | "std.parse.map_with"
                     | "std.parse.none_of"
             ) {
                 "p50-parse-test-only-011"
@@ -1916,7 +1691,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.lex_profile.new"
                     | "std.parse.lexeme"
-                    | "std.parse.lexeme_with"
                     | "std.parse.lexer_output.to_json"
                     | "std.parse.lexer_spec.decode"
                     | "std.parse.line_ending"
@@ -1928,9 +1702,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.int_auto"
                     | "std.parse.keyword"
-                    | "std.parse.keyword_with"
                     | "std.parse.label"
-                    | "std.parse.label_with"
                     | "std.parse.layout"
                     | "std.parse.layout_token"
                     | "std.parse.leading"
@@ -1952,7 +1724,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.expect_symbol"
                     | "std.parse.fail"
-                    | "std.parse.fail_error"
                     | "std.parse.fail_with_expectations"
                     | "std.parse.float"
                     | "std.parse.forbid_bidi_controls"
@@ -1964,7 +1735,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                 path,
                 "std.parse.cut"
                     | "std.parse.cut_here"
-                    | "std.parse.delimited"
                     | "std.parse.diagnostics_first_message"
                     | "std.parse.do_notation"
                     | "std.parse.eof"
@@ -1990,7 +1760,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.chainr1"
                     | "std.parse.char"
                     | "std.parse.char_lit"
-                    | "std.parse.char_where"
                     | "std.parse.choice"
             ) {
                 "p50-parse-test-only-004"
@@ -2130,7 +1899,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.parse.stream.finish_v2" => "reml_std_parse_stream_finish_v2_owned_v3",
         "std.parse.stream.received_bytes_v2" => "reml_std_parse_stream_received_bytes_checked_v2",
         "std.parse.stream.reclaimed_bytes_v2" => "reml_std_parse_stream_reclaimed_bytes_checked_v2",
-        "std.parse.stream.rest_v2" => "reml_std_parse_stream_rest_v2",
         "std.parse.stream.resume" => "reml_std_parse_stream_resume",
         "std.parse.stream.resume_bytes" => "reml_std_parse_stream_resume_bytes",
         "std.parse.stream.resume_bytes_v2" => "reml_std_parse_stream_resume_bytes_v2",
@@ -2141,10 +1909,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.parse.stream.state_v2" => "reml_std_parse_stream_state_v2",
         "std.parse.stream.take_continuation" => "reml_std_parse_stream_take_continuation_v1",
         "std.parse.stream.take_continuation_v2" => "reml_std_parse_stream_take_continuation_v2",
-        "std.parse.stream.status" => "reml_std_parse_stream_status",
-        "std.parse.stream.status_v2" => "reml_std_parse_stream_status_v2",
-        "std.parse.stream.to_result" => "reml_std_parse_stream_to_result",
-        "std.parse.stream.to_result_v2" => "reml_std_parse_stream_to_result_v2",
         _ => return None,
     })
 }
@@ -2336,20 +2100,20 @@ mod tests {
     fn parse_classifies_all_values_in_12_units() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 213);
+        assert_eq!(c.surfaces.len(), 183);
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            84
+            79
         );
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            129
+            104
         );
         assert_eq!(
             c.execution
@@ -2487,7 +2251,6 @@ mod tests {
             ),
             ("std.parse.char", vec![Ownership::Copy]),
             ("std.parse.char_lit", Vec::new()),
-            ("std.parse.char_where", vec![Ownership::Borrowed]),
             ("std.parse.choice", vec![Ownership::Borrowed]),
         ];
         for (path, parameter_ownership) in cases {
@@ -2575,14 +2338,6 @@ mod tests {
             ("std.parse.cut", vec![Ownership::Borrowed]),
             ("std.parse.cut_here", Vec::new()),
             (
-                "std.parse.delimited",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-            ),
-            (
                 "std.parse.diagnostics_first_message",
                 vec![Ownership::Borrowed],
             ),
@@ -2621,7 +2376,6 @@ mod tests {
         let cases = [
             ("std.parse.expect_symbol", vec![Ownership::Borrowed]),
             ("std.parse.fail", vec![Ownership::Borrowed]),
-            ("std.parse.fail_error", vec![Ownership::Borrowed]),
             (
                 "std.parse.fail_with_expectations",
                 vec![
@@ -2732,15 +2486,7 @@ mod tests {
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
             (
-                "std.parse.keyword_with",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
                 "std.parse.label",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
-                "std.parse.label_with",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
             ("std.parse.layout", vec![Ownership::Borrowed]),
@@ -2788,11 +2534,6 @@ mod tests {
             ),
             (
                 "std.parse.lexeme",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-                false,
-            ),
-            (
-                "std.parse.lexeme_with",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
                 false,
             ),
@@ -2861,11 +2602,6 @@ mod tests {
                 vec![Ownership::Borrowed, Ownership::Borrowed],
                 false,
             ),
-            (
-                "std.parse.map_with",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-                false,
-            ),
             ("std.parse.none_of", vec![Ownership::Borrowed], false),
         ];
         for (path, parameter_ownership, direct) in cases {
@@ -2900,27 +2636,6 @@ mod tests {
             (
                 "std.parse.not_followed_by",
                 vec![Ownership::Borrowed],
-                false,
-            ),
-            (
-                "std.parse.numeric_overflow_error",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Copy,
-                    Ownership::Borrowed,
-                ],
-                false,
-            ),
-            (
-                "std.parse.numeric_parse_error",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
                 false,
             ),
             (
@@ -2985,16 +2700,6 @@ mod tests {
                 vec![Ownership::Borrowed, Ownership::Borrowed],
                 false,
             ),
-            (
-                "std.parse.or_with",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-                false,
-            ),
-            (
-                "std.parse.padded",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-                false,
-            ),
             ("std.parse.parse_f64", vec![Ownership::Borrowed], true),
             (
                 "std.parse.parse_i64",
@@ -3054,19 +2759,7 @@ mod tests {
             ("std.parse.peek", Vec::new()),
             ("std.parse.position", Vec::new()),
             (
-                "std.parse.preceded",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
                 "std.parse.recover",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-            ),
-            (
-                "std.parse.recover_until",
                 vec![
                     Ownership::Borrowed,
                     Ownership::Borrowed,
@@ -3137,23 +2830,6 @@ mod tests {
                     Ownership::Borrowed,
                 ],
             ),
-            (
-                "std.parse.recovery.panic_until",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-            ),
-            (
-                "std.parse.recovery.recover_missing",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-            ),
             ("std.parse.recovery.sync_to", vec![Ownership::Borrowed]),
             ("std.parse.recovery_mode.collect", Vec::new()),
             ("std.parse.recovery_mode.fail_fast", Vec::new()),
@@ -3196,10 +2872,6 @@ mod tests {
             ("std.parse.require_nfc", vec![Ownership::Borrowed]),
             (
                 "std.parse.rule",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
-                "std.parse.rule_with",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
             (
@@ -3314,20 +2986,11 @@ mod tests {
                 "std.parse.skip_l",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
-            (
-                "std.parse.skip_l_with",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
             ("std.parse.skip_many", vec![Ownership::Borrowed]),
             (
                 "std.parse.skip_r",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
-            (
-                "std.parse.skip_r_with",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            ("std.parse.space", Vec::new()),
         ];
         for (path, parameter_ownership) in cases {
             let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);
@@ -3352,8 +3015,6 @@ mod tests {
             ("std.parse.span", vec![Ownership::Copy; 6]),
             ("std.parse.span.empty", Vec::new()),
             ("std.parse.spanned", vec![Ownership::Borrowed]),
-            ("std.parse.stream.DemandHint", Vec::new()),
-            ("std.parse.stream.StreamOutcome", vec![Ownership::Borrowed]),
             ("std.parse.stream.cancel", vec![Ownership::Owned]),
             ("std.parse.stream.cancel_v2", vec![Ownership::Owned]),
         ];
@@ -3424,11 +3085,6 @@ mod tests {
                 Ownership::Owned,
             ),
             (
-                "std.parse.stream.rest_v2",
-                vec![Ownership::Borrowed],
-                Ownership::Owned,
-            ),
-            (
                 "std.parse.stream.resume",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
                 Ownership::Owned,
@@ -3470,10 +3126,6 @@ mod tests {
         let cases = [
             ("std.parse.stream.run_stream", 3),
             ("std.parse.stream.run_stream_v2", 3),
-            ("std.parse.stream.status", 1),
-            ("std.parse.stream.status_v2", 1),
-            ("std.parse.stream.to_result", 1),
-            ("std.parse.stream.to_result_v2", 1),
             ("std.parse.string", 1),
             ("std.parse.string_case_insensitive", 1),
         ];
@@ -3507,10 +3159,6 @@ mod tests {
                 "std.parse.symbol",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
-            (
-                "std.parse.symbol_with",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
             ("std.parse.take", vec![Ownership::Copy]),
             ("std.parse.take_codepoints", vec![Ownership::Copy]),
         ];
@@ -3536,15 +3184,7 @@ mod tests {
             ("std.parse.take_while", vec![Ownership::Borrowed]),
             ("std.parse.take_while1", vec![Ownership::Borrowed]),
             (
-                "std.parse.terminated",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
                 "std.parse.then",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
-                "std.parse.then_with",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
             ("std.parse.till", vec![Ownership::Borrowed]),
@@ -3614,10 +3254,6 @@ mod tests {
             ("std.parse.trace", vec![Ownership::Borrowed]),
             (
                 "std.parse.trim",
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-            ),
-            (
-                "std.parse.trim_with",
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
             ("std.parse.unicode_category", vec![Ownership::Borrowed]),

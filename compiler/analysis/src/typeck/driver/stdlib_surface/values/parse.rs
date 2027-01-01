@@ -33,11 +33,7 @@ pub(in super::super::super) fn apply_std_parse_control_recovery(
             Type::arrow(vec![parser_of(Type::var(t))], parser_of(Type::var(t))),
         )?;
     }
-    for canonical in [
-        "std.parse.recover",
-        "std.parse.recover_with_default",
-        "std.parse.recover_until",
-    ] {
+    for canonical in ["std.parse.recover", "std.parse.recover_with_default"] {
         let t = registry.next_type_var();
         registry.register_poly(
             canonical,
@@ -137,40 +133,33 @@ pub(in super::super::super) fn apply_std_parse_composition(
         ),
     )?;
 
-    for canonical in [
-        "std.parse.recovery.recover_missing",
-        "std.parse.recovery.panic_until",
+    let t = registry.next_type_var();
+    registry.register_poly(
         "std.parse.recovery.panic_block",
-    ] {
-        let t = registry.next_type_var();
-        let mut parameters = vec![parser_of(Type::var(t)), parser_of(unit.clone())];
-        match canonical {
-            "std.parse.recovery.recover_missing" => parameters.push(str_ty.clone()),
-            "std.parse.recovery.panic_block" => parameters.push(parser_of(unit.clone())),
-            _ => {}
-        }
-        parameters.push(Type::var(t));
-        registry.register_poly(
-            canonical,
-            vec![t],
-            Type::arrow(parameters, parser_of(Type::var(t))),
-        )?;
-    }
-    for canonical in ["std.parse.map", "std.parse.map_with"] {
-        let t = registry.next_type_var();
-        let u = registry.next_type_var();
-        registry.register_poly(
-            canonical,
-            vec![t, u],
-            Type::arrow(
-                vec![
-                    parser_of(Type::var(t)),
-                    Type::arrow(vec![Type::var(t)], Type::var(u)),
-                ],
-                parser_of(Type::var(u)),
-            ),
-        )?;
-    }
+        vec![t],
+        Type::arrow(
+            vec![
+                parser_of(Type::var(t)),
+                parser_of(unit.clone()),
+                parser_of(unit.clone()),
+                Type::var(t),
+            ],
+            parser_of(Type::var(t)),
+        ),
+    )?;
+    let t = registry.next_type_var();
+    let u = registry.next_type_var();
+    registry.register_poly(
+        "std.parse.map",
+        vec![t, u],
+        Type::arrow(
+            vec![
+                parser_of(Type::var(t)),
+                Type::arrow(vec![Type::var(t)], Type::var(u)),
+            ],
+            parser_of(Type::var(u)),
+        ),
+    )?;
     let t = registry.next_type_var();
     registry.register_poly(
         "std.parse.trace",
@@ -178,12 +167,7 @@ pub(in super::super::super) fn apply_std_parse_composition(
         Type::arrow(vec![parser_of(Type::var(t))], parser_of(Type::var(t))),
     )?;
 
-    for (canonical, keep_right) in [
-        ("std.parse.skip_l", true),
-        ("std.parse.skip_l_with", true),
-        ("std.parse.skip_r", false),
-        ("std.parse.skip_r_with", false),
-    ] {
+    for (canonical, keep_right) in [("std.parse.skip_l", true), ("std.parse.skip_r", false)] {
         let a = registry.next_type_var();
         let b = registry.next_type_var();
         let result = if keep_right { b } else { a };
@@ -201,37 +185,6 @@ pub(in super::super::super) fn apply_std_parse_composition(
     let c = registry.next_type_var();
     registry.register_poly(
         "std.parse.between",
-        vec![a, b, c],
-        Type::arrow(
-            vec![
-                parser_of(Type::var(a)),
-                parser_of(Type::var(b)),
-                parser_of(Type::var(c)),
-            ],
-            parser_of(Type::var(b)),
-        ),
-    )?;
-    for (canonical, keep_right) in [
-        ("std.parse.preceded", true),
-        ("std.parse.terminated", false),
-    ] {
-        let a = registry.next_type_var();
-        let b = registry.next_type_var();
-        let result = if keep_right { b } else { a };
-        registry.register_poly(
-            canonical,
-            vec![a, b],
-            Type::arrow(
-                vec![parser_of(Type::var(a)), parser_of(Type::var(b))],
-                parser_of(Type::var(result)),
-            ),
-        )?;
-    }
-    let a = registry.next_type_var();
-    let b = registry.next_type_var();
-    let c = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.delimited",
         vec![a, b, c],
         Type::arrow(
             vec![
@@ -400,20 +353,6 @@ pub(in super::super::super) fn apply_std_parse_execution(
             stream_outcome_of(Type::var(a)),
         ),
     )?;
-    let a = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.stream.start",
-        "std.parse.stream.run_stream",
-        vec![a],
-        Type::arrow(
-            vec![
-                parser_of(Type::var(a)),
-                feeder.clone(),
-                streaming_config.clone(),
-            ],
-            stream_outcome_of(Type::var(a)),
-        ),
-    )?;
     registry.register(
         "std.parse.stream.config",
         Scheme::simple(Type::arrow(
@@ -493,19 +432,6 @@ pub(in super::super::super) fn apply_std_parse_execution(
         ),
     )?;
     let a = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.stream.feed",
-        "std.parse.stream.resume",
-        vec![a],
-        Type::arrow(
-            vec![
-                Type::app("Continuation", vec![Type::var(a)]),
-                str_ty.clone(),
-            ],
-            stream_outcome_of(Type::var(a)),
-        ),
-    )?;
-    let a = registry.next_type_var();
     registry.register_poly(
         "std.parse.stream.resume_bytes",
         vec![a],
@@ -567,36 +493,6 @@ pub(in super::super::super) fn apply_std_parse_execution(
             ),
         )?;
     }
-    let a = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.stream.to_result",
-        vec![a],
-        Type::arrow(
-            vec![stream_outcome_of(Type::var(a))],
-            parse_result_of(Type::var(a)),
-        ),
-    )?;
-    let a = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.stream.to_result_v2",
-        vec![a],
-        Type::arrow(
-            vec![stream_outcome_of(Type::var(a))],
-            parse_result_of(Type::var(a)),
-        ),
-    )?;
-    let a = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.stream.status",
-        vec![a],
-        Type::arrow(vec![stream_outcome_of(Type::var(a))], str_ty.clone()),
-    )?;
-    let a = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.stream.status_v2",
-        vec![a],
-        Type::arrow(vec![stream_outcome_of(Type::var(a))], str_ty.clone()),
-    )?;
     for (canonical, value_type) in [
         ("std.parse.stream.state", "StreamState"),
         ("std.parse.stream.state_v2", "StreamState"),
@@ -619,15 +515,6 @@ pub(in super::super::super) fn apply_std_parse_execution(
             ),
         )?;
     }
-    let a = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.stream.rest_v2",
-        vec![a],
-        Type::arrow(
-            vec![stream_outcome_of(Type::var(a))],
-            Type::builtin(BuiltinType::Bytes),
-        ),
-    )?;
     for canonical in [
         "std.parse.stream.received_bytes_v2",
         "std.parse.stream.reclaimed_bytes_v2",
@@ -648,101 +535,7 @@ pub(in super::super::super) fn apply_std_parse_execution(
             ),
         )?;
     }
-    registry.register(
-        "std.parse.stream.DemandHint",
-        Scheme::simple(Type::arrow(Vec::new(), Type::app("DemandHint", Vec::new()))),
-    )?;
-    let a = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.stream.StreamOutcome",
-        vec![a],
-        Type::arrow(vec![Type::var(a)], stream_outcome_of(Type::var(a))),
-    )
-}
-
-pub(in super::super::super) fn apply_std_parse_parser_namespace_aliases(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let parser_of = |ty| Type::app("Parser", vec![ty]);
-    let list_of = |ty| Type::app("List", vec![ty]);
-    let option_of = |ty| Type::app("Option", vec![ty]);
-    let unit = Type::builtin(BuiltinType::Unit);
-    let int_ty = Type::builtin(BuiltinType::Int);
-
-    let t = registry.next_type_var();
-    let u = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.parser.then",
-        "std.parse.then",
-        vec![t, u],
-        Type::arrow(
-            vec![parser_of(Type::var(t)), parser_of(Type::var(u))],
-            parser_of(Type::app("Tuple", vec![Type::var(t), Type::var(u)])),
-        ),
-    )?;
-
-    for (alias, canonical) in [
-        ("std.parse.parser.cut", "std.parse.cut"),
-        ("std.parse.parser.pure", "std.parse.ok"),
-    ] {
-        let t = registry.next_type_var();
-        let ty = if alias.ends_with(".pure") {
-            Type::arrow(vec![Type::var(t)], parser_of(Type::var(t)))
-        } else {
-            Type::arrow(vec![parser_of(Type::var(t))], parser_of(Type::var(t)))
-        };
-        registry.register_poly_public_alias(alias, canonical, vec![t], ty)?;
-    }
-
-    let t = registry.next_type_var();
-    let u = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.parser.map",
-        "std.parse.map",
-        vec![t, u],
-        Type::arrow(
-            vec![
-                parser_of(Type::var(t)),
-                Type::arrow(vec![Type::var(t)], Type::var(u)),
-            ],
-            parser_of(Type::var(u)),
-        ),
-    )?;
-
-    let t = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.parser.or",
-        "std.parse.or",
-        vec![t],
-        Type::arrow(
-            vec![parser_of(Type::var(t)), parser_of(Type::var(t))],
-            parser_of(Type::var(t)),
-        ),
-    )?;
-
-    let t = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.parser.recover",
-        "std.parse.recover",
-        vec![t],
-        Type::arrow(
-            vec![parser_of(Type::var(t)), parser_of(unit), Type::var(t)],
-            parser_of(Type::var(t)),
-        ),
-    )?;
-
-    let t = registry.next_type_var();
-    registry.register_poly_public_alias(
-        "std.parse.parser.repeat",
-        "std.parse.repeat",
-        vec![t],
-        Type::arrow(
-            vec![parser_of(Type::var(t)), int_ty.clone(), option_of(int_ty)],
-            parser_of(list_of(Type::var(t))),
-        ),
-    )
+    Ok(())
 }
 
 pub(in super::super::super) fn apply_std_parse_position_tokens(
@@ -783,30 +576,16 @@ pub(in super::super::super) fn apply_std_parse_position_tokens(
             span_ty,
         )),
     )?;
-    for canonical in [
+    let a = registry.next_type_var();
+    let space = registry.next_type_var();
+    registry.register_poly(
         "std.parse.lexeme",
-        "std.parse.lexeme_with",
-        "std.parse.padded",
-    ] {
-        let a = registry.next_type_var();
-        let s = registry.next_type_var();
-        let parameters = if canonical == "std.parse.lexeme" {
-            vec![parser_of(Type::var(s)), parser_of(Type::var(a))]
-        } else if canonical == "std.parse.padded" {
-            vec![parser_of(Type::var(a)), parser_of(unit.clone())]
-        } else {
-            vec![parser_of(Type::var(a)), parser_of(Type::var(s))]
-        };
-        registry.register_poly(
-            canonical,
-            if canonical == "std.parse.padded" {
-                vec![a]
-            } else {
-                vec![a, s]
-            },
-            Type::arrow(parameters, parser_of(Type::var(a))),
-        )?;
-    }
+        vec![a, space],
+        Type::arrow(
+            vec![parser_of(Type::var(space)), parser_of(Type::var(a))],
+            parser_of(Type::var(a)),
+        ),
+    )?;
     registry.register(
         "std.parse.symbol",
         Scheme::simple(Type::arrow(
@@ -820,22 +599,13 @@ pub(in super::super::super) fn apply_std_parse_position_tokens(
             Scheme::simple(Type::arrow(vec![str_ty.clone()], parser_of(unit.clone()))),
         )?;
     }
-    for (canonical, parser_first) in [
-        ("std.parse.symbol_with", false),
-        ("std.parse.keyword", true),
-        ("std.parse.keyword_with", false),
-    ] {
-        let parameters = if parser_first {
-            vec![parser_of(unit.clone()), str_ty.clone()]
-        } else {
-            vec![str_ty.clone(), parser_of(unit.clone())]
-        };
-        registry.register(
-            canonical,
-            Scheme::simple(Type::arrow(parameters, parser_of(unit.clone()))),
-        )?;
-    }
-    Ok(())
+    registry.register(
+        "std.parse.keyword",
+        Scheme::simple(Type::arrow(
+            vec![parser_of(unit.clone()), str_ty],
+            parser_of(unit),
+        )),
+    )
 }
 
 pub(in super::super::super) fn apply_std_parse_bytes(
@@ -978,15 +748,13 @@ pub(in super::super::super) fn apply_std_parse_character_primitives(
     let predicate = Type::arrow(vec![char_ty.clone()], Type::builtin(BuiltinType::Bool));
     let parser_of = |ty| Type::app("Parser", vec![ty]);
 
-    for canonical in ["std.parse.satisfy", "std.parse.char_where"] {
-        registry.register(
-            canonical,
-            Scheme::simple(Type::arrow(
-                vec![predicate.clone()],
-                parser_of(char_ty.clone()),
-            )),
-        )?;
-    }
+    registry.register(
+        "std.parse.satisfy",
+        Scheme::simple(Type::arrow(
+            vec![predicate.clone()],
+            parser_of(char_ty.clone()),
+        )),
+    )?;
     for canonical in [
         "std.parse.string_case_insensitive",
         "std.parse.unicode_category",
@@ -1165,20 +933,15 @@ pub(in super::super::super) fn apply_std_parse_token_wrappers(
             )),
         ),
     )?;
-    for (canonical, unit_first) in [("std.parse.trim", true), ("std.parse.trim_with", false)] {
-        let a = registry.next_type_var();
-        let parameters = if unit_first {
-            vec![parser_of(unit.clone()), parser_of(Type::var(a))]
-        } else {
-            vec![parser_of(Type::var(a)), parser_of(unit.clone())]
-        };
-        registry.register_poly(
-            canonical,
-            vec![a],
-            Type::arrow(parameters, parser_of(Type::var(a))),
-        )?;
-    }
-    Ok(())
+    let a = registry.next_type_var();
+    registry.register_poly(
+        "std.parse.trim",
+        vec![a],
+        Type::arrow(
+            vec![parser_of(unit), parser_of(Type::var(a))],
+            parser_of(Type::var(a)),
+        ),
+    )
 }
 
 pub(in super::super::super) fn apply_std_parse_identifier_security(
@@ -1316,7 +1079,6 @@ pub(in super::super::super) fn apply_std_parse_lexer_literals(
     let parser_of = |ty| Type::app("Parser", vec![ty]);
     let result_of = |ok, error| Type::app("Result", vec![ok, error]);
     let string_error = Type::app("StringError", Vec::new());
-    let parse_error = Type::app("ParseError", Vec::new());
     let span = Type::app("Span", Vec::new());
     let lexer_spec = Type::app("LexerSpec", Vec::new());
     let lexer_output = Type::app("LexerOutput", Vec::new());
@@ -1437,27 +1199,6 @@ pub(in super::super::super) fn apply_std_parse_lexer_literals(
     registry.register(
         "std.parse.warn_confusable",
         Scheme::simple(Type::arrow(vec![str_ty.clone()], unit)).with_effects(["diagnostic"]),
-    )?;
-    registry.register(
-        "std.parse.numeric_overflow_error",
-        Scheme::simple(Type::arrow(
-            vec![
-                str_ty.clone(),
-                str_ty.clone(),
-                str_ty.clone(),
-                str_ty.clone(),
-                int_ty.clone(),
-                span.clone(),
-            ],
-            parse_error.clone(),
-        )),
-    )?;
-    registry.register(
-        "std.parse.numeric_parse_error",
-        Scheme::simple(Type::arrow(
-            vec![str_ty.clone(), str_ty.clone(), span],
-            parse_error,
-        )),
     )?;
     for (canonical, parameters, result) in [
         (

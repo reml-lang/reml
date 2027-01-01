@@ -131,7 +131,7 @@ pub struct CliBuilder {
     entries: Vec<CliEntry>,
 }
 
-/// Typed argument decoder for `std.system.cli`. The public type parameter preserves the source type,
+/// Typed argument decoder for `std.cli`. The public type parameter preserves the source type,
 /// while the runtime representation stores the decoder kind and owned strings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArgDecoder<T> {
@@ -144,7 +144,7 @@ enum ArgDecoderKind {
     Flag { name: String, help: String },
 }
 
-/// Typed command carrier for `std.system.cli`.
+/// Typed command carrier for `std.cli`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CliCommand<T> {
     name: String,

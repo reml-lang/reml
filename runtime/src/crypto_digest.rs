@@ -1,4 +1,4 @@
-//! Portable `std.crypto.digest` / `std.identity.uuid` provider.
+//! Portable `std.crypto.digest` / `std.identity.uuid` / `std.random` provider.
 
 use crate::native_value_codec::BorrowedIntSlice;
 use reml_runtime_core::random::{IntRange, StableRng, WeightError};

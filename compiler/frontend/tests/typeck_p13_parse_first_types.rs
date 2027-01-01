@@ -76,11 +76,9 @@ fn bytes(value: BinaryUInt) -> bytes { value.bytes_be }
 #[test]
 fn parse_first_opaque_types_reject_raw_values_and_record_literals() {
     for source in [
-        "fn bad() -> DemandHint { 0 }",
         "fn bad() -> Feeder { 0 }",
         "fn bad() -> Continuation<int> { 0 }",
         "fn bad() -> EmbeddedNode<int> { 0 }",
-        "fn bad() -> DemandHint { {} }",
         "fn bad() -> EmbeddedNode<int> { {} }",
     ] {
         let report = check(source);

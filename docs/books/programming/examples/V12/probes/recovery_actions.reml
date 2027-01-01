@@ -26,11 +26,6 @@ fn main() -> int {
     "x;rest",
     collect_config(),
   )
-  let until_result = Parse.run(
-    Parse.recover_until(Parse.int10(), sync(), "until"),
-    "x;rest",
-    collect_config(),
-  )
   let insert_result = Parse.run(
     Parse.recover_with_insert(Parse.int10(), sync(), "=", "insert"),
     "x;rest",
@@ -50,21 +45,16 @@ fn main() -> int {
   let recover_ok = match recover_result.value with
     | Some("recover") -> true
     | _ -> false
-  let until_ok = match until_result.value with
-    | Some("until") -> true
-    | _ -> false
   let context_ok = match context_result.value with
     | Some("context") -> true
     | _ -> false
   if default_ok
     && insert_ok
     && recover_ok
-    && until_ok
     && context_ok
     && default_result.recovered
     && insert_result.recovered
     && recover_result.recovered
-    && until_result.recovered
     && context_result.recovered
     && Parse.diagnostics_first_message(default_result) == "integer"
   then 0

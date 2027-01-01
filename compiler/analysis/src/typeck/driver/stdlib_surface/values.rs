@@ -7,7 +7,6 @@ mod concurrency_internal;
 mod contract;
 mod encode;
 mod ffi;
-mod flags_cli;
 mod generator;
 mod json;
 mod net;
@@ -41,7 +40,7 @@ pub(in super::super) use parse::{
     apply_std_parse_bytes, apply_std_parse_character_primitives, apply_std_parse_composition,
     apply_std_parse_config, apply_std_parse_control_recovery, apply_std_parse_cut_here,
     apply_std_parse_execution, apply_std_parse_identifier_security, apply_std_parse_layout,
-    apply_std_parse_lexer_literals, apply_std_parse_parser_namespace_aliases,
+    apply_std_parse_lexer_literals,
     apply_std_parse_position_tokens, apply_std_parse_run_config, apply_std_parse_skip_many,
     apply_std_parse_token_wrappers, apply_std_parse_trivia,
 };
@@ -965,10 +964,6 @@ pub(in super::super) fn apply_std_parse_early_core(
         vec![t],
         Type::arrow(vec![Type::var(t)], parser_of(Type::var(t))),
     )?;
-    registry.register(
-        "std.parse.space",
-        Scheme::simple(Type::arrow(Vec::new(), parser_of(unit.clone()))),
-    )?;
     let t = registry.next_type_var();
     registry.register_poly(
         "std.parse.fail",
@@ -984,50 +979,30 @@ pub(in super::super) fn apply_std_parse_early_core(
             parser_of(Type::var(t)),
         ),
     )?;
-    let t = registry.next_type_var();
-    registry.register_poly(
-        "std.parse.fail_error",
-        vec![t],
-        Type::arrow(
-            vec![Type::app("ParseError", Vec::new())],
-            parser_of(Type::var(t)),
-        ),
-    )?;
     registry.register(
         "std.parse.eof",
         Scheme::simple(Type::arrow(Vec::new(), parser_of(unit))),
     )?;
 
-    for (canonical, reversed) in [
-        ("std.parse.rule", false),
-        ("std.parse.rule_with", true),
-        ("std.parse.label", false),
-        ("std.parse.label_with", true),
-    ] {
+    for canonical in ["std.parse.rule", "std.parse.label"] {
         let t = registry.next_type_var();
-        let parameters = if reversed {
-            vec![parser_of(Type::var(t)), str_ty.clone()]
-        } else {
-            vec![str_ty.clone(), parser_of(Type::var(t))]
-        };
         registry.register_poly(
             canonical,
             vec![t],
-            Type::arrow(parameters, parser_of(Type::var(t))),
+            Type::arrow(
+                vec![str_ty.clone(), parser_of(Type::var(t))],
+                parser_of(Type::var(t)),
+            ),
         )?;
     }
-    for canonical in ["std.parse.then", "std.parse.then_with"] {
-        let a = registry.next_type_var();
-        let b = registry.next_type_var();
-        let ty = Type::arrow(
-            vec![parser_of(Type::var(a)), parser_of(Type::var(b))],
-            parser_of(tuple_of(Type::var(a), Type::var(b))),
-        );
-        registry.register_poly(canonical, vec![a, b], ty.clone())?;
-        if canonical == "std.parse.then" {
-            registry.register_poly_public_alias("std.parse.then_", canonical, vec![a, b], ty)?;
-        }
-    }
+    let a = registry.next_type_var();
+    let b = registry.next_type_var();
+    let ty = Type::arrow(
+        vec![parser_of(Type::var(a)), parser_of(Type::var(b))],
+        parser_of(tuple_of(Type::var(a), Type::var(b))),
+    );
+    registry.register_poly("std.parse.then", vec![a, b], ty.clone())?;
+    registry.register_poly_public_alias("std.parse.then_", "std.parse.then", vec![a, b], ty)?;
     let a = registry.next_type_var();
     let b = registry.next_type_var();
     registry.register_poly(
@@ -1041,17 +1016,15 @@ pub(in super::super) fn apply_std_parse_early_core(
             parser_of(Type::var(b)),
         ),
     )?;
-    for canonical in ["std.parse.or", "std.parse.or_with"] {
-        let a = registry.next_type_var();
-        registry.register_poly(
-            canonical,
-            vec![a],
-            Type::arrow(
-                vec![parser_of(Type::var(a)), parser_of(Type::var(a))],
-                parser_of(Type::var(a)),
-            ),
-        )?;
-    }
+    let a = registry.next_type_var();
+    registry.register_poly(
+        "std.parse.or",
+        vec![a],
+        Type::arrow(
+            vec![parser_of(Type::var(a)), parser_of(Type::var(a))],
+            parser_of(Type::var(a)),
+        ),
+    )?;
     let t = registry.next_type_var();
     registry.register_poly(
         "std.parse.choice",

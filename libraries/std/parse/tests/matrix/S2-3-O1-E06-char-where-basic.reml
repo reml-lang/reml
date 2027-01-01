@@ -4,9 +4,11 @@ use std.parse as Parse
 use std.parse as Lex
 
 let parser =
-  Lex.char_where(ch => ch == 'A')
-    |> skip_r(Lex.string("!"))
-    |> rule_with("char_where")
+  Parse.rule(
+    "char_where",
+    Lex.satisfy(ch => ch == 'A')
+      |> skip_r(Lex.string("!")),
+  )
 
 fn is_some<T>(value: Option<T>) -> bool =
   match value with

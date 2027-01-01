@@ -192,36 +192,6 @@
   {
     "counter": 1,
     "declarations": [
-      "declare ptr @reml_std_parse_preceded(ptr, ptr)"
-    ],
-    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_preceded\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
-    "kind": "ParsePreceded",
-    "operand": "%parse_bin1",
-    "type": "ptr"
-  },
-  {
-    "counter": 1,
-    "declarations": [
-      "declare ptr @reml_std_parse_terminated(ptr, ptr)"
-    ],
-    "instructions": "[Call { result: Some(\"%parse_bin1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_terminated\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",
-    "kind": "ParseTerminated",
-    "operand": "%parse_bin1",
-    "type": "ptr"
-  },
-  {
-    "counter": 1,
-    "declarations": [
-      "declare ptr @reml_std_parse_delimited(ptr, ptr, ptr)"
-    ],
-    "instructions": "[Call { result: Some(\"%parse_ternary1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_delimited\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"ptr\", \"%arg2\")] }]",
-    "kind": "ParseDelimited",
-    "operand": "%parse_ternary1",
-    "type": "ptr"
-  },
-  {
-    "counter": 1,
-    "declarations": [
       "declare ptr @reml_std_parse_map_unit(ptr, ptr)"
     ],
     "instructions": "[Call { result: Some(\"%parse_map1\"), ret_ty: \"ptr\", callee: \"@reml_std_parse_map_unit\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%arg1\")] }]",

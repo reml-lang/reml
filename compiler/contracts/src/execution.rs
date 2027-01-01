@@ -1569,7 +1569,6 @@ pub const JIT_PARSE_LOWERING_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_std_parse_config_trivia_v1",
     "reml_std_parse_cut",
     "reml_std_parse_cut_here",
-    "reml_std_parse_delimited",
     "reml_std_parse_do_notation",
     "reml_std_parse_eol_v1",
     "reml_std_parse_expect_keyword",
@@ -1586,68 +1585,52 @@ pub const JIT_PARSE_LOWERING_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_std_parse_indent_gt_v1",
     "reml_std_parse_int_auto_v1",
     "reml_std_parse_int_v1",
-    "reml_std_parse_keyword_with",
-    "reml_std_parse_label_with",
     "reml_std_parse_layout_token",
     "reml_std_parse_layout_v1",
     "reml_std_parse_lexeme",
-    "reml_std_parse_lexeme_with",
     "reml_std_parse_line_ending_v1",
     "reml_std_parse_many1",
     "reml_std_parse_many_till",
     "reml_std_parse_map_unit",
     "reml_std_parse_none_of_v1",
-    "reml_std_parse_numeric_overflow_error_v1",
-    "reml_std_parse_numeric_parse_error_v1",
     "reml_std_parse_one_of_v1",
     "reml_std_parse_opbuilder_build",
     "reml_std_parse_opbuilder_level",
     "reml_std_parse_opbuilder_new",
-    "reml_std_parse_padded",
     "reml_std_parse_panic_block",
-    "reml_std_parse_panic_until",
     "reml_std_parse_parse_u64",
     "reml_std_parse_peek_v1",
     "reml_std_parse_position",
-    "reml_std_parse_preceded",
     "reml_std_parse_precedence",
     "reml_std_parse_precedence_build",
     "reml_std_parse_precedence_level",
     "reml_std_parse_recover",
-    "reml_std_parse_recover_missing",
     "reml_std_parse_recover_with_context",
     "reml_std_parse_recover_with_default",
     "reml_std_parse_recover_with_insert",
     "reml_std_parse_require_nfc",
     "reml_std_parse_result_span",
-    "reml_std_parse_rule_with",
     "reml_std_parse_run_config_builder",
     "reml_std_parse_run_partial",
     "reml_std_parse_satisfy_v1",
     "reml_std_parse_sep_by1",
-    "reml_std_parse_space",
     "reml_std_parse_spaces0_v1",
     "reml_std_parse_span_empty",
     "reml_std_parse_span_new",
     "reml_std_parse_spanned",
-    "reml_std_parse_stream_demand_hint",
-    "reml_std_parse_stream_outcome",
     "reml_std_parse_string_case_insensitive",
     "reml_std_parse_string_multiline_v1",
     "reml_std_parse_string_raw_hash_v1",
     "reml_std_parse_string_raw_v1",
     "reml_std_parse_string_v1",
-    "reml_std_parse_symbol_with",
     "reml_std_parse_sync_to",
     "reml_std_parse_take_codepoints_v1",
     "reml_std_parse_take_v1",
     "reml_std_parse_take_while1_v1",
     "reml_std_parse_take_while_v1",
-    "reml_std_parse_terminated",
     "reml_std_parse_till_v1",
     "reml_std_parse_trace",
     "reml_std_parse_trim_v1",
-    "reml_std_parse_trim_with_v1",
     "reml_std_parse_unicode_category_v1",
     "reml_std_parse_unicode_property_v1",
     "reml_std_parse_unicode_script_v1",
@@ -2172,7 +2155,7 @@ mod tests {
 
     #[test]
     fn direct_native_symbols_cover_parse_apis_used_by_language_samples() {
-        assert_eq!(contract_direct_native_symbols().len(), 727);
+        assert_eq!(contract_direct_native_symbols().len(), 721);
         for path in ["std.parse.parse_f64", "std.parse.parse_i64"] {
             assert!(
                 direct_native_symbol(StdApiId::from_canonical_path(path)).is_some(),
@@ -2251,7 +2234,7 @@ mod tests {
     #[test]
     fn jit_std_parse_provider_image_selects_unique_owners_for_supported_symbols() {
         let image = jit_std_parse_provider_image().expect("JIT std.parse provider image");
-        assert_eq!(image.len(), 84);
+        assert_eq!(image.len(), 79);
         assert_eq!(
             image
                 .iter()
@@ -2260,7 +2243,7 @@ mod tests {
                         && entry.artifact == crate::stdlib::v3::ArtifactKind::RustStaticlib
                 })
                 .count(),
-            83
+            78
         );
         assert_eq!(
             image

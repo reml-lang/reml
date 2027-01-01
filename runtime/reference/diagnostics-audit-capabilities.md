@@ -132,7 +132,7 @@ cache再利用の条件は「保持している場合」である。cacheの存�
 本節は、完成済みの診断情報を出力先へ写す境界を定める。診断値の意味、出力全体の構造、出力先での位置・関連情報への写像を分けて読む。
 
 - 診断の transport は実装ごとに異なっても、`Diagnostic` の構造化情報を欠落させてはならない。
-- CLI 向けの envelope は本章後半の `std.system.cli` / `std.system.diagnostics` と [`std.io`](../../libraries/std/io/reference.md) の `std.io.print` 節を正本とし、本章では `Diagnostic` から transport へ写す際の最小契約だけを定義する。
+- CLI 向けの envelope は本章後半の `std.cli` / `std.system.diagnostics` と [`std.io`](../../libraries/std/io/reference.md) の `std.io.print` 節を正本とし、本章では `Diagnostic` から transport へ写す際の最小契約だけを定義する。
 - LSP 向けの mapping は range / severity / code / message / related information / structured data を欠落なく保持することを正とする。
 
 | 層・出力先 | 確認する契約 | 読み合わせる先 |

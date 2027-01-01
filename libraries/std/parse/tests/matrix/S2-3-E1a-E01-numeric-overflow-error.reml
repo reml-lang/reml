@@ -1,20 +1,14 @@
 module Spec.Matrix.S2_3.E1a.NumericOverflowError
 
 use std.parse as Parse
-use std.parse as Lex
+use base.builtin.list as List
 
 fn int_value() -> Parser<int> {
   let digits = "9223372036854775808"
-  let span = Parse.span(0, 1, 1, 19, 1, 20)
-  Parse.fail_error(
-    Lex.numeric_overflow_error(
-      digits,
-      "-9223372036854775808",
-      "9223372036854775807",
-      "i64",
-      10,
-      span
-    )
+  Parse.fail_with_expectations(
+    "numeric overflow: {digits}",
+    List.push_back(List.empty(), "i64"),
+    digits,
   )
 }
 

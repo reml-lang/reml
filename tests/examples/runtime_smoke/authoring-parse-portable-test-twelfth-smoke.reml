@@ -2,6 +2,7 @@ module Runtime.Smoke.AuthoringParsePortableTestTwelfth
 
 use std.parse as Parse
 use std.text as Text
+use base.builtin.list as List
 
 fn main() -> int {
   let config = Parse.run_config.default()
@@ -17,9 +18,9 @@ fn main() -> int {
   ).value with | Option.None -> true | Some(_) -> false
 
   let overflow = Parse.run(
-    Parse.fail_error(Parse.numeric_overflow_error(
-      "999", "0", "255", "u8", 10, Parse.span(0, 1, 1, 3, 1, 4)
-    )),
+    Parse.fail_with_expectations(
+      "numeric overflow: 999", List.push_back(List.empty(), "u8"), "999"
+    ),
     "999",
     config,
   )
@@ -27,9 +28,9 @@ fn main() -> int {
     | Option.None -> Parse.diagnostics_first_message(overflow) == "numeric overflow: 999"
     | Some(_) -> false
   let numeric = Parse.run(
-    Parse.fail_error(Parse.numeric_parse_error(
-      "x", "invalid digit", Parse.span(0, 1, 1, 1, 1, 2)
-    )),
+    Parse.fail_with_expectations(
+      "invalid numeric literal: x", List.push_back(List.empty(), "digit"), "x"
+    ),
     "x",
     config,
   )

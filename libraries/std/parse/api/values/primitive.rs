@@ -18,7 +18,6 @@ pub(super) fn contract() -> StdlibContractV3 {
             "std.parse.bytes.u32_le",
             "std.parse.bytes.u8",
             "std.parse.char",
-            "std.parse.char_where",
             "std.parse.eof",
             "std.parse.eol",
             "std.parse.none_of",

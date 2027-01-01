@@ -164,21 +164,6 @@ pub(super) fn mir_parse_error_value(
     ]))
 }
 
-pub(super) fn mir_span_byte_range(span: &BTreeMap<String, MirValue>) -> Option<PlanByteSpan> {
-    let byte = |edge: &str| {
-        let MirValue::Record(position) = span.get(edge)? else {
-            return None;
-        };
-        let MirValue::Int(byte) = position.get("byte")? else {
-            return None;
-        };
-        usize::try_from(*byte).ok()
-    };
-    let start = byte("start")?;
-    let end = byte("end")?;
-    (start <= end).then_some(PlanByteSpan { start, end })
-}
-
 pub(super) fn plan_diagnostic(
     code: &str,
     message: String,
@@ -202,51 +187,6 @@ pub(super) fn plan_diagnostic(
         extensions,
         fix: None,
     }
-}
-
-pub(super) fn mir_parse_error_to_plan_diagnostic(
-    error: &BTreeMap<String, MirValue>,
-) -> Result<PlanDiagnostic, &'static str> {
-    let MirValue::String(code) = error.get("code").ok_or("ParseError.code is missing")? else {
-        return Err("ParseError.code must be String");
-    };
-    let MirValue::String(message) = error
-        .get("message")
-        .ok_or("ParseError.message is missing")?
-    else {
-        return Err("ParseError.message must be String");
-    };
-    let primary_span = match error.get("span") {
-        Some(MirValue::Record(span)) => mir_span_byte_range(span),
-        Some(_) => return Err("ParseError.span must be Span"),
-        None => None,
-    };
-    let notes = match error.get("notes") {
-        Some(MirValue::Array(notes)) => notes
-            .iter()
-            .map(|note| match note {
-                MirValue::String(note) => Ok(note.clone()),
-                _ => Err("ParseError.notes must contain String values"),
-            })
-            .collect::<Result<Vec<_>, _>>()?,
-        Some(_) => return Err("ParseError.notes must be an Array"),
-        None => Vec::new(),
-    };
-    let extensions = match error.get("extensions") {
-        Some(MirValue::Record(extensions)) => extensions
-            .iter()
-            .map(|(key, value)| (key.clone(), mir_value_to_json(value)))
-            .collect(),
-        Some(_) => return Err("ParseError.extensions must be a Record"),
-        None => BTreeMap::new(),
-    };
-    Ok(plan_diagnostic(
-        code,
-        message.clone(),
-        primary_span,
-        notes,
-        extensions,
-    ))
 }
 
 /// Converts a Reml floating-point literal to a runtime value.
@@ -2322,31 +2262,19 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.do_notation"
             | "std.parse.fail"
             | "std.parse.fail_with_expectations"
-            | "std.parse.fail_error"
-            | "std.parse.numeric_overflow_error"
-            | "std.parse.numeric_parse_error"
             | "std.parse.then"
-            | "std.parse.then_with"
             | "std.parse.or"
-            | "std.parse.or_with"
             | "std.parse.between"
-            | "std.parse.preceded"
-            | "std.parse.terminated"
-            | "std.parse.delimited"
             | "std.parse.trace"
             | "std.parse.attempt"
             | "std.parse.cut"
             | "std.parse.cut_here"
             | "std.parse.label"
-            | "std.parse.label_with"
             | "std.parse.spanned"
             | "std.parse.recover"
-            | "std.parse.recover_until"
             | "std.parse.recover_with_default"
             | "std.parse.recover_with_insert"
             | "std.parse.recover_with_context"
-            | "std.parse.recovery.recover_missing"
-            | "std.parse.recovery.panic_until"
             | "std.parse.recovery.panic_block"
             | "std.parse.recovery.sync_to"
             | "std.parse.recursive"
@@ -2411,7 +2339,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.layout"
             | "std.parse.layout_token"
             | "std.parse.peek"
-            | "std.parse.space"
             | "std.parse.spaces0"
             | "std.parse.hspace0"
             | "std.parse.hspace1"
@@ -2432,7 +2359,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.one_of"
             | "std.parse.none_of"
             | "std.parse.satisfy"
-            | "std.parse.char_where"
             | "std.parse.position"
             | "std.parse.choice"
             | "std.parse.opt"
@@ -2440,17 +2366,11 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.not_followed_by"
             | "std.parse.repeat"
             | "std.parse.map"
-            | "std.parse.map_with"
             | "std.parse.skip_l"
-            | "std.parse.skip_l_with"
             | "std.parse.skip_r"
-            | "std.parse.skip_r_with"
             | "std.parse.lexeme"
-            | "std.parse.lexeme_with"
-            | "std.parse.padded"
             | "std.parse.leading"
             | "std.parse.trim"
-            | "std.parse.trim_with"
             | "std.parse.identifier"
             | "std.parse.int10"
             | "std.parse.int"
@@ -2478,15 +2398,12 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.keyword"
             | "std.parse.expect_keyword"
             | "std.parse.expect_symbol"
-            | "std.parse.keyword_with"
             | "std.parse.token"
             | "std.parse.symbol"
-            | "std.parse.symbol_with"
             | "std.parse.config_trivia"
             | "std.parse.config_lexeme"
             | "std.parse.config_symbol"
             | "std.parse.rule"
-            | "std.parse.rule_with"
             | "std.parse.diagnostics_first_message"
             | "std.parse.parse_i64"
             | "std.parse.parse_u64"
@@ -2515,17 +2432,10 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.stream.feeder_error_v2"
             | "std.parse.stream.take_continuation"
             | "std.parse.stream.take_continuation_v2"
-            | "std.parse.stream.to_result"
-            | "std.parse.stream.status"
-            | "std.parse.stream.to_result_v2"
-            | "std.parse.stream.status_v2"
             | "std.parse.stream.state"
             | "std.parse.stream.state_v2"
-            | "std.parse.stream.rest_v2"
             | "std.parse.stream.received_bytes_v2"
             | "std.parse.stream.reclaimed_bytes_v2"
-            | "std.parse.stream.DemandHint"
-            | "std.parse.stream.StreamOutcome"
             | "std.parse.run_config.default"
             | "std.parse.run_config.builder"
             | "std.parse.span"
@@ -2684,16 +2594,16 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | reml_contracts::stdlib::v3::READ_VIEW_GET
             | reml_contracts::stdlib::v3::READ_VIEW_BORROW_AT
             | reml_contracts::stdlib::v3::READ_VIEW_LEN
-            | "std.system.cli.flag"
-            | "std.system.cli.command"
-            | "std.system.cli.parse"
-            | "std.system.cli.option"
-            | "std.system.cli.positional"
-            | "std.system.cli.subcommand"
-            | "std.system.cli.subcommands"
-            | "std.system.cli.zip"
-            | "std.system.cli.map"
-            | "std.system.cli.render_help"
+            | "std.cli.flag"
+            | "std.cli.command"
+            | "std.cli.parse"
+            | "std.cli.option"
+            | "std.cli.positional"
+            | "std.cli.subcommand"
+            | "std.cli.subcommands"
+            | "std.cli.zip"
+            | "std.cli.map"
+            | "std.cli.render_help"
             | "std.io.with_reader"
             | "std.io.with_lines"
             | "std.io.with_stdin_lines"
@@ -2999,104 +2909,6 @@ pub(super) fn mir_diagnostic_builder_parts(
         return None;
     }
     Some((u64::try_from(*id).ok()?, state.clone()))
-}
-
-pub(super) fn mir_record_to_json(record: &BTreeMap<String, MirValue>) -> JsonValue {
-    JsonValue::Object(
-        record
-            .iter()
-            .map(|(key, value)| (key.clone(), mir_value_to_json(value)))
-            .collect(),
-    )
-}
-
-pub(super) fn mir_value_to_json(value: &MirValue) -> JsonValue {
-    match value {
-        MirValue::Unit => JsonValue::Null,
-        MirValue::Bool(value) => JsonValue::Bool(*value),
-        MirValue::Int(value) => i64::try_from(*value)
-            .map(serde_json::Number::from)
-            .map(JsonValue::Number)
-            .unwrap_or_else(|_| JsonValue::String(value.to_string())),
-        MirValue::UInt(value) => u64::try_from(*value)
-            .map(serde_json::Number::from)
-            .map(JsonValue::Number)
-            .unwrap_or_else(|_| JsonValue::String(value.to_string())),
-        MirValue::Float(value) => serde_json::Number::from_f64(*value)
-            .map(JsonValue::Number)
-            .unwrap_or(JsonValue::Null),
-        MirValue::Char(value) => JsonValue::String(value.to_string()),
-        MirValue::String(value) => JsonValue::String(value.clone()),
-        MirValue::SharedString(value) => JsonValue::String(value.as_str().to_owned()),
-        MirValue::Tuple(values) | MirValue::Array(values) | MirValue::Set(values) => {
-            JsonValue::Array(values.iter().map(mir_value_to_json).collect())
-        }
-        MirValue::Vector(values) => {
-            JsonValue::Array(values.borrow().iter().map(mir_value_to_json).collect())
-        }
-        MirValue::Record(values) => mir_record_to_json(values),
-        MirValue::Map(entries) => JsonValue::Array(
-            entries
-                .iter()
-                .map(|(key, value)| {
-                    JsonValue::Array(vec![mir_value_to_json(key), mir_value_to_json(value)])
-                })
-                .collect(),
-        ),
-        MirValue::Table(entries) => entries
-            .read(|entries| {
-                JsonValue::Array(
-                    entries
-                        .iter()
-                        .map(|(key, value)| {
-                            JsonValue::Array(vec![mir_value_to_json(key), mir_value_to_json(value)])
-                        })
-                        .collect(),
-                )
-            })
-            .unwrap_or(JsonValue::Null),
-        MirValue::Constructor { name, args } if name.ends_with("None") && args.is_empty() => {
-            JsonValue::Null
-        }
-        MirValue::Constructor { name, args } if name.ends_with("Some") && args.len() == 1 => {
-            mir_value_to_json(&args[0])
-        }
-        MirValue::Constructor { name, args } => serde_json::json!({
-            "constructor": name,
-            "args": args.iter().map(mir_value_to_json).collect::<Vec<_>>()
-        }),
-        MirValue::ByteBuffer(_)
-        | MirValue::Utf8Decoder(_)
-        | MirValue::Regex(_)
-        | MirValue::AudioHandle(_)
-        | MirValue::IoHandle(_)
-        | MirValue::DirectoryRoot(_)
-        | MirValue::Ref(_)
-        | MirValue::ArrayPlace(_)
-        | MirValue::SumPlace(_)
-        | MirValue::Rng(_)
-        | MirValue::Slot(_)
-        | MirValue::Buffer(_)
-        | MirValue::Queue(_)
-        | MirValue::ReadView(_)
-        | MirValue::SyncResource(_)
-        | MirValue::SyncGuard(_)
-        | MirValue::ParseContinuation(_)
-        | MirValue::TaskCancellation(_)
-        | MirValue::Atomic(_)
-        | MirValue::ChannelEndpoint(_)
-        | MirValue::MovedSyncOwner
-        | MirValue::UniqueBox(_)
-        | MirValue::Iter(_)
-        | MirValue::Generator(_)
-        | MirValue::Parser(_)
-        | MirValue::ParserMethod { .. }
-        | MirValue::Lexer(_)
-        | MirValue::Json(_)
-        | MirValue::LexerOutput(_)
-        | MirValue::Cst(_)
-        | MirValue::Closure(_) => JsonValue::String(value.display()),
-    }
 }
 
 pub(super) fn parse_identifier(source: &str) -> Option<(String, usize)> {

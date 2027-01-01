@@ -33,8 +33,6 @@ const VALUES: &[&str] = &[
     "std.identity.uuid.from_bytes",
     "std.identity.uuid.parse",
     "std.identity.uuid.to_bytes",
-    "std.identity.uuid.v4",
-    "std.identity.uuid.v7",
     "std.random.float",
     "std.random.int",
     "std.random.next_u64",
@@ -44,6 +42,8 @@ const VALUES: &[&str] = &[
     "std.random.seeded",
     "std.random.shuffle",
     "std.random.split",
+    "std.random.uuid.v4",
+    "std.random.uuid.v7",
     RANDOM_WEIGHTED_INDEX,
 ];
 const DIGEST_ALGORITHM: &[(&str, u32)] = &[
@@ -206,14 +206,13 @@ fn type_surface(path: &str, declaration: TypeDeclarationKind) -> SurfaceCatalogE
         namespace: type_namespace(path).into(),
         catalog_family: "random-crypto-identity".into(),
         subfamily: Some(
-            if matches!(
-                path,
-                "UuidStyle" | "UuidError" | "EntropyError" | "IdentityError"
-            ) {
+            if matches!(path, "UuidStyle" | "UuidError") {
                 "uuid"
             } else if matches!(
                 path,
                 "Rng"
+                    | "EntropyError"
+                    | "IdentityError"
                     | "RangeError"
                     | "WeightError"
                     | "SampleError"
@@ -257,14 +256,13 @@ fn opaque_type(path: &str) -> SurfaceCatalogEntry {
 }
 
 fn type_namespace(path: &str) -> &'static str {
-    if matches!(
-        path,
-        "UuidStyle" | "UuidError" | "EntropyError" | "IdentityError"
-    ) {
+    if matches!(path, "UuidStyle" | "UuidError") {
         "std.identity.uuid"
     } else if matches!(
         path,
         "Rng"
+            | "EntropyError"
+            | "IdentityError"
             | "RangeError"
             | "WeightError"
             | "SampleError"
@@ -343,14 +341,17 @@ fn constructor_surface(owner: &str, path: &str, tag: u32) -> SurfaceCatalogEntry
         namespace: type_namespace(owner).into(),
         catalog_family: "random-crypto-identity".into(),
         subfamily: Some(
-            if matches!(
-                owner,
-                "UuidStyle" | "UuidError" | "EntropyError" | "IdentityError"
-            ) {
+            if matches!(owner, "UuidStyle" | "UuidError") {
                 "uuid"
             } else if matches!(
                 owner,
-                "RangeError" | "WeightError" | "SampleError" | "TokenAlphabet" | "RandomAlgorithm"
+                "EntropyError"
+                    | "IdentityError"
+                    | "RangeError"
+                    | "WeightError"
+                    | "SampleError"
+                    | "TokenAlphabet"
+                    | "RandomAlgorithm"
             ) {
                 "random"
             } else {
@@ -424,8 +425,8 @@ fn value_dependencies(path: &str) -> Vec<RegistrationDependency> {
         "std.identity.uuid.format" => &["UuidStyle"],
         "std.identity.uuid.from_bytes" | "std.identity.uuid.parse" => &["UuidError"],
         "std.identity.uuid.to_bytes" => &[],
-        "std.identity.uuid.v4" => &["EntropyError"],
-        "std.identity.uuid.v7" => &["IdentityError"],
+        "std.random.uuid.v4" => &["EntropyError"],
+        "std.random.uuid.v7" => &["IdentityError"],
         "std.random.float" | "std.random.next_u64" => &["Rng"],
         // Uses the existing generic `Range` type from the prelude.
         "std.random.int" => &["Rng", "RangeError"],
@@ -537,7 +538,7 @@ fn value_signature(path: &str) -> Signature {
             vec![Ownership::Borrowed],
             Vec::new(),
         ),
-        "std.identity.uuid.v4" => (
+        "std.random.uuid.v4" => (
             Vec::new(),
             result_with(named("Uuid"), "EntropyError"),
             Vec::new(),
@@ -545,7 +546,7 @@ fn value_signature(path: &str) -> Signature {
         ),
         // `WallClock` and `Clock.utc` are unavailable as public types, so use a
         // zero-argument entry point with the system clock and avoid an invented default argument.
-        "std.identity.uuid.v7" => (
+        "std.random.uuid.v7" => (
             Vec::new(),
             result_with(named("Uuid"), "IdentityError"),
             Vec::new(),
@@ -900,13 +901,13 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.identity.uuid.v4" => (
+        "std.random.uuid.v4" => (
             "reml_std_identity_uuid_v4_v1",
             Vec::new(),
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.identity.uuid.v7" => (
+        "std.random.uuid.v7" => (
             "reml_std_identity_uuid_v7_v1",
             Vec::new(),
             pointer_result(),
@@ -1195,9 +1196,9 @@ mod tests {
             signature("std.random.int").ownership.parameters,
             [Ownership::BorrowedMut, Ownership::Borrowed]
         );
-        assert_eq!(signature("std.identity.uuid.v7").parameters.len(), 0);
+        assert_eq!(signature("std.random.uuid.v7").parameters.len(), 0);
         assert_eq!(
-            signature("std.identity.uuid.v7").effects.effects,
+            signature("std.random.uuid.v7").effects.effects,
             ["random", "time"]
         );
     }

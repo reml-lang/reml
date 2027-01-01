@@ -3901,7 +3901,7 @@ fn engine_inspection_distinguishes_jit_unavailability_causes() {
         serde_json::from_slice(&output.stdout).expect("engine inspection JSON");
     assert_eq!(
         value["std_parse_availability"]["operation_count"],
-        serde_json::json!(207)
+        serde_json::json!(177)
     );
     assert_eq!(
         value["std_parse_availability"]["engines"][0]["status"],

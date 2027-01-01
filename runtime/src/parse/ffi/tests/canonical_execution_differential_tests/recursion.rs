@@ -2,21 +2,18 @@
 use super::*;
 
 #[test]
-fn both_rule_entries_store_context_in_shared_plans() {
+fn rule_stores_context_in_shared_plan() {
     let literal_text = string_arg("value");
     let name = string_arg("primary");
     let literal = reml_std_parse_string_v1(&literal_text);
     let rule = reml_parse_rule(&name, literal);
-    let rule_with = reml_parse_rule_with(literal, &name);
 
-    for parser in [rule, rule_with] {
-        let plan = runtime_plan_from_ptr(parser).expect("rule shared plan");
-        assert!(plan.plan().nodes.iter().any(|node| matches!(
-            node,
-            PlanNode::Context { name, .. } if name == "primary"
-        )));
-        reml_parse_parser_release(parser);
-    }
+    let plan = runtime_plan_from_ptr(rule).expect("rule shared plan");
+    assert!(plan.plan().nodes.iter().any(|node| matches!(
+        node,
+        PlanNode::Context { name, .. } if name == "primary"
+    )));
+    reml_parse_parser_release(rule);
     reml_parse_parser_release(literal);
 }
 

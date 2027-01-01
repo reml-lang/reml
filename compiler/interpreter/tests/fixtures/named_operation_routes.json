@@ -448,14 +448,6 @@
     "name": "std.parse.parse_f64"
   },
   {
-    "family": "parse_numeric",
-    "name": "std.parse.numeric_overflow_error"
-  },
-  {
-    "family": "parse_numeric",
-    "name": "std.parse.numeric_parse_error"
-  },
-  {
     "family": "parse_run",
     "name": "std.parse.plan.run_json"
   },
@@ -476,16 +468,8 @@
     "name": "std.parse.fail_with_expectations"
   },
   {
-    "family": "parse_primitives",
-    "name": "std.parse.fail_error"
-  },
-  {
     "family": "parse_composition",
     "name": "std.parse.then"
-  },
-  {
-    "family": "parse_composition",
-    "name": "std.parse.then_with"
   },
   {
     "family": "parse_primitives",
@@ -504,32 +488,12 @@
     "name": "std.parse.label"
   },
   {
-    "family": "parse_primitives",
-    "name": "std.parse.label_with"
-  },
-  {
     "family": "parse_composition",
     "name": "std.parse.or"
   },
   {
     "family": "parse_composition",
-    "name": "std.parse.or_with"
-  },
-  {
-    "family": "parse_composition",
-    "name": "std.parse.preceded"
-  },
-  {
-    "family": "parse_composition",
-    "name": "std.parse.terminated"
-  },
-  {
-    "family": "parse_composition",
     "name": "std.parse.between"
-  },
-  {
-    "family": "parse_composition",
-    "name": "std.parse.delimited"
   },
   {
     "family": "parse_primitives",
@@ -545,10 +509,6 @@
   },
   {
     "family": "parse_recovery",
-    "name": "std.parse.recover_until"
-  },
-  {
-    "family": "parse_recovery",
     "name": "std.parse.recover_with_default"
   },
   {
@@ -558,14 +518,6 @@
   {
     "family": "parse_recovery",
     "name": "std.parse.recover_with_context"
-  },
-  {
-    "family": "parse_recovery",
-    "name": "std.parse.recovery.recover_missing"
-  },
-  {
-    "family": "parse_recovery",
-    "name": "std.parse.recovery.panic_until"
   },
   {
     "family": "parse_recovery",
@@ -630,10 +582,6 @@
   {
     "family": "parse_primitives",
     "name": "std.parse.peek"
-  },
-  {
-    "family": "parse_primitives",
-    "name": "std.parse.space"
   },
   {
     "family": "parse_primitives",
@@ -717,10 +665,6 @@
   },
   {
     "family": "parse_primitives",
-    "name": "std.parse.char_where"
-  },
-  {
-    "family": "parse_primitives",
     "name": "std.parse.position"
   },
   {
@@ -749,35 +693,15 @@
   },
   {
     "family": "parse_composition",
-    "name": "std.parse.map_with"
-  },
-  {
-    "family": "parse_composition",
     "name": "std.parse.skip_l"
-  },
-  {
-    "family": "parse_composition",
-    "name": "std.parse.skip_l_with"
   },
   {
     "family": "parse_composition",
     "name": "std.parse.skip_r"
   },
   {
-    "family": "parse_composition",
-    "name": "std.parse.skip_r_with"
-  },
-  {
     "family": "parse_primitives",
     "name": "std.parse.lexeme"
-  },
-  {
-    "family": "parse_primitives",
-    "name": "std.parse.lexeme_with"
-  },
-  {
-    "family": "parse_primitives",
-    "name": "std.parse.padded"
   },
   {
     "family": "parse_primitives",
@@ -786,10 +710,6 @@
   {
     "family": "parse_primitives",
     "name": "std.parse.trim"
-  },
-  {
-    "family": "parse_primitives",
-    "name": "std.parse.trim_with"
   },
   {
     "family": "parse_primitives",
@@ -901,19 +821,11 @@
   },
   {
     "family": "parse_primitives",
-    "name": "std.parse.keyword_with"
-  },
-  {
-    "family": "parse_primitives",
     "name": "std.parse.token"
   },
   {
     "family": "parse_primitives",
     "name": "std.parse.symbol"
-  },
-  {
-    "family": "parse_primitives",
-    "name": "std.parse.symbol_with"
   },
   {
     "family": "parse_config",
@@ -930,10 +842,6 @@
   {
     "family": "parse_primitives",
     "name": "std.parse.rule"
-  },
-  {
-    "family": "parse_primitives",
-    "name": "std.parse.rule_with"
   },
   {
     "family": "parse_config",
@@ -1197,14 +1105,6 @@
   },
   {
     "family": "parse_stream",
-    "name": "std.parse.stream.to_result"
-  },
-  {
-    "family": "parse_stream",
-    "name": "std.parse.stream.status"
-  },
-  {
-    "family": "parse_stream",
     "name": "std.parse.stream.resume_v2"
   },
   {
@@ -1226,18 +1126,6 @@
   {
     "family": "parse_stream",
     "name": "std.parse.stream.take_continuation_v2"
-  },
-  {
-    "family": "parse_stream",
-    "name": "std.parse.stream.to_result_v2"
-  },
-  {
-    "family": "parse_stream",
-    "name": "std.parse.stream.status_v2"
-  },
-  {
-    "family": "parse_stream",
-    "name": "std.parse.stream.rest_v2"
   },
   {
     "family": "parse_stream",
@@ -1266,14 +1154,6 @@
   {
     "family": "parse_numeric",
     "name": "std.parse.warn_confusable"
-  },
-  {
-    "family": "parse_stream",
-    "name": "std.parse.stream.DemandHint"
-  },
-  {
-    "family": "parse_stream",
-    "name": "std.parse.stream.StreamOutcome"
   },
   {
     "family": "math",
@@ -1421,15 +1301,15 @@
   },
   {
     "family": "system",
-    "name": "std.system.cli.flag"
+    "name": "std.cli.flag"
   },
   {
     "family": "system",
-    "name": "std.system.cli.command"
+    "name": "std.cli.command"
   },
   {
     "family": "system",
-    "name": "std.system.cli.parse"
+    "name": "std.cli.parse"
   },
   {
     "family": "io",

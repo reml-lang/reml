@@ -8,7 +8,7 @@ let sc: Parser<()> =
 
 fn kw(text: string) -> Parser<()> {
   Lex.keyword(sc, text)
-    |> map_with(_ => ())
+    |> Parse.map(_ => ())
 }
 
 let reserved =
@@ -17,8 +17,7 @@ let reserved =
     .or(kw("var"))
 
 let ident =
-  Lex.identifier()
-    |> Lex.lexeme_with(sc)
+  Lex.lexeme(sc, Lex.identifier())
 
 let parser =
   rule(

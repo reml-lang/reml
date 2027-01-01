@@ -20,7 +20,7 @@ fn statement() -> Parse.Parser<int> {
 
 fn statement_recovering() -> Parse.Parser<int> {
   let sync = Parse.sync_to(Parse.expect_symbol(";"))
-  Parse.recover_until(statement(), sync, 0)
+  Parse.recover(statement(), sync, 0)
 }
 
 fn program() -> Parse.Parser<List<int>> {

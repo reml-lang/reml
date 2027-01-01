@@ -2,7 +2,7 @@
 
 型名・関数名から定義元を探すための索引です。契約データから `cargo xtask stdlib-contract generate` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)
 
-標準ライブラリ 1867 件、公式パッケージと実行プロファイル 906 件を掲載しています。
+標準ライブラリ 1834 件、公式パッケージと実行プロファイル 906 件を掲載しています。
 
 機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。
 
@@ -43,7 +43,7 @@
 | `ArchiveFormat.Tar` | 値の種類 | `official.archive.ArchiveFormat` |
 | `ArchiveLimits` | 型 | `official.archive` |
 | `ArchiveReader` | 型 | `official.archive` |
-| `ArgDecoder` | 型 | `std.system.cli` |
+| `ArgDecoder` | 型 | `std.cli` |
 | `ArithmeticError` | 型 | `base.intrinsics.checked` |
 | `ArithmeticError.DivisionByZero` | 値の種類 | `base.intrinsics.checked` |
 | `ArithmeticError.InvalidShiftCount` | 値の種類 | `base.intrinsics.checked` |
@@ -208,13 +208,13 @@
 | `ClampError.NaNBound` | 値の種類 | `math` |
 | `ClampError.ReversedBounds` | 値の種類 | `math` |
 | `CleanupReport` | 型 | `profile.package` |
-| `CliCommand` | 型 | `std.system.cli` |
-| `CliError` | 型 | `std.system.cli` |
-| `CliErrorKind` | 型 | `std.system.cli` |
-| `CliErrorKind.MissingArgument` | 値の種類 | `std.system.cli.CliErrorKind` |
-| `CliErrorKind.UnknownCommand` | 値の種類 | `std.system.cli.CliErrorKind` |
-| `CliErrorKind.UnknownFlag` | 値の種類 | `std.system.cli.CliErrorKind` |
-| `CliErrorKind.ValueParseFailed` | 値の種類 | `std.system.cli.CliErrorKind` |
+| `CliCommand` | 型 | `std.cli` |
+| `CliError` | 型 | `std.cli` |
+| `CliErrorKind` | 型 | `std.cli` |
+| `CliErrorKind.MissingArgument` | 値の種類 | `std.cli.CliErrorKind` |
+| `CliErrorKind.UnknownCommand` | 値の種類 | `std.cli.CliErrorKind` |
+| `CliErrorKind.UnknownFlag` | 値の種類 | `std.cli.CliErrorKind` |
+| `CliErrorKind.ValueParseFailed` | 値の種類 | `std.cli.CliErrorKind` |
 | `Client` | 型 | `std.net` |
 | `ClientConfig` | 型 | `std.net` |
 | `ClientOptions` | 型 | `official.net` |
@@ -285,7 +285,6 @@
 | `DecodeError` | 型 | `std.encode` |
 | `DecodeLimits` | 型 | `std.text` |
 | `DecoderOptions` | 型 | `profile.media` |
-| `DemandHint` | 型 | `parse` |
 | `DeviceLimits` | 型 | `profile.gpu` |
 | `Diagnostic` | 型 | `std.errors.diagnostic` |
 | `DiagnosticBuilder` | 型 | `std.errors.diagnostic` |
@@ -339,9 +338,9 @@
 | `Endian` | 型 | `std.encode` |
 | `Endian.Big` | 値の種類 | `std.encode.Endian` |
 | `Endian.Little` | 値の種類 | `std.encode.Endian` |
-| `EntropyError` | 型 | `std.identity.uuid` |
-| `EntropyError.Internal` | 値の種類 | `std.identity.uuid` |
-| `EntropyError.Unavailable` | 値の種類 | `std.identity.uuid` |
+| `EntropyError` | 型 | `std.random` |
+| `EntropyError.Internal` | 値の種類 | `std.random` |
+| `EntropyError.Unavailable` | 値の種類 | `std.random` |
 | `EnvError` | 型 | `std.platform` |
 | `EnvErrorKind` | 型 | `std.platform` |
 | `EnvErrorKind.InvalidEncoding` | 値の種類 | `std.platform` |
@@ -387,7 +386,6 @@
 | `ExecutionStrategy.Parallel` | 値の種類 | `std.concurrency` |
 | `ExecutionStrategy.Serial` | 値の種類 | `std.concurrency` |
 | `ExecutionStrategy.Streaming` | 値の種類 | `std.concurrency` |
-| `ExitCode` | 型 | `std.system.cli` |
 | `ExitStatus` | 型 | `std.platform` |
 | `ExpectationSummary` | 型 | `std.errors.diagnostic` |
 | `ExpectedToken` | 型 | `std.errors.diagnostic` |
@@ -549,11 +547,11 @@
 | `HttpRequestProgress.ResponseStarted` | 値の種類 | `std.net` |
 | `HttpRequestProgress.Unknown` | 値の種類 | `std.net` |
 | `IdentifierProfile` | 型 | `parse` |
-| `IdentityError` | 型 | `std.identity.uuid` |
-| `IdentityError.ClockUnavailable` | 値の種類 | `std.identity.uuid` |
-| `IdentityError.Entropy` | 値の種類 | `std.identity.uuid` |
-| `IdentityError.Internal` | 値の種類 | `std.identity.uuid` |
-| `IdentityError.InvalidTimestamp` | 値の種類 | `std.identity.uuid` |
+| `IdentityError` | 型 | `std.random` |
+| `IdentityError.ClockUnavailable` | 値の種類 | `std.random` |
+| `IdentityError.Entropy` | 値の種類 | `std.random` |
+| `IdentityError.Internal` | 値の種類 | `std.random` |
+| `IdentityError.InvalidTimestamp` | 値の種類 | `std.random` |
 | `Input` | 型 | `parse` |
 | `InputError` | 型 | `profile.service` |
 | `InputPort` | 型 | `std.concurrency` |
@@ -1356,7 +1354,7 @@
 | `UuidStyle.Simple` | 値の種類 | `std.identity.uuid` |
 | `ValidatedManifest` | 型 | `profile.package` |
 | `ValidationError` | 型 | `errors` |
-| `ValueDecoder` | 型 | `std.system.cli` |
+| `ValueDecoder` | 型 | `std.cli` |
 | `VarianceOptions` | 型 | `official.math` |
 | `VerifiedArtifact` | 型 | `profile.package` |
 | `VersionReq` | 型 | `profile.package` |
@@ -1874,6 +1872,16 @@
 | `profile.web.parse_url` | 関数・値 | `profile.web` |
 | `profile.web.storage` | 関数・値 | `profile.web` |
 | `profile.web.store` | 関数・値 | `profile.web` |
+| `std.cli.command` | 関数・値 | `std.cli` |
+| `std.cli.flag` | 関数・値 | `std.cli` |
+| `std.cli.map` | 関数・値 | `std.cli` |
+| `std.cli.option` | 関数・値 | `std.cli` |
+| `std.cli.parse` | 関数・値 | `std.cli` |
+| `std.cli.positional` | 関数・値 | `std.cli` |
+| `std.cli.render_help` | 関数・値 | `std.cli` |
+| `std.cli.subcommand` | 関数・値 | `std.cli` |
+| `std.cli.subcommands` | 関数・値 | `std.cli` |
+| `std.cli.zip` | 関数・値 | `std.cli` |
 | `std.collections.buffer.max_by_key` | 関数・値 | `std.collections.buffer` |
 | `std.collections.iter.chunks` | 関数・値 | `std.collections.iter` |
 | `std.collections.iter.collect_set` | 関数・値 | `std.collections.iter` |
@@ -2046,8 +2054,6 @@
 | `std.identity.uuid.from_bytes` | 関数・値 | `std.identity.uuid` |
 | `std.identity.uuid.parse` | 関数・値 | `std.identity.uuid` |
 | `std.identity.uuid.to_bytes` | 関数・値 | `std.identity.uuid` |
-| `std.identity.uuid.v4` | 関数・値 | `std.identity.uuid` |
-| `std.identity.uuid.v7` | 関数・値 | `std.identity.uuid` |
 | `std.interop.c.bind_library` | 関数・値 | `std.interop.c` |
 | `std.interop.c.call_ffi` | 関数・値 | `std.interop.c` |
 | `std.interop.c.call_with_capability` | 関数・値 | `std.interop.c` |
@@ -2341,7 +2347,6 @@
 | `std.parse.chainr1` | 関数・値 | `std.parse` |
 | `std.parse.char` | 関数・値 | `std.parse` |
 | `std.parse.char_lit` | 関数・値 | `std.parse` |
-| `std.parse.char_where` | 関数・値 | `std.parse` |
 | `std.parse.choice` | 関数・値 | `std.parse` |
 | `std.parse.column` | 関数・値 | `std.parse` |
 | `std.parse.comment_block` | 関数・値 | `std.parse` |
@@ -2351,7 +2356,6 @@
 | `std.parse.config_trivia` | 関数・値 | `std.parse` |
 | `std.parse.cut` | 関数・値 | `std.parse` |
 | `std.parse.cut_here` | 関数・値 | `std.parse` |
-| `std.parse.delimited` | 関数・値 | `std.parse` |
 | `std.parse.diagnostics_first_message` | 関数・値 | `std.parse` |
 | `std.parse.do_notation` | 関数・値 | `std.parse` |
 | `std.parse.eof` | 関数・値 | `std.parse` |
@@ -2359,7 +2363,6 @@
 | `std.parse.expect_keyword` | 関数・値 | `std.parse` |
 | `std.parse.expect_symbol` | 関数・値 | `std.parse` |
 | `std.parse.fail` | 関数・値 | `std.parse` |
-| `std.parse.fail_error` | 関数・値 | `std.parse` |
 | `std.parse.fail_with_expectations` | 関数・値 | `std.parse` |
 | `std.parse.float` | 関数・値 | `std.parse` |
 | `std.parse.forbid_bidi_controls` | 関数・値 | `std.parse` |
@@ -2375,15 +2378,12 @@
 | `std.parse.int10` | 関数・値 | `std.parse` |
 | `std.parse.int_auto` | 関数・値 | `std.parse` |
 | `std.parse.keyword` | 関数・値 | `std.parse` |
-| `std.parse.keyword_with` | 関数・値 | `std.parse` |
 | `std.parse.label` | 関数・値 | `std.parse` |
-| `std.parse.label_with` | 関数・値 | `std.parse` |
 | `std.parse.layout` | 関数・値 | `std.parse` |
 | `std.parse.layout_token` | 関数・値 | `std.parse` |
 | `std.parse.leading` | 関数・値 | `std.parse` |
 | `std.parse.lex_profile.new` | 関数・値 | `std.parse.lex_profile` |
 | `std.parse.lexeme` | 関数・値 | `std.parse` |
-| `std.parse.lexeme_with` | 関数・値 | `std.parse` |
 | `std.parse.lexer_output.to_json` | 関数・値 | `std.parse.lexer_output` |
 | `std.parse.lexer_spec.decode` | 関数・値 | `std.parse.lexer_spec` |
 | `std.parse.line_ending` | 関数・値 | `std.parse` |
@@ -2395,11 +2395,8 @@
 | `std.parse.many1` | 関数・値 | `std.parse` |
 | `std.parse.many_till` | 関数・値 | `std.parse` |
 | `std.parse.map` | 関数・値 | `std.parse` |
-| `std.parse.map_with` | 関数・値 | `std.parse` |
 | `std.parse.none_of` | 関数・値 | `std.parse` |
 | `std.parse.not_followed_by` | 関数・値 | `std.parse` |
-| `std.parse.numeric_overflow_error` | 関数・値 | `std.parse` |
-| `std.parse.numeric_parse_error` | 関数・値 | `std.parse` |
 | `std.parse.observe` | 関数・値 | `std.parse` |
 | `std.parse.observe_bytes` | 関数・値 | `std.parse` |
 | `std.parse.ok` | 関数・値 | `std.parse` |
@@ -2408,8 +2405,6 @@
 | `std.parse.op.precedence` | 関数・値 | `std.parse.op` |
 | `std.parse.opt` | 関数・値 | `std.parse` |
 | `std.parse.or` | 関数・値 | `std.parse` |
-| `std.parse.or_with` | 関数・値 | `std.parse` |
-| `std.parse.padded` | 関数・値 | `std.parse` |
 | `std.parse.parse_all` | 関数・値 | `std.parse` |
 | `std.parse.parse_f64` | 関数・値 | `std.parse` |
 | `std.parse.parse_i64` | 関数・値 | `std.parse` |
@@ -2419,15 +2414,11 @@
 | `std.parse.parse_u64` | 関数・値 | `std.parse` |
 | `std.parse.peek` | 関数・値 | `std.parse` |
 | `std.parse.position` | 関数・値 | `std.parse` |
-| `std.parse.preceded` | 関数・値 | `std.parse` |
 | `std.parse.recover` | 関数・値 | `std.parse` |
-| `std.parse.recover_until` | 関数・値 | `std.parse` |
 | `std.parse.recover_with_context` | 関数・値 | `std.parse` |
 | `std.parse.recover_with_default` | 関数・値 | `std.parse` |
 | `std.parse.recover_with_insert` | 関数・値 | `std.parse` |
 | `std.parse.recovery.panic_block` | 関数・値 | `std.parse.recovery` |
-| `std.parse.recovery.panic_until` | 関数・値 | `std.parse.recovery` |
-| `std.parse.recovery.recover_missing` | 関数・値 | `std.parse.recovery` |
 | `std.parse.recovery.sync_to` | 関数・値 | `std.parse.recovery` |
 | `std.parse.recovery_mode.collect` | 関数・値 | `std.parse.recovery_mode` |
 | `std.parse.recovery_mode.fail_fast` | 関数・値 | `std.parse.recovery_mode` |
@@ -2437,7 +2428,6 @@
 | `std.parse.repeat` | 関数・値 | `std.parse` |
 | `std.parse.require_nfc` | 関数・値 | `std.parse` |
 | `std.parse.rule` | 関数・値 | `std.parse` |
-| `std.parse.rule_with` | 関数・値 | `std.parse` |
 | `std.parse.run` | 関数・値 | `std.parse` |
 | `std.parse.run_bytes` | 関数・値 | `std.parse` |
 | `std.parse.run_config.builder` | 関数・値 | `std.parse.run_config` |
@@ -2451,17 +2441,12 @@
 | `std.parse.sep_by` | 関数・値 | `std.parse` |
 | `std.parse.sep_by1` | 関数・値 | `std.parse` |
 | `std.parse.skip_l` | 関数・値 | `std.parse` |
-| `std.parse.skip_l_with` | 関数・値 | `std.parse` |
 | `std.parse.skip_many` | 関数・値 | `std.parse` |
 | `std.parse.skip_r` | 関数・値 | `std.parse` |
-| `std.parse.skip_r_with` | 関数・値 | `std.parse` |
-| `std.parse.space` | 関数・値 | `std.parse` |
 | `std.parse.spaces0` | 関数・値 | `std.parse` |
 | `std.parse.span` | 関数・値 | `std.parse` |
 | `std.parse.span.empty` | 関数・値 | `std.parse.span` |
 | `std.parse.spanned` | 関数・値 | `std.parse` |
-| `std.parse.stream.DemandHint` | 関数・値 | `std.parse.stream` |
-| `std.parse.stream.StreamOutcome` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.cancel` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.cancel_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.config` | 関数・値 | `std.parse.stream` |
@@ -2473,7 +2458,6 @@
 | `std.parse.stream.finish_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.received_bytes_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.reclaimed_bytes_v2` | 関数・値 | `std.parse.stream` |
-| `std.parse.stream.rest_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.resume` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.resume_bytes` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.resume_bytes_v2` | 関数・値 | `std.parse.stream` |
@@ -2482,12 +2466,8 @@
 | `std.parse.stream.run_stream_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.state` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.state_v2` | 関数・値 | `std.parse.stream` |
-| `std.parse.stream.status` | 関数・値 | `std.parse.stream` |
-| `std.parse.stream.status_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.take_continuation` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.take_continuation_v2` | 関数・値 | `std.parse.stream` |
-| `std.parse.stream.to_result` | 関数・値 | `std.parse.stream` |
-| `std.parse.stream.to_result_v2` | 関数・値 | `std.parse.stream` |
 | `std.parse.stream.with_lex` | 関数・値 | `std.parse.stream` |
 | `std.parse.string` | 関数・値 | `std.parse` |
 | `std.parse.string_case_insensitive` | 関数・値 | `std.parse` |
@@ -2496,14 +2476,11 @@
 | `std.parse.string_raw` | 関数・値 | `std.parse` |
 | `std.parse.string_raw_hash` | 関数・値 | `std.parse` |
 | `std.parse.symbol` | 関数・値 | `std.parse` |
-| `std.parse.symbol_with` | 関数・値 | `std.parse` |
 | `std.parse.take` | 関数・値 | `std.parse` |
 | `std.parse.take_codepoints` | 関数・値 | `std.parse` |
 | `std.parse.take_while` | 関数・値 | `std.parse` |
 | `std.parse.take_while1` | 関数・値 | `std.parse` |
-| `std.parse.terminated` | 関数・値 | `std.parse` |
 | `std.parse.then` | 関数・値 | `std.parse` |
-| `std.parse.then_with` | 関数・値 | `std.parse` |
 | `std.parse.till` | 関数・値 | `std.parse` |
 | `std.parse.token` | 関数・値 | `std.parse` |
 | `std.parse.token_any` | 関数・値 | `std.parse` |
@@ -2517,7 +2494,6 @@
 | `std.parse.tokenize` | 関数・値 | `std.parse` |
 | `std.parse.trace` | 関数・値 | `std.parse` |
 | `std.parse.trim` | 関数・値 | `std.parse` |
-| `std.parse.trim_with` | 関数・値 | `std.parse` |
 | `std.parse.unicode_category` | 関数・値 | `std.parse` |
 | `std.parse.unicode_property` | 関数・値 | `std.parse` |
 | `std.parse.unicode_script` | 関数・値 | `std.parse` |
@@ -2603,18 +2579,9 @@
 | `std.random.seeded` | 関数・値 | `std.random` |
 | `std.random.shuffle` | 関数・値 | `std.random` |
 | `std.random.split` | 関数・値 | `std.random` |
+| `std.random.uuid.v4` | 関数・値 | `std.random.uuid` |
+| `std.random.uuid.v7` | 関数・値 | `std.random.uuid` |
 | `std.random.weighted_index` | 関数・値 | `std.random` |
-| `std.system.cli.command` | 関数・値 | `std.system.cli` |
-| `std.system.cli.dispatch` | 関数・値 | `std.system.cli` |
-| `std.system.cli.flag` | 関数・値 | `std.system.cli` |
-| `std.system.cli.map` | 関数・値 | `std.system.cli` |
-| `std.system.cli.option` | 関数・値 | `std.system.cli` |
-| `std.system.cli.parse` | 関数・値 | `std.system.cli` |
-| `std.system.cli.positional` | 関数・値 | `std.system.cli` |
-| `std.system.cli.render_help` | 関数・値 | `std.system.cli` |
-| `std.system.cli.subcommand` | 関数・値 | `std.system.cli` |
-| `std.system.cli.subcommands` | 関数・値 | `std.system.cli` |
-| `std.system.cli.zip` | 関数・値 | `std.system.cli` |
 | `std.system.env.cache_dir` | 関数・値 | `std.system.env` |
 | `std.system.env.config_dir` | 関数・値 | `std.system.env` |
 | `std.system.env.current_dir` | 関数・値 | `std.system.env` |

@@ -5,18 +5,6 @@ use super::{
 use crate::parse::combinator::{self, Input, ParseError, ParseState, Parser, Reply, Span};
 use reml_parse_plan::{PlanNode, WhitespaceClass};
 
-/// Creates a parser that consumes whitespace and succeeds.
-#[export_name = "reml_std_parse_space"]
-pub extern "C" fn reml_parse_space() -> *mut reml_parse_parser_t {
-    parser_into_ptr_with_plan(
-        one_or_more_space_parser("space"),
-        primitive_runtime_plan(PlanNode::Whitespace {
-            class: WhitespaceClass::Any,
-            min: 1,
-        }),
-    )
-}
-
 /// Consumes one or more whitespace characters.
 #[no_mangle]
 pub extern "C" fn reml_std_parse_whitespace_v1() -> *mut reml_parse_parser_t {

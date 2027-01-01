@@ -28,8 +28,8 @@ fn main() -> int {
     "a",
     config,
   ).value with | Some("a!") -> true | _ -> false
-  let map_with_ok = match Parse.run(
-    Parse.map_with(Parse.string("a"), value => Text.append(value, "?")),
+  let map_second_ok = match Parse.run(
+    Parse.map(Parse.string("a"), value => Text.append(value, "?")),
     "a",
     config,
   ).value with | Some("a?") -> true | _ -> false
@@ -44,7 +44,7 @@ fn main() -> int {
       }
     | Option.None -> false
   if lookahead_ok && many_ok && many1_ok && many1_reject && many_till_ok &&
-    many_empty_reject && map_ok && map_with_ok && none_of_ok && none_of_reject && merge_ok
+    many_empty_reject && map_ok && map_second_ok && none_of_ok && none_of_reject && merge_ok
   then { let _ = println("portable parse test eleventh=ok"); 0 }
   else { let _ = println("portable parse test eleventh=ng"); 1 }
 }

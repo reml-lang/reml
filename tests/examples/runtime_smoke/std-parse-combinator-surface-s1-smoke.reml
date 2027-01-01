@@ -16,20 +16,20 @@ fn main() -> int {
     config,
   ).value with | Some("a") -> true | _ -> false
   println("std.parse combinator surface checkpoint=map-with")
-  let map_with_ok = match Parse.run(
-    Parse.map_with(Parse.int10(), value => value),
+  let map_ok = match Parse.run(
+    Parse.map(Parse.int10(), value => value),
     "42",
     config,
   ).value with | Some("42") -> true | _ -> false
   println("std.parse combinator surface checkpoint=skip-l")
   let skip_l_ok = match Parse.run(
-    Parse.skip_l_with(Parse.string("x"), Parse.string("a")),
+    Parse.skip_l(Parse.string("x"), Parse.string("a")),
     "xa",
     config,
   ).value with | Some("a") -> true | _ -> false
   println("std.parse combinator surface checkpoint=skip-r")
   let skip_r_ok = match Parse.run(
-    Parse.skip_r_with(Parse.string("a"), Parse.string("x")),
+    Parse.skip_r(Parse.string("a"), Parse.string("x")),
     "ax",
     config,
   ).value with | Some("a") -> true | _ -> false
@@ -55,7 +55,7 @@ fn main() -> int {
     | Option.None -> false
   println("std.parse combinator surface checkpoint=parse-i64")
   let parse_i64_ok = match Parse.parse_i64("42", 10) with | Ok(42) -> true | _ -> false
-  if choice_ok && map_with_ok && skip_l_ok && skip_r_ok && many1_ok && many1_rejects && sep_by1_ok && merge_ok && parse_i64_ok
+  if choice_ok && map_ok && skip_l_ok && skip_r_ok && many1_ok && many1_rejects && sep_by1_ok && merge_ok && parse_i64_ok
   then { println("std.parse combinator surface=ok"); 0 }
   else { println("std.parse combinator surface=ng"); 1 }
 }

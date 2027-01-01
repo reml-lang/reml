@@ -1320,13 +1320,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.char_where",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.choice",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -1390,13 +1383,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.delimited",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.diagnostics_first_message",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -1440,13 +1426,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.fail",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.fail_error",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1558,21 +1537,7 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.keyword_with",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.label",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.label_with",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1608,13 +1573,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.lexeme",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.lexeme_with",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1698,13 +1656,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.map_with",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.none_of",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -1713,20 +1664,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.not_followed_by",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.numeric_overflow_error",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.numeric_parse_error",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1783,20 +1720,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.or",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.or_with",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.padded",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1866,21 +1789,7 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.preceded",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.recover",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.recover_until",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1909,20 +1818,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.recovery.panic_block",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.recovery.panic_until",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.recovery.recover_missing",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -1986,13 +1881,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.rule",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.rule_with",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -2090,13 +1978,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.skip_l_with",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.skip_many",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -2105,20 +1986,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.skip_r",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.skip_r_with",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.space",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -2147,20 +2014,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.spanned",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.DemandHint",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.StreamOutcome",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -2244,13 +2097,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.rest_v2",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.stream.resume",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -2307,20 +2153,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.status",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.status_v2",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.stream.take_continuation",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -2329,20 +2161,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.stream.take_continuation_v2",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.to_result",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.stream.to_result_v2",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -2405,13 +2223,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.symbol_with",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.take",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
@@ -2440,21 +2251,7 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.terminated",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.then",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.then_with",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -2546,13 +2343,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.parse.family-schemes-v1:std.parse.trim",
-      "family": "parse",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.parse.family-schemes-v1:std.parse.trim_with",
       "family": "parse",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_parse",
       "status": "registered"
@@ -2699,219 +2489,163 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.command",
+      "id": "std.system-family-schemes-v1:std.system.env.cache_dir",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.dispatch",
+      "id": "std.system-family-schemes-v1:std.system.env.config_dir",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.flag",
+      "id": "std.system-family-schemes-v1:std.system.env.current_dir",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.option",
+      "id": "std.system-family-schemes-v1:std.system.env.current_exe",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.parse",
+      "id": "std.system-family-schemes-v1:std.system.env.get",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.positional",
+      "id": "std.system-family-schemes-v1:std.system.env.home_dir",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.render_help",
+      "id": "std.system-family-schemes-v1:std.system.env.temp_dir",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.cli.subcommand",
+      "id": "std.system-family-schemes-v1:std.system.process.arg",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.cache_dir",
+      "id": "std.system-family-schemes-v1:std.system.process.args",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.config_dir",
+      "id": "std.system-family-schemes-v1:std.system.process.command",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.current_dir",
+      "id": "std.system-family-schemes-v1:std.system.process.cwd",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.current_exe",
+      "id": "std.system-family-schemes-v1:std.system.process.env",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.get",
+      "id": "std.system-family-schemes-v1:std.system.process.exit_code",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.home_dir",
+      "id": "std.system-family-schemes-v1:std.system.process.exit_signal",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.env.temp_dir",
+      "id": "std.system-family-schemes-v1:std.system.process.output",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.arg",
+      "id": "std.system-family-schemes-v1:std.system.process.spawn",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.args",
+      "id": "std.system-family-schemes-v1:std.system.process.stdio",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.command",
+      "id": "std.system-family-schemes-v1:std.system.process.terminate",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.cwd",
+      "id": "std.system-family-schemes-v1:std.system.process.try_wait",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.env",
+      "id": "std.system-family-schemes-v1:std.system.process.wait",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.exit_code",
+      "id": "std.system-family-schemes-v1:std.system.terminal.is_terminal",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.exit_signal",
+      "id": "std.system-family-schemes-v1:std.system.terminal.read_secret",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.output",
+      "id": "std.system-family-schemes-v1:std.system.terminal.size",
       "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.spawn",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.stdio",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.terminate",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.try_wait",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.process.wait",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.terminal.is_terminal",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.terminal.read_secret",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.cli-family-schemes-v1:std.system.terminal.size",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_system_cli",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
       "status": "registered"
     },
     {
@@ -4295,13 +4029,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-char_where.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-choice.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -4365,13 +4092,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-delimited.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-diagnostics_first_message.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -4415,13 +4135,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-fail.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-fail_error.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4519,21 +4232,7 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-keyword_with.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-label.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-label_with.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4562,13 +4261,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-lexeme.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-lexeme_with.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4617,13 +4309,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-map_with.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-none_of.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -4632,20 +4317,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-not_followed_by.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-numeric_overflow_error.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-numeric_parse_error.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4694,20 +4365,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-or_with.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-padded.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-parse_u64.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -4729,21 +4386,7 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-preceded.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-recover.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-recover_until.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4778,20 +4421,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-recovery-panic_until.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-recovery-recover_missing.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-recovery-sync_to.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -4814,13 +4443,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-rule.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-rule_with.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4883,13 +4505,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-skip_l_with.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-skip_many.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -4898,20 +4513,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-skip_r.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-skip_r_with.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-space.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4940,20 +4541,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-spanned.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-stream-DemandHint.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-stream-StreamOutcome.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -5009,13 +4596,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-symbol_with.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-take.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
@@ -5044,21 +4624,7 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-parse-terminated.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-parse-then.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-then_with.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -5087,13 +4653,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-parse-trim.lowering-v1",
-      "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-parse-trim_with.lowering-v1",
       "family": "parse",
       "owner": "compiler/backend/llvm",
       "status": "registered"

@@ -12,7 +12,7 @@
 
 継続教材は`session-report`です。読書セッションを表すテキストファイルを読み、題名と分数を検証し、設定に従って報告を生成します。CLIは入出力パス、検査専用モード、詳細度を受け取ります。設定ファイル、環境、コマンドラインの優先順位を解決し、タイムスタンプを記録します。出力は一時ファイルへ書いてから公開し、失敗時には途中成果物を残さず、意味のある終了値を返します。この小さなプログラムには実用CLIに必要な設計判断がほぼすべて現れます。
 
-Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.system.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
+Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
 
 現行公開`reml run --engine mir`では、選定した標準操作を実行できるようになりました。ただし、型検査、操作登録、実行エンジン対応、実行時能力は別々の契約です。本巻では成功例と、パストラバーサル、未知フラグ、不明設定プロファイル、能力不足、scoped handle失効の反例を対にして示します。未選定APIや未監査engineへ保証を広げません。
 
@@ -874,7 +874,7 @@ V09 の時刻・環境フィクスチャを公開 MIR で実行すると、`exec
 
 `argv[1]`の位置で分岐するコードは、ヘルプ、欠落引数、サブコマンド、オプション順序、`--`、Unicode、シェルのクォート処理を各所で再実装することになります。`CliSpec`と`CliValues`を分け、仕様を一箇所で構築します。
 
-`std.system.cli` では、`flag` や `positional` で引数のデコーダを作り、`command` に渡します。`parse` はコマンドと引数列を受け取り、成功時はデコーダが組み立てた型の値を返します。引数列を直接渡せるため、プロセスからの引数の取得を切り離して試験できます。
+`std.cli` では、`flag` や `positional` で引数のデコーダを作り、`command` に渡します。`parse` はコマンドと引数列を受け取り、成功時はデコーダが組み立てた型の値を返します。引数列を直接渡せるため、プロセスからの引数の取得を切り離して試験できます。
 
 #### 対照例を作る
 
@@ -890,7 +890,7 @@ V09 の時刻・環境フィクスチャを公開 MIR で実行すると、`exec
 ```reml
 module Book.V09.FlagsSurface
 
-use std.system.cli as Cli
+use std.cli as Cli
 use base.builtin.list as List
 
 fn decode_text(value: string) -> Result<string, CliError> = Ok(value)
@@ -955,7 +955,7 @@ V09-B003は公開検査とMIR実行がともに終了値0です。正常解析�
 ```reml
 module Book.V09.FlagsArgvType
 
-use std.system.cli as Cli
+use std.cli as Cli
 
 fn main() -> int {
   let command = Cli.command("example", "CLI example", Cli.flag("verbose", "show details"))
@@ -993,7 +993,7 @@ V08で学んだ診断 envelope をCLIエラーにも適用します。メッセ�
 
 ### サブコマンドと環境の入力を試す
 
-`std.system.cli.zip` はデコーダの結果を組にまとめます。二つの位置引数を組み合わせると、デコーダを書いた順に入力が対応します。サブコマンドごとに異なる値は `std.system.cli.map` で共通の列挙型にまとめると、解析の後で処理を分岐できます。実装例は `tests/examples/practical/std_system_flags/parse_flags/basic_ok.reml` と `tests/examples/practical/std_system_flags/validate/basic_ok.reml` です。
+`std.cli.zip` はデコーダの結果を組にまとめます。二つの位置引数を組み合わせると、デコーダを書いた順に入力が対応します。サブコマンドごとに異なる値は `std.cli.map` で共通の列挙型にまとめると、解析の後で処理を分岐できます。実装例は `tests/examples/practical/std_system_flags/parse_flags/basic_ok.reml` と `tests/examples/practical/std_system_flags/validate/basic_ok.reml` です。
 
 環境変数を設定に取り込むときは、`std.system.env.get` の `Ok(Some(value))`、`Ok(None)`、`Err(error)` を区別します。既定値の適用は未設定の分岐に置き、照会の失敗は診断へ渡します。
 

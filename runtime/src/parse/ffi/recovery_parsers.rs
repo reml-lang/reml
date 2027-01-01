@@ -158,43 +158,6 @@ pub extern "C" fn reml_parse_recover_with_default(
     )
 }
 
-/// Creates a recovery parser that skips to a given position after failure.
-///
-/// # Notes
-///
-/// - Returns null if either pointer is null.
-#[export_name = "reml_std_parse_recover_until"]
-pub extern "C" fn reml_parse_recover_until(
-    _parser: *mut reml_parse_parser_t,
-    _until: *mut reml_parse_parser_t,
-    _with: *mut c_void,
-) -> *mut reml_parse_parser_t {
-    let Some(RecoveryInputs {
-        shared_parser,
-        shared_until,
-        parser,
-        until,
-    }) = recovery_inputs(_parser, _until)
-    else {
-        return std::ptr::null_mut();
-    };
-    let (with, plan_value, opaque) = recovery_abi_value(_with);
-    let parser = combinator::recover_until(parser, until, with);
-    register_recovery(
-        parser,
-        shared_parser,
-        shared_until,
-        opaque,
-        |child, until| PlanNode::RecoverDefault {
-            child,
-            until,
-            value: plan_value,
-            context: Vec::new(),
-            strategy: RecoveryStrategy::SkipUntil,
-        },
-    )
-}
-
 /// Creates a parser that recovers by inserting the given token.
 ///
 /// # Notes
@@ -268,82 +231,6 @@ pub extern "C" fn reml_parse_recover_with_context(
             until,
             value: plan_value,
             context: vec![message.into()],
-            strategy: RecoveryStrategy::SkipUntil,
-        },
-    )
-}
-
-/// Creates a parser that recovers by filling in a missing required token.
-///
-/// # Notes
-///
-/// - Returns null if either pointer is null.
-#[export_name = "reml_std_parse_recover_missing"]
-pub extern "C" fn reml_parse_recover_missing(
-    _parser: *mut reml_parse_parser_t,
-    _until: *mut reml_parse_parser_t,
-    _token: *const reml_string_t,
-    _with: *mut c_void,
-) -> *mut reml_parse_parser_t {
-    let Some(RecoveryInputs {
-        shared_parser,
-        shared_until,
-        parser,
-        until,
-    }) = recovery_inputs(_parser, _until)
-    else {
-        return std::ptr::null_mut();
-    };
-    let token = string_from_ptr(_token);
-    let (with, plan_value, opaque) = recovery_abi_value(_with);
-    let parser = combinator::recover_missing(parser, until, token.clone(), with);
-    register_recovery(
-        parser,
-        shared_parser,
-        shared_until,
-        opaque,
-        |child, until| PlanNode::RecoverDefault {
-            child,
-            until,
-            value: plan_value,
-            context: Vec::new(),
-            strategy: RecoveryStrategy::Insert { token },
-        },
-    )
-}
-
-/// Creates a parser that enters panic-mode recovery after an unrecoverable failure.
-///
-/// # Notes
-///
-/// - Returns null if either pointer is null.
-#[export_name = "reml_std_parse_panic_until"]
-pub extern "C" fn reml_parse_panic_until(
-    _parser: *mut reml_parse_parser_t,
-    _until: *mut reml_parse_parser_t,
-    _with: *mut c_void,
-) -> *mut reml_parse_parser_t {
-    let Some(RecoveryInputs {
-        shared_parser,
-        shared_until,
-        parser,
-        until,
-    }) = recovery_inputs(_parser, _until)
-    else {
-        return std::ptr::null_mut();
-    };
-    let (with, plan_value, opaque) = recovery_abi_value(_with);
-    let parser = combinator::panic_until(parser, until, with);
-    register_recovery(
-        parser,
-        shared_parser,
-        shared_until,
-        opaque,
-        |child, until| PlanNode::RecoverDefault {
-            child,
-            until,
-            value: plan_value,
-            context: vec!["panic".into()],
             strategy: RecoveryStrategy::SkipUntil,
         },
     )

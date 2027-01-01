@@ -191,8 +191,8 @@ fn managed_cli_and_graphics_types_keep_typed_record_ownership() {
     let types = [
         (
             "CliCommand<Str>",
-            "reml_std_system_cli_command_retain_v1",
-            "reml_std_system_cli_command_release_v1",
+            "reml_std_cli_command_retain_v1",
+            "reml_std_cli_command_release_v1",
         ),
         ("CliError", "inc_ref", "dec_ref"),
         ("GuiError", "inc_ref", "dec_ref"),

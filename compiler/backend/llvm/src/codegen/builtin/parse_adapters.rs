@@ -3,8 +3,7 @@ use super::super::{
     emit_inline_parse_binary_parser_call, emit_inline_parse_unary_parser_call,
     emit_parse_binary_parser_call, emit_parse_unary_parser_call, EmittedValue, LlvmBuilder,
     MirExpr, MirExprId, INTRINSIC_PARSE_CHAINL1, INTRINSIC_PARSE_CHAINR1, INTRINSIC_PARSE_LEXEME,
-    INTRINSIC_PARSE_LEXEME_WITH, INTRINSIC_PARSE_LEX_TOKEN, INTRINSIC_PARSE_LEX_TRIM_WITH,
-    INTRINSIC_PARSE_LOOKAHEAD, INTRINSIC_PARSE_NOT_FOLLOWED_BY, INTRINSIC_PARSE_PADDED,
+    INTRINSIC_PARSE_LEX_TOKEN, INTRINSIC_PARSE_LOOKAHEAD, INTRINSIC_PARSE_NOT_FOLLOWED_BY,
 };
 use std::collections::HashMap;
 
@@ -14,42 +13,6 @@ pub(in crate::codegen) fn lexeme(
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
     emit_parse_binary_parser_call(args, expr_map, ssa, INTRINSIC_PARSE_LEXEME, "parse.lexeme")
-}
-
-pub(in crate::codegen) fn lexeme_with(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_parse_binary_parser_call(
-        args,
-        expr_map,
-        ssa,
-        INTRINSIC_PARSE_LEXEME_WITH,
-        "parse.lexeme_with",
-    )
-}
-
-pub(in crate::codegen) fn padded(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_parse_binary_parser_call(args, expr_map, ssa, INTRINSIC_PARSE_PADDED, "parse.padded")
-}
-
-pub(in crate::codegen) fn trim_with(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_parse_binary_parser_call(
-        args,
-        expr_map,
-        ssa,
-        INTRINSIC_PARSE_LEX_TRIM_WITH,
-        "parse.lex.trim_with",
-    )
 }
 
 pub(in crate::codegen) fn lookahead(
@@ -114,40 +77,6 @@ pub(in crate::codegen) fn inline_lexeme(
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
     emit_inline_parse_binary_parser_call(args, ssa, INTRINSIC_PARSE_LEXEME, "parse.lexeme")
-}
-
-// Borrow the same SSA values as the inline path and leave cleanup with the caller.
-pub(in crate::codegen) fn inline_lexeme_with(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_inline_parse_binary_parser_call(
-        args,
-        ssa,
-        INTRINSIC_PARSE_LEXEME_WITH,
-        "parse.lexeme_with",
-    )
-}
-
-// Borrow the same SSA values as the inline path and leave cleanup with the caller.
-pub(in crate::codegen) fn inline_padded(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_inline_parse_binary_parser_call(args, ssa, INTRINSIC_PARSE_PADDED, "parse.padded")
-}
-
-// Borrow the same SSA values as the inline path and leave cleanup with the caller.
-pub(in crate::codegen) fn inline_trim_with(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_inline_parse_binary_parser_call(
-        args,
-        ssa,
-        INTRINSIC_PARSE_LEX_TRIM_WITH,
-        "parse.lex.trim_with",
-    )
 }
 
 // Borrow the same SSA values as the inline path and leave cleanup with the caller.

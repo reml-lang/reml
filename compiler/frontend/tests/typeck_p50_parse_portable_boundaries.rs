@@ -47,7 +47,7 @@ fn obsolete_recovery_types_and_range_signatures_are_rejected() {
     let report = typecheck(
         r#"
 fn wrong(parser: Parser<int>, recovery: Recovery<int>) -> Parser<int> {
-  std.parse.parser.recover(parser, recovery)
+  std.parse.recover(parser, recovery)
 }
 
 fn main() -> int { 0 }
@@ -95,7 +95,7 @@ fn obsolete_mutable_stream_parser_draft_is_rejected() {
     let report = typecheck(
         r#"
 fn wrong<T>(parser: StreamParser<T>, chunk: string) -> StreamOutcome<T> {
-  std.parse.stream.feed(parser, chunk)
+  std.parse.stream.resume(parser, chunk)
 }
 
 fn main() -> int { 0 }
@@ -108,7 +108,7 @@ fn main() -> int { 0 }
 }
 
 #[test]
-fn parse_test_only_slice_16_preserves_eight_full_signatures() {
+fn parse_test_only_slice_16_preserves_full_signatures() {
     let report = typecheck(
         r#"
 fn recursive_builder(parser: Parser<int>) -> Parser<int> {
@@ -122,7 +122,7 @@ fn surfaces(bytes: bytes, config: RunConfig, profile: RecoveryProfile) -> ParseR
   let _: Parser<List<int>> = std.parse.repeat(recursive, 1, max)
   let _: Result<string, StringError> = std.parse.require_nfc("café")
   let named: Parser<int> = std.parse.rule("expr", recursive)
-  let _: Parser<int> = std.parse.rule_with(named, "expr")
+  let _: Parser<int> = std.parse.rule("expr", named)
   let _: ParseResult<int> = std.parse.run(named, "0", config)
   std.parse.run_bytes(named, bytes, config)
 }
@@ -321,7 +321,7 @@ fn surfaces() -> Parser<int> {
   let _: Parser<int> = std.parse.chainr1(std.parse.ok(1), std.parse.ok(add))
   let _: Parser<char> = std.parse.char('a')
   let _: Parser<char> = std.parse.char_lit()
-  let _: Parser<char> = std.parse.char_where(is_a)
+  let _: Parser<char> = std.parse.satisfy(is_a)
   std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
 }
 
@@ -349,7 +349,7 @@ fn main() -> int {
   let _: Parser<int> = std.parse.chainl1(std.parse.ok(1), std.parse.ok(1))
   let _: Parser<char> = std.parse.char("a")
   let _: Parser<char> = std.parse.char_lit('a')
-  let _: Parser<char> = std.parse.char_where(std.parse.ok(true))
+  let _: Parser<char> = std.parse.satisfy(std.parse.ok(true))
   let _: Parser<int> = std.parse.choice(std.parse.ok(1))
   0
 }
@@ -420,11 +420,11 @@ fn build(bind: fn(Parser<int>) -> int) -> Parser<string> {
 fn surfaces(result: ParseResult<int>) -> Parser<()> {
   let _: Parser<int> = std.parse.cut(std.parse.ok(1))
   let _: Parser<()> = std.parse.cut_here()
-  let _: Parser<int> = std.parse.delimited(std.parse.ok(()), std.parse.ok(1), std.parse.ok(()))
+  let _: Parser<int> = std.parse.between(std.parse.ok(()), std.parse.ok(1), std.parse.ok(()))
   let _: string = std.parse.diagnostics_first_message(result)
   let _: Parser<string> = std.parse.do_notation(build)
   let _: Parser<()> = std.parse.eof()
-  let _: Parser<()> = std.parse.eol()
+  let _: Parser<()> = std.parse.line_ending()
   std.parse.expect_keyword("let")
 }
 
@@ -448,7 +448,7 @@ fn parse_test_only_slice_06_rejects_invalid_argument_types() {
         r#"
 fn main() -> int {
   let _: Parser<int> = std.parse.cut(1)
-  let _: Parser<int> = std.parse.delimited(std.parse.ok(()), 1, std.parse.ok(()))
+  let _: Parser<int> = std.parse.between(std.parse.ok(()), 1, std.parse.ok(()))
   let _: string = std.parse.diagnostics_first_message(std.parse.ok(1))
   let _: Parser<int> = std.parse.do_notation(std.parse.ok(1))
   let _: Parser<()> = std.parse.expect_keyword(1)
@@ -469,7 +469,6 @@ fn parse_test_only_slice_07_preserves_eight_full_signatures() {
 fn surfaces(error: ParseError) -> Parser<()> {
   let _: Parser<()> = std.parse.expect_symbol("=>")
   let _: Parser<int> = std.parse.fail("failed")
-  let _: Parser<int> = std.parse.fail_error(error)
   let _: Parser<int> = std.parse.fail_with_expectations("expected", base.builtin.list.singleton("int"), "word")
   let _: Parser<string> = std.parse.float()
   let _: Parser<()> = std.parse.forbid_bidi_controls()
@@ -498,7 +497,6 @@ fn parse_test_only_slice_07_rejects_invalid_argument_types() {
 fn main() -> int {
   let _: Parser<()> = std.parse.expect_symbol(1)
   let _: Parser<int> = std.parse.fail(1)
-  let _: Parser<int> = std.parse.fail_error("error")
   let _: Parser<int> = std.parse.fail_with_expectations("expected", "int", "word")
   let _: Parser<float> = std.parse.float()
   let _: Parser<string> = std.parse.hspace0()
@@ -570,9 +568,9 @@ fn parse_test_only_slice_09_preserves_eight_full_signatures() {
 fn surfaces(space: Parser<()>, parser: Parser<int>, profile: LayoutProfile) -> Parser<int> {
   let _: Parser<(int, string)> = std.parse.int_auto()
   let _: Parser<()> = std.parse.keyword(space, "let")
-  let _: Parser<()> = std.parse.keyword_with("let", space)
+  let _: Parser<()> = std.parse.keyword(space, "let")
   let _: Parser<int> = std.parse.label("integer", parser)
-  let _: Parser<int> = std.parse.label_with(parser, "integer")
+  let _: Parser<int> = std.parse.label("integer", parser)
   let _: Parser<()> = std.parse.layout(profile)
   let _: Parser<()> = std.parse.layout_token(profile, "<indent>")
   std.parse.leading(space, parser)
@@ -601,9 +599,9 @@ fn main() -> int {
   let parser = std.parse.ok(1)
   let _: Parser<string> = std.parse.int_auto()
   let _: Parser<()> = std.parse.keyword("let", space)
-  let _: Parser<()> = std.parse.keyword_with(space, "let")
+  let _: Parser<()> = std.parse.keyword("let", space)
   let _: Parser<int> = std.parse.label(parser, "integer")
-  let _: Parser<int> = std.parse.label_with("integer", parser)
+  let _: Parser<int> = std.parse.label(parser, "integer")
   let _: Parser<()> = std.parse.layout("profile")
   let _: Parser<()> = std.parse.layout_token("profile", "<indent>")
   let _: Parser<int> = std.parse.leading(parser, space)
@@ -632,7 +630,7 @@ fn surfaces(
 ) -> Located<string> {
   let _: LexProfile = std.parse.lex_profile.new(space, profile)
   let _: Parser<int> = std.parse.lexeme(space, parser)
-  let _: Parser<int> = std.parse.lexeme_with(parser, space)
+  let _: Parser<int> = std.parse.lexeme(space, parser)
   let _: string = std.parse.lexer_output.to_json(output, true)
   let _: Result<LexerSpec, string> = std.parse.lexer_spec.decode("spec")
   let _: Parser<()> = std.parse.line_ending()
@@ -669,7 +667,7 @@ fn surfaces(
 ) -> int {
   let _: string = std.parse.lex_profile.new(space, profile)
   let _: Parser<int> = std.parse.lexeme(parser, space)
-  let _: Parser<int> = std.parse.lexeme_with(space, parser)
+  let _: Parser<int> = std.parse.lexeme(parser, space)
   let _: string = std.parse.lexer_output.to_json(output, "lossless")
   let _: LexerSpec = std.parse.lexer_spec.decode("spec")
   let _: Parser<string> = std.parse.line_ending()
@@ -700,7 +698,7 @@ fn surfaces(parser: Parser<int>, end: Parser<()>, item: Located<int>, span: Span
   let _: Parser<List<int>> = std.parse.many1(parser)
   let _: Parser<List<int>> = std.parse.many_till(parser, end)
   let _: Parser<string> = std.parse.map(parser, transform)
-  let _: Parser<string> = std.parse.map_with(parser, transform)
+  let _: Parser<string> = std.parse.map(parser, transform)
   std.parse.none_of("abc")
 }
 
@@ -731,7 +729,7 @@ fn surfaces(parser: Parser<int>, item: Located<int>, span: Span) -> int {
   let _: Parser<int> = std.parse.many1(parser)
   let _: Parser<List<int>> = std.parse.many_till(parser, "end")
   let _: Parser<int> = std.parse.map(parser, wrong)
-  let _: Parser<int> = std.parse.map_with(parser, wrong)
+  let _: Parser<int> = std.parse.map(parser, wrong)
   let _: Parser<char> = std.parse.none_of(1)
   0
 }
@@ -756,8 +754,6 @@ fn surfaces(
   span: Span
 ) -> OpBuilder {
   let _: Parser<()> = std.parse.not_followed_by(parser)
-  let _: ParseError = std.parse.numeric_overflow_error("999", "0", "255", "u8", 10, span)
-  let _: ParseError = std.parse.numeric_parse_error("x", "invalid digit", span)
   let _: string = std.parse.observe(parser, "1", config)
   let _: string = std.parse.observe_bytes(parser, bytes, config)
   let _: Parser<int> = std.parse.ok(1)
@@ -790,8 +786,6 @@ fn surfaces(
   span: Span
 ) -> int {
   let _: Parser<int> = std.parse.not_followed_by(parser)
-  let _: ParseError = std.parse.numeric_overflow_error("999", "0", "255", "u8", span, 10)
-  let _: ParseError = std.parse.numeric_parse_error("x", span, "invalid digit")
   let _: string = std.parse.observe(parser, bytes, config)
   let _: string = std.parse.observe_bytes(parser, "bytes", config)
   let _: Parser<string> = std.parse.ok(1)
@@ -817,8 +811,8 @@ fn surfaces(parser: Parser<int>, space: Parser<()>) -> ParseLimits {
   let _: PrecedenceBuilder<int> = std.parse.op.precedence(parser, {})
   let _: Parser<Option<int>> = std.parse.opt(parser)
   let _: Parser<int> = std.parse.or(parser, parser)
-  let _: Parser<int> = std.parse.or_with(parser, parser)
-  let _: Parser<int> = std.parse.padded(parser, space)
+  let _: Parser<int> = std.parse.or(parser, parser)
+  let _: Parser<int> = std.parse.trim(space, parser)
   let _: Result<float, StringError> = std.parse.parse_f64("1.5")
   let _: Result<int, StringError> = std.parse.parse_i64("ff", 16)
   std.parse.parse_limits.new(1024, 64, 32, 128, 256)
@@ -846,8 +840,8 @@ fn surfaces(parser: Parser<int>, wrong_space: Parser<string>) -> int {
   let _: Parser<int> = std.parse.op.precedence(parser, {})
   let _: Parser<int> = std.parse.opt(parser)
   let _: Parser<string> = std.parse.or(parser, parser)
-  let _: Parser<int> = std.parse.or_with(parser, "right")
-  let _: Parser<int> = std.parse.padded(parser, wrong_space)
+  let _: Parser<int> = std.parse.or(parser, "right")
+  let _: Parser<int> = std.parse.trim(wrong_space, parser)
   let _: Result<int, StringError> = std.parse.parse_f64("1.5")
   let _: Result<int, StringError> = std.parse.parse_i64("ff", "16")
   let _: ParseLimits = std.parse.parse_limits.new(1, 2, 3, 4, "5")
@@ -871,9 +865,9 @@ fn surfaces(parser: Parser<int>, sync: Parser<()>) -> Parser<int> {
   let _: Result<uint, StringError> = std.parse.parse_u64("ff", 16)
   let _: Parser<Option<char>> = std.parse.peek()
   let _: Parser<Span> = std.parse.position()
-  let _: Parser<int> = std.parse.preceded(sync, parser)
+  let _: Parser<int> = std.parse.skip_l(sync, parser)
   let _: Parser<int> = std.parse.recover(parser, sync, 0)
-  let _: Parser<int> = std.parse.recover_until(parser, sync, 0)
+  let _: Parser<int> = std.parse.recover(parser, sync, 0)
   let _: Parser<int> = std.parse.recover_with_context(parser, sync, "expression", 0)
   std.parse.recover_with_default(parser, sync, 0)
 }
@@ -900,9 +894,9 @@ fn surfaces(parser: Parser<int>, sync: Parser<()>) -> int {
   let _: Result<uint, StringError> = std.parse.parse_u64("ff")
   let _: Parser<char> = std.parse.peek()
   let _: Parser<int> = std.parse.position()
-  let _: Parser<int> = std.parse.preceded(parser, sync)
+  let _: Parser<int> = std.parse.skip_l(parser, sync)
   let _: Parser<string> = std.parse.recover(parser, sync, 0)
-  let _: Parser<int> = std.parse.recover_until(parser, "sync", 0)
+  let _: Parser<int> = std.parse.recover(parser, "sync", 0)
   let _: Parser<int> = std.parse.recover_with_context(parser, sync, 1, 0)
   let _: Parser<int> = std.parse.recover_with_default(parser, sync, "fallback")
   0
@@ -924,8 +918,8 @@ fn parse_test_only_slice_15_preserves_eight_full_signatures() {
 fn surfaces(parser: Parser<int>, sync: Parser<()>, open: Parser<()>, close: Parser<()>) -> Parser<int> {
   let _: Parser<int> = std.parse.recover_with_insert(parser, sync, ")", 0)
   let _: Parser<int> = std.parse.recovery.panic_block(parser, open, close, 0)
-  let _: Parser<int> = std.parse.recovery.panic_until(parser, sync, 0)
-  let _: Parser<int> = std.parse.recovery.recover_missing(parser, sync, ";", 0)
+  let _: Parser<int> = std.parse.recover_with_context(parser, sync, "panic", 0)
+  let _: Parser<int> = std.parse.recover_with_insert(parser, sync, ";", 0)
   let _: Parser<()> = std.parse.recovery.sync_to(sync)
   let collect: RecoveryMode = std.parse.recovery_mode.collect()
   let _: RecoveryMode = std.parse.recovery_mode.fail_fast()
@@ -954,8 +948,8 @@ fn parse_test_only_slice_15_rejects_invalid_argument_types() {
 fn surfaces(parser: Parser<int>, sync: Parser<()>) -> int {
   let _: Parser<int> = std.parse.recover_with_insert(parser, sync, 1, 0)
   let _: Parser<int> = std.parse.recovery.panic_block(parser, sync, 0, 0)
-  let _: Parser<int> = std.parse.recovery.panic_until(parser, "sync", 0)
-  let _: Parser<int> = std.parse.recovery.recover_missing(parser, sync, ";", "fallback")
+  let _: Parser<int> = std.parse.recover_with_context(parser, "sync", "panic", 0)
+  let _: Parser<int> = std.parse.recover_with_insert(parser, sync, ";", "fallback")
   let _: Parser<int> = std.parse.recovery.sync_to(sync)
   let _: RecoveryProfile = std.parse.recovery_mode.collect()
   let _: RecoveryMode = std.parse.recovery_mode.fail_fast(1)
@@ -1035,11 +1029,11 @@ fn surfaces(item: Parser<int>, separator: Parser<string>, trivia: Parser<()>) ->
   let _: Parser<List<int>> = std.parse.sep_by(item, separator)
   let _: Parser<List<int>> = std.parse.sep_by1(item, separator)
   let _: Parser<int> = std.parse.skip_l(trivia, item)
-  let _: Parser<int> = std.parse.skip_l_with(trivia, item)
+  let _: Parser<int> = std.parse.skip_l(trivia, item)
   let _: Parser<()> = std.parse.skip_many(item)
   let _: Parser<int> = std.parse.skip_r(item, trivia)
-  let _: Parser<int> = std.parse.skip_r_with(item, trivia)
-  std.parse.space()
+  let _: Parser<int> = std.parse.skip_r(item, trivia)
+  std.parse.whitespace()
 }
 
 fn main() -> int { 0 }
@@ -1064,11 +1058,11 @@ fn surfaces(item: Parser<int>, separator: Parser<string>, trivia: Parser<()>) ->
   let _: Parser<List<string>> = std.parse.sep_by(item, separator)
   let _: Parser<List<int>> = std.parse.sep_by1(item, "separator")
   let _: Parser<string> = std.parse.skip_l(trivia, item)
-  let _: Parser<int> = std.parse.skip_l_with(item, trivia)
+  let _: Parser<int> = std.parse.skip_l(item, trivia)
   let _: Parser<int> = std.parse.skip_many(item)
   let _: Parser<string> = std.parse.skip_r(item, trivia)
-  let _: Parser<int> = std.parse.skip_r_with(trivia, item)
-  let _: Parser<char> = std.parse.space()
+  let _: Parser<int> = std.parse.skip_r(trivia, item)
+  let _: Parser<char> = std.parse.whitespace()
   0
 }
 
@@ -1090,8 +1084,6 @@ fn surfaces(item: Parser<int>, continuation: Continuation<int>, another: Continu
   let _: Span = std.parse.span(0, 1, 1, 2, 1, 3)
   let _: Span = std.parse.span.empty()
   let _: Parser<(int, Span)> = std.parse.spanned(item)
-  let _: DemandHint = std.parse.stream.DemandHint()
-  let _: StreamOutcome<int> = std.parse.stream.StreamOutcome(42)
   let _: StreamOutcome<int> = std.parse.stream.cancel(continuation)
   let _: StreamOutcome<int> = std.parse.stream.cancel_v2(another)
   std.parse.spaces0()
@@ -1120,8 +1112,6 @@ fn surfaces(item: Parser<int>, continuation: Continuation<int>, another: Continu
   let _: Span = std.parse.span(0, 1, 1, 2, 1, "3")
   let _: Parser<Span> = std.parse.span.empty()
   let _: Parser<(string, Span)> = std.parse.spanned(item)
-  let _: StreamOutcome<int> = std.parse.stream.DemandHint()
-  let _: StreamOutcome<string> = std.parse.stream.StreamOutcome(42)
   let _: StreamOutcome<string> = std.parse.stream.cancel(continuation)
   let _: StreamOutcome<string> = std.parse.stream.cancel_v2(another)
   0
@@ -1199,7 +1189,6 @@ fn surfaces(outcome: StreamOutcome<int>, continuation: Continuation<int>, anothe
   let _: StreamOutcome<int> = std.parse.stream.finish_v2(another)
   let _: Result<int, StreamAccessError> = std.parse.stream.received_bytes_v2(outcome)
   let _: Result<int, StreamAccessError> = std.parse.stream.reclaimed_bytes_v2(outcome)
-  let _: bytes = std.parse.stream.rest_v2(outcome)
   let _: StreamOutcome<int> = std.parse.stream.resume(continuation, "text")
   let _: StreamOutcome<int> = std.parse.stream.resume_bytes(continuation, bytes)
   let _: StreamOutcome<int> = std.parse.stream.resume_bytes_v2(continuation, bytes)
@@ -1228,7 +1217,6 @@ fn surfaces(outcome: StreamOutcome<int>, continuation: Continuation<int>, anothe
   let _: StreamOutcome<string> = std.parse.stream.finish_v2(another)
   let _: bytes = std.parse.stream.received_bytes_v2(outcome)
   let _: string = std.parse.stream.reclaimed_bytes_v2(outcome)
-  let _: int = std.parse.stream.rest_v2(outcome)
   let _: StreamOutcome<int> = std.parse.stream.resume(continuation, bytes)
   let _: StreamOutcome<int> = std.parse.stream.resume_bytes(continuation, "bytes")
   let _: StreamOutcome<int> = std.parse.stream.resume_bytes_v2(continuation, "bytes")
@@ -1252,10 +1240,6 @@ fn parse_test_only_slice_22_preserves_eight_full_signatures() {
 fn surfaces(parser: Parser<int>, feeder: Feeder, config: StreamingConfig, outcome: StreamOutcome<int>) -> Parser<string> {
   let _: StreamOutcome<int> = std.parse.stream.run_stream(parser, feeder, config)
   let _: StreamOutcome<int> = std.parse.stream.run_stream_v2(parser, feeder, config)
-  let _: string = std.parse.stream.status(outcome)
-  let _: string = std.parse.stream.status_v2(outcome)
-  let _: ParseResult<int> = std.parse.stream.to_result(outcome)
-  let _: ParseResult<int> = std.parse.stream.to_result_v2(outcome)
   let _: Parser<string> = std.parse.string("Exact")
   std.parse.string_case_insensitive("Straße")
 }
@@ -1281,10 +1265,6 @@ fn parse_test_only_slice_22_rejects_invalid_argument_types() {
 fn surfaces(parser: Parser<int>, feeder: Feeder, config: StreamingConfig, outcome: StreamOutcome<int>) -> int {
   let _: StreamOutcome<string> = std.parse.stream.run_stream(parser, feeder, config)
   let _: StreamOutcome<int> = std.parse.stream.run_stream_v2(parser, config, feeder)
-  let _: bytes = std.parse.stream.status(outcome)
-  let _: int = std.parse.stream.status_v2(outcome)
-  let _: ParseResult<string> = std.parse.stream.to_result(outcome)
-  let _: string = std.parse.stream.to_result_v2(outcome)
   let _: Parser<int> = std.parse.string("Exact")
   let _: Parser<string> = std.parse.string_case_insensitive(1)
   0
@@ -1309,7 +1289,7 @@ fn surfaces(space: Parser<()>) -> Parser<string> {
   let _: Parser<string> = std.parse.string_raw()
   let _: Parser<string> = std.parse.string_raw_hash(2)
   let _: Parser<()> = std.parse.symbol(space, "+")
-  let _: Parser<()> = std.parse.symbol_with("-", space)
+  let _: Parser<()> = std.parse.symbol(space, "-")
   let _: Parser<string> = std.parse.take(3)
   std.parse.take_codepoints(2)
 }
@@ -1338,7 +1318,7 @@ fn surfaces(space: Parser<int>) -> int {
   let _: Parser<bytes> = std.parse.string_raw()
   let _: Parser<string> = std.parse.string_raw_hash("2")
   let _: Parser<()> = std.parse.symbol(space, "+")
-  let _: Parser<()> = std.parse.symbol_with("-", space)
+  let _: Parser<()> = std.parse.symbol(space, "-")
   let _: Parser<bytes> = std.parse.take(3)
   let _: Parser<string> = std.parse.take_codepoints(false)
   0
@@ -1362,9 +1342,9 @@ use std.parse as Parse
 fn surfaces(left: Parser<int>, right: Parser<string>, end: Parser<char>, space: Parser<()>) -> Parser<string> {
   let _: Parser<string> = std.parse.take_while(c => c == 'あ')
   let _: Parser<string> = std.parse.take_while1(c => c == 'い')
-  let _: Parser<int> = std.parse.terminated(left, end)
+  let _: Parser<int> = std.parse.skip_r(left, end)
   let _: Parser<(int, string)> = std.parse.then(left, right)
-  let _: Parser<(int, string)> = std.parse.then_with(left, right)
+  let _: Parser<(int, string)> = std.parse.then(left, right)
   let _: Parser<string> = std.parse.till(end)
   let _: Parser<(int, Span)> = std.parse.token(left, space)
   let _: Parser<string> = Parse.token_any
@@ -1392,9 +1372,9 @@ fn parse_test_only_slice_24_rejects_invalid_argument_types() {
 fn surfaces(left: Parser<int>, right: Parser<string>, end: Parser<char>, bad_space: Parser<int>) -> int {
   let _: Parser<string> = std.parse.take_while(c => c)
   let _: Parser<int> = std.parse.take_while1(c => c == 'い')
-  let _: Parser<string> = std.parse.terminated(left, end)
+  let _: Parser<string> = std.parse.skip_r(left, end)
   let _: Parser<(string, int)> = std.parse.then(left, right)
-  let _: Parser<int> = std.parse.then_with(left, right)
+  let _: Parser<int> = std.parse.then(left, right)
   let _: Parser<int> = std.parse.till(end)
   let _: Parser<(int, Span)> = std.parse.token(left, bad_space)
   let _: Parser<int> = std.parse.token_any

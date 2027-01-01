@@ -77,9 +77,12 @@ fn main() -> int {
   let empty = Parse.span.empty()
   let span_ok = empty.start.byte == 0 && empty.end.byte == 0
   println("checkpoint=span")
-  let _demand = Parse.stream.DemandHint()
-  let synthetic = Parse.stream.StreamOutcome(7)
-  let stream_ok = match Parse.stream.state(synthetic) with
+  let completed = Parse.stream.run_stream(
+    Parse.ok(7),
+    Parse.stream.feeder("", true),
+    Parse.stream.config(1024, 1024, 1024, 1024, 16),
+  )
+  let stream_ok = match Parse.stream.state(completed) with
     | Ok(StreamState.Complete(_, _)) -> true
     | _ -> false
   println("checkpoint=stream")

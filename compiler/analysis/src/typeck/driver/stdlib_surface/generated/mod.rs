@@ -2,6 +2,8 @@
 
 #[path = "v3/builtin.rs"]
 mod v3_builtin;
+#[path = "v3/cli.rs"]
+mod v3_cli;
 #[path = "v3/collections.rs"]
 mod v3_collections;
 #[path = "v3/concurrency.rs"]
@@ -207,6 +209,15 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
                     ))
                 }),
         )
+        .chain(v3_cli::REGISTRATIONS.iter().filter_map(|registration| {
+            (registration.category == "value").then_some((
+                registration.surface_key,
+                registration.canonical_path,
+                registration.signature_id,
+                registration.binding,
+                registration.phase,
+            ))
+        }))
         .chain(v3_system::REGISTRATIONS.iter().filter_map(|registration| {
             (registration.category == "value").then_some((
                 registration.surface_key,

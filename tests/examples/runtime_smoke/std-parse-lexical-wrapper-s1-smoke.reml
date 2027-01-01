@@ -36,15 +36,14 @@ fn main() -> int {
   println("std.parse lexical wrapper checkpoint=lexeme")
   let lexeme_ok = has_text(Parse.run(Parse.lexeme(space(), Parse.int10()), "42  ", config), "42")
   println("std.parse lexical wrapper checkpoint=lexeme-with")
-  let lexeme_with_ok = has_text(Parse.run(Parse.lexeme_with(Parse.int10(), space()), "42  ", config), "42")
   println("std.parse lexical wrapper checkpoint=padded")
-  let padded_ok = has_text(Parse.run(Parse.padded(Parse.int10(), space()), "  42  ", config), "42")
+  let padded_ok = has_text(Parse.run(Parse.trim(space(), Parse.int10()), "  42  ", config), "42")
   println("std.parse lexical wrapper checkpoint=leading")
   let leading_ok = has_text(Parse.run(Parse.leading(space(), Parse.int10()), "  42", config), "42")
   println("std.parse lexical wrapper checkpoint=keyword")
-  let keyword_ok = has_unit(Parse.run(Parse.keyword_with("if", space()), "if  ", config))
+  let keyword_ok = has_unit(Parse.run(Parse.keyword(space(), "if"), "if  ", config))
   println("std.parse lexical wrapper checkpoint=symbol")
-  let symbol_ok = has_unit(Parse.run(Parse.symbol_with("=", space()), "=  ", config))
+  let symbol_ok = has_unit(Parse.run(Parse.symbol(space(), "="), "=  ", config))
   println("std.parse lexical wrapper checkpoint=trivia")
   let trivia_ok = has_unit(Parse.run(Parse.config_trivia(profile), "  ", config))
   println("std.parse lexical wrapper checkpoint=config-lexeme")
@@ -52,7 +51,6 @@ fn main() -> int {
   println("std.parse lexical wrapper checkpoint=config-symbol")
   let config_symbol_ok = has_unit(Parse.run(Parse.config_symbol(profile, ";"), ";  ", config))
   if !lexeme_ok then { println("std.parse lexical wrapper=lexeme-ng"); 1 }
-  else if !lexeme_with_ok then { println("std.parse lexical wrapper=lexeme-with-ng"); 1 }
   else if !padded_ok then { println("std.parse lexical wrapper=padded-ng"); 1 }
   else if !leading_ok then { println("std.parse lexical wrapper=leading-ng"); 1 }
   else if !keyword_ok then { println("std.parse lexical wrapper=keyword-ng"); 1 }

@@ -7,7 +7,7 @@ use std.concurrency.sync as Sync
 use std.concurrency.task as Task
 use std.time.duration as Duration
 use std.time.deadline as Deadline
-use std.system.cli as Cli
+use std.cli as Cli
 use std.system.process as Process
 use std.parse as Parse
 use std.path as Path

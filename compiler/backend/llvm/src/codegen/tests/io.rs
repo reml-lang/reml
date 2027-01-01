@@ -58,7 +58,7 @@ fn stream_operations_borrow_continuation_arguments() {
     for symbol in [
         "reml_std_parse_stream_resume",
         "reml_std_parse_stream_finish",
-        "reml_std_parse_stream_status",
+        "reml_std_parse_stream_cancel",
     ] {
         assert!(is_borrowed_parse_stream_continuation_argument(
             symbol,

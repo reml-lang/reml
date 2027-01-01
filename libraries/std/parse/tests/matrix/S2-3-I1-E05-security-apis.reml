@@ -5,11 +5,13 @@ use std.parse as Lex
 use std.errors
 
 let parser =
-  Lex.Parse.forbid_bidi_controls()
-    |> then_with(Lex.identifier())
-    |> then_with(eof())
-    |> map_with(_ => ())
-    |> rule_with("root")
+  Parse.rule(
+    "root",
+    Lex.Parse.forbid_bidi_controls()
+      |> Parse.then(Lex.identifier())
+      |> Parse.then(eof())
+      |> Parse.map(_ => ()),
+  )
 
 fn main() -> bool {
   let safe = Parse.run(parser, "alpha", Parse.run_config.default()).value

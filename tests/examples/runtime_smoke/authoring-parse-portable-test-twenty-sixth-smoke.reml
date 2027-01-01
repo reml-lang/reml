@@ -27,9 +27,9 @@ fn main() -> int !{diagnostic, io} {
     Parse.run(Parse.skip_r(owned_trim(), Parse.eof()), " \tx\t ", config),
     "x",
   )
-  let trim_with_ok = has_text(
+  let trim_second_ok = has_text(
     Parse.run(
-      Parse.skip_r(Parse.trim_with(Parse.string("y"), Parse.hspace0()), Parse.eof()),
+      Parse.skip_r(Parse.trim(Parse.hspace0(), Parse.string("y")), Parse.eof()),
       "  y  ",
       config,
     ),
@@ -64,7 +64,7 @@ fn main() -> int !{diagnostic, io} {
   let _mixed = Parse.warn_confusable("pаy")
 
   if !(trace_ok && trace_fail) then { let _ = println("portable parse test twenty-sixth=trace-ng"); 1 }
-  else if !(trim_ok && trim_with_ok) then { let _ = println("portable parse test twenty-sixth=trim-owner-ng"); 2 }
+  else if !(trim_ok && trim_second_ok) then { let _ = println("portable parse test twenty-sixth=trim-owner-ng"); 2 }
   else if !(category_ok && decimal_ok && property_ok && script_ok && unicode_mismatch && unicode_unknown)
   then { let _ = println("portable parse test twenty-sixth=unicode-ng"); 3 }
   else if !(vspace_zero && vspace_crlf) then { let _ = println("portable parse test twenty-sixth=vspace-ng"); 4 }

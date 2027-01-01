@@ -1,9 +1,9 @@
 module Examples.RuntimeSmoke.P30024OrdinarySystemCliExplicit
 
 fn main() -> int {
-  let decoder = std.system.cli.flag("verbose", "enable verbose output")
-  let cli = std.system.cli.command("reml", "Reml compiler", decoder)
-  match std.system.cli.parse(cli, base.builtin.list.singleton("--verbose")) with
+  let decoder = std.cli.flag("verbose", "enable verbose output")
+  let cli = std.cli.command("reml", "Reml compiler", decoder)
+  match std.cli.parse(cli, base.builtin.list.singleton("--verbose")) with
   | Ok(value) -> if value { 0 } else { 1 }
   | Err(_) -> 2
 }

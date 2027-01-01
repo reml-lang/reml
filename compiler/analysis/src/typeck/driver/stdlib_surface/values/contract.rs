@@ -28,7 +28,7 @@ pub(in super::super::super) fn apply_stdlib_contract_all(
     super::apply_prelude_box_helpers(env, var_gen)?;
     apply_stdlib_contract_collection_containers(env, var_gen)?;
     super::apply_std_system_environment(env, var_gen)?;
-    apply_stdlib_contract_system_cli(env, var_gen)?;
+    apply_stdlib_contract_cli(env, var_gen)?;
     apply_stdlib_contract_net(env, var_gen)?;
     apply_stdlib_contract_observability(env, var_gen)?;
     apply_stdlib_contract_encode(env, var_gen)?;
@@ -1070,46 +1070,11 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
     Ok(())
 }
 
-pub(in super::super::super) fn apply_stdlib_contract_system_cli(
+pub(in super::super::super) fn apply_stdlib_contract_cli(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract_ref();
-    let registrations = v3_registrations()
-        .filter(|(_, path, _, binding, _)| {
-            path.starts_with("std.system.cli.") && *binding == "custom"
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(
-        registrations.len(),
-        8,
-        "std.system CLI contract projection drift"
-    );
-    for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        assert!(signature_id.is_empty(), "{canonical_path}");
-        assert_eq!(binding, "custom", "{canonical_path}");
-        let frontend = contract
-            .frontend
-            .iter()
-            .find(|entry| entry.surface_key.as_str() == surface_key)
-            .unwrap_or_else(|| {
-                panic!("v3 system flags frontend semantics missing: {canonical_path}")
-            });
-        match &frontend.binding {
-            FrontendBinding::Custom { id } => assert!(
-                id.0.starts_with("std.system.cli-family-schemes-v1:"),
-                "{canonical_path}"
-            ),
-            _ => panic!("system flags surface is not owned by family hook: {canonical_path}"),
-        }
-    }
-    super::flags_cli::apply_std_system_cli(env, var_gen)?;
-    apply_entries(env, var_gen, |path| {
-        matches!(
-            path,
-            "std.system.cli.zip" | "std.system.cli.map" | "std.system.cli.subcommands"
-        )
-    })
+    apply_entries(env, var_gen, |path| path.starts_with("std.cli."))
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_net(
@@ -1458,13 +1423,12 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.parse."))
         .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 213, "std.parse projection drift");
+    assert_eq!(registrations.len(), 183, "std.parse projection drift");
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
         let p50_test_only_owner = match canonical_path {
             "std.parse.whitespace" => Some("p50-parse-test-only-019"),
             "std.parse.trace"
             | "std.parse.trim"
-            | "std.parse.trim_with"
             | "std.parse.unicode_category"
             | "std.parse.unicode_property"
             | "std.parse.unicode_script"
@@ -1480,9 +1444,7 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.tokenize" => Some("p50-parse-test-only-025"),
             "std.parse.take_while"
             | "std.parse.take_while1"
-            | "std.parse.terminated"
             | "std.parse.then"
-            | "std.parse.then_with"
             | "std.parse.till"
             | "std.parse.token"
             | "std.parse.token_any" => Some("p50-parse-test-only-024"),
@@ -1491,7 +1453,6 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.string_raw"
             | "std.parse.string_raw_hash"
             | "std.parse.symbol"
-            | "std.parse.symbol_with"
             | "std.parse.take"
             | "std.parse.take_codepoints" => Some("p50-parse-test-only-023"),
             "std.parse.stream.run_stream"
@@ -1500,16 +1461,11 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.stream.state_v2"
             | "std.parse.stream.take_continuation"
             | "std.parse.stream.take_continuation_v2"
-            | "std.parse.stream.status"
-            | "std.parse.stream.status_v2"
-            | "std.parse.stream.to_result"
-            | "std.parse.stream.to_result_v2"
             | "std.parse.string"
             | "std.parse.string_case_insensitive" => Some("p50-parse-test-only-022"),
             "std.parse.stream.finish_v2"
             | "std.parse.stream.received_bytes_v2"
             | "std.parse.stream.reclaimed_bytes_v2"
-            | "std.parse.stream.rest_v2"
             | "std.parse.stream.resume"
             | "std.parse.stream.resume_bytes"
             | "std.parse.stream.resume_bytes_v2"
@@ -1525,18 +1481,13 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.span"
             | "std.parse.span.empty"
             | "std.parse.spanned"
-            | "std.parse.stream.DemandHint"
-            | "std.parse.stream.StreamOutcome"
             | "std.parse.stream.cancel"
             | "std.parse.stream.cancel_v2" => Some("p50-parse-test-only-017"),
             "std.parse.sep_by"
             | "std.parse.sep_by1"
             | "std.parse.skip_l"
-            | "std.parse.skip_l_with"
             | "std.parse.skip_many"
-            | "std.parse.skip_r"
-            | "std.parse.skip_r_with"
-            | "std.parse.space" => Some("p50-parse-test-only-018"),
+            | "std.parse.skip_r" => Some("p50-parse-test-only-018"),
             "std.parse.run_config.builder"
             | "std.parse.run_config.default"
             | "std.parse.run_config.with_lex"
@@ -1550,13 +1501,10 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.repeat"
             | "std.parse.require_nfc"
             | "std.parse.rule"
-            | "std.parse.rule_with"
             | "std.parse.run"
             | "std.parse.run_bytes" => Some("p50-parse-test-only-016"),
             "std.parse.recover_with_insert"
             | "std.parse.recovery.panic_block"
-            | "std.parse.recovery.panic_until"
-            | "std.parse.recovery.recover_missing"
             | "std.parse.recovery.sync_to"
             | "std.parse.recovery_mode.collect"
             | "std.parse.recovery_mode.fail_fast"
@@ -1591,7 +1539,6 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.chainr1"
             | "std.parse.char"
             | "std.parse.char_lit"
-            | "std.parse.char_where"
             | "std.parse.choice" => Some("p50-parse-test-only-004"),
             "std.parse.column"
             | "std.parse.comment_block"
@@ -1601,7 +1548,6 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.config_trivia" => Some("p50-parse-test-only-005"),
             "std.parse.cut"
             | "std.parse.cut_here"
-            | "std.parse.delimited"
             | "std.parse.diagnostics_first_message"
             | "std.parse.do_notation"
             | "std.parse.eof"
@@ -1609,7 +1555,6 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.expect_keyword" => Some("p50-parse-test-only-006"),
             "std.parse.expect_symbol"
             | "std.parse.fail"
-            | "std.parse.fail_error"
             | "std.parse.fail_with_expectations"
             | "std.parse.float"
             | "std.parse.forbid_bidi_controls"
@@ -1625,15 +1570,12 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.int10" => Some("p50-parse-test-only-008"),
             "std.parse.int_auto"
             | "std.parse.keyword"
-            | "std.parse.keyword_with"
             | "std.parse.label"
-            | "std.parse.label_with"
             | "std.parse.layout"
             | "std.parse.layout_token"
             | "std.parse.leading" => Some("p50-parse-test-only-009"),
             "std.parse.lex_profile.new"
             | "std.parse.lexeme"
-            | "std.parse.lexeme_with"
             | "std.parse.lexer_output.to_json"
             | "std.parse.lexer_spec.decode"
             | "std.parse.line_ending"
@@ -1645,11 +1587,8 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.many1"
             | "std.parse.many_till"
             | "std.parse.map"
-            | "std.parse.map_with"
             | "std.parse.none_of" => Some("p50-parse-test-only-011"),
             "std.parse.not_followed_by"
-            | "std.parse.numeric_overflow_error"
-            | "std.parse.numeric_parse_error"
             | "std.parse.observe"
             | "std.parse.observe_bytes"
             | "std.parse.ok"
@@ -1658,8 +1597,6 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             "std.parse.op.precedence"
             | "std.parse.opt"
             | "std.parse.or"
-            | "std.parse.or_with"
-            | "std.parse.padded"
             | "std.parse.parse_f64"
             | "std.parse.parse_i64"
             | "std.parse.parse_limits.default"
@@ -1667,9 +1604,7 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             "std.parse.parse_u64"
             | "std.parse.peek"
             | "std.parse.position"
-            | "std.parse.preceded"
             | "std.parse.recover"
-            | "std.parse.recover_until"
             | "std.parse.recover_with_context"
             | "std.parse.recover_with_default" => Some("p50-parse-test-only-028"),
             _ => None,
@@ -1714,8 +1649,7 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
     super::apply_std_parse_token_wrappers(env, var_gen)?;
     super::apply_std_parse_identifier_security(env, var_gen)?;
     super::apply_std_parse_lexer_literals(env, var_gen)?;
-    super::apply_std_parse_run_config(env, var_gen)?;
-    super::apply_std_parse_parser_namespace_aliases(env, var_gen)
+    super::apply_std_parse_run_config(env, var_gen)
 }
 
 fn apply_entries(

@@ -57,34 +57,11 @@ pub extern "C" fn reml_parse_symbol(
     symbol_for_space(_space, text)
 }
 
-/// Parses the given string as a symbol using the alternate argument order.
-#[export_name = "reml_std_parse_symbol_with"]
-pub extern "C" fn reml_parse_symbol_with(
-    _text: *const reml_string_t,
-    _space: *mut reml_parse_parser_t,
-) -> *mut reml_parse_parser_t {
-    if _space.is_null() {
-        return invalid_text_parser("symbolWith: space parserが必要です");
-    }
-    let text = string_from_ptr(_text);
-    symbol_for_space(_space, text)
-}
-
 /// Parses the given string as a keyword.
 #[export_name = "reml_std_parse_keyword"]
 pub extern "C" fn reml_parse_keyword(
     _space: *mut reml_parse_parser_t,
     _text: *const reml_string_t,
-) -> *mut reml_parse_parser_t {
-    let text = string_from_ptr(_text);
-    keyword_for_space(_space, text)
-}
-
-/// Parses the given string as a keyword using the alternate argument order.
-#[export_name = "reml_std_parse_keyword_with"]
-pub extern "C" fn reml_parse_keyword_with(
-    _text: *const reml_string_t,
-    _space: *mut reml_parse_parser_t,
 ) -> *mut reml_parse_parser_t {
     let text = string_from_ptr(_text);
     keyword_for_space(_space, text)

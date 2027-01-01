@@ -15,8 +15,6 @@ fn streaming_type_contract(
 
 fn main() -> int {
   println("[parse-s03] start")
-  let _: DemandHint = Parse.stream.DemandHint()
-  let _: StreamOutcome<int> = Parse.stream.StreamOutcome(3)
   println("[parse-s03] streaming minimal API type contract ok")
   0
 }

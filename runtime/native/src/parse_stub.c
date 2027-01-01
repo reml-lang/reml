@@ -308,11 +308,6 @@ reml_std_parse_parser_t* reml_std_parse_ok_value(void* value) {
     return reml_std_parse_make_ok_internal(value != NULL ? value : &g_unit_value);
 }
 
-/** @brief Creates a whitespace parser. */
-reml_std_parse_parser_t* reml_std_parse_space(void) {
-    return reml_std_parse_alloc_parser(REML_PARSE_KIND_SPACE);
-}
-
 /** @brief Creates a parser that always fails. */
 reml_std_parse_parser_t* reml_std_parse_fail(const reml_string_t* msg) {
     reml_std_parse_parser_t* parser = reml_std_parse_alloc_parser(REML_PARSE_KIND_FAIL);
@@ -391,7 +386,7 @@ reml_std_parse_parser_t* reml_std_parse_skip_many_v1(reml_std_parse_parser_t* pa
 
 /** @brief Returns a space parser as the minimal whitespace implementation. */
 reml_std_parse_parser_t* reml_std_parse_whitespace_v1(void) {
-    return reml_std_parse_space();
+    return reml_std_parse_alloc_parser(REML_PARSE_KIND_SPACE);
 }
 
 /** @brief Returns space followed by parser as the minimal lexeme implementation. */
@@ -400,14 +395,6 @@ reml_std_parse_parser_t* reml_std_parse_lexeme(reml_std_parse_parser_t* space, r
         return parser != NULL ? parser : reml_std_parse_ok();
     }
     return reml_std_parse_then(space, parser != NULL ? parser : reml_std_parse_ok());
-}
-
-/** @brief Returns space followed by parser as the minimal lexeme_with implementation. */
-reml_std_parse_parser_t* reml_std_parse_lexeme_with(
-    reml_std_parse_parser_t* parser,
-    reml_std_parse_parser_t* space
-) {
-    return reml_std_parse_lexeme(space, parser);
 }
 
 /** @brief Placeholder for the decimal integer parser. */
@@ -510,38 +497,6 @@ reml_std_parse_parser_t* reml_std_parse_config_lexeme_v1(void* profile, reml_std
 reml_std_parse_parser_t* reml_std_parse_config_symbol_v1(void* profile, const reml_string_t* text) {
     (void)profile;
     return reml_std_parse_symbol(NULL, text);
-}
-
-/** @brief Placeholder for a numeric overflow diagnostic. */
-reml_std_parse_error_t* reml_std_parse_numeric_overflow_error_v1(
-    const reml_string_t* digits,
-    const reml_string_t* min,
-    const reml_string_t* max,
-    const reml_string_t* target,
-    int64_t radix,
-    void* span
-) {
-    (void)digits;
-    (void)min;
-    (void)max;
-    (void)target;
-    (void)radix;
-    (void)span;
-    static const char message[] = "numeric overflow";
-    return reml_std_parse_error_new(message, (int64_t)(sizeof(message) - 1u));
-}
-
-/** @brief Placeholder for a numeric parse failure diagnostic. */
-reml_std_parse_error_t* reml_std_parse_numeric_parse_error_v1(
-    const reml_string_t* repr,
-    const reml_string_t* cause,
-    void* span
-) {
-    (void)repr;
-    (void)cause;
-    (void)span;
-    static const char message[] = "numeric parse error";
-    return reml_std_parse_error_new(message, (int64_t)(sizeof(message) - 1u));
 }
 
 /** @brief Placeholder for the span constructor. */

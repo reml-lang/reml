@@ -10,12 +10,14 @@ use super::registered_handles::{
 };
 use super::result_records::stream_parse_result_record;
 use super::{
-    compose_binary, dec_ref, inc_ref, parse_error_into_ptr, primitive_runtime_plan,
+    compose_binary, dec_ref, parse_error_into_ptr, primitive_runtime_plan,
     register_parse_result_span, reml_adt_new, reml_parse_parser_t, reml_parse_result_release,
-    reml_parse_result_retain, reml_parse_result_t, reml_parse_result_v2_t, reml_parse_status_t,
-    reml_string_t, runtime_plan_from_ptr, string_from_ptr_checked, string_value_from_str,
-    InputPosition, ParseError, PlanNode, RuntimePlanHandle,
+    reml_parse_result_t, reml_parse_result_v2_t, reml_parse_status_t, reml_string_t,
+    runtime_plan_from_ptr, string_from_ptr_checked, InputPosition, ParseError, PlanNode,
+    RuntimePlanHandle,
 };
+#[cfg(test)]
+use super::{inc_ref, reml_parse_result_retain, string_value_from_str};
 use crate::{
     reml_box_i64, reml_foreign_owner_new, reml_result_err_payload, reml_result_ok_payload,
     reml_tuple_from,
@@ -666,7 +668,7 @@ fn take_stream_continuation(outcome: *const c_void, generation: u8) -> *mut c_vo
 }
 
 #[cfg(test)]
-pub(super) fn runtime_stream_id(continuation: *const c_void) -> Option<u64> {
+pub(crate) fn runtime_stream_id(continuation: *const c_void) -> Option<u64> {
     checked_stream_id(continuation, 1).ok()
 }
 
@@ -830,15 +832,9 @@ pub(super) fn runtime_parse_stream_cancel_id(id: u64) -> *mut c_void {
     runtime_stream_outcome(outcome, None, &state.handle, None)
 }
 
-/// Builds the default stream demand hint (`More`).
-#[export_name = "reml_std_parse_stream_demand_hint"]
-pub extern "C" fn reml_parse_stream_demand_hint() -> *mut c_void {
-    unsafe { reml_adt_new(0, std::ptr::null_mut()) }
-}
-
 /// Creates a synthetic stream outcome that is already complete.
-#[export_name = "reml_std_parse_stream_outcome"]
-pub extern "C" fn reml_parse_stream_outcome(value: *mut c_void) -> *mut c_void {
+#[cfg(test)]
+pub(crate) fn reml_parse_stream_outcome(value: *mut c_void) -> *mut c_void {
     unsafe { inc_ref(value) };
     registered_arc_into_ptr(
         RuntimeStreamOutcomeHandle::V1(RuntimeStreamOutcome {
@@ -854,8 +850,8 @@ pub extern "C" fn reml_parse_stream_outcome(value: *mut c_void) -> *mut c_void {
     )
 }
 
-#[export_name = "reml_std_parse_stream_status"]
-pub extern "C" fn reml_parse_stream_status(outcome: *const c_void) -> reml_string_t {
+#[cfg(test)]
+pub(crate) fn reml_parse_stream_status(outcome: *const c_void) -> reml_string_t {
     let Some(outcome) = (unsafe { runtime_stream_outcome_handle(outcome) }) else {
         return string_value_from_str("failed");
     };
@@ -960,8 +956,8 @@ fn stream_access_error(reason: StreamAccessFailure) -> *mut c_void {
     }
 }
 
-#[export_name = "reml_std_parse_stream_to_result"]
-pub extern "C" fn reml_parse_stream_to_result(outcome: *const c_void) -> reml_parse_result_t {
+#[cfg(test)]
+pub(crate) fn reml_parse_stream_to_result(outcome: *const c_void) -> reml_parse_result_t {
     let Some(outcome) = (unsafe { runtime_stream_outcome_handle(outcome) }) else {
         return reml_parse_result_t {
             value: std::ptr::null_mut(),
@@ -1544,8 +1540,8 @@ pub extern "C" fn reml_parse_stream_feeder_error_v2(continuation: *const c_void)
     runtime_stream_v2_outcome(outcome, None, &state.handle)
 }
 
-#[export_name = "reml_std_parse_stream_status_v2"]
-pub extern "C" fn reml_parse_stream_status_v2(outcome: *const c_void) -> reml_string_t {
+#[cfg(test)]
+pub(crate) fn reml_parse_stream_status_v2(outcome: *const c_void) -> reml_string_t {
     let Some(outcome) = (unsafe { runtime_stream_outcome_handle(outcome) }) else {
         return string_value_from_str("failed");
     };
@@ -1555,8 +1551,8 @@ pub extern "C" fn reml_parse_stream_status_v2(outcome: *const c_void) -> reml_st
     }
 }
 
-#[export_name = "reml_std_parse_stream_to_result_v2"]
-pub extern "C" fn reml_parse_stream_to_result_v2(outcome: *const c_void) -> reml_parse_result_t {
+#[cfg(test)]
+pub(crate) fn reml_parse_stream_to_result_v2(outcome: *const c_void) -> reml_parse_result_t {
     let Some(outcome) = (unsafe { runtime_stream_outcome_handle(outcome) }) else {
         return reml_parse_result_t {
             value: std::ptr::null_mut(),
@@ -1584,8 +1580,8 @@ pub extern "C" fn reml_parse_stream_to_result_v2(outcome: *const c_void) -> reml
     result
 }
 
-#[export_name = "reml_std_parse_stream_rest_v2"]
-pub extern "C" fn reml_parse_stream_rest_v2(outcome: *const c_void) -> *mut c_void {
+#[cfg(test)]
+pub(crate) fn reml_parse_stream_rest_v2(outcome: *const c_void) -> *mut c_void {
     let Some(outcome) = (unsafe { runtime_stream_outcome_handle(outcome) }) else {
         return std::ptr::null_mut();
     };
@@ -1762,7 +1758,7 @@ pub(super) unsafe fn inspect_stream_outcome(ptr: *const c_void) -> Option<Stream
     unsafe { runtime_stream_outcome_handle(ptr) }.map(|owner| StreamOutcomeInspection { owner })
 }
 #[cfg(test)]
-pub(super) fn stream_v1_is_active(id: u64) -> bool {
+pub(crate) fn stream_v1_is_active(id: u64) -> bool {
     parse_streams()
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())

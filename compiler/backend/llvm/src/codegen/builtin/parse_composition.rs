@@ -10,11 +10,10 @@ use super::super::{
     BuiltinCallKind, EmittedValue, LiteralSummary, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
     MirExprKind, INTRINSIC_PARSE_AND_THEN, INTRINSIC_PARSE_ATTEMPT, INTRINSIC_PARSE_BETWEEN,
     INTRINSIC_PARSE_CHOICE_FROM_LIST, INTRINSIC_PARSE_CUT, INTRINSIC_PARSE_CUT_HERE,
-    INTRINSIC_PARSE_DELIMITED, INTRINSIC_PARSE_MANY, INTRINSIC_PARSE_MANY1,
-    INTRINSIC_PARSE_MANY_TILL, INTRINSIC_PARSE_MAP, INTRINSIC_PARSE_MAP_UNIT, INTRINSIC_PARSE_OPT,
-    INTRINSIC_PARSE_OR, INTRINSIC_PARSE_PRECEDED, INTRINSIC_PARSE_REPEAT, INTRINSIC_PARSE_SEP_BY,
-    INTRINSIC_PARSE_SEP_BY1, INTRINSIC_PARSE_SKIP_L, INTRINSIC_PARSE_SKIP_R,
-    INTRINSIC_PARSE_TERMINATED, INTRINSIC_PARSE_THEN, INTRINSIC_PARSE_TRACE,
+    INTRINSIC_PARSE_MANY, INTRINSIC_PARSE_MANY1, INTRINSIC_PARSE_MANY_TILL, INTRINSIC_PARSE_MAP,
+    INTRINSIC_PARSE_MAP_UNIT, INTRINSIC_PARSE_OPT, INTRINSIC_PARSE_OR, INTRINSIC_PARSE_REPEAT,
+    INTRINSIC_PARSE_SEP_BY, INTRINSIC_PARSE_SEP_BY1, INTRINSIC_PARSE_SKIP_L,
+    INTRINSIC_PARSE_SKIP_R, INTRINSIC_PARSE_THEN, INTRINSIC_PARSE_TRACE,
 };
 use std::collections::HashMap;
 
@@ -339,48 +338,6 @@ pub(in crate::codegen) fn between(
     )
 }
 
-pub(in crate::codegen) fn preceded(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_parse_binary_parser_call(
-        args,
-        expr_map,
-        ssa,
-        INTRINSIC_PARSE_PRECEDED,
-        "parse.preceded",
-    )
-}
-
-pub(in crate::codegen) fn terminated(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_parse_binary_parser_call(
-        args,
-        expr_map,
-        ssa,
-        INTRINSIC_PARSE_TERMINATED,
-        "parse.terminated",
-    )
-}
-
-pub(in crate::codegen) fn delimited(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_parse_ternary_parser_call(
-        args,
-        expr_map,
-        ssa,
-        INTRINSIC_PARSE_DELIMITED,
-        "parse.delimited",
-    )
-}
-
 // Borrow the same SSA values as the inline path and leave cleanup with the caller.
 pub(in crate::codegen) fn inline_then(
     kind: BuiltinCallKind,
@@ -669,28 +626,4 @@ pub(in crate::codegen) fn inline_between(
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
     emit_inline_parse_ternary_parser_call(args, ssa, INTRINSIC_PARSE_BETWEEN, "parse.between")
-}
-
-// Borrow the same SSA values as the inline path and leave cleanup with the caller.
-pub(in crate::codegen) fn inline_preceded(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_inline_parse_binary_parser_call(args, ssa, INTRINSIC_PARSE_PRECEDED, "parse.preceded")
-}
-
-// Borrow the same SSA values as the inline path and leave cleanup with the caller.
-pub(in crate::codegen) fn inline_terminated(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_inline_parse_binary_parser_call(args, ssa, INTRINSIC_PARSE_TERMINATED, "parse.terminated")
-}
-
-// Borrow the same SSA values as the inline path and leave cleanup with the caller.
-pub(in crate::codegen) fn inline_delimited(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    emit_inline_parse_ternary_parser_call(args, ssa, INTRINSIC_PARSE_DELIMITED, "parse.delimited")
 }

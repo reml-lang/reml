@@ -48,6 +48,11 @@ fn moved_modules_are_rejected_with_their_new_names() {
             "fn main() -> int = { let _ = std.interop.c.pointer.is_null(None); 0 }".into(),
             "base.intrinsics",
         ),
+        (format!("use std.system.cli as Cli\n{main}"), "std.cli"),
+        (
+            "fn main() -> int = { let _ = std.system.cli.flag(\"v\", \"\"); 0 }".into(),
+            "std.cli",
+        ),
         (
             format!("use std.concurrency.atomic as Atomic\n{main}"),
             "base.intrinsics.atomic",
@@ -117,6 +122,14 @@ fn moved_modules_are_rejected_with_their_new_names() {
             "fn main() -> int = { let _ = std.encode.binary.write(1, 2, 3); 0 }".into(),
             "std.io.binary.write",
         ),
+        (
+            "use std.identity.uuid as Uuid\nfn main() -> int = { let _ = Uuid.v4(); 0 }".into(),
+            "std.random.uuid.v4",
+        ),
+        (
+            format!("use std.identity.uuid.{{v7}}\n{main}"),
+            "std.random.uuid.v7",
+        ),
     ] {
         let output = run(&["--engine", "mir", "-c", &source]);
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -161,7 +174,9 @@ fn a_retired_operation_names_its_replacement() {
         ),
         (table, "to_map(Module.new_table())", "Table.freeze"),
         (diagnostic, "emit(Module.from_error(\"x\"))", "Diag.render"),
-        (diagnostic, "new_uuid()", "std.identity.uuid.v4"),
+        (diagnostic, "new_uuid()", "std.random.uuid.v4"),
+        ("std.cli", "dispatch(1, 2)", "Cli.parse(command, argv())"),
+        ("std.parse", "delimited(1, 2, 3)", "Parse.between"),
     ] {
         let source = format!(
             "use {module} as Module\nfn main() -> int = {{ let _ = Module.{operation}; 0 }}"
@@ -174,6 +189,32 @@ fn a_retired_operation_names_its_replacement() {
             "{source}: {stderr}"
         );
     }
+}
+
+#[test]
+fn cli_parses_program_arguments_only_when_the_caller_passes_them() {
+    let source = r#"use std.cli as Cli
+
+fn main() -> int !{io, process} = {
+  let command = Cli.command("tool", "", Cli.flag("verbose", ""))
+  let given = match Cli.parse(command, argv()) with
+    | Ok(value) -> if value then 1 else 2
+    | Err(_) -> 3
+  let empty = match Cli.parse(command, []) with
+    | Ok(value) -> if value then 1 else 2
+    | Err(_) -> 3
+  println("{given}{empty}")
+  0
+}
+"#;
+    for engine in ["mir", "aot"] {
+        let output = run(&["--engine", engine, "-c", source, "--", "--verbose"]);
+        assert_eq!(output.status.code(), Some(0), "{engine}: {output:?}");
+        assert_eq!(output.stdout, b"12\n", "{engine}: {output:?}");
+    }
+    let omitted = source.replace("command, argv()", "command");
+    let output = run(&["--engine", "mir", "-c", &omitted]);
+    assert!(!output.status.success(), "{output:?}");
 }
 
 #[test]

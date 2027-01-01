@@ -20,15 +20,15 @@
 
 <!-- BEGIN GENERATED STD.PARSE AVAILABILITY -->
 schema: `reml.std.parse.availability/1`<br>
-source SHA-256: `d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af`<br>
-operation count: `207`
+source SHA-256: `23a2b914c3a513b7f9d0327e3a20b86db69dddae2f28adc028a2e856dd1d1bc2`<br>
+operation count: `177`
 
 | engine | status | evidence stage | coverage | reason code | tracking | fallback |
 | --- | --- | --- | ---: | --- | --- | --- |
-| `mir` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `native_aot` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `llvm_jit` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
-| `wasm` | `unsupported` | `public_e2e` | 4 / 207 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
+| `mir` | `supported` | `public_e2e` | 177 / 177 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `native_aot` | `supported` | `public_e2e` | 177 / 177 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `llvm_jit` | `supported` | `public_e2e` | 177 / 177 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
+| `wasm` | `unsupported` | `public_e2e` | 4 / 177 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
 <!-- END GENERATED STD.PARSE AVAILABILITY -->
 
 ## 2. grammarの組み立て
@@ -47,7 +47,7 @@ kind / lexeme / span / channelをまとめて必要とするときは`token_view
 
 ## 4. diagnosticsとrecovery
 
-利用者向け処理では、文字列messageではなくstable code、severity、cause、primary/secondary span、expected、context、recovery actionを読む。`recover_until`等は値を返しても`recovered`をtrueにするため、成功値の有無だけでstrict successと判定しない。diagnostic、expected、context、recovery scanには必ず上限が適用され、超過は`parse.resource.*`でfail-closedになる。
+利用者向け処理では、文字列messageではなくstable code、severity、cause、primary/secondary span、expected、context、recovery actionを読む。`recover`などの回復操作は値を返しても`recovered`をtrueにするため、成功値の有無だけでstrict successと判定しない。diagnostic、expected、context、recovery scanには必ず上限が適用され、超過は`parse.resource.*`でfail-closedになる。
 
 例: [std-parse-structured-recovery-g7-smoke.reml](../../../tests/examples/runtime_smoke/std-parse-structured-recovery-g7-smoke.reml)。
 

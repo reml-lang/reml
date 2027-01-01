@@ -10,7 +10,6 @@ pub(super) mod lex_argument;
 pub(super) mod lex_comment;
 pub(super) mod lex_config;
 pub(super) mod lex_layout;
-pub(super) mod lex_numeric;
 pub(super) mod lex_scalar;
 pub(super) mod lex_simple;
 pub(super) mod line_output;

@@ -26,12 +26,12 @@ fn main() -> int {
     collect_config,
   ).result.value with | Some("inserted") -> true | _ -> false
   let missing = match Parse.run_partial(
-    Parse.recovery.recover_missing(Parse.string("ok"), sync, ";", "missing"),
+    Parse.recover_with_insert(Parse.string("ok"), sync, ";", "missing"),
     "bad;",
     collect_config,
   ).result.value with | Some("missing") -> true | _ -> false
   let panicked_until = match Parse.run_partial(
-    Parse.recovery.panic_until(Parse.string("ok"), sync, "until"),
+    Parse.recover_with_context(Parse.string("ok"), sync, "panic", "until"),
     "bad;",
     collect_config,
   ).result.value with | Some("until") -> true | _ -> false
@@ -57,7 +57,7 @@ fn main() -> int {
     zero_config,
   ).value with | Option.None -> true | _ -> false
   let fail_fast_rejects = match Parse.run(
-    Parse.recovery.panic_until(Parse.string("ok"), sync, "wrong"),
+    Parse.recover_with_context(Parse.string("ok"), sync, "panic", "wrong"),
     "bad;",
     fail_fast_config,
   ).value with | Option.None -> true | _ -> false

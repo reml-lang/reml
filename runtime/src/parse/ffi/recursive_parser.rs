@@ -203,19 +203,6 @@ pub extern "C" fn reml_parse_rule(
     build_named_rule(_name, _parser)
 }
 
-/// Attaches a rule name using the alternate argument order.
-///
-/// # Notes
-///
-/// - Returns null if `_parser` is null.
-#[export_name = "reml_std_parse_rule_with"]
-pub extern "C" fn reml_parse_rule_with(
-    _parser: *mut reml_parse_parser_t,
-    _name: *const reml_string_t,
-) -> *mut reml_parse_parser_t {
-    build_named_rule(_name, _parser)
-}
-
 impl RecCell {
     fn parse(&self, state: &mut ParseState) -> Reply<ParseValue> {
         let start_offset = state.input().byte_offset();

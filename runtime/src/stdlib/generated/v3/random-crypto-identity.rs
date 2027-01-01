@@ -23,8 +23,6 @@ pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.identity.uuid.from_bytes", symbol: "reml_std_identity_uuid_from_bytes_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.identity.uuid.parse", symbol: "reml_std_identity_uuid_parse_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.identity.uuid.to_bytes", symbol: "reml_std_identity_uuid_to_bytes_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.identity.uuid.v4", symbol: "reml_std_identity_uuid_v4_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.identity.uuid.v7", symbol: "reml_std_identity_uuid_v7_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.random.float", symbol: "reml_std_random_float_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.random.int", symbol: "reml_std_random_int_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.random.next_u64", symbol: "reml_std_random_next_u64_v1", abi_kind: "explicit", checked_symbol: None },
@@ -34,6 +32,8 @@ pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.random.seeded", symbol: "reml_std_random_seeded_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.random.shuffle", symbol: "reml_std_random_shuffle_buffer_v2", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.random.split", symbol: "reml_std_random_split_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.random.uuid.v4", symbol: "reml_std_identity_uuid_v4_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.random.uuid.v7", symbol: "reml_std_identity_uuid_v7_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.random.weighted_index", symbol: "reml_std_random_weighted_index_v1", abi_kind: "explicit", checked_symbol: None },
 ];
 
@@ -61,8 +61,6 @@ pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.identity.uuid.from_bytes", logical_operation: "std.identity.uuid.from_bytes", symbol: "reml_std_identity_uuid_from_bytes_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.identity.uuid.parse", logical_operation: "std.identity.uuid.parse", symbol: "reml_std_identity_uuid_parse_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.identity.uuid.to_bytes", logical_operation: "std.identity.uuid.to_bytes", symbol: "reml_std_identity_uuid_to_bytes_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.identity.uuid.v4", logical_operation: "std.identity.uuid.v4", symbol: "reml_std_identity_uuid_v4_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.identity.uuid.v7", logical_operation: "std.identity.uuid.v7", symbol: "reml_std_identity_uuid_v7_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.random.float", logical_operation: "std.random.float", symbol: "reml_std_random_float_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.random.int", logical_operation: "std.random.int", symbol: "reml_std_random_int_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.random.next_u64", logical_operation: "std.random.next_u64", symbol: "reml_std_random_next_u64_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
@@ -72,5 +70,7 @@ pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.random.seeded", logical_operation: "std.random.seeded", symbol: "reml_std_random_seeded_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.random.shuffle", logical_operation: "std.random.shuffle", symbol: "reml_std_random_shuffle_buffer_v2", role: "canonical", strength: "strong_rust", target: "arm64-apple-darwin", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.random.split", logical_operation: "std.random.split", symbol: "reml_std_random_split_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:value:std.random.uuid.v4", logical_operation: "std.random.uuid.v4", symbol: "reml_std_identity_uuid_v4_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:value:std.random.uuid.v7", logical_operation: "std.random.uuid.v7", symbol: "reml_std_identity_uuid_v7_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.random.weighted_index", logical_operation: "std.random.weighted_index", symbol: "reml_std_random_weighted_index_v1", role: "canonical", strength: "strong_rust", target: "arm64-apple-darwin", features: &[] },
 ];

@@ -85,14 +85,6 @@ fn position_symbol_lowering_preserves_coordinates_argument_order_and_abi() {
         ),
         (BuiltinCallKind::ParseSymbol, vec!["Parser<Unit>", "Str"]),
         (BuiltinCallKind::ParseKeyword, vec!["Parser<Unit>", "Str"]),
-        (
-            BuiltinCallKind::ParseSymbolWith,
-            vec!["Str", "Parser<Unit>"],
-        ),
-        (
-            BuiltinCallKind::ParseKeywordWith,
-            vec!["Str", "Parser<Unit>"],
-        ),
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),

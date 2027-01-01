@@ -28,10 +28,6 @@ void* reml_std_identity_uuid_from_bytes_v1(void* bytes);
 void* reml_std_identity_uuid_parse_v1(reml_string_t text);
 #define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_IDENTITY_UUID_TO_BYTES_0 "reml_std_identity_uuid_to_bytes_v1"
 void* reml_std_identity_uuid_to_bytes_v1(reml_string_t value);
-#define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_IDENTITY_UUID_V4_0 "reml_std_identity_uuid_v4_v1"
-void* reml_std_identity_uuid_v4_v1(void);
-#define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_IDENTITY_UUID_V7_0 "reml_std_identity_uuid_v7_v1"
-void* reml_std_identity_uuid_v7_v1(void);
 #define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_RANDOM_FLOAT_0 "reml_std_random_float_v1"
 double reml_std_random_float_v1(void* rng);
 #define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_RANDOM_INT_0 "reml_std_random_int_v1"
@@ -50,6 +46,10 @@ void* reml_std_random_seeded_v1(uint64_t seed, void* algorithm);
 void reml_std_random_shuffle_buffer_v2(void* rng, void* values);
 #define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_RANDOM_SPLIT_0 "reml_std_random_split_v1"
 void* reml_std_random_split_v1(void* rng);
+#define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_RANDOM_UUID_V4_0 "reml_std_identity_uuid_v4_v1"
+void* reml_std_identity_uuid_v4_v1(void);
+#define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_RANDOM_UUID_V7_0 "reml_std_identity_uuid_v7_v1"
+void* reml_std_identity_uuid_v7_v1(void);
 #define REML_V3_SYMBOL_RANDOM_CRYPTO_IDENTITY_ABI_VALUE_STD_RANDOM_WEIGHTED_INDEX_0 "reml_std_random_weighted_index_v1"
 void* reml_std_random_weighted_index_v1(void* rng, void* weights);
 

@@ -76,7 +76,6 @@ p50-net-portable-second-aot-smoke	execution.mir.operation_unsupported	0
 p50-net-portable-test-first-aot-smoke	execution.mir.operation_unsupported	0
 p50-observability-portable-first-aot-smoke	execution.mir.operation_unsupported	0
 p50-system-env-process-second-aot-smoke	execution.mir.operation_unsupported	2	no cache directory in the empty environment
-p50-system-process-cli-first-aot-smoke	execution.mir.operation_unsupported	0
 p50-system-process-fourth-aot-smoke	execution.mir.operation_unsupported	0
 p50-system-process-third-aot-smoke	execution.mir.operation_unsupported	0
 std-canonical-collections-bytes-keys-smoke	42	42	succeeds with 42

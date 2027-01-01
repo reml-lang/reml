@@ -27,7 +27,7 @@ fn v2() -> Result<bool, StreamAccessError> {
   match try Parse.stream.state_v2(result) with
     | StreamState.Complete(parsed, rest) ->
       Ok(parsed.value == Some(Utf8.encode("AB")) &&
-         rest == Utf8.encode("!") && Parse.stream.rest_v2(result) == rest)
+         rest == Utf8.encode("!"))
     | _ -> Ok(false)
 }
 

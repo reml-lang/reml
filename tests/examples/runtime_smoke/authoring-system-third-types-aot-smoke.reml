@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringSystemThirdTypesAot
 
-use std.system.cli as Cli
+use std.cli as Cli
 
 fn copy_decoder(value: ArgDecoder<bool>) -> ArgDecoder<bool> {
   let copied = value

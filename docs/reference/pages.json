@@ -60,6 +60,7 @@
   "docs/reference/stdlib/base-builtin.md": "libraries/base/builtin/reference.md",
   "docs/reference/stdlib/base-intrinsics.md": "libraries/base/intrinsics/reference.md",
   "docs/reference/stdlib/base-runtime.md": "libraries/base/runtime/reference.md",
+  "docs/reference/stdlib/std-cli.md": "libraries/std/cli/reference.md",
   "docs/reference/stdlib/std-interop.md": "libraries/std/interop/reference.md",
   "docs/reference/stdlib/std-io.md": "libraries/std/io/reference.md",
   "docs/reference/stdlib/std-math.md": "libraries/std/math/reference.md",

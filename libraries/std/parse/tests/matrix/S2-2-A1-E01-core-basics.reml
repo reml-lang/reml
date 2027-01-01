@@ -2,7 +2,7 @@ module Spec.Matrix.S2_2.A1.LanguageBasics
 
 use std.parse as Parse
 
-let sc = Parse.space()
+let sc = Parse.whitespace()
 
 fn sym(text: string) -> Parser<()> {
   Parse.symbol(sc, text)
