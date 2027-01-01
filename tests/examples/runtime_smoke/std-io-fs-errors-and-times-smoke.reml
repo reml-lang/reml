@@ -1,0 +1,35 @@
+module Runtime.Smoke.StdIoFsErrorsAndTimes
+
+use std.io as IO
+use std.io.fs as Fs
+
+fn missing() -> Path = std.path.from_string("/no/such/entry")
+
+// 失敗の種類、操作名、パスがそろっていること。
+fn names<T>(result: Result<T, IoError>, operation: string) -> bool = match result with
+  | Ok(_) -> false
+  | Err(error) ->
+    if error.kind != IoErrorKind.NotFound || error.message == "" then false
+    else IO.format_error(error) == operation + " /no/such/entry: " + error.message
+
+fn exists_already(result: Result<(), IoError>) -> bool = match result with
+  | Ok(_) -> false
+  | Err(error) -> error.kind == IoErrorKind.AlreadyExists
+
+fn has_modified_time() -> bool !{io, io.blocking} = match Fs.metadata(std.path.from_string("/")) with
+  | Ok(metadata) -> metadata.modified != None
+  | Err(_) -> false
+
+fn main() -> int !{io, io.blocking} {
+  let metadata = Fs.metadata
+  let depth = 1 as uint
+  if !names(Fs.metadata(missing()), "metadata") then 1
+  else if !names(metadata(missing()), "metadata") then 2
+  else if !names(Fs.create_dir(missing()), "create_dir") then 3
+  else if !names(Fs.read_dir(missing()), "read_dir") then 4
+  else if !names(Fs.remove(missing()), "remove") then 5
+  else if !names(Fs.walk(missing(), depth, depth), "walk") then 6
+  else if !exists_already(Fs.create_dir(std.path.from_string("/"))) then 7
+  else if !has_modified_time() then 8
+  else 0
+}

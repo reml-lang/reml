@@ -7,8 +7,8 @@ use super::super::{
     RecordBoundaryConversion,
 };
 
-pub(super) const FIELD: &str = "reml_std_observability_log_field_v1";
-pub(super) const ERROR: &str = "reml_std_observability_log_error_v1";
+pub(super) const FIELD: &str = "reml_std_log_field_v1";
+pub(super) const ERROR: &str = "reml_std_log_error_v1";
 
 pub(super) fn converts_argument(symbol: &str, index: usize) -> bool {
     matches!((symbol, index), (FIELD, 2) | (ERROR, 1))

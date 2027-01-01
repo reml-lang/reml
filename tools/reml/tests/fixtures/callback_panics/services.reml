@@ -8,7 +8,7 @@ use std.concurrency.task as Task
 use std.time.duration as Duration
 use std.time.deadline as Deadline
 use std.cli as Cli
-use std.system.process as Process
+use std.os.process as Process
 use std.parse as Parse
 use std.path as Path
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。

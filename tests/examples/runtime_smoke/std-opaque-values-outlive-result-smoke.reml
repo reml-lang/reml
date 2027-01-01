@@ -1,0 +1,322 @@
+module Runtime.Smoke.StdOpaqueValuesOutliveResult
+
+// 中身を公開しない標準の値は、元の `Result` や一覧を解放した後も使える。
+
+use base.builtin.list as List
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
+use std.concurrency.stream as Stream
+use std.concurrency.sync as Sync
+use std.concurrency.task as Task
+use std.io as IO
+use std.os.process as Process
+use std.os.terminal as Terminal
+use std.parse as Parse
+use std.path as Path
+use std.text as Text
+use std.text.regex as Regex
+use std.text.template as Template
+use std.text.utf8 as Utf8
+use std.time as Time
+
+let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":[\"default\"],\"rules\":[\u007B\"name\":\"word\",\"token_kind\":1,\"pattern\":\u007B\"kind\":\"literal\",\"text\":\"ok\"\u007D,\"priority\":1,\"channel\":\"main\",\"active_modes\":[\"default\"],\"mode_action\":\u007B\"kind\":\"stay\"\u007D\u007D],\"limits\":\u007B\"max_mode_depth\":8,\"max_token_bytes\":4096,\"max_rules\":32,\"max_pattern_states\":1024\u007D\u007D"
+
+fn kept<T>(value: T) -> bool = {
+  let held: List<T> = [value]
+  List.len(held) == 1
+}
+
+// 解放した領域を次の割り当てが使うと、誤りが現れる。
+fn reuse_memory() -> bool = {
+  let strings = ["ab" + "cd", "ef" + "gh"]
+  let numbers: List<List<int>> = [[1, 2, 3], [4, 5, 6]]
+  List.len(numbers) == 2 && strings[0] == "abcd"
+}
+
+fn parse_failure() -> ParseError = match Text.convert.parse_int("zz") with
+  | Ok(_) -> panic("parse_int")
+  | Err(error) -> error
+
+fn make_barrier() -> Result<Barrier, string> = Ok(Sync.barrier(1))
+
+fn take_barrier() -> Barrier = match make_barrier() with
+  | Ok(value) -> value
+  | Err(_) -> panic("barrier")
+
+fn barrier_ok() -> bool = {
+  let held = [take_barrier()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("barrier")
+  reuse_memory() && Result.is_ok(Sync.wait(value, None))
+}
+
+fn make_mutex() -> Result<Mutex<string>, string> = Ok(Sync.mutex("a" + "b"))
+
+fn take_mutex() -> Mutex<string> = match make_mutex() with
+  | Ok(value) -> value
+  | Err(_) -> panic("mutex")
+
+fn mutex_ok() -> bool = {
+  let held = [take_mutex()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("mutex")
+  reuse_memory() && Result.is_ok(Sync.try_lock(value))
+}
+
+fn make_rw_lock() -> Result<RwLock<int>, string> = Ok(Sync.rw_lock(5))
+
+fn take_rw_lock() -> RwLock<int> = match make_rw_lock() with
+  | Ok(value) -> value
+  | Err(_) -> panic("rw_lock")
+
+fn rw_lock_ok() -> bool = {
+  let held = [take_rw_lock()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("rw_lock")
+  reuse_memory() && Result.is_ok(Sync.try_read(value))
+}
+
+fn make_semaphore() -> Result<Semaphore, LockError> = Sync.semaphore(2)
+
+fn take_semaphore() -> Semaphore = match make_semaphore() with
+  | Ok(value) -> value
+  | Err(_) -> panic("semaphore")
+
+fn semaphore_ok() -> bool = {
+  let held = [take_semaphore()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("semaphore")
+  reuse_memory() && Result.is_ok(Sync.try_acquire(value, 1))
+}
+
+fn make_once() -> Result<Once<int>, string> = Ok(Sync.once(() => 5))
+
+fn take_once() -> Once<int> = match make_once() with
+  | Ok(value) -> value
+  | Err(_) -> panic("once")
+
+fn once_ok() -> bool = {
+  let held = [take_once()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("once")
+  reuse_memory() && kept(value)
+}
+
+fn make_atomic() -> Result<Atomic<int>, string> = Ok(Atomic.new(5))
+
+fn take_atomic() -> Atomic<int> = match make_atomic() with
+  | Ok(value) -> value
+  | Err(_) -> panic("atomic")
+
+fn atomic_ok() -> bool = {
+  let held = [take_atomic()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("atomic")
+  reuse_memory() && Atomic.load(value, MemoryOrder.SeqCst) == 5
+}
+
+fn make_stream() -> Result<AsyncStream<int>, string> = Ok(Stream.from_iter([1, 2, 3]))
+
+fn take_stream() -> AsyncStream<int> = match make_stream() with
+  | Ok(value) -> value
+  | Err(_) -> panic("stream")
+
+fn stream_ok() -> bool = {
+  let held = [take_stream()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("stream")
+  reuse_memory() && Result.is_ok(Stream.request(value, 1, 2))
+}
+
+fn make_batch() -> Result<StreamBatch<int>, AsyncError> = Stream.request(Stream.from_iter([1, 2, 3]), 2, 2)
+
+fn take_batch() -> StreamBatch<int> = match make_batch() with
+  | Ok(value) -> value
+  | Err(_) -> panic("batch")
+
+fn batch_ok() -> bool = {
+  let held = [take_batch()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("batch")
+  reuse_memory() && List.len(Stream.stream_batch.items(value)) == 2
+}
+
+fn make_strategy() -> Result<RestartStrategy, AsyncError> = Task.restart_strategy.permanent(1, Time.duration.from_seconds(1))
+
+fn take_strategy() -> RestartStrategy = match make_strategy() with
+  | Ok(value) -> value
+  | Err(_) -> panic("strategy")
+
+fn strategy_ok() -> bool = {
+  let held = [take_strategy()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("strategy")
+  reuse_memory() && kept(value)
+}
+
+fn make_lexer() -> Result<LexerSpec, string> = Parse.lexer_spec.decode(specification)
+
+fn take_lexer() -> LexerSpec = match make_lexer() with
+  | Ok(value) -> value
+  | Err(_) -> panic("lexer")
+
+fn lexer_ok() -> bool = {
+  let held = [take_lexer()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("lexer")
+  reuse_memory() && Parse.lexer_output.to_json(Parse.tokenize(value, "o", "ok"), false) != ""
+}
+
+fn make_profile() -> Result<IdentifierProfile, string> = Ok(Parse.identifier_profile.unicode())
+
+fn take_profile() -> IdentifierProfile = match make_profile() with
+  | Ok(value) -> value
+  | Err(_) -> panic("profile")
+
+fn profile_ok() -> bool = {
+  let held = [take_profile()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("profile")
+  reuse_memory() && kept(Parse.lex_profile.new(Parse.whitespace(), value))
+}
+
+fn make_parser_id() -> Result<ParserId, string> = Ok(Parse.whitespace().space_id())
+
+fn take_parser_id() -> ParserId = match make_parser_id() with
+  | Ok(value) -> value
+  | Err(_) -> panic("parser_id")
+
+fn parser_id_ok() -> bool = {
+  let held = [take_parser_id()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("parser_id")
+  reuse_memory() && value == value && kept(value)
+}
+
+fn make_parse_error() -> Result<ParseError, string> = Ok(parse_failure())
+
+fn take_parse_error() -> ParseError = match make_parse_error() with
+  | Ok(value) -> value
+  | Err(_) -> panic("parse_error")
+
+fn parse_error_ok() -> bool = {
+  let held = [take_parse_error()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("parse_error")
+  reuse_memory() && kept(value)
+}
+
+fn make_regex() -> Result<Regex, RegexError> = Regex.compile("a+", Regex.options.default())
+
+fn take_regex() -> Regex = match make_regex() with
+  | Ok(value) -> value
+  | Err(_) -> panic("regex")
+
+fn regex_ok() -> bool = {
+  let held = [take_regex()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("regex")
+  reuse_memory() && Regex.is_match(value, "baa")
+}
+
+fn make_decoder() -> Result<Utf8Decoder, string> = Ok(Utf8.decoder({ max_output_bytes: 64, max_chunk_bytes: 64 }))
+
+fn take_decoder() -> Utf8Decoder = match make_decoder() with
+  | Ok(value) -> value
+  | Err(_) -> panic("decoder")
+
+fn decoder_ok() -> bool = {
+  let held = [take_decoder()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("decoder")
+  reuse_memory() && Result.is_ok(Utf8.finish(value))
+}
+
+fn make_registry() -> Result<TemplateFilterRegistry, string> = Ok(Template.filter_registry.empty())
+
+fn take_registry() -> TemplateFilterRegistry = match make_registry() with
+  | Ok(value) -> value
+  | Err(_) -> panic("registry")
+
+fn registry_ok() -> bool = {
+  let held = [take_registry()]
+  let value = match held with
+    | [first, ..] -> first
+    | _ -> panic("registry")
+  reuse_memory() && kept(value)
+}
+
+fn root_ok() -> bool = {
+  let root = match IO.fs.open_root(Path.from_string("/")) with
+    | Ok(value) -> value
+    | Err(_) -> panic("root")
+  reuse_memory() && Result.is_err(IO.fs.open_under(root, Path.from_string("no-such-entry"), None))
+}
+
+fn status() -> ExitStatus = match Process.spawn(Process.command(Path.from_string("/usr/bin/true"))) with
+  | Ok(child) -> match Process.wait(child, None) with
+    | Ok(value) -> value
+    | Err(_) -> panic("wait")
+  | Err(_) -> panic("spawn")
+
+fn status_ok() -> bool = {
+  let value = status()
+  reuse_memory() && value == status() && Process.exit_code(value) == Some(0 as uint)
+}
+
+fn output_ok() -> bool = {
+  let limits = { max_stdout_bytes: 64 as uint, max_stderr_bytes: 64 as uint, timeout: None }
+  let output = match Process.output(Process.command(Path.from_string("/usr/bin/true")), limits) with
+    | Ok(value) -> value
+    | Err(_) -> panic("output")
+  reuse_memory() && Process.exit_code(output.status) == Some(0 as uint)
+}
+
+fn terminal_ok() -> bool = {
+  let failure = match Terminal.size(StandardStream.Stdout) with
+    | Ok(_) -> return true
+    | Err(error) -> error
+  reuse_memory() && failure.message != ""
+}
+
+fn check(name: string, ok: bool) -> int !{io} = {
+  if !ok { println("{name}: ng") }
+  if ok then 0 else 1
+}
+
+fn main() -> int =
+  check("barrier", barrier_ok()) +
+  check("mutex", mutex_ok()) +
+  check("rw_lock", rw_lock_ok()) +
+  check("semaphore", semaphore_ok()) +
+  check("once", once_ok()) +
+  check("atomic", atomic_ok()) +
+  check("stream", stream_ok()) +
+  check("batch", batch_ok()) +
+  check("strategy", strategy_ok()) +
+  check("lexer", lexer_ok()) +
+  check("profile", profile_ok()) +
+  check("parser_id", parser_id_ok()) +
+  check("parse_error", parse_error_ok()) +
+  check("regex", regex_ok()) +
+  check("decoder", decoder_ok()) +
+  check("registry", registry_ok()) +
+  check("root", root_ok()) +
+  check("status", status_ok()) +
+  check("output", output_ok()) +
+  check("terminal", terminal_ok())

@@ -203,7 +203,7 @@ pub fn description_target(identifier: &str) -> Option<&str> {
 }
 
 /// 両方の記述がレイアウトと一致するかを比較する公開操作の内部名。
-pub const VALIDATE_C_STRUCT_LAYOUT: &str = "$std.interop.c.struct.validate_layout";
+pub const VALIDATE_C_STRUCT_LAYOUT: &str = "$std.c.struct.validate_layout";
 
 /// 宣言順に配置し、入れ子と配列の要素を同じ対象 ABI で検証する。
 pub fn resolve_layouts(

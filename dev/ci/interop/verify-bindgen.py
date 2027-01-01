@@ -61,7 +61,7 @@ def verify(work):
     run(work, env, [REML, "check", work])
     regenerated_manifest = json.loads(manifest.read_bytes())
     assert original_manifest["input_hash"] != regenerated_manifest["input_hash"]
-    assert "bound_variant() -> std.interop.c.types.c_uint" in bindings.read_text(encoding="utf-8")
+    assert "bound_variant() -> std.c.types.c_uint" in bindings.read_text(encoding="utf-8")
     print("間接ヘッダーの変更で束縛と依存ハッシュが更新されたことを確認", flush=True)
 
     (work / "widths.h").write_text(

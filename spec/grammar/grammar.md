@@ -432,7 +432,7 @@ F32/F33/F35では、操作identity・節の網羅、再開結果、MIRの割当�
 
 `test`は、モジュール直下へ置く非公開のテスト宣言です。
 
-通常関数の宣言や、`std.testing`の値APIの呼出しとは分けます。
+通常関数の宣言や、`std.test`の値APIの呼出しとは分けます。
 
 名前・可視性・終了型・実行時の制御は[第一級test宣言](../boundaries/tests.md#b01-第一級test宣言)、ID・profile・属性の契約は[第一級testのP0契約](../boundaries/decisions/first-class-testing.md)を参照してください。
 
@@ -477,9 +477,9 @@ RequireStmt    ::= "require" Expr
 
 通常関数内でこれらの文を使うと`language.test.statement_outside_test`になります。
 
-効果と後始末は[第一級テスト](../boundaries/tests.md#expect-と-require-の評価)、検査の API と fixture は[標準ライブラリ](../../libraries/std/testing/reference.md)に従います。
+効果と後始末は[第一級テスト](../boundaries/tests.md#expect-と-require-の評価)、検査の API と fixture は[標準ライブラリ](../../libraries/std/test/reference.md)に従います。
 
-**型検査と実行の境界。** 本体の終了型は`Unit`または`Result<(), TestFailure>`であり、`TestFailure`は`std.testing.TestFailure`の正準identityへ解決します。
+**型検査と実行の境界。** 本体の終了型は`Unit`または`Result<(), TestFailure>`であり、`TestFailure`は`std.test.TestFailure`の正準identityへ解決します。
 
 同名の利用者定義型で代用しません。
 
@@ -1296,8 +1296,8 @@ LineBreak      ::= /* 1.1 B.3の条件で文を区切る改行 */
 | lexerと空白プロファイル、tokenとの接続 | [std.parse §9](../../libraries/std/parse/reference.md#9-lexer-境界と空白プロファイル共有) |
 | 演算子parserの構築 | [std.parse §16 std.parse.op](../../libraries/std/parse/reference.md#16-stdparseop)。言語自身の演算子規則は本章[式](#4-式)と[演算子と優先順位](../values/expressions.md#d-演算子と優先順位) |
 | stream・回復・実行設定 | [std.parse §7](../../libraries/std/parse/reference.md#7-実行設定)、[§12 std.parse.stream](../../libraries/std/parse/reference.md#12-stdparsestream)、[§15 std.parse.recovery](../../libraries/std/parse/reference.md#15-stdparserecovery) |
-| 診断値の構造と失敗の表現 | [std.errors](../../libraries/std/errors/reference.md)。表示・CLI/LSPへの写像と監査相関は[std.system](../../libraries/std/system/reference.md) |
-| assertion・fixture・test runnerの値API | [std.testing](../../libraries/std/testing/reference.md)。第一級テストの構文は本章の[第一級test宣言](#第一級test宣言) |
+| 診断値の構造と失敗の表現 | [std.errors](../../libraries/std/errors/reference.md)。表示・CLI/LSPへの写像と監査相関は[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md) |
+| assertion・fixture・test runnerの値API | [std.test](../../libraries/std/test/reference.md)。第一級テストの構文は本章の[第一級test宣言](#第一級test宣言) |
 
 APIのengine別対応は、参照先のavailabilityとその証拠を確認してください。
 

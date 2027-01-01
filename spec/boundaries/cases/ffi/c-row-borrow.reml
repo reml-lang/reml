@@ -1,4 +1,4 @@
-use std.interop.c.types.size_t
+use std.c.types.size_t
 
 extern "C" {
   @ownership(parameter: "rows", mode: "borrowed", length: "count", empty: "null")
@@ -18,7 +18,7 @@ unsafe fn main() -> i64 {
     let second: [u16; 4] = [5, 6, 7, 14];
     let rows: [[u16; 4]; 2] = [first, second];
     let empty: [[u16; 4]; 0] = [];
-    let raw = std.interop.c.raw.addr_of(first);
+    let raw = std.c.raw.addr_of(first);
     match (to_length(0), to_length(1), to_length(2)) {
       | (Ok(zero), Ok(one), Ok(two)) -> {
           let all = read_rows(rows, two);

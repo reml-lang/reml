@@ -4,7 +4,7 @@
 
 診断・ログ・監査の転送、メトリクスの記録、トレースの作成を扱う。
 
-ログ値の構築・送出は[標準の構造化ログ](../../std/observability/reference.md)、診断と監査の共通型は[システムの診断・監査契約](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。転送時の伏せ字は[ブリッジ固有の規則](#4-循環防止とredaction)に従う。
+ログ値の構築・送出は[標準の構造化ログ](../../std/log/reference.md)、診断と監査の共通型は[システムの診断・監査契約](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。転送時の伏せ字は[ブリッジ固有の規則](#4-循環防止とredaction)に従う。
 
 | 作業 | 参照先 |
 | --- | --- |

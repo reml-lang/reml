@@ -11,7 +11,7 @@ fn make_duration() -> Duration {
 fn main() -> int {
   let value = make_duration()
   let copy = value
-  let seconds = Duration.seconds(3)
+  let seconds = Duration.from_seconds(3)
   println("duration lifecycle")
   if copy.seconds == -1 {
     if copy.nanos == 999000000 {

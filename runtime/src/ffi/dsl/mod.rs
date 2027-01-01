@@ -1,8 +1,8 @@
-//! Minimal runtime implementation of `std.interop.c.dsl`.
+//! Minimal runtime implementation of `std.c.dsl`.
 //!
 //! Supports Reml FFI types and call contracts at runtime and delegates execution to
 //! [`FfiCallExecutor`] or [`FfiRawFn::with_call_handler`].
-//! See `libraries/std/interop/reference.md` for the specification.
+//! See `libraries/std/c/reference.md` for the specification.
 //!
 //! # Examples
 //!

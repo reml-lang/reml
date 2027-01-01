@@ -155,31 +155,16 @@ fn arithmetic(instant: Instant, timestamp: Timestamp, delta: Duration) -> Orderi
   let _: Result<Timestamp, TimeError> = std.time.add_timestamp(timestamp, delta)
   std.time.compare(instant, instant)
 }
-fn units(value: int) -> Result<Duration, TimeError> {
-  let _: TimeUnit = TimeUnit.Nanoseconds
-  std.time.duration(value, TimeUnit.Microseconds)
+fn units(value: int) -> Duration {
+  let _: Duration = std.time.duration.from_seconds(value)
+  let _: Duration = std.time.duration.from_nanos(value)
+  std.time.duration.from_micros(value)
 }
 fn deadline_ops(delta: Duration, deadline: Deadline, since: Instant) -> Result<Duration, TimeError> {
   let _: Result<Deadline, TimeError> = std.time.deadline.after(delta)
   let _: Result<bool, TimeError> = std.time.deadline.has_expired(deadline)
   let _: Result<Duration, TimeError> = std.time.elapsed(since)
   std.time.deadline.remaining(deadline)
-}
-"#,
-    );
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
-}
-
-#[test]
-fn time_unit_is_a_closed_sum_with_four_constructors() {
-    let report = typecheck_source(
-        r#"
-fn unit_tag(unit: TimeUnit) -> int {
-  match unit with
-  | TimeUnit.Seconds -> 0
-  | TimeUnit.Milliseconds -> 1
-  | TimeUnit.Microseconds -> 2
-  | TimeUnit.Nanoseconds -> 3
 }
 "#,
     );
@@ -206,9 +191,6 @@ fn waits(duration: Duration, deadline: Deadline, cancellation: Cancellation) -> 
   let _: Result<(), AsyncError> = std.time.sleep(duration, cancellation)
   std.time.sleep_until(deadline, cancellation)
 }
-fn timer_value(duration: Duration) -> Result<Timer, TimeError> {
-  std.time.timer(duration)
-}
 fn fake(start: Instant, clock: FakeClock, duration: Duration) -> Result<(), TimeError> {
   let _: Result<FakeClock, TimeError> = std.time.testing.fake_clock(start)
   std.time.testing.advance(clock, duration)
@@ -220,7 +202,6 @@ fn fake(start: Instant, clock: FakeClock, duration: Duration) -> Result<(), Time
     for source in [
         "fn bad(clock: int) { std.time.instant_now(clock) }",
         "fn bad(duration: Duration) { std.time.sleep(duration) }",
-        "fn bad(duration: Duration, options: int) { std.time.timer(duration, options) }",
     ] {
         assert!(!typecheck_source(source).violations.is_empty());
     }

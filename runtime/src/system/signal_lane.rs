@@ -1,4 +1,4 @@
-//! Implements operations for the `std.platform.system.signal` facade.
+//! Implements operations for the `std.os.signal` facade.
 //!
 //! Wave C Patch M-1 consolidates sending, receiving, capability checks, and platform integration here.
 //! The POSIX bridge is in `platform/posix/signal.rs`, the runtime type is in

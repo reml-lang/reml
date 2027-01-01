@@ -109,7 +109,7 @@ use std.time.duration as Duration
 fn spawn_flow() -> Result<(), AsyncError> {
   Task.with_task_scope_options(
     {
-      join_timeout: Some(Duration.seconds(5)),
+      join_timeout: Some(Duration.from_seconds(5)),
       cancel_on_timeout: true,
       origin: Some("typeck.std.concurrency.task"),
     },

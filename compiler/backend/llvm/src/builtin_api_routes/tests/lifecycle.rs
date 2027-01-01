@@ -14,21 +14,21 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
     }
     collect_types!(generated_v3_builtin);
     collect_types!(generated_v3_cli);
+    collect_types!(generated_v3_os);
     collect_types!(generated_v3_collections);
     collect_types!(generated_v3_concurrency);
     collect_types!(generated_v3_encode);
     collect_types!(generated_v3_errors);
     collect_types!(generated_v3_interop);
     collect_types!(generated_v3_interop_platform);
+    collect_types!(generated_v3_intrinsics);
     collect_types!(generated_v3_io);
     collect_types!(generated_v3_math);
     collect_types!(generated_v3_net);
-    collect_types!(generated_v3_observability);
+    collect_types!(generated_v3_log);
     collect_types!(generated_v3_parse);
     collect_types!(generated_v3_path);
-    collect_types!(generated_v3_platform);
     collect_types!(generated_v3_random_crypto_identity);
-    collect_types!(generated_v3_system);
     collect_types!(generated_v3_testing_tooling);
     collect_types!(generated_v3_text);
     collect_types!(generated_v3_time);
@@ -516,15 +516,15 @@ fn portable_testing_resolves_eighteen_routes_and_unique_lifecycles() {
         );
     }
     let lifecycle =
-        resolve_type_lifecycle("std.testing.fixture.Fixture").expect("Fixture lifecycle");
+        resolve_type_lifecycle("std.test.fixture.Fixture").expect("Fixture lifecycle");
     assert!(lifecycle.is_declared_unique_pointer());
     assert_eq!(
         lifecycle.release_symbol,
         Some("reml_std_testing_fixture_release_v1")
     );
     for (name, release) in [
-        ("std.testing.TestCase", "reml_std_testing_case_release_v1"),
-        ("std.testing.TestGroup", "reml_std_testing_group_release_v1"),
+        ("std.test.TestCase", "reml_std_testing_case_release_v1"),
+        ("std.test.TestGroup", "reml_std_testing_group_release_v1"),
     ] {
         let lifecycle = resolve_type_lifecycle(name).expect("testing runner lifecycle");
         assert!(lifecycle.is_declared_unique_pointer());

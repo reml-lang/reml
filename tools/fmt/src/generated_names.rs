@@ -116,7 +116,7 @@ let (a, b) = (1, 2)
 let (c, d) = (3, 4)
 fn f(x: int) -> int = x + a + d
 ";
-    const ASSERTIONS: &str = "use std.testing as Testing
+    const ASSERTIONS: &str = "use std.test as Testing
 fn pick() -> fn(int, int) -> Result<Unit, Testing.TestFailure> = Testing.assert_equal
 fn make() -> (fn(int, int) -> Result<Unit, Testing.TestFailure>, int) = {
   let p = (Testing.assert_equal, 1)

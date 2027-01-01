@@ -237,12 +237,8 @@ fn unsupported_api_preflight_preserves_typed_defaults_diagnostics_and_child_non_
         "std.concurrency.plan.then_step",
         "std.concurrency.plan.validate",
         "std.errors.diagnostic.from_str",
-        "std.interop.c.raw.span_from_raw_parts",
-        "std.interop.c.raw.span_split_at",
-        "std.platform.system.env.cache_dir",
-        "std.platform.system.env.config_dir",
-        "std.platform.system.env.get_env",
-        "std.platform.system.env.get_temp_dir",
+        "std.c.raw.span_from_raw_parts",
+        "std.c.raw.span_split_at",
     ] {
         for ty in ["Float64", "Unit", "Bool", "Pointer", "Int64"] {
             let context = CodegenContext::new(

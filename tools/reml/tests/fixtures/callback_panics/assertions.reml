@@ -1,7 +1,7 @@
 // `assert_match` は値を箱に入れて渡し、パターンの関数のパニックを失敗値にする。
 use std.concurrency.task as Task
 use base.builtin.list as List
-use std.testing as Testing
+use std.test as Testing
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
 fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
   let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }

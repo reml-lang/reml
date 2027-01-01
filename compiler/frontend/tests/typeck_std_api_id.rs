@@ -80,9 +80,9 @@ fn main() -> int { identity(1) }
 fn ffi_alias_and_receiver_preserve_canonical_ids_and_fixed_scalar_types() {
     let report = typecheck_source(
         r#"
-use std.interop.c
-use std.interop.c.dsl as ffi
-use std.interop.ffi as Typed
+use std.c
+use std.c.dsl as ffi
+use std.c.ffi as Typed
 
 fn call(value: float) -> Result<float, FfiError> = effect {ffi, unsafe} {
   let lib = try ffi.bind_library("libm")
@@ -107,9 +107,9 @@ fn call(value: float) -> Result<float, FfiError> = effect {ffi, unsafe} {
             .collect::<Vec<_>>()
     );
     for path in [
-        "std.interop.c.dsl.double",
-        "std.interop.c.dsl.ffi_library.bind_fn",
-        "std.interop.ffi.call",
+        "std.c.dsl.double",
+        "std.c.dsl.ffi_library.bind_fn",
+        "std.c.ffi.call",
     ] {
         let expected = StdApiId::from_canonical_path(path);
         assert!(

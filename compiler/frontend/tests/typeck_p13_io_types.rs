@@ -825,8 +825,8 @@ impl Writer for LocalWriter {
   fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} = Ok(0)
   fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} = Ok(())
 }
-fn open_r(path: Path) -> Result<File, IoError> !{io, io.blocking} { std.io.stream.open_reader(path) }
-fn open_w(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} { std.io.stream.open_writer(path, options) }
+fn open_r(path: Path) -> Result<File, IoError> !{io, io.blocking} { std.io.open(path) }
+fn open_w(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} { std.io.create(path, options) }
 fn read_file(file: File, size: uint) -> Result<bytes, IoError> !{io, write, panic, read} { std.io.stream.read(file, size) }
 fn exact_local(reader: LocalReader, size: uint) -> Result<bytes, IoError> !{io, write} { std.io.stream.read_exact(reader, size) }
 fn write_file(file: File, bytes: bytes) -> Result<uint, IoError> !{io, write} { std.io.stream.write(file, bytes) }
@@ -843,7 +843,7 @@ fn p50_filesystem_third_slice_rejects_incorrect_traits_and_arguments() {
     for source in [
         "fn invalid(value: int, size: uint) -> Result<bytes, IoError> !{io, write} { std.io.stream.read(value, size) }",
         "fn invalid(value: int, bytes: bytes) -> Result<Unit, IoError> !{io, write} { std.io.stream.write_all(value, bytes) }",
-        "fn invalid(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} { std.io.stream.open_writer(options, path) }",
+        "fn invalid(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} { std.io.create(options, path) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "不正な第3 filesystem slice入力を受理した: {source}");

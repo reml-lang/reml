@@ -15,8 +15,8 @@
 | ステータス | ドラフト |
 | 効果タグ | `effect {net}`, `effect {io}`, `effect {io.async}` |
 | 正準名 | `std.net` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.io`, `std.text`, `std.platform.*` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.io`, `std.text` |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.os`](../os/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 「ドラフト」は文書の成熟度を示す。個別APIの公開契約・実装状況・engine / targetごとの検証範囲は、それぞれの本文と対応記録で確認する。章の分類だけから、すべての操作が未実装または全面対応済みとは判断しない。
 
@@ -40,10 +40,10 @@
 | --- | --- | --- |
 | URL、名前・アドレス、HTTP、TCP / UDPの基本契約 | 本章の[アドレス・名前解決・URL](#5-アドレス名前解決url)以降 | 公開入口、型・失敗・所有権、個別の利用条件 |
 | 診断の基本モデル | [`std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) | 失敗を共通診断へ写すモデル |
-| 診断の提示・report / transportと監査相関 | [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) | 診断の出力と監査の記録の責務 |
+| 診断の提示・report / transportと監査相関 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) | 診断の出力と監査の記録の責務 |
 | capability gateと実行環境への接続 | [std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証) | 要求・grant・Stageと検証主体 |
 | async transport、timeout / retry、scheduler / pool運用 | [`std.concurrency`](../concurrency/reference.md) | ネットワーク操作と非同期運用の境界 |
-| OS固有のsocket・handleと内部provider | [`std.platform`](../platform/reference.md) | 移植的な意味論とOS固有契約の接続 |
+| OS固有のsocket・handleと内部provider | [`std.os`](../os/reference.md) | 移植的な意味論とOS固有契約の接続 |
 
 **基本章と製品仕様の境界。** HTTPのcompatibility forwarderとpackageの利用条件は[§6](#6-stdnethttp)・[`official.net`](../../plugins/net/reference.md)を読み合わせる。TCP / UDPと明示importするruntime-profileの関係は[§7.1](#71-profilenettcp-への製品境界)・[§7.2](#72-profilenetlocal--profilenettcp-正準契約)・[§8.1](#81-profilenetudp-への製品境界)を参照する。上の拡張方針、個別に確定したpackage / profileの契約、targetごとの実証範囲を区別し、名前の対応だけで提供済みとは判断しない。
 
@@ -56,7 +56,7 @@
 - `std.net` の契約は本章にまとめる。
 - URL、HTTP、TCP / UDP、socket、監査キーの最小語彙を本章から案内する。
 - transport・scheduler・pool 運用は `std.concurrency.*` の正本を参照し、本章ではネットワーク契約との境界だけを定義する。
-- raw socket や OS 固有オプションは `std.platform.*` や internal 実装側へ送る。
+- raw socket や OS 固有オプションは `std.sys.*` や internal 実装側へ送る。
 
 | 確認したいこと | 読む範囲 |
 | --- | --- |
@@ -97,7 +97,7 @@
 - request / response / header / status / client 基本契約は `std.net.http` を前提に読む。
 - TCP / UDP / socket address / socket option は `std.net.socket` を前提に読む。
 - DNS や名前解決ポリシーは `std.net.naming` 側へ送る。
-- transport 実体や raw socket は `std.platform.*` または internal 実装側へ送る。
+- transport 実体や raw socket は `std.sys.*` または internal 実装側へ送る。
 
 | 系列・関心 | 本文・正本への入口 | 読み分けること |
 | --- | --- | --- |
@@ -336,8 +336,7 @@ enum UrlErrorKind =
 
 | 基本操作 | 役割と返値 | 効果 |
 | --- | --- | --- |
-| `Http.client` | 互換入口として `ClientConfig` から `Client` を生成する | `@pure` |
-| `Http.try_client` | `ClientConfig` を検証して `Result<Client, HttpError>` を返す | `@pure` |
+| `Http.client` | `ClientConfig` を検証して `Result<Client, HttpError>` を返す | `@pure` |
 | `Http.request` | `Client`と`Request`を借用し、`Result<Response, HttpError>`を返す | `effect {net}` |
 
 以下は公開型と基本署名の宣言である。製品APIの同名操作との比較は本節末尾を参照する。
@@ -366,8 +365,7 @@ type ClientConfig = {
 
 type Client
 
-fn Http.client(config: ClientConfig) -> Client                       // `@pure`
-fn Http.try_client(config: ClientConfig) -> Result<Client, HttpError> // `@pure`
+fn Http.client(config: ClientConfig) -> Result<Client, HttpError>     // `@pure`
 fn Http.request(client: Client, request: Request) -> Result<Response, HttpError> // `effect {net}`
 ```
 
@@ -401,8 +399,8 @@ macOS arm64 の LLVM AOT では、`Text.utf8.encode("")` を格納した `Reques
 **handleとconfigの検証。** client生成の返値、設定の検証時点、安定した診断キーを分けて確認する。
 
 - close済み・異種・未登録handleによるrequestは`net.http.invalid_client`へ固定し、raw pointerをdereferenceしない。`ClientConfig.default_headers`はclient構築時に所有済み値へ写し、入力recordの寿命に依存させない。
-- `Http.try_client` は `timeout_ms` が指定されていれば正であること、`max_redirects` が `0..=20` に収まること、既定ヘッダー名が空でないASCIIトークンで値にCR/LFがないことを生成時に検証する。不正な設定は `ProtocolViolation` と `net.http.invalid_client_config` を返す。
-- 互換入口 `Http.client` は不正な設定のある `Client` も返す。その場合は `Http.request` が通信を始める前に `net.http.invalid_client_config` を返す。
+- `Http.client` は `timeout_ms` が指定されていれば正であること、`max_redirects` が `0..=20` に収まること、既定ヘッダー名が空でないASCIIトークンで値にCR/LFがないことを生成時に検証する。不正な設定は `ProtocolViolation` と `net.http.invalid_client_config` を返す。
+- 以前の `Http.try_client` は `Http.client` にまとめた。設定を検証せずに `Client` を返す入口はない。
 
 **失敗型。** `HttpError` は、失敗の分類と、その試行で観測できた送受信の進行状況を保持する。
 
@@ -452,11 +450,10 @@ LLVM はネイティブの `HttpError` と `cause` 内の `NetError` を公開�
 
 | 基本/互換面 | 本節の基本署名 | 製品仕様で比較する操作 |
 | --- | --- | --- |
-| `std.net.http.client` | `ClientConfig`を受けて`Client`を返す | `official.net.http.client`は`ClientOptions`を受けて`Result<Client, HttpError>`を返す |
-| `std.net.http.try_client` | `ClientConfig`の検証結果を`Result<Client, HttpError>`で返す | `official.net.http.client`は同じ時点で検証し、公式の診断キーを返す |
+| `std.net.http.client` | `ClientConfig`の検証結果を`Result<Client, HttpError>`で返す | `official.net.http.client`は`ClientOptions`を受け、同じ時点で検証して公式の診断キーを返す |
 | `std.net.http.request` | `Client`と`Request`を借用し、`Result<Response, HttpError>`を返す | `official.net.http.request`はmethodとURLから`Request`を構築する。送信は`official.net.http.send`を参照する |
 
-標準と公式の送信入口はいずれも `Client` と `Request` を呼出し中だけ借用する。標準コードで生成時に設定を検証するには `Http.try_client` の `Err` を処理する。公式HTTPへ移行する場合は `official.net.http.client` の `Err` を処理し、`official.net.http.request` で要求を構築して `official.net.http.send(client, request, options)` で送る。本文の上限や取消しは `RequestOptions` に指定する。 [公式HTTPの移行例](../../plugins/net/reference.md#41-標準httpからの移行)
+標準と公式の送信入口はいずれも `Client` と `Request` を呼出し中だけ借用する。設定の誤りは、どちらもクライアントを作るときの `Err` で受け取る。公式HTTPへ移行する場合は `official.net.http.client` の `Err` を処理し、`official.net.http.request` で要求を構築して `official.net.http.send(client, request, options)` で送る。本文の上限や取消しは `RequestOptions` に指定する。 [公式HTTPの移行例](../../plugins/net/reference.md#41-標準httpからの移行)
 
 **タスクの取消し。** 実行中のタスクが取り消されると、標準と公式のHTTP送信は、接続・送信・受信のどの待機からも `HttpErrorKind.Timeout` と診断キー `official.net.http.cancelled` を持つ `Err` で戻る。`std.net.http.request` には取消しの引数がないが、同じように戻る。`Tcp.connect`、`Tcp.accept`、`Tcp.read`、`Tcp.write`、`Udp.send_to`、`Udp.recv_from` は `NetErrorKind.Timeout` と `net.cancelled` を返す。`profile.net` の通信は `Cancellation` の取消しと同じエラーを返す。 [通信の待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_network.reml)
 
@@ -721,7 +718,7 @@ fn send_packet(address: SocketAddress, peer: SocketAddress, bytes: bytes, deadli
 | 対象 | 本章で確認すること | 関連する正本 |
 | --- | --- | --- |
 | `NetError` | TCP / UDP / HTTP下位失敗の値・分類・所有権 | 本節と各操作の失敗条件 |
-| `Diagnostic` | 診断への射影、`Net` domain、表示・発行の責務 | [std.errors](../errors/reference.md)、[std.system](../system/reference.md) |
+| `Diagnostic` | 診断への射影、`Net` domain、表示・発行の責務 | [std.errors](../errors/reference.md)、[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 監査metadata | 操作のイベント語彙、該当キー、欠落warning | [§10](#10-監査ログと診断キー)と監査metricsガイド |
 
 ```reml
@@ -837,7 +834,7 @@ enum NetErrorKind =
 理由は次の通りである。
 
 - URL 解析や最小 HTTP client / TCP / UDP は、利用者が直接触れる基礎 API に近い。
-- capability、監査、async 連携は `std.system.*` / `std.concurrency.*` と相互参照すれば十分であり、章自体を制度・高度系列へ移す必要はない。
+- capability、監査、async 連携は 診断・監査・権限の契約や `std.concurrency.*` と相互参照すれば十分であり、章自体を制度・高度系列へ移す必要はない。
 - `std.io` / `std.path` と同じく、利用者向けの基本導線として置くほうが学習導線が自然である。
 
 本章を基本章として読むときは、個別の契約と、他章へ進むための導線を次のように使い分ける。

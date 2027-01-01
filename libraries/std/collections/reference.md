@@ -13,7 +13,7 @@
 | 正準名 | `std.collections` |
 | 移行元 | `Core.Iter`, `Core.Collections.*` |
 | 契約参照モジュール | `std.errors`, `std.text`, `std.errors.diagnostic` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.text`](../text/reference.md), [`std.concurrency`](../concurrency/reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.text`](../text/reference.md), [`std.concurrency`](../concurrency/reference.md), [`std.os`](../os/reference.md) |
 
 効果タグは操作の分類を示す。個々のAPIの効果と利用条件は、その宣言・契約と§8で確認する。正式仕様という文書の位置付けと、engine・targetごとの実装・実証状況は分けて読む。
 
@@ -512,7 +512,7 @@ API自体の効果、供給元・クロージャから伝わる効果、ハン�
 | 効果タグ | `@pure`, `effect {runtime}` |
 | 正準名 | `base.builtin.iter.generator` |
 | 契約参照モジュール | `base.builtin.iter`, `std.concurrency.stream` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.concurrency`](../concurrency/reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.concurrency`](../concurrency/reference.md), [`std.os`](../os/reference.md) |
 
 このステータスは本節の文書としての成熟度を示し、型の閉鎖、個々のAPIの接続、engine・targetごとの実証とは分けて読む。効果タグも、すべての操作に一律の実行条件を与えるものではない。個別の宣言と§8、runtime側のStage・Capability契約を読み合わせる。
 
@@ -670,7 +670,7 @@ generator本体の契約を必要とする場合に、本節の低レベル説�
 | 正準系列 | `std.collections.*` |
 | 移行元（旧名） | `Core.Collections.*` |
 | 契約参照モジュール | `std.errors`, `base.builtin.iter`, `std.text`, `std.errors.diagnostic` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.collections`](reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.collections`](reference.md), [`std.errors`](../errors/reference.md), [`std.os`](../os/reference.md) |
 
 「正式仕様」は本節の文書としての位置付けを表す。効果タグは系列で使うタグの一覧であり、すべてのAPIに一括して要求するものではない。各操作の効果は個別の署名・契約で確認する。また、このステータスだけで各実行engine・targetの実装対応を示すものではない。
 
@@ -810,7 +810,7 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 
 `CollectError`から`Diagnostic`への共通変換は、`std.errors.diagnostic`と連携して定義する。失敗の生成、診断への変換、監査・診断の発行は別の処理である。操作を呼ぶだけで監査ログが自動発行されるとは扱わない。
 
-可変コンテナの操作履歴は、`ChangeTrace`や`AuditEnvelope.metadata`と整合するキー体系で扱う。collector名、失敗種別、順序、衝突キーのメタデータ名は[`std.system`](../system/reference.md) §11を正本とする。公開失敗情報からmetadataへの射影と各consumerへの接続はF264で照合し、内部の差分helperがあることだけで情報保存を実証済みにしない。
+可変コンテナの操作履歴は、`ChangeTrace`や`AuditEnvelope.metadata`と整合するキー体系で扱う。collector名、失敗種別、順序、衝突キーのメタデータ名は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) §11を正本とする。公開失敗情報からmetadataへの射影と各consumerへの接続はF264で照合し、内部の差分helperがあることだけで情報保存を実証済みにしない。
 
 ### 12. 性能・使用例の導線
 
@@ -842,9 +842,9 @@ spec-matrixの最小例の参照先は、次の`S3-2-*`系ケースである。
 | デフォルトの連想構造 | ハッシュベースではなく、順序安定性を優先する`Map` / `Set`を採用する |
 | `Table` | 挿入順を保持する作業用コンテナとし、その順序が必要な場面で使う |
 | 格納領域の効果 | `Slot` の読み取りは `read`、格納値の更新は `write`、共有ハンドルの追加は `rc` で表す |
-| 明示共有 | 格納領域を共有するときは `Slot.share` を使う。生ポインタを扱う入口は `std.interop.c.raw` にある |
+| 明示共有 | 格納領域を共有するときは `Slot.share` を使う。生ポインタを扱う入口は `std.c.raw` にある |
 
-各操作の詳細は型別契約、raw境界は[`std.interop`](../interop/reference.md)を参照する。設計上の役割、個別APIの規則、実装や監査の対応状況を分けて確認する。
+各操作の詳細は型別契約、raw境界は[`std.c`](../c/reference.md)を参照する。設計上の役割、個別APIの規則、実装や監査の対応状況を分けて確認する。
 
 ### 14. 変換 API 導線
 
@@ -1277,7 +1277,7 @@ CLI出力、監査ログ、差分レポートへMapの内容を渡す場合は�
 | 旧公開名（終了済み履歴） | `Core.Set`, `Core.Collections.Set` |
 | 正準名 | `std.collections.set` |
 | 契約参照モジュール | `std.errors`, `base.builtin.iter`, `base.builtin.map` |
-| 相互参照 | [コンテナ系列の共通方針](reference.md#11-コンテナ系列-overview), [Mapの個別契約](reference.md#14-basebuiltinmap), [`std.interop`](../interop/reference.md) |
+| 相互参照 | [コンテナ系列の共通方針](reference.md#11-コンテナ系列-overview), [Mapの個別契約](reference.md#14-basebuiltinmap), [`std.c`](../c/reference.md) |
 
 `@pure`は公開の効果契約を示す。個別操作やcallbackの条件は各署名・契約で確認し、内部の確保・ARC処理・監査マーカーと区別する。正式仕様という文書の位置付けも、各実行engine・targetの対応完了を示すものではない。
 
@@ -1309,7 +1309,7 @@ Setの標準収集では同値の要素を一件にまとめ、最初に受理�
 
 ### 3. 互換運用
 
-公開APIの正本は`std.collections.set`へ統一する。実行時表現とABIの低層説明は`std.interop.c.raw`と読み合わせるが、公開の永続集合契約をraw pointer操作へ置き換える案内にはしない。
+公開APIの正本は`std.collections.set`へ統一する。実行時表現とABIの低層説明は`std.c.raw`と読み合わせるが、公開の永続集合契約をraw pointer操作へ置き換える案内にはしない。
 
 旧`Core.Set` / `Core.Collections.Set`の互換経路は5.0.0で終了している。従来の「互換aliasとして維持する」という説明は移行時の記録であり、現在の導入先にはしない。
 

@@ -114,7 +114,7 @@ fn std_operation_program() -> Vec<u8> {
 }
 
 fn deterministic_io_program() -> Vec<u8> {
-    let path = "std.system.env.get";
+    let path = "std.os.env.get";
     let id = StdApiId::from_canonical_path(path).0;
     envelope(
         json!([{"name":"main","return_type":"Result<Option<String>,EnvError>","body":2,"exprs":[

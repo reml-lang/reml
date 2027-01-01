@@ -150,7 +150,7 @@ fn missing_pipe() -> io::Error {
 
 #[cfg(all(test, unix))]
 mod tests {
-    use super::super::{wait_for_exit_with_interval, PlatformChild};
+    use super::super::{wait_for_exit, PlatformChild};
     use super::STREAM_LIMIT;
     use std::io;
     use std::process::{Command, Stdio};
@@ -192,18 +192,14 @@ mod tests {
             std::thread::sleep(INTERVAL);
         }
         for _ in 0..2 {
-            let timed_out = wait_for_exit_with_interval(Some(Duration::ZERO), INTERVAL, || {
-                child.try_wait_for_output()
-            })
-            .unwrap_err();
+            let timed_out =
+                wait_for_exit(Some(Duration::ZERO), || child.try_wait_for_output()).unwrap_err();
             assert_eq!(timed_out.kind(), io::ErrorKind::TimedOut);
             assert!(child.collected_output().unwrap().is_none());
         }
 
         std::fs::write(&release, b"").unwrap();
-        let status =
-            wait_for_exit_with_interval(Some(LIMIT), INTERVAL, || child.try_wait_for_output())
-                .unwrap();
+        let status = wait_for_exit(Some(LIMIT), || child.try_wait_for_output()).unwrap();
         assert_eq!(status.code(), Some(7));
         for _ in 0..2 {
             let output = child.collected_output().unwrap().unwrap();
@@ -219,13 +215,10 @@ mod tests {
             "/bin/dd if=/dev/zero bs=1024 count=1025 2>/dev/null; printf 'stderr' >&2; exit 7",
         );
         let mut child = PlatformChild::spawn_piped(&mut command).unwrap();
-        let error =
-            wait_for_exit_with_interval(Some(LIMIT), INTERVAL, || child.try_wait_for_output())
-                .unwrap_err();
+        let error = wait_for_exit(Some(LIMIT), || child.try_wait_for_output()).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidData);
         assert!(error.to_string().contains("stdout"));
-        let status =
-            wait_for_exit_with_interval(Some(LIMIT), INTERVAL, || child.try_wait()).unwrap();
+        let status = wait_for_exit(Some(LIMIT), || child.try_wait()).unwrap();
         assert_eq!(status.code(), Some(7));
         let capture = child.capture.as_ref().unwrap();
         assert!(capture.stdout.bytes.capacity() <= STREAM_LIMIT);

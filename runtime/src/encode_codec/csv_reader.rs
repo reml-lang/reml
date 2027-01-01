@@ -6,8 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use reml_runtime_core::csv::{CsvError, CsvReadMode, CsvReader};
 
-use super::{codec_handle, csv_options, CodecHandle};
-use crate::abi::{with_abi_handle_ref, AbiHandleKind};
+use super::{codec_handle, codec_ref, csv_options, CodecHandle};
 use crate::stdlib::io::read_chunk::NativeReader;
 use crate::{
     reml_box_bool, reml_box_i64, reml_is_ctor_tag, reml_result_err_payload, reml_result_ok_payload,
@@ -71,25 +70,16 @@ pub extern "C" fn reader_with_mode(input: Value, options: Value, mode: Value) ->
 }
 
 fn next(handle: Value) -> Result<Option<Vec<String>>, CsvError> {
-    // C側のReaderを呼ぶ前にハンドル表のロックを解放する。
-    let state = unsafe {
-        with_abi_handle_ref(
-            handle,
-            AbiHandleKind::StdEncodeCodecValue,
-            |handle| match handle {
-                CodecHandle::NativeCsv(state) => Some(Arc::clone(state)),
-                _ => None,
-            },
-        )
-    }
-    .ok()
-    .flatten()
-    .ok_or_else(|| {
-        CsvError::new(
-            "std.encode.csv.invalid_reader",
-            "CSV Readerが無効または解放済みです",
-        )
-    })?;
+    // C側のReaderがこの値を手放しても、読み終わるまで状態を残す。
+    let state = match unsafe { codec_ref(handle) } {
+        Some(CodecHandle::NativeCsv(state)) => Arc::clone(state),
+        _ => {
+            return Err(CsvError::new(
+                "std.encode.csv.invalid_reader",
+                "CSV Readerが無効です",
+            ))
+        }
+    };
     let mut state = state
         .0
         .try_lock()

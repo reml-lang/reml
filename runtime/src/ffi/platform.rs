@@ -1,4 +1,4 @@
-//! High-level provider boundary for `std.interop.ffi` and `std.interop.resource`.
+//! High-level provider boundary for `std.c.ffi` and `std.c.resource`.
 //!
 //! Uses generation-tagged handles to validate loader, symbol, arena, and borrow lifetimes.
 //! Missing providers and stale handles fail closed with an `FfiError`.

@@ -10,11 +10,11 @@ use std.text as Text
 
 fn request(url: Url) -> string {
   let headers = Map.empty_map()
-  let client = Http.client({ timeout_ms: None, max_redirects: 0, default_headers: headers })
-  let sent = Http.request(client, { method: HttpMethod.Get, url: url, headers: headers, body: Text.utf8.encode("") })
-  match sent with
-  | Ok(_) -> "ok"
+  match Http.client({ timeout_ms: None, max_redirects: 0, default_headers: headers }) with
   | Err(error) -> error.diagnostic_key
+  | Ok(client) -> match Http.request(client, { method: HttpMethod.Get, url: url, headers: headers, body: Text.utf8.encode("") }) with
+    | Ok(_) -> "ok"
+    | Err(error) -> error.diagnostic_key
 }
 
 fn read(url: Url) -> string {

@@ -87,7 +87,7 @@ pub extern "C" fn reml_runtime_system_terminal_size(stream: *mut c_void) -> *mut
     let Some(stream) = runtime_standard_stream(stream) else {
         return unsafe {
             reml_result_err_payload(runtime_box_terminal_error(
-                "std.system.terminal.size",
+                "std.os.terminal.size",
                 "invalid StandardStream",
                 None,
             ))
@@ -96,7 +96,7 @@ pub extern "C" fn reml_runtime_system_terminal_size(stream: *mut c_void) -> *mut
     if !runtime_stream_is_terminal(stream) {
         return unsafe {
             reml_result_err_payload(runtime_box_terminal_error(
-                "std.system.terminal.size",
+                "std.os.terminal.size",
                 "stream is not attached to a terminal",
                 None,
             ))
@@ -111,7 +111,7 @@ pub extern "C" fn reml_runtime_system_terminal_size(stream: *mut c_void) -> *mut
     ));
     match dimensions {
         Ok((rows, columns)) => boxed_terminal_size(rows, columns),
-        Err(error) => runtime_terminal_error("std.system.terminal.size", error),
+        Err(error) => runtime_terminal_error("std.os.terminal.size", error),
     }
 }
 
@@ -140,7 +140,7 @@ pub extern "C" fn reml_runtime_system_terminal_read_secret(
         let _ = prompt;
         return unsafe {
             reml_result_err_payload(runtime_box_terminal_error(
-                "std.system.terminal.read_secret",
+                "std.os.terminal.read_secret",
                 "secret input is unavailable on this target",
                 None,
             ))
@@ -164,7 +164,7 @@ pub extern "C" fn reml_runtime_system_terminal_read_secret(
             .write_all(prompt.as_bytes())
             .and_then(|_| terminal.flush())
         {
-            return runtime_terminal_error("std.system.terminal.read_secret", error);
+            return runtime_terminal_error("std.os.terminal.read_secret", error);
         }
         let mut secret = match read_terminal_secret(&terminal) {
             Ok(secret) => secret,
@@ -183,17 +183,12 @@ fn open_secret_terminal() -> Result<std::fs::File, *mut c_void> {
         .open("/dev/tty")
     {
         Ok(terminal) => terminal,
-        Err(error) => {
-            return Err(runtime_terminal_error(
-                "std.system.terminal.read_secret",
-                error,
-            ))
-        }
+        Err(error) => return Err(runtime_terminal_error("std.os.terminal.read_secret", error)),
     };
     if !terminal.is_terminal() {
         return Err(unsafe {
             reml_result_err_payload(runtime_box_terminal_error(
-                "std.system.terminal.read_secret",
+                "std.os.terminal.read_secret",
                 "/dev/tty is not an interactive terminal",
                 None,
             ))
@@ -219,7 +214,7 @@ fn hide_terminal_echo(fd: std::os::fd::RawFd) -> Result<RuntimeTerminalEchoGuard
     let mut original = std::mem::MaybeUninit::<libc::termios>::uninit();
     if unsafe { libc::tcgetattr(fd, original.as_mut_ptr()) } != 0 {
         return Err(runtime_terminal_error(
-            "std.system.terminal.read_secret",
+            "std.os.terminal.read_secret",
             std::io::Error::last_os_error(),
         ));
     }
@@ -228,7 +223,7 @@ fn hide_terminal_echo(fd: std::os::fd::RawFd) -> Result<RuntimeTerminalEchoGuard
     hidden.c_lflag &= !libc::ECHO;
     if unsafe { libc::tcsetattr(fd, libc::TCSANOW, &hidden) } != 0 {
         return Err(runtime_terminal_error(
-            "std.system.terminal.read_secret",
+            "std.os.terminal.read_secret",
             std::io::Error::last_os_error(),
         ));
     }
@@ -240,19 +235,11 @@ fn read_terminal_secret(terminal: &std::fs::File) -> Result<String, *mut c_void>
     use std::io::BufRead;
     let reader = match terminal.try_clone() {
         Ok(reader) => reader,
-        Err(error) => {
-            return Err(runtime_terminal_error(
-                "std.system.terminal.read_secret",
-                error,
-            ))
-        }
+        Err(error) => return Err(runtime_terminal_error("std.os.terminal.read_secret", error)),
     };
     let mut secret = String::new();
     if let Err(error) = std::io::BufReader::new(reader).read_line(&mut secret) {
-        return Err(runtime_terminal_error(
-            "std.system.terminal.read_secret",
-            error,
-        ));
+        return Err(runtime_terminal_error("std.os.terminal.read_secret", error));
     }
     Ok(secret)
 }

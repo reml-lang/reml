@@ -100,7 +100,11 @@ pub extern "C" fn reml_platform_system_signal_raise_v1(signal: i64) -> *mut c_vo
 }
 
 #[export_name = "reml_std_platform_system_signal_send_v1"]
-pub extern "C" fn reml_platform_system_signal_send_v1(pid: i64, signal: i64) -> *mut c_void {
+pub extern "C" fn reml_platform_system_signal_send_v1(
+    pid: *mut c_void,
+    signal: i64,
+) -> *mut c_void {
+    let pid = unsafe { crate::native_value_access::process_id_from_value(pid) };
     platform_signal_result(crate::system::signal::send(pid, signal))
 }
 
@@ -212,9 +216,14 @@ mod signal_runtime_tests {
         assert!(!decode_err_payload(waited).is_null());
         let raised = super::reml_platform_system_signal_raise_v1(999);
         assert!(!decode_err_payload(raised).is_null());
-        let sent = super::reml_platform_system_signal_send_v1(0, 999);
+        let pid = unsafe { super::reml_box_i64(i64::from(std::process::id())) };
+        let sent = super::reml_platform_system_signal_send_v1(pid, 999);
         assert!(!decode_err_payload(sent).is_null());
+        let without_pid = super::reml_platform_system_signal_send_v1(std::ptr::null_mut(), 15);
+        assert!(!decode_err_payload(without_pid).is_null());
         unsafe {
+            super::dec_ref(pid);
+            super::dec_ref(without_pid);
             super::dec_ref(waited);
             super::dec_ref(raised);
             super::dec_ref(sent);

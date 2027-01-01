@@ -105,7 +105,10 @@ pub fn validate_runtime_type_lifecycle_catalog(
         .iter()
         .any(|text| text.trim().is_empty());
         let inconsistent = match lifecycle.carrier.as_str() {
-            "typed-arc" => {
+            "typed-arc"
+            | "reml-generic-arc"
+            | "refcounted-runtime-record"
+            | "refcounted-runtime-closure" => {
                 lifecycle.clone_strategy != "retain"
                     || lifecycle.drop_strategy != "last-owner-release"
                     || !named(&lifecycle.retain_symbol)
@@ -116,7 +119,10 @@ pub fn validate_runtime_type_lifecycle_catalog(
                     || lifecycle.retain_symbol.is_some()
                     || !named(&lifecycle.release_symbol)
             }
-            _ => false,
+            // `ParseResult` is two words, and the backend calls its owner operations directly.
+            "owned-aggregate-value" => false,
+            // The backend skips retain and release for a carrier it does not know.
+            _ => true,
         };
         if incomplete || inconsistent {
             errors.push(format!(
@@ -135,7 +141,7 @@ pub fn validate_runtime_type_lifecycle_catalog(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stdlib::v3::authored_contract;
+    use crate::stdlib::v3::{authored_contract, TypeDeclarationKind};
 
     #[test]
     fn validates_auxiliary_lifecycle_operations() {
@@ -218,6 +224,64 @@ mod tests {
             file.lifecycle.release_symbol.as_deref(),
             Some("reml_std_io_file_drop_v1")
         );
+    }
+
+    /// A type without an entry is neither retained nor released by the backend. Every opaque type
+    /// must therefore have one, unless its values do not own anything.
+    #[test]
+    fn every_opaque_type_declares_how_it_is_released() {
+        // The backend or the type mapping decides these by itself.
+        const DECIDED_ELSEWHERE: &[&str] = &[
+            "type:Buffer",
+            "type:CMutPtr",
+            "type:CPtr",
+            "type:ConstPtr",
+            "type:Generator",
+            "type:IoHandle",
+            "type:Iter",
+            "type:List",
+            "type:Map",
+            "type:MutPtr",
+            "type:NonNullPtr",
+            "type:Path",
+            "type:PathBuf",
+            "type:Ptr",
+            "type:Queue",
+            "type:ReadView",
+            "type:Receiver",
+            "type:Sender",
+            "type:Set",
+            "type:Slot",
+            "type:Table",
+            "type:Task",
+            "type:Timestamp",
+            "type:base.intrinsics.Held",
+            "type:std.c.memory.COutputBuffer",
+            "type:std.c.memory.ForeignPtr",
+            "type:std.c.string.CStrView",
+            "type:std.c.string.CString",
+        ];
+        let catalog = runtime_type_lifecycle_catalog();
+        let declared = catalog
+            .entries
+            .iter()
+            .map(|entry| entry.surface_key.0.as_str())
+            .collect::<BTreeSet<_>>();
+        let contract = authored_contract();
+        let missing = contract
+            .surfaces
+            .iter()
+            .filter(|surface| {
+                matches!(
+                    &surface.declaration,
+                    SurfaceDeclaration::Type(declaration)
+                        if matches!(&declaration.declaration, TypeDeclarationKind::Opaque { .. })
+                )
+            })
+            .map(|surface| surface.key.0.as_str())
+            .filter(|key| !declared.contains(key))
+            .collect::<Vec<_>>();
+        assert_eq!(missing, DECIDED_ELSEWHERE);
     }
 
     #[test]

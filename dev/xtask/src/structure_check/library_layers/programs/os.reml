@@ -1,4 +1,4 @@
-use std.system.env as Env
+use std.os.env as Env
 use std.time as Time
 
 fn main() -> int {

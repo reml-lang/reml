@@ -97,7 +97,7 @@ pub(super) fn attach(
         let arg_result = typed_args[index].clone();
         // The result of a call carries the same API id as the function value.
         let function_value = !matches!(arg_expr.kind, ExprKind::Call { .. });
-        let name = ["std.observability.log.field", "std.observability.log.error"]
+        let name = ["std.log.field", "std.log.error"]
             .into_iter()
             .filter(|_| function_value)
             .find(|path| arg_result.std_api_id == Some(StdApiId::from_canonical_path(path)))

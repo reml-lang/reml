@@ -1,4 +1,4 @@
-//! portable `std.testing` assertion / fixture provider.
+//! portable `std.test` assertion / fixture provider.
 
 use std::collections::{HashSet, VecDeque};
 use std::convert::Infallible;
@@ -1813,7 +1813,7 @@ fn advance_fake_clock(fixture: *mut c_void, delta_nanos: i64) -> Result<i64, Fai
         .map_err(|_| Failure(FailureCode::InvalidLimit, "clock overflow".into()))
 }
 
-/// Lets `std.time.testing` reuse the existing `std.testing.fixture.FakeClock` identity.
+/// Lets `std.time.testing` reuse the existing `std.test.fixture.FakeClock` identity.
 pub(crate) fn time_fake_clock(start_nanos: i64) -> *mut c_void {
     fixture(
         FixtureKind::Clock(ClockState {

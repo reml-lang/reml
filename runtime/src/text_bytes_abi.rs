@@ -72,11 +72,16 @@ pub extern "C" fn reml_runtime_std_text_builder_push_str_v1(
     std::ptr::null_mut()
 }
 
+/// Consumes the builder owner and returns the accumulated text.
 #[export_name = "reml_std_text_builder_finish_v1"]
 pub extern "C" fn reml_runtime_std_text_builder_finish_v1(
     builder: *mut c_void,
 ) -> crate::parse::ffi::reml_string_t {
-    unsafe { legacy_text_builder_finish(builder) }
+    unsafe {
+        let text = legacy_text_builder_finish(builder);
+        crate::dec_ref(builder);
+        text
+    }
 }
 
 #[export_name = "reml_std_text_byte_len_v1"]

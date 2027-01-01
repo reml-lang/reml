@@ -1,8 +1,8 @@
 // 各型の値、折り返し、比較交換の成否、`None` と NULL を確かめる。失敗した行の番号を終了値で返す。
 use base.intrinsics.atomic.MemoryOrder
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
-use std.interop.c.types.{c_int, size_t}
+use std.c.types.{c_int, size_t}
 
 type Call = FnPtr<(i64,), i64>
 

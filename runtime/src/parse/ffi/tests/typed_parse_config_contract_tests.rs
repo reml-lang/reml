@@ -160,19 +160,23 @@ fn recovery_profile_retains_shared_owners_across_persistent_updates() {
 }
 
 #[test]
-fn identifier_profile_is_static_and_lex_profile_shares_parser_ownership() {
+fn identifier_profile_is_a_boxed_value_and_lex_profile_shares_parser_ownership() {
     let unicode = reml_parse_identifier_profile_unicode();
     let unicode_again = reml_parse_identifier_profile_unicode();
     let ascii = reml_parse_identifier_profile_ascii_compat();
-    assert_eq!(unicode, unicode_again);
-    assert_ne!(unicode, ascii);
+    let value = |profile| unsafe { crate::reml_unbox_i64(profile) };
+    assert_eq!(value(unicode), value(unicode_again));
+    assert_ne!(value(unicode), value(ascii));
 
     let whitespace = reml_parse_eof();
     let profile = reml_parse_lex_profile_new(whitespace, unicode);
     assert!(!profile.is_null());
-    assert!(reml_parse_lex_profile_new(whitespace, std::ptr::null()).is_null());
-    let bogus = std::ptr::dangling::<std::ffi::c_void>();
+    assert!(reml_parse_lex_profile_new(whitespace, std::ptr::null_mut()).is_null());
+    let bogus = unsafe { crate::reml_box_i64(7) };
     assert!(reml_parse_lex_profile_new(whitespace, bogus).is_null());
+    for identifier in [unicode, unicode_again, ascii, bogus] {
+        unsafe { super::dec_ref(identifier) };
+    }
 
     let borrowed = unsafe { lex_profile_arc_from_ptr(profile) }.expect("profile owner");
     assert_eq!(borrowed.owner_count(), 1);

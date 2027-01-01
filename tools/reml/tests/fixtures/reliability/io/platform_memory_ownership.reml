@@ -1,4 +1,4 @@
-use std.platform.system.memory as Memory
+use std.os.memory as Memory
 
 fn saved_bytes(memory: MappedMemory) -> Result<bool, MemoryError> !{memory, unsafe} = unsafe {
   let bytes = try Memory.read(memory, 3 as uint, 5 as uint)
@@ -78,7 +78,7 @@ fn shared_mapping(name: string) -> Result<bool, MemoryError> !{memory, process, 
 fn main() -> i64 {
   match anonymous_mapping() with
   | Ok(true) -> match file_mapping() with
-    | Ok(true) -> match std.system.env.get("REML_N181_SHM") with
+    | Ok(true) -> match std.os.env.get("REML_N181_SHM") with
       | Ok(Option.Some(name)) -> match shared_mapping(name) with
         | Ok(true) -> 42
         | _ -> 3

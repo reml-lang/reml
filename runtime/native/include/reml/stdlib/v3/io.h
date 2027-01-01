@@ -109,10 +109,6 @@ void* reml_std_io_stream_close(void* resource);
 void* reml_std_io_copy(void* reader, void* writer);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_STREAM_FLUSH_0 "reml_std_io_stream_flush_v1"
 void* reml_std_io_stream_flush_v1(void* writer, void* flush_callback);
-#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_STREAM_OPEN_READER_0 "reml_std_io_stream_open_reader"
-void* reml_std_io_stream_open_reader(void* path);
-#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_STREAM_OPEN_WRITER_0 "reml_std_io_stream_open_writer"
-void* reml_std_io_stream_open_writer(void* path, void* options);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_STREAM_READ_0 "reml_std_io_stream_read_v2"
 void* reml_std_io_stream_read_v2(void* reader, int64_t max_bytes, void* read_callback);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_STREAM_READ_EXACT_0 "reml_std_io_stream_read_exact_v1"

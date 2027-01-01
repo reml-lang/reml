@@ -25,7 +25,7 @@ V07では、Unicodeを含むテキストを扱い、読書記録のタイトル�
 
 ただし、これは全機能が同じ強さで利用できるという意味ではありません。現行の公開CLIでは、`reml test --engine mir --report json`を使うと、`reml.test-report/1`という版付き形式のJSON報告を得られます。
 
-標準ライブラリの試験用の操作は`std.testing`にあります。本書では、二つの値を比べる`assert_equal`と、診断値を組み立てる`DiagnosticBuilder`を公開MIR経路で動かします。スナップショット、性質の試験、ファズは、別に取得する公式パッケージ`official.testing`が担当します。LSPの通信はライブラリの操作ではなく、`reml lsp`コマンドが受け持ちます。
+標準ライブラリの試験用の操作は`std.test`にあります。本書では、二つの値を比べる`assert_equal`と、診断値を組み立てる`DiagnosticBuilder`を公開MIR経路で動かします。スナップショット、性質の試験、ファズは、別に取得する公式パッケージ`official.testing`が担当します。LSPの通信はライブラリの操作ではなく、`reml lsp`コマンドが受け持ちます。
 
 フォーマッタは`reml.formatter/1`として、選択した構文sliceのtoken間空白とindentを整え、未対応や不完全なsourceではlossless normalizationへ戻ります。CLIとLSPは同じ関数を使い、source SHAでstaleなRewritePlanを拒否します。選択したsliceの成功から全構文のcanonical layoutまで一般化しないようにします。
 
@@ -606,9 +606,9 @@ baseline: 263fa... + current worktree
 ```reml
 module Book.V08.TableSurface
 
-use std.testing as Testing
+use std.test as Testing
 
-fn checked() -> Result<(), std.testing.TestFailure> {
+fn checked() -> Result<(), std.test.TestFailure> {
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },
@@ -710,7 +710,7 @@ fn main() -> int {
 ```reml
 module Book.V08.GoldenText
 
-use std.testing as Testing
+use std.test as Testing
 
 fn session_status(open: bool) -> string = if open then "accepted" else "closed"
 
@@ -1610,7 +1610,7 @@ minutes規則の単体testでは、受理範囲1〜1440の両端と、その一�
 
 一つのmainへ四つのbool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
 
-V08-B002では、`std.testing.assert_equal`を行ごとに呼ぶ表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
+V08-B002では、`std.test.assert_equal`を行ごとに呼ぶ表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
 
 int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、int演算自体のoverflow挙動を別のtestへ分けます。
 
@@ -1692,7 +1692,7 @@ CIでも、局所確認と全体validatorに同じbinaryを渡し、そのbuild 
 
 | 実装の変更 | 再probeする教材 | 確認する到達点 |
 |---|---|---|
-| `std.testing`の比較 | V08-B001、B002 | 一致と不一致、表示の実装の選択 |
+| `std.test`の比較 | V08-B001、B002 | 一致と不一致、表示の実装の選択 |
 | DiagnosticBuilder実行 | V08-B005 | immutable setter、既定値、finish |
 | formatter transformation | V08-A003と関連source | `reml.formatter/1`選択slice、冪等性、意味保存、stale拒否 |
 
@@ -1958,7 +1958,7 @@ test runnerの更新では、case discovery、filter、parallel order、exit agg
 
 昇格記録には、以前の`operation unresolved`診断、実装後の実値oracle、期待するfailure、resource behaviorを並べます。check-only caseを単に実行caseへ改名せず、どの保証が追加されたかを明示します。実行環境が未対応のplatformでは、対応済みと同じ成功を装わず、未実行理由を残します。
 
-runtime変更の影響は該当fixtureだけに閉じません。`std.testing`、LSP、formatter、DiagnosticBuilderはV08のtracked boundaryです。各ownerの変更点から、出力形式、診断、補完、再現artifactを参照する章とcaseを逆引きします。影響がない項目も調査済みとして記録すると、見落としと非該当を区別できます。
+runtime変更の影響は該当fixtureだけに閉じません。`std.test`、LSP、formatter、DiagnosticBuilderはV08のtracked boundaryです。各ownerの変更点から、出力形式、診断、補完、再現artifactを参照する章とcaseを逆引きします。影響がない項目も調査済みとして記録すると、見落としと非該当を区別できます。
 
 ### 15.7 Goldenの移行
 
@@ -2418,7 +2418,7 @@ CIはfirst failure artifactをretry前に保存し、binary、target、environme
 
 証拠は量ではなくchainで評価します。Reproduction manifestを入口に、case ID、fixture hash、command、binary revision、target、expected signal、artifact hashを結びます。Audit evidenceはclaimから実行、oracle、review、judgmentへ逆引きできる記録です。大量のlogを保存しても、どの判断を支えるかが分からなければchainは不完全です。secretやPIIを除去した後にも、case identityとfailure triggerが残ることを再確認します。
 
-本巻では、`unit_limit`、`integration_report`、`negative_policy`に加え、`std.testing`による比較とDiagnosticBuilderの三教材をpublic MIR経路で実行し、終了値まで確認しています。
+本巻では、`unit_limit`、`integration_report`、`negative_policy`に加え、`std.test`による比較とDiagnosticBuilderの三教材をpublic MIR経路で実行し、終了値まで確認しています。
 
 Formatterは`reml.formatter/1`の選択構文slice、冪等性、意味保存、stale plan拒否、CLI/LSP一致を確認しました。LSPは`reml lsp --stdio`の公開processでinitializeからexitまでの最小sessionを通しています。診断wireはstable `4.0.0`、test reportの終了語彙は`exited`へ統一しました。
 

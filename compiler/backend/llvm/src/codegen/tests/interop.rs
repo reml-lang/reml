@@ -214,7 +214,7 @@ fn raw_addr_of_lowers_to_opaque_handle_registration_and_generated_scope_cleanup(
         id: 0,
         span: None,
         ty: "(Int) -> Ptr<Int>".into(),
-        std_api_id: Some(StdApiId::from_canonical_path("std.interop.c.raw.addr_of")),
+        std_api_id: Some(StdApiId::from_canonical_path("std.c.raw.addr_of")),
         runtime_call_id: None,
         kind: MirExprKind::Identifier {
             summary: "raw.addr_of".into(),
@@ -787,7 +787,7 @@ fn interop_symbol_builds_argument_and_return_layouts_from_the_result_type() {
     let shared = codegen.llvm_shared_context();
     let mut builder = LlvmBuilder::new(&shared, "caller");
     let emitted = emit_interop_symbol_layout_bundle(
-        "Result<std.interop.ffi.ForeignFunction<Float, Float>, FfiError>",
+        "Result<std.c.ffi.ForeignFunction<Float, Float>, FfiError>",
         &mut builder,
     )
     .expect("interop symbol layout bundle");
@@ -808,7 +808,7 @@ fn interop_marshal_and_unmarshal_build_one_layout_from_the_foreign_value_type() 
     let mut marshal_builder = LlvmBuilder::new(&shared, "marshal_caller");
     let marshal = emit_interop_foreign_value_layout_bundle(
         "reml_std_interop_ffi_marshal_v1",
-        "Result<std.interop.ffi.ForeignValue<Float>, FfiError>",
+        "Result<std.c.ffi.ForeignValue<Float>, FfiError>",
         &[],
         &HashMap::new(),
         &mut marshal_builder,
@@ -827,7 +827,7 @@ fn interop_marshal_and_unmarshal_build_one_layout_from_the_foreign_value_type() 
     let value = MirExpr {
         id: 0,
         span: None,
-        ty: "std.interop.ffi.ForeignValue<Float>".into(),
+        ty: "std.c.ffi.ForeignValue<Float>".into(),
         std_api_id: None,
         runtime_call_id: None,
         kind: MirExprKind::Identifier {

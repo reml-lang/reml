@@ -25,25 +25,25 @@ fn raw_memory_accepts_canonical_generic_signatures_with_copy_inside_unsafe() {
     let report = check(
         r#"
 unsafe fn load<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.read_unaligned(ptr)
+  unsafe std.c.raw.read_unaligned(ptr)
 }
 unsafe fn load_aligned<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.read(ptr)
+  unsafe std.c.raw.read(ptr)
 }
 unsafe fn store<T>(ptr: MutPtr<T>, value: T) -> Result<(), UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.write(ptr, value)
+  unsafe std.c.raw.write(ptr, value)
 }
 unsafe fn store_unaligned<T>(ptr: MutPtr<T>, value: T) -> Result<(), UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.write_unaligned(ptr, value)
+  unsafe std.c.raw.write_unaligned(ptr, value)
 }
 unsafe fn move_copy<T>(src: Ptr<T>, dst: MutPtr<T>, count: uint) -> Result<(), UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.copy_to(src, dst, count)
+  unsafe std.c.raw.copy_to(src, dst, count)
 }
 unsafe fn distinct_copy<T>(src: Ptr<T>, dst: MutPtr<T>, count: uint) -> Result<(), UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.copy_nonoverlapping(src, dst, count)
+  unsafe std.c.raw.copy_nonoverlapping(src, dst, count)
 }
 unsafe fn repeat<T>(dst: MutPtr<T>, value: T, count: uint) -> Result<(), UnsafeError> where T: Copy {
-  unsafe std.interop.c.raw.fill(dst, value, count)
+  unsafe std.c.raw.fill(dst, value, count)
 }
 "#,
     );
@@ -53,7 +53,7 @@ unsafe fn repeat<T>(dst: MutPtr<T>, value: T, count: uint) -> Result<(), UnsafeE
 #[test]
 fn raw_memory_requires_an_unsafe_context() {
     let report = check(
-        "fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> where T: Copy { std.interop.c.raw.read_unaligned(ptr) }",
+        "fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> where T: Copy { std.c.raw.read_unaligned(ptr) }",
     );
     assert!(
         codes(&report).contains(&"effects.unsafe.call_required"),
@@ -65,7 +65,7 @@ fn raw_memory_requires_an_unsafe_context() {
 #[test]
 fn raw_memory_checks_each_operation_even_in_an_unsafe_function() {
     let source = "
-use std.interop.c.raw as Raw
+use std.c.raw as Raw
 unsafe fn read_both(ptr: Ptr<int>) -> Result<int, UnsafeError> !{unsafe} {
   let _ = unsafe Raw.read(ptr)
   Raw.read_unaligned(ptr)
@@ -93,7 +93,7 @@ unsafe fn read_both(ptr: Ptr<int>) -> Result<int, UnsafeError> !{unsafe} {
 #[test]
 fn raw_memory_keeps_copy_checking_through_namespace_aliases() {
     let report = check(
-        "use std.interop.c.raw as Raw\n\
+        "use std.c.raw as Raw\n\
          fn read(ptr: Ptr<string>) -> Result<string, UnsafeError> = unsafe Raw.read(ptr)",
     );
     assert_eq!(
@@ -107,7 +107,7 @@ fn raw_memory_keeps_copy_checking_through_namespace_aliases() {
 #[test]
 fn raw_memory_intrinsic_must_be_called_directly() {
     let report = check(
-        "use std.interop.c.raw as Raw\n\
+        "use std.c.raw as Raw\n\
          fn read(ptr: Ptr<int>) -> Result<int, UnsafeError> {\n\
            let load = Raw.read\n\
            unsafe load(ptr)\n\
@@ -124,7 +124,7 @@ fn raw_memory_intrinsic_must_be_called_directly() {
 #[test]
 fn generic_raw_memory_reads_require_copy() {
     let report = check(
-        "unsafe fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> { unsafe std.interop.c.raw.read_unaligned(ptr) }",
+        "unsafe fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> { unsafe std.c.raw.read_unaligned(ptr) }",
     );
     assert!(
         codes(&report).contains(&"typeclass.obligation.missing"),
@@ -136,7 +136,7 @@ fn generic_raw_memory_reads_require_copy() {
 #[test]
 fn raw_read_requires_an_unsafe_context_and_copy() {
     let missing_unsafe = check(
-        "fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> where T: Copy { std.interop.c.raw.read(ptr) }",
+        "fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> where T: Copy { std.c.raw.read(ptr) }",
     );
     assert!(
         codes(&missing_unsafe).contains(&"effects.unsafe.call_required"),
@@ -144,7 +144,7 @@ fn raw_read_requires_an_unsafe_context_and_copy() {
         missing_unsafe.violations
     );
     let missing_copy = check(
-        "unsafe fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> { unsafe std.interop.c.raw.read(ptr) }",
+        "unsafe fn bad<T>(ptr: Ptr<T>) -> Result<T, UnsafeError> { unsafe std.c.raw.read(ptr) }",
     );
     assert!(
         codes(&missing_copy).contains(&"typeclass.obligation.missing"),
@@ -157,7 +157,7 @@ fn raw_read_requires_an_unsafe_context_and_copy() {
 fn raw_write_requires_an_unsafe_context_and_copy() {
     for name in ["write", "write_unaligned"] {
         let missing_unsafe = check(&format!(
-            "fn bad<T>(ptr: MutPtr<T>, value: T) -> Result<(), UnsafeError> where T: Copy {{ std.interop.c.raw.{name}(ptr, value) }}"
+            "fn bad<T>(ptr: MutPtr<T>, value: T) -> Result<(), UnsafeError> where T: Copy {{ std.c.raw.{name}(ptr, value) }}"
         ));
         assert!(
             codes(&missing_unsafe).contains(&"effects.unsafe.call_required"),
@@ -165,7 +165,7 @@ fn raw_write_requires_an_unsafe_context_and_copy() {
             missing_unsafe.violations
         );
         let missing_copy = check(&format!(
-            "unsafe fn bad<T>(ptr: MutPtr<T>, value: T) -> Result<(), UnsafeError> {{ unsafe std.interop.c.raw.{name}(ptr, value) }}"
+            "unsafe fn bad<T>(ptr: MutPtr<T>, value: T) -> Result<(), UnsafeError> {{ unsafe std.c.raw.{name}(ptr, value) }}"
         ));
         assert!(
             codes(&missing_copy).contains(&"typeclass.obligation.missing"),
@@ -178,7 +178,7 @@ fn raw_write_requires_an_unsafe_context_and_copy() {
 #[test]
 fn raw_memory_rejects_bitwise_duplication_of_owned_strings() {
     let report = check(
-        "unsafe fn bad(ptr: Ptr<string>) -> Result<string, UnsafeError> { unsafe std.interop.c.raw.read_unaligned(ptr) }",
+        "unsafe fn bad(ptr: Ptr<string>) -> Result<string, UnsafeError> { unsafe std.c.raw.read_unaligned(ptr) }",
     );
     assert!(
         codes(&report).contains(&"typeclass.obligation.missing"),
@@ -190,7 +190,7 @@ fn raw_memory_rejects_bitwise_duplication_of_owned_strings() {
 #[test]
 fn raw_memory_counts_require_uint() {
     let report = check(
-        "unsafe fn bad<T>(src: Ptr<T>, dst: MutPtr<T>, count: int) -> Result<(), UnsafeError> where T: Copy { unsafe std.interop.c.raw.copy_to(src, dst, count) }",
+        "unsafe fn bad<T>(src: Ptr<T>, dst: MutPtr<T>, count: int) -> Result<(), UnsafeError> where T: Copy { unsafe std.c.raw.copy_to(src, dst, count) }",
     );
     assert!(
         codes(&report).contains(&"type.mismatch"),

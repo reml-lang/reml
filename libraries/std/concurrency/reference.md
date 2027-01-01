@@ -14,7 +14,7 @@
 | 正準名 | `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.channel`, `std.concurrency.plan` |
 | 効果タグ | `effect {io.async}`, `effect {runtime}` |
 | 契約参照モジュール | `base.builtin.result`, `std.errors.diagnostic`, `std.time` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.system`](../system/reference.md), [`std.parse`](../parse/reference.md), [`std.collections`](../collections/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.os`](../os/reference.md), [`std.parse`](../parse/reference.md), [`std.collections`](../collections/reference.md) |
 
 「正式仕様」は文書の成熟度を示す。個別APIの公開条件や実装状況、engine / targetごとの提供・検証範囲は、各節と対応記録で確認する。
 
@@ -32,9 +32,9 @@
 
 | 確認すること | 本章との分担 | 定義・参照先 |
 | --- | --- | --- |
-| capability registry、Stage検証、セキュリティ検査（security gate）、bridgeの注入 | 実行条件と実行環境への接続は能力の検査を参照する | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| capability registry、Stage検証、セキュリティ検査（security gate）、bridgeの注入 | 実行条件と実行環境への接続は能力の検査を参照する | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 診断値の意味（diagnosticsの意味論） | 診断値の意味は `std.errors.diagnostic` を参照する | [std.errors](../errors/reference.md) |
-| 診断の提示・送出（report / sink / transport） | 提示・送出の契約は診断の出力を参照する | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| 診断の提示・送出（report / sink / transport） | 提示・送出の契約は診断の出力を参照する | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | executor / scheduler / fiberの実装実体 | 公開利用面に置かず、内部実装へ委ねる | [internal](../internal.md#7-非同期処理) |
 
 最後の行は、実行基盤の実装実体を指す。利用者が扱う `Task`、`Fiber`などのハンドルや効果の契約は、本章の[§9](#9-stdconcurrencytask-task--taskscope-契約)・[§13](#13-stdconcurrencytask-fiber--thread-効果)などで確認する。実装をinternalへ委ねても、利用者が観測する公開型・操作の意味は本章で確認する。
@@ -441,9 +441,9 @@ fn to_async_stream<T>(iter: Iter<T>) -> AsyncStream<T>               // `effect 
 
 | 対象 | 条件・責務 |
 | --- | --- |
-| `AsyncStream`と`Iter`の相互変換 | [std.system](../system/reference.md)のcapability registryとStage検証を経由する |
+| `AsyncStream`と`Iter`の相互変換 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)のcapability registryとStage検証を経由する |
 | 実験的なscheduler戦略やstream bridge | `@requires_capability(id: "runtime.scheduler.experimental", stage: "experimental")`によるIDを明示したopt-inを前提とする |
-| `TaskScope`、scheduler、stream bridgeの診断キー | [std.system](../system/reference.md)と同期させる |
+| `TaskScope`、scheduler、stream bridgeの診断キー | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)と同期させる |
 
 属性が要求するIDとstageの照合は、[1.9 §4.2 capability identity](../../../spec/control/effects.md#42-capability-identity)も参照する。
 
@@ -568,7 +568,7 @@ MIR の実行器は、同期資源・タイマー・タスクの完了を待つ�
 
 scope終了時点で未`join` taskが残る場合、`effects.async.task_unjoined`または`effects.async.task_scope_leaked`をdiagnostics / auditに残す。
 
-`TaskScope`は`Experimental`を既定Stageとし、正式有効化は[std.system](../system/reference.md)のcapability registryによる。
+`TaskScope`は`Experimental`を既定Stageとし、正式有効化は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)のcapability registryによる。
 
 **呼出しパスと互換名。** 次を正準呼出しパスとする。対応する互換名は、M0互換aliasとしてM4 major reviewまで同じschemeへforwardする。
 
@@ -618,12 +618,12 @@ enum BackoffStrategy = Linear(Duration) | Exponential { base: Duration, max: Dur
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn fetch() -> Result<string, AsyncError> = Task.timeout(Duration.seconds(2), () => "本文")
+fn fetch() -> Result<string, AsyncError> = Task.timeout(Duration.from_seconds(2), () => "本文")
 
 fn main() -> int {
   let policy: RetryPolicy = {
     max_attempts: 3,
-    backoff: BackoffStrategy.Exponential { base: Duration.from_millis(100), max: Duration.seconds(1) },
+    backoff: BackoffStrategy.Exponential { base: Duration.from_millis(100), max: Duration.from_seconds(1) },
     should_retry: error => match error.kind with | AsyncErrorKind.Timeout -> true | _ -> false,
   }
   match Task.retry(fetch, policy) with
@@ -739,7 +739,7 @@ enum AsyncErrorKind =
 
 **原因列と発生源。** `cause`は、原因となったエラーを逆時系列の因果列として保持する。各要素の`AsyncErrorLink.origin`により、scheduler / capability起点を識別できるようにする。`origin`は原因リンクのfieldであり、エラー本体とは分けて読む。
 
-**診断への連携。** `AsyncError`は[`std.system`](../system/reference.md)への射影を前提とする。`metadata["diagnostic_id"]`を持つ場合は、診断の重複を避ける。公開診断型と変換の共通契約は[`std.errors`](../errors/reference.md)、本章のdiagnosticsへの統合は[§16](#16-stdconcurrencytask-asyncerror-の診断統合)を参照する。
+**診断への連携。** `AsyncError`は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)への射影を前提とする。`metadata["diagnostic_id"]`を持つ場合は、診断の重複を避ける。公開診断型と変換の共通契約は[`std.errors`](../errors/reference.md)、本章のdiagnosticsへの統合は[§16](#16-stdconcurrencytask-asyncerror-の診断統合)を参照する。
 
 原因を合成する際の順序、`origin` / `span` / `metadata`の情報保存、診断への変換と`diagnostic_id`による重複回避の詳細は、実行台帳F412・F423で継続照合する。宣言のfieldが揃うことと、各生成経路で情報が保存されることを分けて確認する。
 
@@ -812,7 +812,7 @@ type AsyncTimeContext = {
 | 対象 | 担当・責務 |
 | --- | --- |
 | `AsyncError`の生成・伝播 | 本章で扱う |
-| 診断公開面への射影 | [`std.system`](../system/reference.md)が担当する |
+| 診断公開面への射影 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)が担当する |
 | supervisor / scheduler / execution plan由来の詳細metadata | 本章で保持し、CLI/LSP側の表示形式はdiagnostics / tooling guideに委ねる |
 
 次の宣言片は、公開診断に格納する非同期処理用の拡張（async拡張）を示す。
@@ -987,4 +987,4 @@ authorityと実source/Typed/MIRの対応、request後の順序、観測結果の
 | 旧`2-10-core-async-ffi-unsafe.md`のAsync節 | 本章で扱う |
 | 旧async系列 | 公開契約の参照先を、本章の`std.concurrency`とする |
 | `AsyncError`のdiagnostics射影と、report / auditの運用規約 | 射影は[std.errors.diagnostic](../errors/reference.md)へ、運用規約は[診断と監査の内部契約](../../../runtime/reference/diagnostics-audit-capabilities.md)へ委譲する |
-| FFI / raw境界 | [std.interop.*](../interop/reference.md)へ分離する |
+| FFI / raw境界 | [std.c.*](../c/reference.md)へ分離する |

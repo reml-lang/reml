@@ -1,7 +1,7 @@
 // `Atomic<T>` を、値の種類ごとにすべての操作で読み書きする。`unsafe` は要らない。
 use base.intrinsics.atomic as Atomic
 use base.intrinsics.atomic.MemoryOrder
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 type Counter = Atomic<u32>

@@ -281,7 +281,7 @@ fn main() -> int !{io} {
 
 ### システム拡張タグ (`Σ_system`)
 
-下表では、作用の種類と一般の文脈での利用条件を確認します。直アクセスAPIの効果・監査情報との対応は[std.platform §2.4](../../libraries/std/platform/reference.md#24-効果タグと監査キー)、参照名と実装状況の読み分けは表の後の説明を参照してください。
+下表では、作用の種類と一般の文脈での利用条件を確認します。直アクセスAPIの効果・監査情報との対応は[監査の記録](../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)、参照名と実装状況の読み分けは表の後の説明を参照してください。
 
 OSや実行基盤に関わる作用を、次のタグで区別します。
 
@@ -293,16 +293,16 @@ API欄には操作群や参照名を示します。
 
 | 効果 | 意味 | 主な API 例 | 既定 |
 | --- | --- | --- | --- |
-| `syscall` | OS システムコール直呼び出し | `std.platform.<os>.raw.*` | `unsafe` 内のみ |
-| `process` | プロセス生成・制御・情報取得 | `std.system.process.spawn` | 許可（契約で制限可） |
-| `thread` | OS スレッド生成・同期・制御 | `std.platform.system.process.create_thread` | 許可（契約で制限可） |
+| `syscall` | OS システムコール直呼び出し | `std.sys.<os>.*` | `unsafe` 内のみ |
+| `process` | プロセス生成・制御・情報取得 | `std.os.process.spawn` | 許可（契約で制限可） |
+| `thread` | OS スレッド生成・同期・制御 | `ProcessCapability.create_thread`（内部） | 許可（契約で制限可） |
 | `fiber` | 協調スケジューラ上の軽量スレッド | `perform Thread.spawn/yield/join` | 許可（契約で制限可） |
 | `generator` | ジェネレータ逐次送出 | `perform Generator.yield` | 許可（契約で制限可） |
-| `memory` | mmap/munmap/共有メモリ等 | `std.platform.system.memory.mmap` | `unsafe` 内のみ |
-| `signal` | OS シグナル登録・送信・待機 | `std.platform.system.signal.send` | 許可（契約で制限可） |
-| `hardware` | ハードウェア固有命令・性能カウンタ | `std.platform.system.hardware.rdtsc` | `unsafe` 内のみ |
-| `native` | ABI/メモリ境界跨ぎのネイティブ操作 | `@intrinsic`, `std.interop.c.raw.*` | 許可（監査必須） |
-| `realtime` | リアルタイム制御 | `std.platform.system.realtime.set_scheduler_priority` | 許可（契約で制限可） |
+| `memory` | mmap/munmap/共有メモリ等 | `std.os.memory.mmap` | `unsafe` 内のみ |
+| `signal` | OS シグナル登録・送信・待機 | `std.os.signal.send` | 許可（契約で制限可） |
+| `hardware` | ハードウェア固有命令・性能カウンタ | `SyscallCapability`（内部） | `unsafe` 内のみ |
+| `native` | ABI/メモリ境界跨ぎのネイティブ操作 | `@intrinsic`, `std.c.raw.*` | 許可（監査必須） |
+| `realtime` | リアルタイム制御 | `RealTimeCapability.set_scheduler_priority`（内部） | 許可（契約で制限可） |
 | `audit` | 監査ログ記録・参照義務 | `audited_syscall`（内部） | 許可（`@no_audit` による抑制不可） |
 | `security` | セキュリティポリシー適用・検証 | `std.path` の経路の検査 | 許可（契約で制限可） |
 
@@ -314,11 +314,9 @@ API欄には操作群や参照名を示します。
 
 複数の作用を持つAPIは、対応する複数のタグを保持します。
 
-processの例は [std.system](../../libraries/std/system/reference.md)の `Command -> Result<Child, ProcessError>` へ同期しています。
+プロセス、シグナル、メモリの操作は [std.os](../../libraries/std/os/reference.md)で確認します。「内部」と書いた操作は、Remlのプログラムからは呼べません。
 
-旧参照名 `std.platform.system.process.spawn` は、引数・戻り値の異なる面として残っており、名前だけを置換して互換とみなしません。
-
-ほかの既存参照名を含めたAPI階層と、[std.platform](../../libraries/std/platform/reference.md)のP30時点の移行候補記述との対応は実行台帳のF86で追跡します。
+ほかの参照名を含めたAPI階層の対応は実行台帳のF86で追跡します。
 
 タグ分類表は、それらの参照名の全公開契約・全target対応が確認済みであることを示しません。
 
@@ -358,30 +356,30 @@ API名やlog levelが `debug` だから `debug` 効果を持つ、といった�
 | タグ | 目的 | 現在の主な参照先 |
 | --- | --- | --- |
 | `mem` | 一般ヒープ確保・再配置と `@no_alloc` の検査 | [std.collections](../../libraries/std/collections/reference.md)、[std.text](../../libraries/std/text/reference.md)、[std.math](../../libraries/std/math/reference.md)、[std.io](../../libraries/std/io/reference.md) |
-| `debug` | デバッグ専用APIの副作用 | [std.collections](../../libraries/std/collections/reference.md)、[std.system](../../libraries/std/system/reference.md) |
-| `trace` | 実行トレース・詳細ログ | [std.parse](../../libraries/std/parse/reference.md)、[std.system](../../libraries/std/system/reference.md) |
+| `debug` | デバッグ専用APIの副作用 | [std.collections](../../libraries/std/collections/reference.md)、[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md) |
+| `trace` | 実行トレース・詳細ログ | [std.parse](../../libraries/std/parse/reference.md)、[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md) |
 | `unicode` | Unicode正規化等の高コスト処理 | [std.text](../../libraries/std/text/reference.md)、[std.time](../../libraries/std/time/reference.md) |
 | `time` | 高精度タイマ・時間計測 | [std.time](../../libraries/std/time/reference.md) |
-| `runtime` | ランタイム状態・Capability Registryの参照 | [std.system](../../libraries/std/system/reference.md)、[std.concurrency](../../libraries/std/concurrency/reference.md) |
+| `runtime` | ランタイム状態・Capability Registryの参照 | [診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md)、[std.concurrency](../../libraries/std/concurrency/reference.md) |
 | `regex` | 正規表現エンジンの実行 | [std.text](../../libraries/std/text/reference.md) |
 | `read` | 可変な格納位置にある現在値の読み取り | [`Slot` と `Buffer` の試験提供](../../libraries/std/collections/reference.md#20-slot-と-buffer-の試験提供) |
 | `rc` | 参照カウントの増減 | [std.collections](../../libraries/std/collections/reference.md) |
 | `jit` | JIT・動的コード生成 | [実行モード](../../compiler/execution/reference/execution-modes.md) |
-| `test` | テストハーネス固有の副作用 | [std.testing](../../libraries/std/testing/reference.md)、[第一級test宣言](../boundaries/tests.md#b01-第一級test宣言) |
-| `diagnostic` | 構造化診断の生成・収集・送出 | [std.errors](../../libraries/std/errors/reference.md)、[std.parse](../../libraries/std/parse/reference.md)、[std.system](../../libraries/std/system/reference.md) |
+| `test` | テストハーネス固有の副作用 | [std.test](../../libraries/std/test/reference.md)、[第一級test宣言](../boundaries/tests.md#b01-第一級test宣言) |
+| `diagnostic` | 構造化診断の生成・収集・送出 | [std.errors](../../libraries/std/errors/reference.md)、[std.parse](../../libraries/std/parse/reference.md)、[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md) |
 | `io.async` | 非同期I/O・I/Oイベントループとの協調 | [std.io](../../libraries/std/io/reference.md)、[std.net](../../libraries/std/net/reference.md) |
 | `scheduler` | 言語構文からのタスク登録・待機 | [並行処理](suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join) |
-| `io.blocking` | 呼出しスレッドを待機させ得るI/O | [std.io](../../libraries/std/io/reference.md)、[std.platform](../../libraries/std/platform/reference.md) |
+| `io.blocking` | 呼出しスレッドを待機させ得るI/O | [std.io](../../libraries/std/io/reference.md)、[std.os](../../libraries/std/os/reference.md) |
 | `io.timer` | timeout・deadline・timerの登録 | [std.concurrency](../../libraries/std/concurrency/reference.md) |
 | `net` | DNS・接続・ネットワーク送受信 | [std.net](../../libraries/std/net/reference.md) |
 | `plugin` | pluginの解決・検証・登録・activation | [std.parse](../../libraries/std/parse/reference.md)、[公式プラグイン](../../libraries/plugins/official-plugins-overview.md) |
-| `observe` | 構造化loggingの送出・flush | [std.observability](../../libraries/std/observability/reference.md) |
+| `observe` | 構造化loggingの送出・flush | [std.log](../../libraries/std/log/reference.md) |
 
 旧版の「3.1」「3.7」等は、標準ライブラリ再編前の章番号でした。
 
 表は現在の正準章への導線に置き換えています。
 
-`observe` は[`std.observability`](../../libraries/std/observability/reference.md)の公開契約にあるタグを、この一覧に追記したものです。
+`observe` は[`std.log`](../../libraries/std/log/reference.md)の公開契約にあるタグを、この一覧に追記したものです。
 
 表のタグはそれぞれの定義に従って区別します。表にないタグの同義関係や利用条件は、個別の契約で確認します。
 

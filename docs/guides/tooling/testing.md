@@ -26,7 +26,7 @@ reml test --apply-snapshot "$candidate_file" --approve-digest "$approved_sha256"
 
 保存先と差分を確認し、候補のSHA-256を承認してからこのコマンドを実行し、該当するテストを再実行します。 [候補と承認の契約](../../../tools/reml/reference/package-manager-cli.md#スナップショットの候補と承認)
 
-診断JSONを比較するテストでは、診断コードと位置、正規化したファイルパスを基準にします。表示を検査する場合はテキストの期待値も置きます。 [CLI診断の出力と検証](diagnostic-format.md) [テストAPI](../../../libraries/std/testing/reference.md)
+診断JSONを比較するテストでは、診断コードと位置、正規化したファイルパスを基準にします。表示を検査する場合はテキストの期待値も置きます。 [CLI診断の出力と検証](diagnostic-format.md) [テストAPI](../../../libraries/std/test/reference.md)
 
 処理系の旧E2E手順と開発初期のスナップショット運用はこのファイルのGit履歴から参照できます。現在の開発環境とツールは[コンパイラのREADME](../../../compiler/README.md)と[CIツールのREADME](../../../dev/ci/README.md)を参照してください。
 

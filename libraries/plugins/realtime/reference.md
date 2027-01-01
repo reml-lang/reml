@@ -2,7 +2,7 @@
 
 <a name="realtime-capability-プラグイン--scheduling--high-precision-timers"></a>
 
-精密タイマーと一時的なスケジューラー設定を扱う。提供元が対応する環境と、設定を戻す条件は[タイマーとスケジューリングの公開操作](#タイマーとスケジューリングの内部の操作)を参照する。通常の待機やタイマーの公開契約は `std.time` にある。 [標準の待機とタイマー](../../std/time/reference.md#513-clocksleeptimer-と-test-clock) [導入と実行の共通契約](../extension-plugin-runtime.md)
+精密タイマーと一時的なスケジューラー設定を扱う。提供元が対応する環境と、設定を戻す条件は[タイマーとスケジューリングの公開操作](#タイマーとスケジューリングの内部の操作)を参照する。通常の待機の公開契約は `std.time` にある。 [標準の待機](../../std/time/reference.md#513-clocksleep-と-test-clock) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -13,8 +13,8 @@
 | ステータス | ドラフト（再検討中） |
 | プラグインID | `core.realtime` |
 | 効果タグ | `effect {realtime}`, `effect {thread}`, `effect {memory}`, `effect {io.timer}`, `effect {security}`, `effect {audit}` |
-| 依存モジュール | `std.platform`, `std.system`, `std.math`, `std.time`, [System Capability プラグイン](../system/reference.md), [Memory Capability プラグイン](../memory/reference.md) |
-| 相互参照 | [std.platform](../../std/platform/reference.md), [std.system](../../std/system/reference.md), [std.io](../../std/io/reference.md), [std.path](../../std/path/reference.md), [std.math](../../std/math/reference.md), [std.time](../../std/time/reference.md) |
+| 依存モジュール | `std.os`, `std.math`, `std.time`, [System Capability プラグイン](../system/reference.md), [Memory Capability プラグイン](../memory/reference.md) |
+| 相互参照 | [std.os](../../std/os/reference.md), [std.io](../../std/io/reference.md), [std.path](../../std/path/reference.md), [std.math](../../std/math/reference.md), [std.time](../../std/time/reference.md) |
 
 「ドラフト（再検討中）」は文書の状態を示す。各 API がどの対象環境（target）で実装されているかは、文書の状態とは別に確認する。
 
@@ -54,7 +54,7 @@ pub type RealTimeCapability = {
 
 スケジューラの適用対象・優先度、メモリロックの範囲と寿命、時計・精度・取消し・非対応 OS の条件は、実行台帳の F714で追跡する。
 
-Memory 章の追加案と本章の操作、[既存の待機・タイマー API](../../std/time/reference.md#513-clocksleeptimer-と-test-clock)との対応も同じ課題で確認する。
+Memory 章の追加案と本章の操作、[既存の待機の API](../../std/time/reference.md#513-clocksleep-と-test-clock)との対応も同じ課題で確認する。
 
 <a name="2-型定義"></a>
 
@@ -172,9 +172,9 @@ pub enum RealTimeErrorKind = Unsupported | PermissionDenied | InvalidPolicy | Ti
 | プラグイン維持 | 高権限・リアルタイム制御は Capability として運用する |
 | 標準 API の検討 | 将来必要になった場合は、`std.time` の上位に安全なタイマー API を追加する |
 
-公開層の依存方向と公開範囲は [std.platform §2.2](../../std/platform/reference.md#22-依存方向と公開範囲)を参照する。
+公開層の依存方向と公開範囲は [標準ライブラリの層](../../std/layers.md)を参照する。
 
-既存の待機・タイマー API の公開契約は [std.time §5.1.3](../../std/time/reference.md#513-clocksleeptimer-と-test-clock)を参照する。本節の追加案と、既存 API の契約は区別する。
+既存の待機の API の公開契約は [std.time §5.1.3](../../std/time/reference.md#513-clocksleep-と-test-clock)を参照する。本節の追加案と、既存 API の契約は区別する。
 
 維持する操作と追加候補の範囲、既存 API との関係、公開型・効果・所有・失敗と OS ごとの提供経路、採用か保留の判断は、実行台帳の F713で追跡する。
 

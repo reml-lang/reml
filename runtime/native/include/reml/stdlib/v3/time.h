@@ -20,12 +20,14 @@ void* reml_std_time_deadline_after_v1(void* duration);
 void* reml_std_time_deadline_has_expired_v1(void* deadline);
 #define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DEADLINE_REMAINING_0 "reml_std_time_deadline_remaining_v1"
 void* reml_std_time_deadline_remaining_v1(void* deadline);
-#define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DURATION_0 "reml_std_time_duration_v1"
-void* reml_std_time_duration_v1(int64_t value, int32_t unit_tag);
+#define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DURATION_FROM_MICROS_0 "reml_std_time_duration_from_micros"
+void* reml_std_time_duration_from_micros(int64_t value);
 #define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DURATION_FROM_MILLIS_0 "reml_std_time_duration_from_millis"
 void* reml_std_time_duration_from_millis(int64_t value);
-#define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DURATION_SECONDS_0 "reml_std_time_duration_seconds"
-void* reml_std_time_duration_seconds(int64_t value);
+#define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DURATION_FROM_NANOS_0 "reml_std_time_duration_from_nanos"
+void* reml_std_time_duration_from_nanos(int64_t value);
+#define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_DURATION_FROM_SECONDS_0 "reml_std_time_duration_from_seconds"
+void* reml_std_time_duration_from_seconds(int64_t value);
 #define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_ELAPSED_0 "reml_std_time_elapsed_v1"
 void* reml_std_time_elapsed_v1(void* since);
 #define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_FORMAT_0 "reml_std_time_format_v1"
@@ -46,8 +48,6 @@ void* reml_std_time_sleep_until_v1(void* deadline, void* cancellation);
 void* reml_std_time_testing_advance_v1(void* clock, void* duration);
 #define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_TESTING_FAKE_CLOCK_0 "reml_std_time_testing_fake_clock_v1"
 void* reml_std_time_testing_fake_clock_v1(void* start);
-#define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_TIMER_0 "reml_std_time_timer_v1"
-void* reml_std_time_timer_v1(void* interval);
 #define REML_V3_SYMBOL_TIME_ABI_VALUE_STD_TIME_TIMEZONE_0 "reml_std_time_timezone"
 void* reml_std_time_timezone(reml_string_t name);
 

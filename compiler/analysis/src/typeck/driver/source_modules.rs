@@ -375,9 +375,11 @@ impl TypecheckDriver {
         if let Some(expanded) = embedded::ExpandedSources::new(
             modules,
             config,
-            package_imports
+            &package_imports
                 .iter()
-                .any(|imports| imports.items.requires_embedded_modules()),
+                .flat_map(|imports| imports.items.required_embedded_modules())
+                .copied()
+                .collect(),
             package_imports
                 .iter()
                 .flat_map(|imports| imports.items.type_declarations()),

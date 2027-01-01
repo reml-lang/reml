@@ -86,7 +86,7 @@ impl Machine<'_> {
                 self.allocate(elapsed)
             }
             "std.time.sleep" | "std.time.sleep_until" => self.call_clock_wait(function, expr, name, &args),
-            "std.system.env.get" => {
+            "std.os.env.get" => {
                 let key = match args.as_slice() {
                     [MirValue::String(key)] => key,
                     _ => {
@@ -94,7 +94,7 @@ impl Machine<'_> {
                             &self.program.functions[function].wire.name,
                             expr,
                             "execution.mir.type_contract_missing",
-                            "std.system.env.get argument mismatch",
+                            "std.os.env.get argument mismatch",
                         ))
                     }
                 };

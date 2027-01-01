@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `profile.system` | `reml-profile-system` | `0.1.x` | `reml-profile-system-0.1-v1` |
 
-解決済みprofile artifactとABI majorの一致を確認した場合だけ、`profile.system`を公開する。coreへの暗黙登録や、`std.platform.system.signal.wait`へのfallbackで、この条件を省略してはならない。[採用決定](decisions/p50-system-process-cli-runtime-profile-multi-layer-gap-001-architecture-decision.json)は、この独立artifactの境界を定めている。profile固有の版・ABI条件とfrontendの登録入口の対応は、他profileと共通のF175で照合する。
+解決済みprofile artifactとABI majorの一致を確認した場合だけ、`profile.system`を公開する。coreへの暗黙登録や、`std.os.signal.wait`へのfallbackで、この条件を省略してはならない。[採用決定](decisions/p50-system-process-cli-runtime-profile-multi-layer-gap-001-architecture-decision.json)は、この独立artifactの境界を定めている。profile固有の版・ABI条件とfrontendの登録入口の対応は、他profileと共通のF175で照合する。
 
 ## 公開型
 
@@ -34,7 +34,7 @@ pub type SignalEvent = {
 
 | 再利用する型 | 定義と役割 |
 | --- | --- |
-| `Signal`、`SignalError` | [`std.platform`のsignal契約](../../../libraries/std/platform/reference.md#35-signal)で定めるsignal値と失敗。`Signal`は`int`のtransparent aliasであり、無効なsignal値まで受理することを意味しない |
+| `Signal`、`SignalError` | [`std.os.signal`の契約](../../../libraries/std/os/reference.md#4-stdossignal)で定めるsignal値と失敗。`Signal`は`int`のtransparent aliasであり、無効なsignal値まで受理することを意味しない |
 | `Cancellation` | [`std.concurrency`](../../../libraries/std/concurrency/reference.md)の不透明な取消しtoken。profile専用のtoken型へ置き換えない |
 
 **購読の所有者:** `SignalSubscription`はcopy/clone禁止のunique ownerであり、生成threadとgenerationに結び付く。操作ごとの借用・消費は[完全署名](#完全署名)、maskの復元は[状態機械と復元](#状態機械と復元)に従う。generationの識別・検証方法と現runtimeのhandle表現の対応はF194で照合する。

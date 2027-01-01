@@ -31,16 +31,29 @@ static void* duration_record(int64_t seconds, int64_t nanos) {
     return record;
 }
 
-REML_WEAK void* reml_std_time_duration_seconds(int64_t value) {
+/* Splits a count of units into whole seconds and a non-negative remainder. */
+static void* duration_from_units(int64_t value, int64_t units_per_second) {
+    int64_t seconds = value / units_per_second;
+    int64_t remainder = value % units_per_second;
+    if (remainder < 0) {
+        seconds -= 1;
+        remainder += units_per_second;
+    }
+    return duration_record(seconds, remainder * (1000000000 / units_per_second));
+}
+
+REML_WEAK void* reml_std_time_duration_from_seconds(int64_t value) {
     return duration_record(value, 0);
 }
 
 REML_WEAK void* reml_std_time_duration_from_millis(int64_t value) {
-    int64_t seconds = value / 1000;
-    int64_t remainder = value % 1000;
-    if (remainder < 0) {
-        seconds -= 1;
-        remainder += 1000;
-    }
-    return duration_record(seconds, remainder * 1000000);
+    return duration_from_units(value, 1000);
+}
+
+REML_WEAK void* reml_std_time_duration_from_micros(int64_t value) {
+    return duration_from_units(value, 1000000);
+}
+
+REML_WEAK void* reml_std_time_duration_from_nanos(int64_t value) {
+    return duration_from_units(value, 1000000000);
 }

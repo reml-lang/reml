@@ -4,13 +4,13 @@
 
 ## N53 日時と単調時計の型と取得API
 
-2026-12-03 JST 採用。`Timestamp` は壁時計の日時を表し、`std.time.now()` から取得する。日時の書式化・保存には `Timestamp` を使う。`Instant` は単調時計の時刻点を表し、`std.time.instant_now()` から取得する。`elapsed` は `Instant` を受けて `Duration` を返し、待機期限の判定も単調時計を使う。`Instant` を日時の書式化へ渡すと型検査で拒否する。 [変更前の時計取得API](../reference.md#513-clocksleeptimer-と-test-clock) [経過時間と期限](../reference.md#512-arithmetic-と-deadline) 変更前の書式化の実測
+2026-12-03 JST 採用。`Timestamp` は壁時計の日時を表し、`std.time.now()` から取得する。日時の書式化・保存には `Timestamp` を使う。`Instant` は単調時計の時刻点を表し、`std.time.instant_now()` から取得する。`elapsed` は `Instant` を受けて `Duration` を返し、待機期限の判定も単調時計を使う。`Instant` を日時の書式化へ渡すと型検査で拒否する。 [変更前の時計取得API](../reference.md#513-clocksleep-と-test-clock) [経過時間と期限](../reference.md#512-arithmetic-と-deadline) 変更前の書式化の実測
 
 初回リリース前に、`std.time.monotonic_now()` の利用箇所を `std.time.instant_now()` に、`std.time.timestamp_now()` の利用箇所を `std.time.now()` に移し、時計取得の公開入口をこの二つに揃える。公開の `Time` 効果および時計提供元にも、日時を返す操作は `Timestamp`、単調時計の時刻点を返す操作は `Instant` という区別を適用する。 [Time効果の契約](../reference.md#52-time-効果-surface) [時計提供元と補助API](../reference.md#7-clockprovider-と補助-api) 実施項目と検証
 
 ## N54 待機の取消しと失敗の共通契約
 
-2026-12-03 JST 採用。`std.time.sleep` と `Time` 効果の `sleep` は、待機時間 `Duration` と `Cancellation` を明示的に受け取り、`Result<(), AsyncError>` を返す。待機に必要な効果は両入口とも `time` と `io.async` とする。 [変更前のモジュール待機](../reference.md#513-clocksleeptimer-と-test-clock) [変更前のTime効果](../reference.md#52-time-効果-surface)
+2026-12-03 JST 採用。`std.time.sleep` と `Time` 効果の `sleep` は、待機時間 `Duration` と `Cancellation` を明示的に受け取り、`Result<(), AsyncError>` を返す。待機に必要な効果は両入口とも `time` と `io.async` とする。 [変更前のモジュール待機](../reference.md#513-clocksleep-と-test-clock) [変更前のTime効果](../reference.md#52-time-効果-surface)
 
 | 待機の状態 | 結果 |
 | --- | --- |

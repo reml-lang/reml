@@ -1,10 +1,10 @@
 # FFI DSL サンプル
 
-`std.interop.c` を使って `unsafe` 直呼びと `ffi.wrap` の差分を比較する。
+`std.c` を使って `unsafe` 直呼びと `ffi.wrap` の差分を比較する。
 
 ## 構成
-- `unsafe_direct_interop.reml`: `std.interop.c` による正準の低レベル呼び出し例
-- `wrapped_safe_interop.reml`: `std.interop.c` と `ffi.wrap` による正準の安全化例
+- `unsafe_direct_interop.reml`: `std.c` による正準の低レベル呼び出し例
+- `wrapped_safe_interop.reml`: `std.c` と `ffi.wrap` による正準の安全化例
 
 ## ねらい
 - `unsafe` 境界をラッパー側へ集中させる

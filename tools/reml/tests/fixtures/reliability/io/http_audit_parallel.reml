@@ -62,7 +62,7 @@ fn cancel_during_response(origin: string) -> bool {
 
 fn main() -> i64 {
   let options = scope jobs { request_options(Task.cancellation(jobs)) }
-  match std.system.env.get("REML_HTTP_ORIGIN") with
+  match std.os.env.get("REML_HTTP_ORIGIN") with
   | Ok(Option.Some(origin)) -> {
     if !parallel_requests(origin, options) { 2 }
     else if !invalid_json(origin, options) { 3 }

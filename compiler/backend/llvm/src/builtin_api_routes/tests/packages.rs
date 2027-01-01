@@ -43,7 +43,7 @@ fn profile_host_resolves_to_versioned_symbols_outside_generated_core_routes() {
             Some(symbol)
         );
     }
-    assert!(generated_v3_system::ROUTES
+    assert!(generated_v3_os::ROUTES
         .iter()
         .all(|route| !route.canonical_path.starts_with("profile.host.")));
 }
@@ -237,7 +237,7 @@ fn profile_package_resolves_to_versioned_symbols_and_release_functions() {
             "{ty}"
         );
     }
-    assert!(generated_v3_system::ROUTES
+    assert!(generated_v3_os::ROUTES
         .iter()
         .all(|route| !route.canonical_path.starts_with("profile.package.")));
 }
@@ -472,80 +472,14 @@ fn profile_platform_resolves_to_separate_versioned_symbols_and_release_functions
 }
 
 #[test]
-fn platform_routes_classify_thirty_three_direct_six_custom_and_four_unsupported() {
-    assert_eq!(
-        generated_v3_platform::ROUTES
-            .iter()
-            .filter(|r| r.route == "direct_native")
-            .count(),
-        31
-    );
-    assert_eq!(
-        generated_v3_platform::ROUTES
-            .iter()
-            .filter(|r| r.route == "custom_llvm")
-            .count(),
-        6
-    );
-    assert_eq!(
-        generated_v3_platform::ROUTES
-            .iter()
-            .filter(|r| r.route == "unsupported")
-            .count(),
-        4
-    );
-    for route in generated_v3_platform::ROUTES
-        .iter()
-        .filter(|r| r.route == "custom_llvm")
-    {
-        assert!(
-            resolve(StdApiId(route.id)).is_some(),
+fn os_routes_are_all_direct() {
+    for route in generated_v3_os::ROUTES {
+        assert_eq!(route.route, "direct_native", "{}", route.canonical_path);
+        assert_eq!(
+            resolve_direct_symbol(StdApiId(route.id)),
+            route.symbol,
             "{}",
             route.canonical_path
         );
-    }
-    for direct in generated_v3_platform::ROUTES
-        .iter()
-        .filter(|r| r.route == "direct_native")
-    {
-        assert_eq!(resolve_direct_symbol(StdApiId(direct.id)), direct.symbol);
-    }
-    for path in ["std.platform.system.env.get_env"] {
-        let route = generated_v3_platform::ROUTES
-            .iter()
-            .find(|route| route.canonical_path == path)
-            .unwrap_or_else(|| panic!("missing canonical process route: {path}"));
-        assert_eq!(route.route, "unsupported", "{path}");
-        assert!(resolve(StdApiId(route.id)).is_none(), "{path}");
-        assert!(
-            resolve_direct_symbol(StdApiId(route.id)).is_none(),
-            "{path}"
-        );
-        assert_eq!(unsupported_platform_api(StdApiId(route.id)), Some(path));
-    }
-    let daemonize = generated_v3_platform::ROUTES
-        .iter()
-        .find(|route| route.canonical_path == "std.platform.system.daemon.daemonize")
-        .expect("canonical daemonize route");
-    assert_eq!(daemonize.route, "custom_llvm");
-    assert!(resolve(StdApiId(daemonize.id)).is_some());
-    assert!(resolve_direct_symbol(StdApiId(daemonize.id)).is_none());
-    for path in [
-        "std.platform.system.process.collected_output",
-        "std.platform.system.process.from_child",
-        "std.platform.system.process.into_child",
-        "std.platform.system.process.spawn",
-        "std.platform.system.process.spawn_piped",
-        "std.platform.system.process.wait",
-        "std.platform.system.process.wait_with_options",
-        "std.platform.system.daemon.write_pid_file",
-        "std.platform.system.env.remove_env",
-    ] {
-        let route = generated_v3_platform::ROUTES
-            .iter()
-            .find(|route| route.canonical_path == path)
-            .unwrap_or_else(|| panic!("missing direct platform route: {path}"));
-        assert_eq!(route.route, "direct_native", "{path}");
-        assert_eq!(resolve_direct_symbol(StdApiId(route.id)), route.symbol);
     }
 }

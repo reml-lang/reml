@@ -342,7 +342,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
         route: ExecutionRouteV3::DirectNative {
             abi_key: AbiKey::new(format!("abi:value:{path}")),
         },
-        availability: system_flags_catalog::availability(true),
+        availability: os_catalog::availability(true),
         evidence_policy: EvidencePolicy {
             fixtures: vec![
                 "tests/examples/runtime_smoke/p50-system-process-cli-first-aot-smoke.reml".into(),

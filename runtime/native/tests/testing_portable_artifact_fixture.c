@@ -44,7 +44,7 @@ static int pattern_calls = 0;
 
 static void require(bool condition, const char *message) {
   if (!condition) {
-    fprintf(stderr, "std.testing fixture failure: %s\n", message);
+    fprintf(stderr, "std.test fixture failure: %s\n", message);
     exit(1);
   }
 }
@@ -134,6 +134,6 @@ int main(void) {
 
   require(reml_std_testing_live_fixture_count_v1() == 0, "unique fixture balance");
   reml_std_testing_fixture_release_v1(NULL);
-  puts("std.testing portable AOT fixture: PASS");
+  puts("std.test portable AOT fixture: PASS");
   return 0;
 }

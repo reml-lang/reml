@@ -2,7 +2,7 @@ module examples.runtime_smoke.authoring_interop_platform_arena_aot_smoke
 
 fn main() -> int =
   effect {ffi, unsafe} {
-    match std.interop.ffi.arena(64 as uint) with
+    match std.c.ffi.arena(64 as uint) with
     | Err(_) -> 1
     | Ok(_) -> 0
   }

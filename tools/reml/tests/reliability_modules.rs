@@ -3143,23 +3143,13 @@ fn http_configuration_error_exposes_its_public_fields() {
         r#"
 use base.builtin.map as Map
 use std.net.http as Http
-use std.net.url as UrlApi
-use std.text as Text
 
-fn main() -> int !{net} {
-  match UrlApi.parse("http://127.0.0.1:1/") {
-  | Err(_) -> 6
-  | Ok(url) -> {
-    let headers = Map.empty_map()
-    let client = Http.client({ timeout_ms: None, max_redirects: -1, default_headers: headers })
-    let request: Request = { method: HttpMethod.Get, url: url, headers: headers, body: Text.utf8.encode("") }
-    match Http.request(client, request) {
-    | Ok(_) -> 7
-    | Err(error) -> {
-      let matches_kind = match error.kind { | HttpErrorKind.ProtocolViolation -> true | _ -> false }
-      if matches_kind && error.message == "max_redirects must be between 0 and 20" && error.diagnostic_key == "net.http.invalid_client_config" then 42 else 8
-    }
-    }
+fn main() -> int {
+  match Http.client({ timeout_ms: None, max_redirects: -1, default_headers: Map.empty_map() }) {
+  | Ok(_) -> 7
+  | Err(error) -> {
+    let matches_kind = match error.kind { | HttpErrorKind.ProtocolViolation -> true | _ -> false }
+    if matches_kind && error.message == "max_redirects must be between 0 and 20" && error.diagnostic_key == "net.http.invalid_client_config" then 42 else 8
   }
   }
 }
@@ -3167,7 +3157,7 @@ fn main() -> int !{net} {
     )
     .expect("write HTTP error fixture");
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args(["run", "--engine", "aot", "--capability", "net.http.client"])
+        .args(["run", "--engine", "aot"])
         .arg(&source)
         .output()
         .expect("run HTTP error fixture");

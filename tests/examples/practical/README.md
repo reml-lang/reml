@@ -23,7 +23,7 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 - `std_system_flags/parse_flags/` は `std.cli` でフラグと位置引数を一緒に解析する例です。
 - `std_parse/`: JSON subset、expression、configuration、template lexer、lossless CSTのcanonical practical representatives
 - `embedded_dsl/`: Markdown + Reml の埋め込み DSL 合成例。`embedded_dsl(...)` / `with_embedded(...)` / `EmbeddedMode::*` の current practical representative と振る舞い sample を含む
-- `std_platform_system_env/envcfg/`: `std.platform.system.env` の current practical representative
+- `std_platform_system_env/envcfg/`: 環境ごとの設定を選ぶ例
 - `std_concurrency/task/`: `std.concurrency.task` の `sleep` / `timeout` を使った最小例
 - `std_concurrency/stream/`: `std.concurrency.stream` の `from_iter` / `with_plan` を使った最小例
 - [並列処理の例](../../../docs/examples/README.ja.md#並列処理)では、`Par.generate`・`Par.reduce_chunks`・`Par.reduce_range` を使います。
@@ -37,7 +37,7 @@ live test/guide 導線は `tests/examples/practical/std_io/` / `tests/examples/p
 
 `std.cli` の例は、フラグと位置引数、二つの位置引数を持つサブコマンド、異なる引数を持つ複数のサブコマンドを扱います。 [フラグと位置引数](std_system_flags/parse_flags/basic_ok.reml) [formatコマンド](std_system_flags/format/basic_ok.reml) [複数サブコマンド](std_system_flags/validate/basic_ok.reml)
 
-`std_platform_system_env/envcfg/` は旧 `std.platform.system.env` practical bucket の current rename 先であり、現行 canonical owner である `std.platform.system.env` の practical representative として扱います。[env_merge_by_profile.reml](std_platform_system_env/envcfg/env_merge_by_profile.reml) を正本とし、`Env.platform_info()` と env-profile merge helper を組み合わせる成功例として固定します。
+`std_platform_system_env/envcfg/` は環境ごとの設定を選ぶ例です。[env_merge_by_profile.reml](std_platform_system_env/envcfg/env_merge_by_profile.reml) では、選んだ環境の値を基本の設定に重ねます。
 
 `std_parse/` は `std.parse` のcurrent practical representative群です。[json_subset.reml](std_parse/json_subset.reml)、[expression.reml](std_parse/expression.reml)、[config.reml](std_parse/config.reml)、[template_lexer.reml](std_parse/template_lexer.reml)をbatch/lexer/token実行の最小正本として扱います。streaming TLVはruntime smokeの`std-parse-binary-tlv-g10-smoke.reml`を実行証拠とします。
 

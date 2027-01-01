@@ -90,7 +90,7 @@ pub unsafe extern "C" fn reml_runtime_daemon_daemonize(
     }
 }
 
-#[export_name = "std_u002Eplatform_u002Esystem_u002Edaemon_u002Edaemonize"]
+#[export_name = "reml_std_platform_system_daemon_daemonize_v2"]
 /// Accepts a Reml `DaemonOptions` record and returns a native `Result`.
 ///
 /// # Safety
@@ -109,7 +109,7 @@ pub unsafe extern "C" fn reml_source_daemon_daemonize(options: *mut c_void) -> *
     };
     match crate::system::daemon::daemonize(config) {
         Ok(()) => unsafe { reml_result_ok_payload(std::ptr::null_mut()) },
-        Err(error) => unsafe { reml_result_err_payload(runtime_box_string(&error.to_string())) },
+        Err(error) => unsafe { reml_result_err_payload(runtime_box_daemon_error(&error)) },
     }
 }
 
@@ -139,7 +139,7 @@ pub unsafe extern "C" fn reml_runtime_daemon_write_pid_file(
 #[export_name = "reml_std_platform_system_daemon_write_pid_file_v2"]
 pub extern "C" fn reml_platform_daemon_write_pid_file_v2(
     path: *mut c_void,
-    pid: i64,
+    pid: *mut c_void,
 ) -> *mut c_void {
     let Some(path_text) = capability_abi_string_from_ptr(path) else {
         let error = crate::system::daemon::DaemonError::new(
@@ -152,6 +152,7 @@ pub extern "C" fn reml_platform_daemon_write_pid_file_v2(
         Ok(path) => path,
         Err(error) => return error,
     };
+    let pid = unsafe { crate::native_value_access::process_id_from_value(pid) };
     match crate::system::daemon::write_pid_file(path, pid) {
         Ok(()) => unsafe { reml_result_ok_payload(std::ptr::null_mut()) },
         Err(error) => unsafe { reml_result_err_payload(runtime_box_daemon_error(&error)) },
@@ -182,23 +183,25 @@ unsafe fn decode_daemon_optional_c_path(
 
 unsafe fn decode_daemon_source_name(options: *mut c_void) -> Result<String, *mut c_void> {
     if options.is_null() || unsafe { reml_get_type_tag(options) } != REML_TAG_RECORD {
-        return Err(unsafe {
-            reml_result_err_payload(runtime_box_string("DaemonOptions record が必要です"))
-        });
+        return Err(invalid_daemon_options("DaemonOptions record が必要です"));
     }
     let record = unsafe { &*(options as *const RemlRecord) };
     if record.field_count != 3 || record.values.is_null() {
-        return Err(unsafe {
-            reml_result_err_payload(runtime_box_string("DaemonOptions record が不正です"))
-        });
+        return Err(invalid_daemon_options("DaemonOptions record が不正です"));
     }
     let fields = unsafe { std::slice::from_raw_parts(record.values, record.field_count as usize) };
     let Some(name) = capability_abi_string_from_ptr(fields[0]) else {
-        return Err(unsafe {
-            reml_result_err_payload(runtime_box_string("DaemonOptions.name が不正です"))
-        });
+        return Err(invalid_daemon_options("DaemonOptions.name が不正です"));
     };
     Ok(name)
+}
+
+fn invalid_daemon_options(message: &str) -> *mut c_void {
+    let error = crate::system::daemon::DaemonError::new(
+        crate::system::daemon::DaemonErrorKind::InvalidConfig,
+        message,
+    );
+    unsafe { reml_result_err_payload(runtime_box_daemon_error(&error)) }
 }
 
 fn decode_daemon_native_path(path_text: &str) -> Result<crate::path::PathBuf, *mut c_void> {
@@ -272,12 +275,19 @@ mod daemon_runtime_tests {
         let path = directory.path().join("daemon.pid");
         let path_text = path.to_string_lossy();
         let path_value = unsafe { super::runtime_box_string(&path_text) };
-        let written = super::reml_platform_daemon_write_pid_file_v2(path_value, 4242);
+        let pid = unsafe { crate::reml_box_i64(4242) };
+        let written = super::reml_platform_daemon_write_pid_file_v2(path_value, pid);
         assert!(decode_ok_payload(written).is_null());
         assert_eq!(std::fs::read_to_string(path).unwrap(), "4242\n");
-        unsafe { crate::dec_ref(path_value) };
+        unsafe {
+            crate::dec_ref(path_value);
+            crate::dec_ref(pid);
+        }
 
-        let invalid = super::reml_platform_daemon_write_pid_file_v2(std::ptr::null_mut(), 0);
+        let invalid = super::reml_platform_daemon_write_pid_file_v2(
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        );
         assert!(!decode_err_payload(invalid).is_null());
     }
 }
@@ -297,8 +307,10 @@ mod daemon_boundary_tests {
     }
     fn native_error(value: *mut c_void) -> String {
         assert!(unsafe { reml_is_ctor_tag(value, RESULT_TAG_ERR) });
-        let error = unsafe { reml_adt_payload(value) };
-        let text = unsafe { config_string_from_value(error) }.unwrap().unwrap();
+        let fields = unsafe { p50_errors_record_fields(reml_adt_payload(value), 2) }.unwrap();
+        let text = unsafe { config_string_from_value(fields[1]) }
+            .unwrap()
+            .unwrap();
         unsafe { dec_ref(value) };
         text
     }
@@ -392,7 +404,8 @@ mod daemon_boundary_tests {
     }
     #[test]
     fn pid_file_v2_validates_carrier_path_and_pid_before_creating_a_file() {
-        let error = reml_platform_daemon_write_pid_file_v2(std::ptr::null_mut(), 0);
+        let error =
+            reml_platform_daemon_write_pid_file_v2(std::ptr::null_mut(), std::ptr::null_mut());
         let fields = unsafe { p50_errors_record_fields(reml_adt_payload(error), 2) }.unwrap();
         assert!(unsafe { reml_is_ctor_tag(fields[0], 2) });
         assert_eq!(
@@ -405,7 +418,7 @@ mod daemon_boundary_tests {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("absent/sub/pid");
         let value = unsafe { runtime_box_string(path.to_str().unwrap()) };
-        let rejected = reml_platform_daemon_write_pid_file_v2(value, 0);
+        let rejected = reml_platform_daemon_write_pid_file_v2(value, std::ptr::null_mut());
         assert!(unsafe { reml_is_ctor_tag(rejected, RESULT_TAG_ERR) });
         assert!(!path.exists());
         assert!(!path.parent().unwrap().exists());

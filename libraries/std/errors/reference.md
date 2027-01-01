@@ -12,7 +12,7 @@
 | 正準名 | `std.errors` |
 | 効果タグ | `@pure`, `effect {panic}` |
 | 契約参照モジュール | なし |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.collections`](../collections/reference.md), [`std.system`](../system/reference.md), [効果システム](../../../spec/control/effects.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.collections`](../collections/reference.md), [`std.os`](../os/reference.md), [効果システム](../../../spec/control/effects.md) |
 
 個々の操作の効果は各宣言に従う。正式仕様という分類と、target・engineごとの実装状況は区別する。
 
@@ -30,7 +30,7 @@
 
 旧版の暗黙導入と、`ensure` のengineごとの実行範囲は検証台帳に残す。 C26 の検証記録 F215
 
-**診断の責務:** `std.errors.diagnostic`は、`Diagnostic`などの基本モデルと公開構造を定める正本である。診断の表示・収集・transport・observabilityは[`std.system`](../system/reference.md#1-位置付け)に従う。診断値の意味と、CLIやIDEなどへ提示・転送する仕組みを分けて読む。
+**診断の責務:** `std.errors.diagnostic`は、`Diagnostic`などの基本モデルと公開構造を定める正本である。診断の表示・収集・transport・observabilityは[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)に従う。診断値の意味と、CLIやIDEなどへ提示・転送する仕組みを分けて読む。
 
 **旧名と互換観測面:** 利用者向けの公開面は`std.errors.*`を正本とする。旧`Core.Prelude`、`Core.Option`、`Core.Result`、`Core.Error`は、互換aliasまたは過去の観測名としてのみ扱う。これらの記載を、すべての旧名が現sourceで受理されるという保証にしない。移行上の位置付けは[§7](#7-互換注記)を参照する。
 
@@ -306,7 +306,7 @@ pub type ValidationError = {
 
 **OS補助情報:** `MemoryError.os_code`はOS error codeを取得できる場合だけ設定する。取得不能を表す`None`と、取得した値が`0`である`Some(0)`を区別する。
 
-**動的失敗と静的診断:** `UnsafeError`は操作時の動的検査失敗を表す。frontendのeffect違反診断とは別契約である。raw操作の前提と検査済みの拒否は[std.interop §9.3](../interop/reference.md#93-raw-api)を参照する。kindの名前だけから、あらゆる誤用を検出できるという保証を導かない。
+**動的失敗と静的診断:** `UnsafeError`は操作時の動的検査失敗を表す。frontendのeffect違反診断とは別契約である。raw操作の前提と検査済みの拒否は[std.c §9.3](../c/reference.md#93-raw-api)を参照する。kindの名前だけから、あらゆる誤用を検出できるという保証を導かない。
 
 **位置情報:** `CodeLocation`が示すのはunsafe操作を要求したRemlコード位置である。native pointerのアドレスやホストRustのbacktraceを公開しない。`module_name`は予約語`module`との衝突を避けた公開field名であり、内部実装のfield名をそのまま公開契約へ置き換えない。
 
@@ -873,7 +873,7 @@ fn resolve_catalog(name: string, code: string) -> Option<DiagnosticTemplate>
 
 `register_catalog`は名前とカタログを登録する入口、`resolve_catalog`は名前とコードからテンプレートを解決する入口である。`Diagnostic.code`が設定され、対応するテンプレートが存在する場合は、`default_message`、`default_severity`、`docs_url`を補完してよい。補完は許可であり、すべての診断で自動適用するという義務ではない。
 
-カタログやコードを解決できない場合も、`Diagnostic`自体は構築可能でなければならない。コード説明を得られることを、診断値の構築条件にしない。表示・transportの共通契約は[`std.system`](../system/reference.md)、構築と発行の区別は[§8.4](#84-ピュア構築と発行責務の分離)に従う。
+カタログやコードを解決できない場合も、`Diagnostic`自体は構築可能でなければならない。コード説明を得られることを、診断値の構築条件にしない。表示・transportの共通契約は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)、構築と発行の区別は[§8.4](#84-ピュア構築と発行責務の分離)に従う。
 
 **補完条件の追補:** 明示設定された値と既定値の優先順位、`default_domain`を適用する条件、`docs_url`の格納先、同名カタログの再登録と効果の扱いは、F229で照合・判断する。現在のRust側で`Error`や`Runtime`を上書きする挙動を、そのまま公開契約へ採用しない。
 
@@ -929,7 +929,7 @@ enum PreludeGuardKind = Ensure | EnsureNotNull
 
 `pointer_class`、`stage`、`module`が未設定でも、キー自体を省略してはならない。値を`null`にして監査スキーマの列を安定させる。これは個々のキーの値に対する規則であり、監査メタデータ全体を`null`にする規則ではない。
 
-`ensure_not_null`による境界失敗も、`std.interop` / `std.platform`側のnullability監査キーと区別できるよう、互換観測キーの`core.prelude.*`名前空間を維持する。現行Rustの`prelude.guard.*`との差と、既存consumerとの同期はF230で追跡する。
+`ensure_not_null`による境界失敗も、`std.c`側のnullability監査キーと区別できるよう、互換観測キーの`core.prelude.*`名前空間を維持する。現行Rustの`prelude.guard.*`との差と、既存consumerとの同期はF230で追跡する。
 
 ### 8.10 ドメイン別診断プリセット
 
@@ -988,7 +988,7 @@ FFIや境界契約の違反は、`Type`または`Bridge`ドメインを使う。
 | `bridge.ownership` | 境界で扱う所有権 |
 | `bridge.extern_symbol` | 外部symbolの情報 |
 
-正準コードは`ffi.contract.symbol_missing`、`ffi.contract.ownership_mismatch`、`ffi.contract.unsupported_abi`である。低レベルABIの詳細は[std.interop §2.7 `std.interop`](../interop/reference.md#27-abi-とデータレイアウト境界)に従う。実行時のbridge取得失敗などとの責務の違いは[§8.15](#815-target--runtime-境界)で確認する。
+正準コードは`ffi.contract.symbol_missing`、`ffi.contract.ownership_mismatch`、`ffi.contract.unsupported_abi`である。低レベルABIの詳細は[std.c §2.7 `std.c`](../c/reference.md#27-abi-とデータレイアウト境界)に従う。実行時のbridge取得失敗などとの責務の違いは[§8.15](#815-target--runtime-境界)で確認する。
 
 **実装との照合:** frontendの選定したsymbol欠落・ABI不一致の診断では、この8監査キーが出力されていない。runtime FFIの監査側に同じ語彙を付与する実装があることと、公開診断への転写が揃うことを分けてF232で追跡する。静的診断で取得できない情報の表現も、ここで新たにnullや仮の文字列へ固定しない。
 
@@ -1076,7 +1076,7 @@ bridgeの取得・検証・再読込フローは[能力の検査](../../../runti
 
 `std.concurrency`が返す`AsyncError`は、非同期実行側で収集し、本章の共通`Diagnostic`へ正規化する。非同期処理の失敗を保持することと、CLI / LSPなどの公開面へ診断を出すことを分けて読む。
 
-`AsyncError`の型と原因列は[std.concurrency §12](../concurrency/reference.md#12-stdconcurrencytask-asyncerror-契約)、task scope・supervisor・schedulerなどの実行モデルは同章を正本とする。本章は、診断の共通構造、拡張情報、正準コードと共有metadataへの射影を定める。[std.concurrency §16](../concurrency/reference.md#16-stdconcurrencytask-asyncerror-の診断統合)で定める`std.system`側の射影責務と併せて確認する。
+`AsyncError`の型と原因列は[std.concurrency §12](../concurrency/reference.md#12-stdconcurrencytask-asyncerror-契約)、task scope・supervisor・schedulerなどの実行モデルは同章を正本とする。本章は、診断の共通構造、拡張情報、正準コードと共有metadataへの射影を定める。[std.concurrency §16](../concurrency/reference.md#16-stdconcurrencytask-asyncerror-の診断統合)で定める射影の責務と併せて確認する。
 
 診断値の構築と実際の発行の区別は[§8.4](#84-ピュア構築と発行責務の分離)、CLI / LSPへの写像は[std.system §4](../../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従う。本節で非同期処理の実行・取消し・再起動の規則を追加しない。
 

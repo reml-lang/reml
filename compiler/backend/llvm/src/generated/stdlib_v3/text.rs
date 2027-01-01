@@ -150,10 +150,10 @@ pub(crate) struct GeneratedV3TypeLifecycle {
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.text.DocItem", source_name: "DocItem", carrier: "reml-arc", clone_strategy: "inc_ref", drop_strategy: "dec_ref-last-owner", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
-    GeneratedV3TypeLifecycle { canonical_name: "std.text.Regex", source_name: "Regex", carrier: "reml-arc-foreign-owner", clone_strategy: "inc_ref", drop_strategy: "dec_ref-last-owner", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
-    GeneratedV3TypeLifecycle { canonical_name: "std.text.TemplateFilterRegistry", source_name: "TemplateFilterRegistry", carrier: "reml-arc-foreign-owner", clone_strategy: "inc_ref", drop_strategy: "dec_ref-last-owner", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
-    GeneratedV3TypeLifecycle { canonical_name: "std.text.Utf8Decoder", source_name: "Utf8Decoder", carrier: "foreign-unique-owner", clone_strategy: "forbidden", drop_strategy: "last-drop", retain_symbol: None, release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.text.DocItem", source_name: "DocItem", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.text.Regex", source_name: "Regex", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.text.TemplateFilterRegistry", source_name: "TemplateFilterRegistry", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.text.Utf8Decoder", source_name: "Utf8Decoder", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
     GeneratedV3TypeLifecycle { canonical_name: "std.text.Doc", source_name: "Doc", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
     GeneratedV3TypeLifecycle { canonical_name: "std.text.Grapheme", source_name: "Grapheme", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
     GeneratedV3TypeLifecycle { canonical_name: "std.text.GraphemeSeq", source_name: "GraphemeSeq", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },

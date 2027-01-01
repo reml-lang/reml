@@ -616,6 +616,7 @@ int main(void) {
     void* missing_error = reml_ctor_payload_Err(missing_result);
     assert(reml_get_type_tag(missing_error) == REML_TAG_RECORD);
     assert_io_error_kind(missing_error, 0);
+    assert(((reml_record_t*)missing_error)->values[2] == missing);
 
     char reader_path_buffer[sizeof(source_path)];
     memcpy(reader_path_buffer, source_path, sizeof(source_path));
@@ -1307,6 +1308,10 @@ int main(void) {
 
     void* mkdir_result = reml_std_io_fs_create_dir(fs_dir_value);
     assert(reml_is_ctor_Ok(mkdir_result));
+    void* mkdir_again = reml_std_io_fs_create_dir(fs_dir_value);
+    assert(reml_is_ctor_Err(mkdir_again));
+    assert_io_error_kind(reml_ctor_payload_Err(mkdir_again), 16);
+    dec_ref(mkdir_again);
     write_fixture(fs_a, (const unsigned char*)"alpha", 5);
 
     void* write_option_fields[3] = {reml_box_bool(0), reml_box_bool(1), NULL};

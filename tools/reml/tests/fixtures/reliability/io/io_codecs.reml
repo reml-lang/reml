@@ -97,7 +97,7 @@ fn json_inputs() -> () {
     | .Err(error) -> println(error.message)
     | .Ok(reader) -> println(generic_read(reader))
   }
-  match IO.stream.open_reader(path("value.json")) with
+  match IO.open(path("value.json")) with
   | .Err(error) -> println(error.message)
   | .Ok(file) ->
     println(json(JsonIo.read(file, { max_input_bytes: 4, max_depth: 8, reject_duplicate_keys: true })))
@@ -118,7 +118,7 @@ fn numbers(endian: Endian) -> () {
     Ok(())
   })
   if Result.is_err(bounds) { println("書き込みに失敗") }
-  match IO.stream.open_reader(path("numbers.bin")) with
+  match IO.open(path("numbers.bin")) with
   | .Err(error) -> println(error.message)
   | .Ok(file) -> {
     let a: Result<u8, DecodeError> = Binary.read(file, endian)
@@ -158,7 +158,7 @@ fn custom_resources() -> () {
 fn repeat() -> () {
   var count = 0
   for _ in 0..300 {
-    match IO.stream.open_reader(path("value.json")) with
+    match IO.open(path("value.json")) with
     | .Err(_) -> ()
     | .Ok(file) -> {
       let head: Result<u16, DecodeError> = Binary.read(file, Endian.Big)

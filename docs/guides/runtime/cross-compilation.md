@@ -23,7 +23,7 @@ remlc --target x86_64-pc-windows-msvc src/main.reml
 remlc --target aarch64-apple-darwin src/main.reml
 ```
 
-ターゲット指定に合わせて `RunConfig.extensions["target"]` を初期化することで、`@cfg` の条件分岐や FFI 呼出規約（[std.interop.c.function](../../../libraries/std/interop/reference.md)）が一貫した状態で評価される。CI/CD では `REML_TARGET_PROFILE`, `REML_TARGET_TRIPLE`, `REML_TARGET_CAPABILITIES`, `REML_TARGET_FEATURES`, `REML_STD_VERSION`, `REML_RUNTIME_REVISION` などの環境変数を設定し、`std.platform.system.env` 側のターゲット推論が期待通りに解決したか `Diagnostic.domain = Target` のメッセージで確認する。旧 `Platform.System.Env.*` 呼称は historical な説明としてのみ参照する。
+ターゲット指定に合わせて `RunConfig.extensions["target"]` を初期化することで、`@cfg` の条件分岐や FFI 呼出規約（[std.c.function](../../../libraries/std/c/reference.md)）が一貫した状態で評価される。CI/CD では `REML_TARGET_PROFILE`, `REML_TARGET_TRIPLE`, `REML_TARGET_CAPABILITIES`, `REML_TARGET_FEATURES`, `REML_STD_VERSION`, `REML_RUNTIME_REVISION` などの環境変数を設定し、処理系のターゲット推論が期待通りに解決したか `Diagnostic.domain = Target` のメッセージで確認する。旧 `Platform.System.Env.*` 呼称は historical な説明としてのみ参照する。
 
 ## 2. ターゲットプロファイルのライフサイクル
 

@@ -1,5 +1,5 @@
 // 型引数の大きさは、呼び出しごとに決まった型の値になる。同じ名前の宣言には影響されない。
-use std.interop.c.types.{size_t}
+use std.c.types.{size_t}
 
 struct T { a: i64, b: i64, c: i64 }
 struct Pair { a: u8, b: u32 }

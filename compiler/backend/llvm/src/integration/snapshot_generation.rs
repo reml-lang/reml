@@ -34,11 +34,11 @@ fn collect_logging_witnesses(spec: &MirModuleSpec) -> LoggingWitnesses {
                 return None;
             }
             let (symbol, method) = match witness.trait_declaration_id.as_str() {
-                "std.observability::LogValue" => {
-                    ("reml_std_observability_log_field_v1", "to_log_value")
+                "std.log::LogValue" => {
+                    ("reml_std_log_field_v1", "to_log_value")
                 }
                 "std.errors::IntoDiagnostic" => {
-                    ("reml_std_observability_log_error_v1", "into_diagnostic")
+                    ("reml_std_log_error_v1", "into_diagnostic")
                 }
                 _ => return None,
             };

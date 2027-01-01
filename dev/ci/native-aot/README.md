@@ -42,7 +42,7 @@ python3 dev/ci/native-aot/verify-macos.py --extern-c-scalars-only
 
 ## C の同期コールバック
 
-[同期コールバックの契約](../../../libraries/std/interop/reference.md#64-callback-と-trampoline) に従い、`bind_fn_ptr` に失敗時の代替値を渡す。コールバック中に `panic` が発生すると C 関数の呼び出しが `Err` を返す。ハンドルの解放結果は別に検査する。
+[同期コールバックの契約](../../../libraries/std/c/reference.md#64-callback-と-trampoline) に従い、`bind_fn_ptr` に失敗時の代替値を渡す。コールバック中に `panic` が発生すると C 関数の呼び出しが `Err` を返す。ハンドルの解放結果は別に検査する。
 
 QBE と Cranelift の[共通処理](../../../compiler/execution/src/native_aot/scalar/callback.rs)は、`fn_sig` の引数型一覧に現行 MIR の `List<FfiType>` と旧形式の配列を受け付ける。要素の型と入れ物の判定は以下の単体試験で確認できる。macOS arm64 では続けて C からの実際の呼び出し、異常終了時の後始末と解放後の借用拒否を検査できる。
 

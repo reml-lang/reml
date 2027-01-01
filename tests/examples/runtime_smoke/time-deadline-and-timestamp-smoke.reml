@@ -5,14 +5,14 @@ use std.time.deadline as DeadlineApi
 
 fn shifted() -> Result<int, TimeError> !{time} {
   try let start = Time.now()
-  try let five = Time.duration(5, TimeUnit.Seconds)
+  let five = Time.duration.from_seconds(5)
   try let _ = Time.add_timestamp(start, five)
   Ok(0)
 }
 
 fn deadlines() -> Result<int, TimeError> !{time} {
-  try let minute = Time.duration(60, TimeUnit.Seconds)
-  try let none = Time.duration(0, TimeUnit.Seconds)
+  let minute = Time.duration.from_seconds(60)
+  let none = Time.duration.from_seconds(0)
   try let pending = DeadlineApi.after(minute)
   try let reached = DeadlineApi.after(none)
   try let pending_expired = DeadlineApi.has_expired(pending)

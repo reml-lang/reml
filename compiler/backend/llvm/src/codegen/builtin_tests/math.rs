@@ -48,12 +48,12 @@ fn math_lowering_preserves_numeric_classes_result_roles_and_arity() {
         (
             BuiltinCallKind::MathTryInto,
             vec!["Int"],
-            Some("Result<std.interop.c.types.size_t, NumericConversionError>"),
+            Some("Result<std.c.types.size_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathTryInto,
             vec!["Int"],
-            Some("Result<std.interop.c.types.ptrdiff_t, NumericConversionError>"),
+            Some("Result<std.c.types.ptrdiff_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathTryInto,
@@ -88,12 +88,12 @@ fn math_lowering_preserves_numeric_classes_result_roles_and_arity() {
         (
             BuiltinCallKind::MathTryInto,
             vec!["UInt"],
-            Some("Result<std.interop.c.types.size_t, NumericConversionError>"),
+            Some("Result<std.c.types.size_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathTryInto,
             vec!["UInt"],
-            Some("Result<std.interop.c.types.ptrdiff_t, NumericConversionError>"),
+            Some("Result<std.c.types.ptrdiff_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathTryInto,
@@ -128,12 +128,12 @@ fn math_lowering_preserves_numeric_classes_result_roles_and_arity() {
         (
             BuiltinCallKind::MathTryInto,
             vec!["Float"],
-            Some("Result<std.interop.c.types.size_t, NumericConversionError>"),
+            Some("Result<std.c.types.size_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathTryInto,
             vec!["Float"],
-            Some("Result<std.interop.c.types.ptrdiff_t, NumericConversionError>"),
+            Some("Result<std.c.types.ptrdiff_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathRoundInto,
@@ -168,12 +168,12 @@ fn math_lowering_preserves_numeric_classes_result_roles_and_arity() {
         (
             BuiltinCallKind::MathRoundInto,
             vec!["Float", "RoundingMode"],
-            Some("Result<std.interop.c.types.size_t, NumericConversionError>"),
+            Some("Result<std.c.types.size_t, NumericConversionError>"),
         ),
         (
             BuiltinCallKind::MathRoundInto,
             vec!["Float", "RoundingMode"],
-            Some("Result<std.interop.c.types.ptrdiff_t, NumericConversionError>"),
+            Some("Result<std.c.types.ptrdiff_t, NumericConversionError>"),
         ),
         (BuiltinCallKind::MathCos, vec!["Float"], None),
         (BuiltinCallKind::MathExp, vec!["Float"], None),

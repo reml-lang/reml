@@ -90,7 +90,7 @@ fn test_return_type_resolves_the_standard_failure_identity() {
         r#"
 type TestFailure = | Rejected
 fn user_result() -> Result<Unit, TestFailure> = Ok(())
-fn standard_result() -> Result<Unit, std.testing.TestFailure> = Ok(())
+fn standard_result() -> Result<Unit, std.test.TestFailure> = Ok(())
 test rejected { expect true; user_result() }
 test accepted { expect true; standard_result() }
 "#,
@@ -103,7 +103,7 @@ test accepted { expect true; standard_result() }
     assert!(violation.message.contains("`rejected`"));
     assert_eq!(
         report.typed_module.tests[1].return_type,
-        "Result<Unit, std.testing.TestFailure>"
+        "Result<Unit, std.test.TestFailure>"
     );
 }
 
@@ -169,7 +169,7 @@ fn a_braced_module_test_is_parsed_and_gets_a_migration_diagnostic() {
 #[test]
 fn explicit_returns_cannot_bypass_the_test_failure_identity() {
     let source = r#"
-use std.testing as Testing
+use std.test as Testing
 type TestFailure = | Rejected
 fn bad() -> Result<Unit, TestFailure> = Err(TestFailure.Rejected)
 test wrong {

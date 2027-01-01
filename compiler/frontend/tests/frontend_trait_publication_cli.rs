@@ -585,7 +585,7 @@ fn published_builtin_aliases_resolve_without_dependency_code() {
         concat!(
             "module Bridge.Api\n",
             "pub use std.io.{println as announce}\n",
-            "pub use std.interop.resource.{OwnedHandle as Handle}\n",
+            "pub use std.c.resource.{OwnedHandle as Handle}\n",
         ),
     )
     .unwrap();
@@ -604,7 +604,7 @@ fn published_builtin_aliases_resolve_without_dependency_code() {
     };
     for (alias, origin) in [
         (function, "std.io.println"),
-        (ty, "std.interop.resource.OwnedHandle"),
+        (ty, "std.c.resource.OwnedHandle"),
     ] {
         assert_eq!(
             alias.definition_package_id.as_deref(),
@@ -616,7 +616,7 @@ fn published_builtin_aliases_resolve_without_dependency_code() {
     invalid.public_function_aliases[0].definition_module_path = "official.io".into();
     assert!(invalid.validate().is_err());
     invalid.public_function_aliases[0].definition_name = "OwnedHandle".into();
-    invalid.public_function_aliases[0].definition_module_path = "std.interop.resource".into();
+    invalid.public_function_aliases[0].definition_module_path = "std.c.resource".into();
     assert!(invalid.validate().is_err());
 
     let mut lock = PackageResolutionLock {
@@ -696,10 +696,7 @@ fn published_builtin_aliases_resolve_without_dependency_code() {
         main["call_effects"],
         serde_json::json!({"effects": ["io"], "complete": true})
     );
-    assert_eq!(
-        same["params"][0]["ty"],
-        "std.interop.resource.OwnedHandle<i64>"
-    );
+    assert_eq!(same["params"][0]["ty"], "std.c.resource.OwnedHandle<i64>");
 
     invalid.public_function_aliases[0].definition_module_path = "std.io".into();
     invalid.public_function_aliases[0].definition_name = "unregistered".into();

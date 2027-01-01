@@ -49,16 +49,17 @@ Each module documents its types, operations, effects, ownership rules, and error
 - [`base.builtin`](../../libraries/base/builtin/reference.md)
 - [`base.intrinsics`](../../libraries/base/intrinsics/reference.md)
 - [`base.runtime`](../../libraries/base/runtime/reference.md)
-- [`std.interop`](../../libraries/std/interop/reference.md)
+- [`std.c`](../../libraries/std/c/reference.md)
 - [`std.io`](../../libraries/std/io/reference.md)
 - [`std.math`](../../libraries/std/math/reference.md)
 - [`std.net`](../../libraries/std/net/reference.md)
-- [`std.observability` specification](../../libraries/std/observability/reference.md)
+- [`std.log` specification](../../libraries/std/log/reference.md)
+- [`std.os`](../../libraries/std/os/reference.md)
 - [`std.parse`](../../libraries/std/parse/reference.md)
 - [`std.path`](../../libraries/std/path/reference.md)
 - [`std.platform`](../../libraries/std/platform/reference.md)
-- [`std.system`](../../libraries/std/system/reference.md)
-- [`std.testing` specification](../../libraries/std/testing/reference.md)
+- [`std.sys`](../../libraries/std/sys/reference.md)
+- [`std.test` specification](../../libraries/std/test/reference.md)
 - [`std.text`](../../libraries/std/text/reference.md)
 - [`std.time`](../../libraries/std/time/reference.md)
 
@@ -112,7 +113,7 @@ Find installation and execution instructions, required capabilities, and specifi
 | Adding dependencies, locating artifacts, and installing plugins | Start with [package management](../../tools/reml/reference/package-manager-cli.md), then see [registry and distribution](../../tools/reml/reference/registry-distribution.md) or the [extension plugin contract](../../libraries/plugins/extension-plugin-runtime.md). Use [`profile.package`](../../runtime/profiles/package/reference.md) to manage dependencies from Reml. |
 | Available APIs and execution requirements | Choose among [standard modules](../../libraries/std/stdlib-overview.md#2-章ガイド), [optional runtime profiles](execution/README.md#runtime-profiles), and [separately distributed official packages](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ). |
 | Publishing DSLs, parsing, and registering extensions | See [DSL declarations](../../spec/boundaries/dsl.md), the [standard parser API](../../libraries/std/parse/reference.md#13-stdparseplugin), and [plugin registration requirements](../../libraries/plugins/core-parse/reference.md). |
-| Diagnostics, structured logs, and auditing | See [shared diagnostic and audit types](../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査), [structured logging](../../libraries/std/observability/reference.md), and the [official observability package](../../libraries/plugins/observe/reference.md). |
+| Diagnostics, structured logs, and auditing | See [shared diagnostic and audit types](../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査), [structured logging](../../libraries/std/log/reference.md), and the [official observability package](../../libraries/plugins/observe/reference.md). |
 
 ## Language conformance examples
 

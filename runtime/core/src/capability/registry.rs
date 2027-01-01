@@ -476,11 +476,6 @@ fn builtin_capabilities() -> Vec<CapabilityHandle> {
             StageId::Experimental,
             &["native", "ffi", "syscall", "unsafe", "audit"],
         ),
-        native_capability(
-            "platform.mac.cocoa.foundation.nsstring.length",
-            StageId::Experimental,
-            &["native", "ffi", "syscall", "unsafe", "audit"],
-        ),
         realtime_capability("time.timezone.lookup", StageId::Beta, &["time"]),
         realtime_capability("time.timezone.local", StageId::Beta, &["time"]),
         collections_ref_capability(),

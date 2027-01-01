@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::io::Write as _;
 use std::{fmt, io};
 
-const GENERATED_ID_PREFIX: &str = "std.testing:case/";
+const GENERATED_ID_PREFIX: &str = "std.test:case/";
 pub const MAX_CASES: usize = 100_000;
 pub const MAX_NAME_BYTES: usize = 1_024;
 pub const MAX_OUTPUT_BYTES: usize = 16 * 1_048_576;

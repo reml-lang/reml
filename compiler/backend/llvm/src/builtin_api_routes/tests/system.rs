@@ -82,66 +82,61 @@ fn canonical_cli_environment_and_process_direct_routes_resolve_v3_symbols() {
         ("std.cli.positional", "reml_std_cli_positional"),
         ("std.cli.render_help", "reml_std_cli_render_help"),
         ("std.cli.subcommand", "reml_std_cli_subcommand"),
-        ("std.system.env.cache_dir", "reml_std_system_env_cache_dir"),
+        ("std.os.env.cache_dir", "reml_std_system_env_cache_dir"),
+        ("std.os.env.config_dir", "reml_std_system_env_config_dir"),
+        ("std.os.env.current_dir", "reml_std_system_env_current_dir"),
+        ("std.os.env.current_exe", "reml_std_system_env_current_exe"),
+        ("std.os.env.get", "reml_std_system_env_get"),
+        ("std.os.env.home_dir", "reml_std_system_env_home_dir"),
+        ("std.os.env.temp_dir", "reml_std_system_env_temp_dir"),
+        ("std.os.process.arg", "reml_std_system_process_arg"),
+        ("std.os.process.args", "reml_std_system_process_args"),
+        ("std.os.process.command", "reml_std_system_process_command"),
+        ("std.os.process.cwd", "reml_std_system_process_cwd"),
+        ("std.os.process.env", "reml_std_system_process_env"),
+        ("std.os.process.output", "reml_std_system_process_output_v2"),
+        ("std.os.process.detach", "reml_std_system_process_detach_v1"),
+        ("std.os.process.kill", "reml_std_system_process_kill_v1"),
+        ("std.os.process.spawn", "reml_std_system_process_spawn_v2"),
         (
-            "std.system.env.config_dir",
-            "reml_std_system_env_config_dir",
+            "std.os.process.spawn_piped",
+            "reml_std_system_process_spawn_piped_v1",
         ),
         (
-            "std.system.env.current_dir",
-            "reml_std_system_env_current_dir",
+            "std.os.process.wait_output",
+            "reml_std_system_process_wait_output_v1",
         ),
+        ("std.os.process.stdio", "reml_std_system_process_stdio"),
         (
-            "std.system.env.current_exe",
-            "reml_std_system_env_current_exe",
-        ),
-        ("std.system.env.get", "reml_std_system_env_get"),
-        ("std.system.env.home_dir", "reml_std_system_env_home_dir"),
-        ("std.system.env.temp_dir", "reml_std_system_env_temp_dir"),
-        ("std.system.process.arg", "reml_std_system_process_arg"),
-        ("std.system.process.args", "reml_std_system_process_args"),
-        (
-            "std.system.process.command",
-            "reml_std_system_process_command",
-        ),
-        ("std.system.process.cwd", "reml_std_system_process_cwd"),
-        ("std.system.process.env", "reml_std_system_process_env"),
-        (
-            "std.system.process.output",
-            "reml_std_system_process_output_v2",
-        ),
-        ("std.system.process.spawn", "reml_std_system_process_spawn"),
-        ("std.system.process.stdio", "reml_std_system_process_stdio"),
-        (
-            "std.system.process.terminate",
+            "std.os.process.terminate",
             "reml_std_system_process_terminate_v3",
         ),
         (
-            "std.system.process.try_wait",
+            "std.os.process.try_wait",
             "reml_std_system_process_try_wait_v3",
         ),
-        ("std.system.process.wait", "reml_std_system_process_wait_v3"),
+        ("std.os.process.wait", "reml_std_system_process_wait_v3"),
         (
-            "std.system.process.exit_code",
+            "std.os.process.exit_code",
             "reml_std_system_process_exit_code_v1",
         ),
         (
-            "std.system.process.exit_signal",
+            "std.os.process.exit_signal",
             "reml_std_system_process_exit_signal_v1",
         ),
         (
-            "std.system.process.with_child",
+            "std.os.process.with_child",
             "reml_std_system_process_with_child_v1",
         ),
         (
-            "std.system.terminal.is_terminal",
+            "std.os.terminal.is_terminal",
             "reml_std_system_terminal_is_terminal",
         ),
         (
-            "std.system.terminal.read_secret",
+            "std.os.terminal.read_secret",
             "reml_std_system_terminal_read_secret",
         ),
-        ("std.system.terminal.size", "reml_std_system_terminal_size"),
+        ("std.os.terminal.size", "reml_std_system_terminal_size"),
     ] {
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(path)),
@@ -154,7 +149,7 @@ fn canonical_cli_environment_and_process_direct_routes_resolve_v3_symbols() {
         resolve_direct_symbol(StdApiId::from_canonical_path("std.system.flags.parse"))
     );
     assert_ne!(
-        resolve_direct_symbol(StdApiId::from_canonical_path("std.system.env.get")),
+        resolve_direct_symbol(StdApiId::from_canonical_path("std.os.env.get")),
         resolve_direct_symbol(StdApiId::from_canonical_path("std.system.environment.get"))
     );
 }

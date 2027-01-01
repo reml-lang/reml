@@ -2,12 +2,11 @@
 
 use std::ffi::c_void;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::{Mutex, PoisonError};
 
 #[path = "../../libraries/std/encode/src/mod.rs"]
 mod values;
 pub use values::*;
-
-use crate::abi::{into_abi_handle, release_abi_handle, with_abi_handle_mut, AbiHandleKind};
 
 #[cfg(not(target_family = "wasm"))]
 mod csv_reader;
@@ -15,7 +14,7 @@ mod csv_reader;
 mod stream;
 
 enum CodecHandle {
-    Csv(CsvReader),
+    Csv(Mutex<CsvReader>),
     #[cfg(not(target_family = "wasm"))]
     NativeCsv(std::sync::Arc<csv_reader::NativeCsvReader>),
     JsonDecoder {
@@ -26,8 +25,31 @@ enum CodecHandle {
     },
 }
 
+extern "C" fn drop_codec_handle(payload: *mut c_void) {
+    drop(unsafe { Box::from_raw(payload.cast::<CodecHandle>()) });
+}
+
+/// 参照数を持つ所有者に入れる。`Result` やレコードへ入れても、最後の参照で一度だけ解放される。
 fn codec_handle(value: CodecHandle) -> *mut c_void {
-    into_abi_handle(AbiHandleKind::StdEncodeCodecValue, value)
+    let payload = Box::into_raw(Box::new(value));
+    unsafe { crate::reml_foreign_owner_new(payload.cast(), drop_codec_handle as *mut c_void) }
+}
+
+/// ほかの種類の値なら `None` を返す。戻り値は `value` の参照がある間だけ有効。
+unsafe fn codec_ref<'a>(value: *mut c_void) -> Option<&'a CodecHandle> {
+    unsafe {
+        crate::reml_foreign_owner_payload_for(value, drop_codec_handle as *mut c_void)
+            .cast::<CodecHandle>()
+            .as_ref()
+    }
+}
+
+unsafe fn release_codec(value: *mut c_void, expected: impl FnOnce(&CodecHandle) -> bool) -> bool {
+    let matches = unsafe { codec_ref(value) }.is_some_and(expected);
+    if matches {
+        unsafe { crate::dec_ref(value) };
+    }
+    matches
 }
 
 unsafe fn error_payload(error: &CodecError) -> *mut c_void {
@@ -332,7 +354,7 @@ pub extern "C" fn csv_reader_v1(reader: *mut c_void, options: *mut c_void) -> *m
             return std::ptr::null_mut();
         };
         match CsvReader::new(bytes, options) {
-            Ok(reader) => codec_handle(CodecHandle::Csv(reader)),
+            Ok(reader) => codec_handle(CodecHandle::Csv(Mutex::new(reader))),
             Err(_) => std::ptr::null_mut(),
         }
     }))
@@ -342,24 +364,17 @@ pub extern "C" fn csv_reader_v1(reader: *mut c_void, options: *mut c_void) -> *m
 #[export_name = "reml_std_encode_csv_read_record_v1"]
 pub extern "C" fn csv_read_record_v1(reader: *mut c_void) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
-        let result =
-            with_abi_handle_mut(
-                reader,
-                AbiHandleKind::StdEncodeCodecValue,
-                |handle| match handle {
-                    CodecHandle::Csv(reader) => reader.read_record().map_err(Into::into),
-                    _ => Err(CodecError::new(
-                        "std.encode.csv.invalid_reader",
-                        "reader handle kind mismatch",
-                    )),
-                },
-            )
-            .unwrap_or_else(|_| {
-                Err(CodecError::new(
-                    "std.encode.csv.invalid_reader",
-                    "reader handle is stale or foreign",
-                ))
-            });
+        let result = match codec_ref(reader) {
+            Some(CodecHandle::Csv(reader)) => reader
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .read_record()
+                .map_err(Into::into),
+            _ => Err(CodecError::new(
+                "std.encode.csv.invalid_reader",
+                "value is not a CSV reader",
+            )),
+        };
         result_payload(result, |record| match record {
             None => crate::reml_adt_new(0, std::ptr::null_mut()),
             Some(fields) => {
@@ -503,39 +518,37 @@ pub extern "C" fn json_parse_v1(
 
 #[export_name = "reml_std_encode_codec_value_release_v1"]
 pub extern "C" fn codec_value_release_v1(value: *mut c_void) -> bool {
-    // 所有者表の照合、ハンドルの取り出し、保持した値の破棄を一度だけ行う。
-    unsafe { release_abi_handle::<CodecHandle>(value, AbiHandleKind::StdEncodeCodecValue).is_ok() }
+    unsafe { release_codec(value, |_| true) }
 }
 
 #[export_name = "reml_std_encode_csv_reader_release_v1"]
 pub extern "C" fn csv_reader_release_v1(value: *mut c_void) -> bool {
-    use crate::abi::with_abi_handle_ref;
-    let is_csv = unsafe {
-        with_abi_handle_ref(
-            value,
-            AbiHandleKind::StdEncodeCodecValue,
-            |handle| match handle {
-                CodecHandle::Csv(_) => true,
-                #[cfg(not(target_family = "wasm"))]
-                CodecHandle::NativeCsv(_) => true,
-                _ => false,
-            },
-        )
-    };
-    is_csv.is_ok_and(|is_csv| is_csv)
-        && unsafe {
-            release_abi_handle::<CodecHandle>(value, AbiHandleKind::StdEncodeCodecValue).is_ok()
-        }
+    unsafe {
+        release_codec(value, |handle| match handle {
+            CodecHandle::Csv(_) => true,
+            #[cfg(not(target_family = "wasm"))]
+            CodecHandle::NativeCsv(_) => true,
+            _ => false,
+        })
+    }
 }
 
 #[export_name = "reml_std_encode_json_decoder_release_v1"]
 pub extern "C" fn json_decoder_release_v1(value: *mut c_void) -> bool {
-    codec_value_release_v1(value)
+    unsafe {
+        release_codec(value, |handle| {
+            matches!(handle, CodecHandle::JsonDecoder { .. })
+        })
+    }
 }
 
 #[export_name = "reml_std_encode_json_encoder_release_v1"]
 pub extern "C" fn json_encoder_release_v1(value: *mut c_void) -> bool {
-    codec_value_release_v1(value)
+    unsafe {
+        release_codec(value, |handle| {
+            matches!(handle, CodecHandle::JsonEncoder { .. })
+        })
+    }
 }
 
 #[cfg(test)]
@@ -562,25 +575,32 @@ mod tests {
     }
 
     #[test]
-    fn stale_and_cross_variant_handles_fail_closed() {
-        let foreign = into_abi_handle(AbiHandleKind::OfficialArchiveValue, ());
+    fn codec_owners_are_counted_and_reject_other_kinds() {
+        let foreign = unsafe { crate::reml_box_i64(1) };
         let result = csv_read_record_v1(foreign);
         assert!(!result.is_null());
-        assert!(unsafe {
-            release_abi_handle::<()>(foreign, AbiHandleKind::OfficialArchiveValue).is_ok()
-        });
+        assert!(!codec_value_release_v1(foreign));
+        unsafe {
+            crate::dec_ref(result);
+            crate::dec_ref(foreign);
+        }
 
         let decoder = json_decoder_v1(std::ptr::null_mut());
         assert!(!decoder.is_null());
         let result = csv_read_record_v1(decoder);
         assert!(!result.is_null());
         unsafe { crate::dec_ref(result) };
+        assert!(!csv_reader_release_v1(decoder));
+        assert!(!json_encoder_release_v1(decoder));
+        // 解放を一つ余分な参照で受け止めると、値はまだ使える。
+        unsafe { crate::inc_ref(decoder) };
         assert!(json_decoder_release_v1(decoder));
-        assert!(!json_decoder_release_v1(decoder));
+        assert!(unsafe { codec_ref(decoder) }.is_some());
+        assert!(json_decoder_release_v1(decoder));
 
         let encoder = json_encoder_v1(std::ptr::null_mut());
         assert!(!encoder.is_null());
+        assert!(!json_decoder_release_v1(encoder));
         assert!(json_encoder_release_v1(encoder));
-        assert!(!json_encoder_release_v1(encoder));
     }
 }

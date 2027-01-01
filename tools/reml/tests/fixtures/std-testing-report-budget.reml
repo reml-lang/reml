@@ -1,10 +1,10 @@
 use base.builtin.list as List
-use std.testing as Testing
+use std.test as Testing
 use std.time as Clock
 
-fn pass(_: TestContext) -> Result<Unit, std.testing.TestFailure> = Ok(())
+fn pass(_: TestContext) -> Result<Unit, std.test.TestFailure> = Ok(())
 
-fn fail(_: TestContext) -> Result<Unit, std.testing.TestFailure> =
+fn fail(_: TestContext) -> Result<Unit, std.test.TestFailure> =
   Testing.assert_equal("実際", "期待")
 
 fn cases(remaining: int) -> List<TestCase> {
@@ -26,7 +26,7 @@ fn retains_attempts(report: TestReport) -> bool {
           match (first.failure, List.pop_front(rest)) with
             | (Some(failure), Some((second, _))) ->
               error.code == "testing.output_limit" &&
-              item.id == "std.testing:case/0" &&
+              item.id == "std.test:case/0" &&
               first.seed == 73 && second.seed == 73 && second.attempt == 2 &&
               failure.code == "testing.assertion_failed" &&
               failure.message == "actual=実際, expected=期待"

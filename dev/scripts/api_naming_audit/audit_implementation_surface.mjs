@@ -154,14 +154,15 @@ const specOwnerByRoot = [
   ["std.path", "libraries/std/path/reference.md"],
   ["std.net", "libraries/std/net/reference.md"],
   ["std.cli", "libraries/std/cli/reference.md"],
-  ["std.system", "libraries/std/system/reference.md"],
+  ["std.os", "libraries/std/os/reference.md"],
   ["std.concurrency", "libraries/std/concurrency/reference.md"],
   ["std.encode", "libraries/std/encode/reference.md"],
   ["std.db", "libraries/std/db/reference.md"],
-  ["std.interop", "libraries/std/interop/reference.md"],
+  ["std.c", "libraries/std/c/reference.md"],
+  ["std.sys", "libraries/std/sys/reference.md"],
   ["std.platform", "libraries/std/platform/reference.md"],
-  ["std.testing", "libraries/std/testing/reference.md"],
-  ["std.observability", "libraries/std/observability/reference.md"],
+  ["std.test", "libraries/std/test/reference.md"],
+  ["std.log", "libraries/std/log/reference.md"],
   ["std.crypto", "libraries/std/crypto-identity/reference.md"],
   ["std.identity", "libraries/std/crypto-identity/reference.md"],
   ["std.random", "libraries/std/crypto-identity/reference.md"],
@@ -506,7 +507,7 @@ for (const name of runtimeValues) {
 const cTypeNames = new Set(
   JSON.parse(read(path.join(repositoryRoot, "compiler/contracts/data/stdlib/v3/families/interop.json")))
     .contract.surfaces.filter((surface) => surface.category === "type" &&
-      surface.canonicalPath.startsWith("std.interop.c.types.")).map((surface) => surface.canonicalPath),
+      surface.canonicalPath.startsWith("std.c.types.")).map((surface) => surface.canonicalPath),
 );
 for (const [kind, names] of [["type", runtimeDump.types], ["constructor", runtimeDump.constructors]]) {
   for (const name of [...names].sort(natural)) {
@@ -683,11 +684,12 @@ const familyOwnerFiles = new Map([
   ["std.path", "libraries/std/path/reference.md"],
   ["std.net", "libraries/std/net/reference.md"],
   ["std.cli", "libraries/std/cli/reference.md"],
-  ["std.system", "libraries/std/system/reference.md"],
+  ["std.os", "libraries/std/os/reference.md"],
   ["std.concurrency", "libraries/std/concurrency/reference.md"],
   ["std.encode", "libraries/std/encode/reference.md"],
   ["std.db", "libraries/std/db/reference.md"],
-  ["std.interop", "libraries/std/interop/reference.md"],
+  ["std.c", "libraries/std/c/reference.md"],
+  ["std.sys", "libraries/std/sys/reference.md"],
   ["std.platform", "libraries/std/platform/reference.md"],
 ]);
 
@@ -701,9 +703,9 @@ function remediationFamily(record) {
   if (/path/.test(file)) return "std.path";
   if (/net/.test(file)) return "std.net";
   if (/concurrency|Async|Task/.test(`${file}:${record.observedName ?? ""}`)) return "std.concurrency";
-  if (/ffi|unsafe/.test(file)) return "std.interop";
-  if (/tools|Cli|Lsp/.test(`${file}:${record.observedName ?? ""}`)) return "std.testing";
-  return "std.system";
+  if (/ffi|unsafe/.test(file)) return "std.c";
+  if (/tools|Cli|Lsp/.test(`${file}:${record.observedName ?? ""}`)) return "std.test";
+  return "std.os";
 }
 
 function remediationCanonicalCandidate(record, family) {
@@ -816,7 +818,7 @@ const remediationRouteItems = legacyOnlyRoutes.map((record, index) => ({
   kind: "backend-route",
   observedName: record.implementationTarget,
   family: isLibraryName(record.canonical) ? record.canonical.split(".").slice(0, 2).join(".") : "std.parse",
-  owner: record.canonical?.startsWith("std.system") ? familyOwnerFiles.get("std.system") : familyOwnerFiles.get("std.parse"),
+  owner: record.canonical?.startsWith("std.os") ? familyOwnerFiles.get("std.os") : familyOwnerFiles.get("std.parse"),
   canonicalCandidate: record.canonical ?? `std.parse.${record.implementationTarget.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()}`,
   compatPolicy: "legacy branches converge on canonical builtin discriminator",
   implementationFiles: backendFiles.map(relative),

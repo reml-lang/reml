@@ -14,9 +14,9 @@ impl Machine<'_> {
     ) -> Result<MirValue, MirDiagnostic> {
         match name {
             ASSERTION_MISMATCH_KEY
-            | "std.testing.assert"
-            | "std.testing.assert_equal"
-            | "std.testing.assert_error" => {
+            | "std.test.assert"
+            | "std.test.assert_equal"
+            | "std.test.assert_error" => {
                 let result = typed_assertion(name, args).ok_or_else(|| {
                     at_expr(
                         &self.program.functions[function].wire.name,
@@ -39,7 +39,7 @@ impl Machine<'_> {
 
 fn typed_assertion(operation: &str, mut args: Vec<MirValue>) -> Option<MirValue> {
     let result = match (operation, args.as_mut_slice()) {
-        ("std.testing.assert", [MirValue::Bool(condition), message]) => {
+        ("std.test.assert", [MirValue::Bool(condition), message]) => {
             let message = message.as_str()?;
             if *condition {
                 Ok(MirValue::Unit)
@@ -52,7 +52,7 @@ fn typed_assertion(operation: &str, mut args: Vec<MirValue>) -> Option<MirValue>
                 Err(typed_assertion_failure(message.into(), None))
             }
         }
-        ("std.testing.assert_equal", [actual, expected]) => {
+        ("std.test.assert_equal", [actual, expected]) => {
             if mir_values_equal(actual, expected, false) {
                 Ok(MirValue::Unit)
             } else {
@@ -66,7 +66,7 @@ fn typed_assertion(operation: &str, mut args: Vec<MirValue>) -> Option<MirValue>
             Some(AssertionDisplay::new(actual.as_str()?)),
             Some(AssertionDisplay::new(expected.as_str()?)),
         )),
-        ("std.testing.assert_error", [MirValue::Constructor { name, args }]) if args.len() == 1 => {
+        ("std.test.assert_error", [MirValue::Constructor { name, args }]) if args.len() == 1 => {
             match constructor_leaf(name) {
                 "Err" => Ok(args.pop()?),
                 "Ok" => Err(typed_assertion_failure(

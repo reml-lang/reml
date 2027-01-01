@@ -187,7 +187,6 @@ const REGISTERED_CUSTOM_EVENTS: &[(&str, AuditEventClassification)] = &[
     ("process.spawn", AuditEventClassification::Mandatory),
     ("process.wait", AuditEventClassification::Mandatory),
     ("process.kill", AuditEventClassification::Mandatory),
-    ("process.transfer", AuditEventClassification::Mandatory),
     ("profile.trace", AuditEventClassification::Suppressible),
     ("fiber_spawned", AuditEventClassification::Mandatory),
     ("fiber_yielded", AuditEventClassification::Mandatory),
@@ -280,7 +279,7 @@ impl AuditEventKind {
             Self::Custom(label)
                 if matches!(
                     label.as_str(),
-                    "process.spawn" | "process.wait" | "process.kill" | "process.transfer"
+                    "process.spawn" | "process.wait" | "process.kill"
                 ) =>
             {
                 Some(PROCESS_EVENT_KEYS)

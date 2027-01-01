@@ -1,0 +1,27 @@
+module Runtime.Smoke.StdOsDaemonFailClosed
+
+use std.os.daemon as Daemon
+
+fn options(name: string) -> DaemonOptions = { name: name, pid_file: None, working_dir: None }
+
+// 操作を直接呼んでも、関数の値として呼んでも、失敗の中身を同じように読めること。
+fn kind(result: Result<(), DaemonError>) -> int = match result with
+  | Ok(_) -> 1
+  | Err(error) -> if error.message == "" then 2 else match error.kind with
+    | DaemonErrorKind.Unsupported -> 10
+    | DaemonErrorKind.InvalidConfig -> 20
+    | _ -> 3
+
+fn main() -> int {
+  let run = Daemon.daemonize
+  let direct = match Daemon.daemonize(options(" ")) with
+    | Ok(_) -> 4
+    | Err(error) -> match error.kind with
+      | DaemonErrorKind.InvalidConfig -> if error.message == "" then 5 else 0
+      | _ -> 6
+  if direct != 0 then direct
+  else if kind(Daemon.daemonize(options("name"))) != 10 then 7
+  else if kind(run(options("name"))) != 10 then 8
+  else if kind(run(options(" "))) != 20 then 9
+  else 0
+}

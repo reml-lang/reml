@@ -242,6 +242,307 @@
     },
     {
       "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.arena",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.bind_verified",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.call",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.call_verified",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.close",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.load",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.marshal",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.symbol",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.ffi.unmarshal",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.resource.borrow",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.resource.close",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.resource.is_closed",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.resource.limit",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.resource.owned",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c-platform.family-schemes-v1:std.c.resource.transfer",
+      "family": "interop-platform",
+      "owner": "libraries/std/c/api/platform.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.bind_library",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.call_ffi",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.call_with_capability",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.bind_library",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.bind_verified",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.const_ptr",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.double",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.ffi_library.bind_fn",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.fn_sig",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.int",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.ptr",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.void",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.dsl.wrap",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.get_function",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.addr_of",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.bounds_check",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.check_alignment",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.copy_nonoverlapping",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.copy_to",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.debug_repr",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.fill",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.read",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.read_unaligned",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.require_non_null",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.span_from_raw_parts",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.span_split_at",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.write",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.c.family-schemes-v1:std.c.raw.write_unaligned",
+      "family": "interop",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
       "id": "std.concurrency.plan.fail_on_error.show-scheme-v1",
       "family": "concurrency",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
@@ -480,307 +781,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.arena",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.bind_verified",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.call",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.call_verified",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.close",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.load",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.marshal",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.symbol",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.ffi.unmarshal",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.resource.borrow",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.resource.close",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.resource.is_closed",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.resource.limit",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.resource.owned",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop-platform.family-schemes-v1:std.interop.resource.transfer",
-      "family": "interop-platform",
-      "owner": "libraries/std/interop/api/platform.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.bind_library",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.call_ffi",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.call_with_capability",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.bind_library",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.bind_verified",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.const_ptr",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.double",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.ffi_library.bind_fn",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.fn_sig",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.int",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.ptr",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.void",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.dsl.wrap",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.get_function",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.addr_of",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.bounds_check",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.check_alignment",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.copy_nonoverlapping",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.copy_to",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.debug_repr",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.fill",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.read",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.read_unaligned",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.require_non_null",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.span_from_raw_parts",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.span_split_at",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.write",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.interop.family-schemes-v1:std.interop.c.raw.write_unaligned",
-      "family": "interop",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.io.buffered.reader-scheme-v1",
       "family": "io",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries",
@@ -840,6 +840,62 @@
       "id": "std.io.stream.write_all.static-witness-scheme-v1",
       "family": "io",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.debug.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.emit.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.error.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.event.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.field.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.flush.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.info.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std.log.warn.portable-log-v1",
+      "family": "log",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
       "status": "registered"
     },
     {
@@ -963,149 +1019,9 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.http.client",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.http.request",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.accept",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.close",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.connect",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.listen",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.listener.close",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.read",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.shutdown",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.tcp.write",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.udp.bind",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.udp.recv_from",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.net.family-schemes-v1:std.net.socket.udp.send_to",
-      "family": "net",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.debug.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.emit.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.error.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.event.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.field.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.flush.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.info.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.observability.log.warn.portable-log-v1",
-      "family": "observability",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability",
+      "id": "std.os.process.with-child-v1",
+      "family": "os",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os",
       "status": "registered"
     },
     {
@@ -2447,231 +2363,21 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.platform.family-schemes-v1:std.platform.posix.process.spawn",
-      "family": "platform",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.platform.family-schemes-v1:std.platform.posix.process.wait",
-      "family": "platform",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.platform.family-schemes-v1:std.platform.system.env.cache_dir",
-      "family": "platform",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.platform.family-schemes-v1:std.platform.system.env.config_dir",
-      "family": "platform",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.platform.family-schemes-v1:std.platform.system.env.get_env",
-      "family": "platform",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.platform.family-schemes-v1:std.platform.system.env.get_temp_dir",
-      "family": "platform",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.cache_dir",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.config_dir",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.current_dir",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.current_exe",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.get",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.home_dir",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.env.temp_dir",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.arg",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.args",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.command",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.cwd",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.env",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.exit_code",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.exit_signal",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.output",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.spawn",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.stdio",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.terminate",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.try_wait",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.process.wait",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.terminal.is_terminal",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.terminal.read_secret",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system-family-schemes-v1:std.system.terminal.size",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.system.process.with-child-v1",
-      "family": "system",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.testing.assert_equal.constraint-scheme-v1",
+      "id": "std.test.assert_equal.constraint-scheme-v1",
       "family": "testing-tooling",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.testing.assert_error.constraint-scheme-v1",
+      "id": "std.test.assert_error.constraint-scheme-v1",
       "family": "testing-tooling",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std.testing.assert_match.constraint-scheme-v1",
+      "id": "std.test.assert_match.constraint-scheme-v1",
       "family": "testing-tooling",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
       "status": "registered"
@@ -4696,48 +4402,6 @@
       "kind": "builtin_lowering",
       "id": "std-parse-whitespace.lowering-v1",
       "family": "parse",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-platform-mac-foundation-nsstring-utf16-len.lowering-v1",
-      "family": "platform",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-platform-posix-process-kill.lowering-v1",
-      "family": "platform",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-platform-posix-process-spawn-handle.lowering-v1",
-      "family": "platform",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-platform-posix-process-spawn.lowering-v1",
-      "family": "platform",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-platform-posix-process-wait.lowering-v1",
-      "family": "platform",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-platform-system-daemon-daemonize.lowering-v1",
-      "family": "platform",
       "owner": "compiler/backend/llvm",
       "status": "registered"
     },

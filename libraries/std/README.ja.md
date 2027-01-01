@@ -10,8 +10,8 @@
 | 文字と構文 | [文字列](text/README.md)、[解析](parse/README.md)、[符号化](encode/README.md) |
 | 演算 | [数学](math/README.md)、[数値](numeric/README.md)、[時刻](time/README.md)、[乱数・暗号・識別子](crypto-identity/README.md) |
 | 入出力 | [I/O](io/README.md)、[パス](path/README.md)、[ネットワーク](net/README.md)、[データベース](db/README.md) |
-| 実行環境 | [並行処理](concurrency/README.md)、[引数の解析](cli/README.md)、[システム](system/README.md)、[プラットフォーム](platform/README.md)、[外部関数](interop/README.md)、[音声](audio/README.md) |
-| 開発支援 | [ログ](observability/README.md)、[試験](testing/README.md) |
+| 実行環境 | [並行処理](concurrency/README.md)、[引数の解析](cli/README.md)、[OS の操作](os/README.md)、[プラットフォーム](platform/README.md)、[C との連携](c/README.md)、[OS の宣言](sys/README.md)、[音声](audio/README.md) |
+| 開発支援 | [ログ](log/README.md)、[試験](test/README.md) |
 
 ## 宣言と生成物
 

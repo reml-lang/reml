@@ -45,7 +45,7 @@ const INT64: FixedIntegerType = FixedIntegerType {
     bits: 64,
 };
 const JSON_STRINGIFY_API: StdApiId = StdApiId::from_canonical_path("std.encode.json.stringify");
-const RAW_ADDR_OF_API: StdApiId = StdApiId::from_canonical_path("std.interop.c.raw.addr_of");
+const RAW_ADDR_OF_API: StdApiId = StdApiId::from_canonical_path("std.c.raw.addr_of");
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ScalarType {
@@ -122,8 +122,8 @@ impl ScalarType {
             "IoError" => Ok(Self::IoError),
             "FfiType" => Ok(Self::FfiType),
             "FfiFnSig" => Ok(Self::FfiSignature),
-            "FfiError" | "std.interop.c.FfiError" => Ok(Self::FfiError),
-            "FfiErrorKind" | "std.interop.c.FfiErrorKind" => Ok(Self::FfiErrorKind),
+            "FfiError" | "std.c.FfiError" => Ok(Self::FfiError),
+            "FfiErrorKind" | "std.c.FfiErrorKind" => Ok(Self::FfiErrorKind),
             _ => FixedIntegerType::from_type_token(token)
                 .map(Self::Int)
                 .ok_or_else(|| format!("未対応の型 {token}")),

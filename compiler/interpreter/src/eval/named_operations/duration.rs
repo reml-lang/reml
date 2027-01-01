@@ -23,7 +23,15 @@ pub(in crate::eval) fn call(
         "std.time.duration.from_millis" => {
             (value.div_euclid(1_000), value.rem_euclid(1_000) * 1_000_000)
         }
-        "std.time.duration.seconds" => (value, 0),
+        "std.time.duration.from_seconds" => (value, 0),
+        "std.time.duration.from_micros" => (
+            value.div_euclid(1_000_000),
+            value.rem_euclid(1_000_000) * 1_000,
+        ),
+        "std.time.duration.from_nanos" => (
+            value.div_euclid(1_000_000_000),
+            value.rem_euclid(1_000_000_000),
+        ),
         _ => {
             return Err(at_expr(
                 context.function_name,

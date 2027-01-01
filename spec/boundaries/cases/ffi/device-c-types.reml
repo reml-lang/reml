@@ -1,5 +1,5 @@
-use std.interop.c.types.size_t
-use std.interop.c.types.c_int
+use std.c.types.size_t
+use std.c.types.c_int
 
 type DeviceId = new u32
 type OpenFlags = new u32

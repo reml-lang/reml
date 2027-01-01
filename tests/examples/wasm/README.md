@@ -16,7 +16,7 @@
 - `component_scalar_library.reml`: `pub fn`のscalar / string / list / record / variant / option / resultをWIT libraryとして公開する。
 - `wasi_file_transform.reml`: Remlのbyte変換と`std.io.println`を使い、preopen内のfile transformを行うpractical command。
 - `wasi-fixture/input.txt`: practical commandの追跡入力。`output.txt`は生成物であり追跡しない。
-- `wasi_native_only_rejected.reml`: native-only `std.interop.c`がcompile-time target diagnosticになるnegative fixture。
+- `wasi_native_only_rejected.reml`: native-only `std.c`がcompile-time target diagnosticになるnegative fixture。
 - `wasi_limit_fuel.reml`: WASI commandのfuel / stack limitを検証するnegative fixture。
 
 実行:

@@ -1,4 +1,4 @@
-//! Minimal API for `std.interop.native`.
+//! Minimal API for `std.c.native`.
 //!
 //! Builds audit metadata for intrinsic calls and embedding entry points
 //! that use `effect {native}`.

@@ -2,7 +2,7 @@ module Main
 use package.Bindings.check_limit
 use package.Bindings.checked_compress2
 use package.Bindings.sum_samples
-use std.interop.c.types.size_t
+use std.c.types.size_t
 
 unsafe fn main() -> i64 {
   let input: [u16; 4] = [1, 2, 3, 36];

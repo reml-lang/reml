@@ -24,7 +24,7 @@ extern size_t reml_debug_get_free_count(void);
 extern reml_value reml_std_time_convert_timezone_v1(reml_value, reml_value,
                                                      reml_value);
 extern reml_value reml_std_time_duration_from_millis(int64_t);
-extern reml_value reml_std_time_duration_seconds(int64_t);
+extern reml_value reml_std_time_duration_from_seconds(int64_t);
 extern reml_value reml_std_time_format_v1(reml_value, reml_value);
 extern reml_value reml_std_time_local(void);
 extern reml_value reml_std_time_instant_now_v1(void);
@@ -60,7 +60,7 @@ int main(void) {
   size_t allocations_before = reml_debug_get_alloc_count();
   size_t frees_before = reml_debug_get_free_count();
 
-  reml_value seconds = reml_std_time_duration_seconds(-1);
+  reml_value seconds = reml_std_time_duration_from_seconds(-1);
   reml_value millis = reml_std_time_duration_from_millis(-1);
   require(field_int(seconds, 0, 2) == -1 && field_int(seconds, 1, 2) == 0,
           "duration seconds normalization");

@@ -4,7 +4,7 @@
 //! The platform layer implements delivery. Waiting has a minimal implementation.
 //! Use [`send`](crate::system::signal::send), [`wait`](crate::system::signal::wait), or [`raise`](crate::system::signal::raise).
 //!
-//! This module is the Rust facade for `std.platform.system.signal` during the source rename.
+//! This module is the Rust facade for `std.os.signal`.
 //! Wave C Patch M-1 moves the operations into `system/signal_lane.rs`.
 //! The POSIX bridge remains in `platform/posix/signal.rs` and the runtime signal type
 //! remains in `runtime/signal.rs`. Signal capability metadata is defined in

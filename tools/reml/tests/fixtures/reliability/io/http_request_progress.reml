@@ -75,7 +75,7 @@ fn check_transport(origin: string, refused: string, options: RequestOptions, off
 }
 
 fn main() -> i64 {
-  match (std.system.env.get("REML_HTTP_ORIGIN"), std.system.env.get("REML_HTTP_REFUSED")) with
+  match (std.os.env.get("REML_HTTP_ORIGIN"), std.os.env.get("REML_HTTP_REFUSED")) with
   | (Ok(Option.Some(origin)), Ok(Option.Some(refused))) -> {
     let live = token(false)
     let cancelled = token(true)

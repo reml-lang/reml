@@ -15,7 +15,7 @@ run_case() {
   (
     cd "$out"
     "$reml" run --engine aot --backend llvm --profile debug --timeout-ms 12000 \
-      --capability process --env "REML_EFFECT_LOG_PATH=$out/process.audit" \
+      --capability process --capability clock --env "REML_EFFECT_LOG_PATH=$out/process.audit" \
       --keep-artifacts "$out/artifacts" --outcome "$out/outcome.json" \
       "$@" "$fixtures/$fixture.reml" > stdout 2> stderr
   ) || actual=$?

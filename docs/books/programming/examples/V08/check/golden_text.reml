@@ -1,6 +1,6 @@
 module Book.V08.GoldenText
 
-use std.testing as Testing
+use std.test as Testing
 
 fn session_status(open: bool) -> string = if open then "accepted" else "closed"
 

@@ -398,14 +398,14 @@ fn path_pattern_payload_keeps_its_pointer_when_shadowing_a_string() {
 }
 
 #[test]
-fn process_child_lowers_to_a_dedicated_release_at_match_arm_exit() {
+fn process_child_is_released_once_at_match_arm_exit() {
     let (_codegen, mut builder) = test_builder();
     let bound = bind_pattern_value_with_source(
         "child",
         "%child_payload".into(),
         "ptr",
         "result.Ok",
-        Some("std.system.process.Child"),
+        Some("std.os.process.Child"),
         &HashMap::new(),
         &mut builder,
     );
@@ -417,7 +417,7 @@ fn process_child_lowers_to_a_dedicated_release_at_match_arm_exit() {
     );
     assert_eq!(
         released
-            .matches("reml_std_system_process_child_release_v1")
+            .matches("reml_effect_release_owner_slot_v1")
             .count(),
         1
     );
@@ -426,7 +426,7 @@ fn process_child_lowers_to_a_dedicated_release_at_match_arm_exit() {
         "{:?}",
         emit_current_scope_unique_releases(Some("child"), &mut builder)
     );
-    assert!(!escaped.contains("reml_std_system_process_child_release_v1"));
+    assert!(!escaped.contains("reml_effect_release_owner_slot_v1"));
 }
 
 #[test]
@@ -809,33 +809,10 @@ fn std_diagnostics_canonical_names_are_matched() {
 }
 
 #[test]
-fn std_platform_canonical_names_are_matched() {
+fn native_operations_have_no_builtin_lowering() {
     assert!(resolve_canonical("std.text.as_bytes").is_none());
     assert!(resolve_canonical("std.text.bytes.decode_utf8").is_none());
-    assert!(matches!(
-        resolve_canonical("std.platform.mac.cocoa.foundation.nsstring_utf16_len"),
-        Some(BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.platform.system.daemon.daemonize"),
-        Some(BuiltinCallKind::PlatformSystemDaemonDaemonize)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.platform.posix.process.spawn"),
-        Some(BuiltinCallKind::PlatformPosixProcessSpawn)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.platform.posix.process.spawn_handle"),
-        Some(BuiltinCallKind::PlatformPosixProcessSpawnHandle)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.platform.posix.process.wait"),
-        Some(BuiltinCallKind::PlatformPosixProcessWait)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.platform.posix.process.kill"),
-        Some(BuiltinCallKind::PlatformPosixProcessKill)
-    ));
+    assert!(resolve_canonical("std.os.daemon.daemonize").is_none());
 }
 
 #[test]

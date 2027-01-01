@@ -4,8 +4,8 @@ struct Packed { both: i64 }
 extern "C" {
   @link_name("labs") fn abs_signed(value: i64) -> i64;
   @link_name("labs") fn abs_unsigned(value: i64) -> u64;
-  @link_name("strtod") fn parse_real(text: std.interop.c.string.CStrView, end: Option<CPtr<u8>>) -> f64;
-  @link_name("strtod") fn parse_only(text: std.interop.c.string.CStrView, end: Option<CPtr<u8>>);
+  @link_name("strtod") fn parse_real(text: std.c.string.CStrView, end: Option<CPtr<u8>>) -> f64;
+  @link_name("strtod") fn parse_only(text: std.c.string.CStrView, end: Option<CPtr<u8>>);
   @link_name("div") fn divide(a: i32, b: i32) -> Quotient;
   @link_name("div") fn divide_packed(a: i32, b: i32) -> Packed;
 }

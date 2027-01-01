@@ -42,13 +42,8 @@ const VALUES: &[(&str, &str, &str)] = &[
     ("std.net.url.build", "reml_std_net_url_build_v2", "url"),
     ("std.net.url.to_text", "Url_u002Eto_text", "url"),
     ("std.net.url.resolve", "reml_std_net_url_resolve_v1", "url"),
-    ("std.net.http.client", "Http_u002Eclient", "http"),
+    ("std.net.http.client", "reml_std_net_http_client_v1", "http"),
     ("std.net.http.request", "Http_u002Erequest", "http"),
-    (
-        "std.net.http.try_client",
-        "reml_std_net_http_try_client_v1",
-        "http",
-    ),
     ("std.net.socket.tcp.connect", "Tcp_u002Econnect", "tcp"),
     ("std.net.socket.tcp.listen", "Tcp_u002Elisten", "tcp"),
     ("std.net.socket.tcp.accept", "Tcp_u002Eaccept", "tcp"),
@@ -84,33 +79,16 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .collect::<Vec<_>>();
     let frontend = surfaces
         .iter()
-        .map(|surface| {
-            let signature = p50_signature(&surface.canonical_path);
-            let generated = signature.is_some();
-            FrontendSemantics {
-                surface_key: surface.key.clone(),
-                signature,
-                binding: if generated {
-                    FrontendBinding::Generated
-                } else {
-                    FrontendBinding::Custom {
-                        id: CustomSchemeId(format!(
-                            "std.net.family-schemes-v1:{}",
-                            surface.canonical_path
-                        )),
-                    }
-                },
-                registration_phase: RegistrationPhase::DependentValue,
-                depends_on: Vec::new(),
-                produces: Vec::new(),
-                aliases: Vec::new(),
-                fingerprint_policy: if generated {
-                    FingerprintPolicy::Exact
-                } else {
-                    FingerprintPolicy::CustomScheme
-                },
-                source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net".into(),
-            }
+        .map(|surface| FrontendSemantics {
+            surface_key: surface.key.clone(),
+            signature: Some(signature(&surface.canonical_path)),
+            binding: FrontendBinding::Generated,
+            registration_phase: RegistrationPhase::DependentValue,
+            depends_on: Vec::new(),
+            produces: Vec::new(),
+            aliases: Vec::new(),
+            fingerprint_policy: FingerprintPolicy::Exact,
+            source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net".into(),
         })
         .collect();
     StdlibContractV3 {
@@ -124,18 +102,101 @@ pub fn catalog_contract() -> StdlibContractV3 {
     }
 }
 
-fn p50_signature(path: &str) -> Option<Signature> {
+fn signature(path: &str) -> Signature {
     let named = |name: &str| TypeExpr::named(name, Vec::new());
     let result = |ok, error| TypeExpr::named("Result", vec![ok, error]);
     let parameter = |name: &str, ty| Parameter {
         name: name.into(),
         ty,
     };
+    let bytes = || TypeExpr::primitive(PrimitiveType::Bytes);
+    let net = || vec!["net".to_string()];
     let (parameters, output, effects) = match path {
-        "std.net.http.try_client" => (
+        "std.net.http.client" => (
             vec![parameter("config", named("ClientConfig"))],
             result(named("Client"), named("HttpError")),
             Vec::new(),
+        ),
+        "std.net.http.request" => (
+            vec![
+                parameter("client", named("Client")),
+                parameter("request", named("Request")),
+            ],
+            result(named("Response"), named("HttpError")),
+            net(),
+        ),
+        "std.net.socket.tcp.connect" => (
+            vec![parameter("url", named("Url"))],
+            result(named("TcpStream"), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.tcp.listen" => (
+            vec![parameter("url", named("Url"))],
+            result(named("TcpListener"), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.tcp.accept" => (
+            vec![parameter("listener", named("TcpListener"))],
+            result(
+                TypeExpr::Tuple {
+                    elements: vec![named("TcpStream"), named("SocketAddr")],
+                },
+                named("NetError"),
+            ),
+            net(),
+        ),
+        "std.net.socket.tcp.read" => (
+            vec![
+                parameter("stream", named("TcpStream")),
+                parameter("max_bytes", TypeExpr::primitive(PrimitiveType::Int)),
+            ],
+            result(bytes(), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.tcp.write" => (
+            vec![
+                parameter("stream", named("TcpStream")),
+                parameter("bytes", bytes()),
+            ],
+            result(TypeExpr::primitive(PrimitiveType::Int), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.tcp.shutdown" => (
+            vec![
+                parameter("stream", named("TcpStream")),
+                parameter("mode", named("ShutdownMode")),
+            ],
+            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.tcp.close" => (
+            vec![parameter("stream", named("TcpStream"))],
+            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.tcp.listener.close" => (
+            vec![parameter("listener", named("TcpListener"))],
+            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.udp.bind" => (
+            vec![parameter("url", named("Url"))],
+            result(named("UdpSocket"), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.udp.send_to" => (
+            vec![
+                parameter("socket", named("UdpSocket")),
+                parameter("bytes", bytes()),
+                parameter("peer", named("SocketAddr")),
+            ],
+            result(TypeExpr::primitive(PrimitiveType::Int), named("NetError")),
+            net(),
+        ),
+        "std.net.socket.udp.recv_from" => (
+            vec![parameter("socket", named("UdpSocket"))],
+            result(named("Datagram"), named("NetError")),
+            net(),
         ),
         "std.net.addr.format_socket" => (
             vec![parameter("address", named("SocketAddress"))],
@@ -227,9 +288,9 @@ fn p50_signature(path: &str) -> Option<Signature> {
             TypeExpr::primitive(PrimitiveType::String),
             Vec::new(),
         ),
-        _ => return None,
+        _ => unreachable!("unknown std.net value: {path}"),
     };
-    Some(Signature {
+    Signature {
         id: format!("{}-v1", path.replace('.', "-")),
         type_parameters: Vec::new(),
         ownership: OwnershipContract {
@@ -242,7 +303,7 @@ fn p50_signature(path: &str) -> Option<Signature> {
             effects,
             open_row: None,
         },
-    })
+    }
 }
 
 fn is_p50_test_first(path: &str) -> bool {
@@ -487,7 +548,6 @@ fn params(path: &str) -> Vec<P> {
         | "std.net.naming.error_kind"
         | "std.net.addr.format_socket"
         | "std.net.http.client"
-        | "std.net.http.try_client"
         | "std.net.socket.tcp.connect"
         | "std.net.socket.tcp.listen"
         | "std.net.socket.tcp.accept"
@@ -579,18 +639,13 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
 mod tests {
     use super::*;
     #[test]
-    fn net_values_classify_26_entries_into_six_lanes() {
+    fn net_values_classify_25_entries_into_six_lanes() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 26);
-        assert_eq!(c.artifact_abis.len(), 26);
-        assert_eq!(
-            c.frontend
-                .iter()
-                .filter(|entry| entry.signature.is_some())
-                .count(),
-            13
-        );
+        assert_eq!(c.surfaces.len(), 25);
+        assert_eq!(c.artifact_abis.len(), 25);
+        // 署名がないと、効果の検査と、関数の値を通した失敗の変換が抜ける。
+        assert!(c.frontend.iter().all(|entry| entry.signature.is_some()));
         assert!(c
             .execution
             .iter()

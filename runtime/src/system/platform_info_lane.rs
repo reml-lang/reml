@@ -1,4 +1,4 @@
-//! Defines `PlatformInfo` for the `std.platform.system.env.platform_info()` facade.
+//! Defines `PlatformInfo` behind the runtime bridge.
 //!
 //! Wave C Patch M-2 locates `PlatformInfo` and `PlatformInfo::from_current()`
 //! here. `runtime/api.rs::platform_info()` bridges to the runtime,

@@ -2,7 +2,7 @@
 @cfg(target_os: "macos")
 @link(framework: "Foundation")
 @link(library: "objc")
-extern "C" { fn objc_getClass(name: std.interop.c.string.CStrView) -> Option<CPtr<u8>>; }
+extern "C" { fn objc_getClass(name: std.c.string.CStrView) -> Option<CPtr<u8>>; }
 
 @cfg(target_os: "macos")
 fn available() -> bool = unsafe objc_getClass(c"NSProcessInfo").is_some()

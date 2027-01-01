@@ -13,8 +13,8 @@ CPU の識別、機能フラグ、NUMA 情報、カウンター読取りを扱�
 | ステータス | ドラフト（再検討中） |
 | プラグインID | `core.hardware` |
 | 効果タグ | `effect {hardware}`, `effect {unsafe}`, `effect {security}`, `effect {thread}`, `effect {audit}` |
-| 依存モジュール | `std.platform`, `std.system`, `std.math`, `std.time`, [System Capability プラグイン](../system/reference.md) |
-| 相互参照 | [std.platform](../../std/platform/reference.md), [std.system](../../std/system/reference.md), [std.math](../../std/math/reference.md), [std.time](../../std/time/reference.md) |
+| 依存モジュール | `std.os`, `std.math`, `std.time`, [System Capability プラグイン](../system/reference.md) |
+| 相互参照 | [std.os](../../std/os/reference.md), [std.math](../../std/math/reference.md), [std.time](../../std/time/reference.md) |
 
 「ドラフト（再検討中）」は文書の状態を示す。各 API や target の実装状況は別に確認する。
 
@@ -42,7 +42,7 @@ pub type HardwareCapability = {
 | --- | --- |
 | `rdtsc` / `rdtscp` | CPUのタイムスタンプカウンターを読み、TSCティックを返す。`rdtscp` は読み取りに付随する `TSC_AUX` の値も返す |
 | `prefetch` | CPU キャッシュへのプリフェッチヒントを与える |
-| NUMA 関連 | [std.platform §3.4](../../std/platform/reference.md#34-process) の `std.platform.system.process` と連携する |
+| NUMA 関連 | [std.os §3](../../std/os/reference.md#3-stdosprocess) の `std.os.process` と連携する |
 
 戻り値の固定幅整数は、[型と推論 A.1.1](../../../spec/values/values-and-types.md#a11-数値型identityとlayout型)の正準名で表記する。幅と符号は従来の `u64` / `u32` と同じである。
 
@@ -140,7 +140,7 @@ pub enum HardwareErrorKind = Unsupported | PermissionDenied | InvalidNode | Oper
 | 用途 | 内容・例の状態 |
 | --- | --- |
 | SIMD 最適化の利用方針 | `cpu_features()` を参照し、runtime capability token `"simd"` と整合させる |
-| NUMA アフィニティの例（追加予定） | `bind_numa` を [std.platform.system.process](../../std/platform/reference.md#34-process) と組み合わせ、スレッドをノードに固定する例を追加する予定である |
+| NUMA アフィニティの例（追加予定） | `bind_numa` を [std.os.process](../../std/os/reference.md#3-stdosprocess) と組み合わせ、スレッドをノードに固定する例を追加する予定である |
 
 `"simd"` token と機能フラグの対応、NUMA 固定の対象・期間・復元、利用条件・失敗・監査を含む例の具体化は、実行台帳の F710で追跡する。
 
@@ -155,7 +155,7 @@ pub enum HardwareErrorKind = Unsupported | PermissionDenied | InvalidNode | Oper
 | プラグイン維持 | 特権・依存度の高い API は Capability 側に残す |
 | 読み取り専用 API の切り出し | 標準ライブラリへ昇格する場合は、特権不要な情報取得に限定する |
 
-公開層の境界は [std.platform §2.2](../../std/platform/reference.md#22-依存方向と公開範囲)を参照する。
+公開層の境界は [標準ライブラリの層](../../std/layers.md)を参照する。
 
 維持する操作と切り出す候補の範囲、公開型・効果・所有・失敗と OS ごとの提供経路、採用か保留の判断は、実行台帳の F706で追跡する。
 

@@ -173,7 +173,7 @@ DSLの提案と、その判断に使う類似度を次のように扱う。
 | `profile_id` | `string` | `TargetProfile.id` を表し、`reml target list` と一致する。 |
 | `triple` | `string` | LLVM triple（例：`x86_64-unknown-linux-gnu`）。`RunArtifactMetadata.llvm_triple` と突合する。 |
 | `runtime_revision` | `string` | ランタイム互換リビジョン。CLI 側のランタイムと一致する必要がある。 |
-| `stdlib_version` | `SemVer` | バンドル済み標準ライブラリのバージョン。`std.platform.system.env.resolve_run_config_target` が検証する。 |
+| `stdlib_version` | `SemVer` | バンドル済み標準ライブラリのバージョン。ツールチェーンがターゲットを解決するときに検証する。 |
 | `capabilities` | `List<string>` | `TargetCapability` の文字列tokenを列挙する。名前の扱いは[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)に従う。 |
 | `artifact` | `Url` | 当該ターゲット用アーティファクト（`.remlpkg`, `staticlib` 等）への署名付き URL。 |
 | `hash` | `Digest` | `RunArtifactMetadata.hash`。`sha256:` などアルゴリズムのプレフィクスを含む。 |

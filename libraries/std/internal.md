@@ -41,7 +41,7 @@ native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83
 
 本章の区分は、公開 API の実体を整理するための層である。利用者に見せる必要がある契約は公開 facade に残し、本章は実装責務の整理と参照境界だけを扱う。
 
-公開契約は、[`std.system.*`](system/reference.md)、[`std.parse.*`](parse/reference.md)、[`std.io.*`](io/reference.md)、[`std.text.*`](text/reference.md)、[`std.concurrency.*`](concurrency/reference.md)、[`std.interop.*`](interop/reference.md)、[`std.platform.*`](platform/reference.md) の各公開章に残す。
+公開契約は、[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md)、[`std.parse.*`](parse/reference.md)、[`std.io.*`](io/reference.md)、[`std.text.*`](text/reference.md)、[`std.concurrency.*`](concurrency/reference.md)、[`std.c.*`](c/reference.md)、[`std.os.*`](os/reference.md) の各公開章に残す。
 
 内部実装から公開 `std.*` への責務の逆流を避け、公開層と実装層の境界を保つ。内部系列の位置付けは、[標準ライブラリの選定・階層化 §4.4](stdlib-selection-and-layering.md#44-置かないもの)も参照する。
 
@@ -55,7 +55,7 @@ native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83
 
 この区分は capability registry、bridge 実体、platform adapter を支える内部実装層である。
 
-公開側の capability / Stage 契約は [能力の検査](../../runtime/reference/diagnostics-audit-capabilities.md)、OS 固有契約との境界は [`std.platform`](platform/reference.md)を読み合わせる。本節では、それらを支える内部の保持・検証表現・接続を扱う。
+公開側の capability / Stage 契約は [能力の検査](../../runtime/reference/diagnostics-audit-capabilities.md)、OS 固有契約との境界は [`std.os`](os/reference.md)を読み合わせる。本節では、それらを支える内部の保持・検証表現・接続を扱う。
 
 ### 3.1 実装責務
 
@@ -126,11 +126,11 @@ diagnostics や audit へ出す前の backend 内部表現は、ここで管理�
 
 ## 5. 入出力
 
-この区分は [`std.io`](io/reference.md) / [`std.path`](path/reference.md) / [`std.platform.*`](platform/reference.md) を支える内部 I/O 実装層である。
+この区分は [`std.io`](io/reference.md) / [`std.path`](path/reference.md) / [`std.os.*`](os/reference.md) を支える内部 I/O 実装層である。
 
 本節は buffer、watcher、sandbox adapter の実装責務を整理する。これらの内部実装は、公開面へ直接出さない。
 
-利用者向けの契約は、移植的な I/O は `std.io`、パスの検証は `std.path`、OS 固有の契約は `std.platform.*` の各正本で確認する。
+利用者向けの契約は、移植的な I/O は `std.io`、パスの検証は `std.path`、OS の操作は `std.os`、OS のライブラリの関数は `std.sys` の各正本で確認する。
 
 ## 6. 文字列
 
@@ -152,9 +152,9 @@ Unicode の公開契約は[同§8](text/reference.md#8-stdtextunicode)、regex �
 
 この区分は FFI bridge、native export、ABI adapter の内部実装層である。
 
-本節は、所有権変換、layout bridge、dynamic loader の実体を整理する。利用者向けの境界契約は [`std.interop`](interop/reference.md) に残す。
+本節は、所有権変換、layout bridge、dynamic loader の実体を整理する。利用者向けの境界契約は [`std.c`](c/reference.md) に残す。
 
-公開側のデータ配置は[同§3](interop/reference.md#3-stdinteropctypes)、メモリと所有権は[同§4](interop/reference.md#4-stdinteropcmemory)、動的ライブラリとシンボル解決は[同§8](interop/reference.md#8-stdinteropcdylib)を参照する。
+公開側のデータ配置は[同§3](c/reference.md#3-stdctypes)、メモリと所有権は[同§4](c/reference.md#4-stdcmemory)、動的ライブラリとシンボル解決は[同§8](c/reference.md#8-stdcdylib)を参照する。
 
 ### 8.1 generator / iterator bridge 実装
 
@@ -176,10 +176,10 @@ generator の公開状態・操作は [std.collections §10.1](collections/refer
 | 対象 | adapter の責務 |
 | --- | --- |
 | generator の yield / resume 契約 | iterator pull モデルへ変換する |
-| 所有権、layout、lifetime の境界 | `std.interop` の公開契約と矛盾しない形で橋渡しする |
+| 所有権、layout、lifetime の境界 | `std.c` の公開契約と矛盾しない形で橋渡しする |
 | backend ごとの実装差 | `base.builtin.iter.from_generator` の意味論を一致させる |
 
-generator の状態・操作は [std.collections §10.1](collections/reference.md#101-basebuiltinitergenerator)、外部言語との所有権・配置の境界は [`std.interop`](interop/reference.md)を読み合わせる。
+generator の状態・操作は [std.collections §10.1](collections/reference.md#101-basebuiltinitergenerator)、外部言語との所有権・配置の境界は [`std.c`](c/reference.md)を読み合わせる。
 
 ### 8.3 native escape hatch 実装境界
 

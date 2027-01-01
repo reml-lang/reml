@@ -44,12 +44,12 @@ mod encode_reads_catalog;
 mod errors_catalog;
 mod execution;
 mod frontend;
-#[path = "../../../../../libraries/std/interop/api/declarations.rs"]
+#[path = "../../../../../libraries/std/c/api/declarations.rs"]
 mod interop_declarations_catalog;
-#[path = "../../../../../libraries/std/interop/api/platform.rs"]
+#[path = "../../../../../libraries/std/c/api/platform.rs"]
 mod interop_platform_catalog;
 pub use interop_platform_catalog::LAUNCH_ROUTES as FFI_LAUNCH_ROUTES;
-#[path = "../../../../../libraries/std/interop/api/values.rs"]
+#[path = "../../../../../libraries/std/c/api/values.rs"]
 mod interop_values_catalog;
 #[path = "../../../../../libraries/base/intrinsics/api/values.rs"]
 mod intrinsics_catalog;
@@ -65,11 +65,19 @@ mod math_scalar_catalog;
 mod native_operation;
 #[path = "../../../../../libraries/std/math/api/values.rs"]
 mod math_values_catalog;
+#[path = "../../../../../libraries/std/os/api/values.rs"]
+mod os_catalog;
+#[path = "../../../../../libraries/std/os/api/process.rs"]
+mod os_process_catalog;
+#[path = "../../../../../libraries/std/os/api/system.rs"]
+mod os_system_catalog;
+#[path = "../../../../../libraries/std/os/api/system_types.rs"]
+mod os_system_types_catalog;
 #[path = "../../../../../libraries/std/net/api/declarations.rs"]
 mod net_declarations_catalog;
 #[path = "../../../../../libraries/std/net/api/values.rs"]
 mod net_values_catalog;
-#[path = "../../../../../libraries/std/observability/api/values.rs"]
+#[path = "../../../../../libraries/std/log/api/values.rs"]
 mod observability_catalog;
 #[path = "../../../../../libraries/plugins/db/api/catalog.rs"]
 mod official_db_catalog;
@@ -95,10 +103,6 @@ mod official_time_catalog;
 mod parse_values_catalog;
 #[path = "../../../../../libraries/std/path/api/values.rs"]
 mod path_catalog;
-#[path = "../../../../../libraries/std/platform/api/declarations.rs"]
-mod platform_declarations_catalog;
-#[path = "../../../../../libraries/std/platform/api/values.rs"]
-mod platform_values_catalog;
 #[path = "../../../../../runtime/profiles/gpu-gui/api/catalog.rs"]
 mod profile_gpu_gui_catalog;
 #[path = "../../../../../runtime/profiles/host/api/catalog.rs"]
@@ -122,9 +126,7 @@ mod record_layout;
 mod record_order;
 mod runtime_type_lifecycles;
 mod surface;
-#[path = "../../../../../libraries/std/system/api/flags.rs"]
-mod system_flags_catalog;
-#[path = "../../../../../libraries/std/testing/api/values.rs"]
+#[path = "../../../../../libraries/std/test/api/values.rs"]
 mod testing_catalog;
 #[path = "../../../../../libraries/std/text/api/bytes.rs"]
 mod text_bytes_catalog;
@@ -277,8 +279,6 @@ pub use parse_values_catalog::{
 };
 pub use path_catalog::catalog_contract as path_catalog_contract;
 pub use path_catalog::PATH_RELATIVE_TO_PARAMETER_NAMES;
-pub use platform_declarations_catalog::catalog_contract as platform_declarations_catalog_contract;
-pub use platform_values_catalog::catalog_contract as platform_values_catalog_contract;
 pub use profile_gpu_gui_catalog::{
     audio_contract as profile_audio_catalog_contract, gpu_contract as profile_gpu_catalog_contract,
     gui_contract as profile_gui_catalog_contract, media_contract as profile_media_catalog_contract,
@@ -351,7 +351,8 @@ pub use record_order::*;
 pub use runtime_type_lifecycles::*;
 pub use surface::*;
 pub use cli_catalog::catalog_contract as cli_catalog_contract;
-pub use system_flags_catalog::catalog_contract as system_flags_catalog_contract;
+pub use os_catalog::catalog_contract as os_catalog_contract;
+pub use os_process_catalog::LAUNCH_GUARDED_SYMBOLS as PROCESS_LAUNCH_GUARDED_SYMBOLS;
 pub use testing_catalog::catalog_contract as testing_catalog_contract;
 pub use text_catalog::catalog_contract as text_catalog_contract;
 pub use text_regex_catalog::{
@@ -471,8 +472,6 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     observability_catalog_contract,
     path_catalog_contract,
     parse_values_catalog_contract,
-    platform_declarations_catalog_contract,
-    platform_values_catalog_contract,
     random_crypto_identity_catalog_contract,
     time_catalog_contract,
     builtin_option_result_catalog_contract,
@@ -490,8 +489,8 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     text_catalog_contract,
     encode_catalog_contract,
     errors_catalog_contract,
-    system_flags_catalog_contract,
     cli_catalog_contract,
+    os_catalog_contract,
     testing_catalog_contract,
 ];
 
@@ -538,15 +537,13 @@ pub fn authored_contract() -> StdlibContractV3 {
     let observability = catalog_ref(observability_catalog_contract).clone();
     let path = catalog_ref(path_catalog_contract).clone();
     let parse_values = catalog_ref(parse_values_catalog_contract).clone();
-    let platform_declarations = catalog_ref(platform_declarations_catalog_contract).clone();
-    let platform_values = catalog_ref(platform_values_catalog_contract).clone();
     let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
     let time = catalog_ref(time_catalog_contract).clone();
     let text = catalog_ref(text_catalog_contract).clone();
     let encode = catalog_ref(encode_catalog_contract).clone();
     let errors = catalog_ref(errors_catalog_contract).clone();
-    let system_flags = catalog_ref(system_flags_catalog_contract).clone();
     let cli = catalog_ref(cli_catalog_contract).clone();
+    let os = catalog_ref(os_catalog_contract).clone();
     let testing = catalog_ref(testing_catalog_contract).clone();
     contract.surfaces.extend(io.surfaces);
     contract.frontend.extend(io.frontend);
@@ -605,12 +602,6 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(observability.frontend);
     contract.execution.extend(observability.execution);
     contract.artifact_abis.extend(observability.artifact_abis);
-    contract.surfaces.extend(platform_declarations.surfaces);
-    contract.frontend.extend(platform_declarations.frontend);
-    contract.surfaces.extend(platform_values.surfaces);
-    contract.frontend.extend(platform_values.frontend);
-    contract.execution.extend(platform_values.execution);
-    contract.artifact_abis.extend(platform_values.artifact_abis);
     contract.surfaces.extend(random_crypto_identity.surfaces);
     contract.frontend.extend(random_crypto_identity.frontend);
     contract.execution.extend(random_crypto_identity.execution);
@@ -650,14 +641,14 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(errors.frontend);
     contract.execution.extend(errors.execution);
     contract.artifact_abis.extend(errors.artifact_abis);
-    contract.surfaces.extend(system_flags.surfaces);
-    contract.frontend.extend(system_flags.frontend);
-    contract.execution.extend(system_flags.execution);
-    contract.artifact_abis.extend(system_flags.artifact_abis);
     contract.surfaces.extend(cli.surfaces);
     contract.frontend.extend(cli.frontend);
     contract.execution.extend(cli.execution);
     contract.artifact_abis.extend(cli.artifact_abis);
+    contract.surfaces.extend(os.surfaces);
+    contract.frontend.extend(os.frontend);
+    contract.execution.extend(os.execution);
+    contract.artifact_abis.extend(os.artifact_abis);
     contract.surfaces.extend(testing.surfaces);
     contract.frontend.extend(testing.frontend);
     contract.execution.extend(testing.execution);

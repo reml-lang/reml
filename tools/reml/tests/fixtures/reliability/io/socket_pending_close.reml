@@ -69,7 +69,7 @@ fn udp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
 
 fn main() -> i64 {
   let cancellation = scope jobs { Task.cancellation(jobs) }
-  match (std.system.env.get("REML_TCP_ADDRESS"), std.system.env.get("REML_UDP_ADDRESS")) with
+  match (std.os.env.get("REML_TCP_ADDRESS"), std.os.env.get("REML_UDP_ADDRESS")) with
   | (Ok(Option.Some(tcp)), Ok(Option.Some(udp))) ->
     match (std.net.addr.parse_socket(tcp), std.net.addr.parse_socket(udp)) with
     | (Ok(tcp_address), Ok(udp_address)) ->

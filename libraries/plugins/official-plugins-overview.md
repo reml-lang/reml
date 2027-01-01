@@ -24,16 +24,16 @@
 
 ## 低レベル Capability
 
-`ADR-PLAT-0001` で定める依存方向は、公開 API から Capability 実装へ向かいます。利用者向けの型と操作、各操作で要求する権限は [std.platform](../std/platform/reference.md) や [std.system](../std/system/reference.md) の公開契約を参照してください。個別文書の低レベル宣言は、提供元やランタイムが実装する操作を示します。
+`ADR-PLAT-0001` で定める依存方向は、公開 API から Capability 実装へ向かいます。利用者向けの型と操作、各操作で要求する権限は [std.os](../std/os/reference.md) や [診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md) の公開契約を参照してください。個別文書の低レベル宣言は、提供元やランタイムが実装する操作を示します。
 
 | 領域 | 低レベルの契約 | 関連する公開 API |
 | --- | --- | --- |
-| OS 呼び出し | [システムコールと OS ラッパー](system/reference.md) | [プラットフォーム API](../std/platform/reference.md) |
-| プロセスとスレッド | [プロセスの生成、待機、スレッド制御](process/reference.md) | [プロセス操作](../std/platform/reference.md#34-process) |
-| シグナル | [低レベルのハンドラーとマスク](signal/reference.md) | [シグナル操作](../std/platform/reference.md#35-signal) |
-| メモリ | [仮想メモリと共有領域](memory/reference.md) | [メモリ操作](../std/platform/reference.md#311-memory) |
+| OS 呼び出し | [システムコールと OS ラッパー](system/reference.md) | [プラットフォーム API](../std/os/reference.md) |
+| プロセスとスレッド | [プロセスの生成、待機、スレッド制御](process/reference.md) | [プロセス操作](../std/os/reference.md#3-stdosprocess) |
+| シグナル | [低レベルのハンドラーとマスク](signal/reference.md) | [シグナル操作](../std/os/reference.md#4-stdossignal) |
+| メモリ | [仮想メモリと共有領域](memory/reference.md) | [メモリ操作](../std/os/reference.md#6-stdosmemory) |
 | CPU とプラットフォーム | [CPU 情報とカウンター](hardware/reference.md) | [プラグインの公開呼び出し](extension-plugin-runtime.md#232-公開-plugininvoke) |
-| タイマーとスケジューリング | [精密タイマーとスケジューラー](realtime/reference.md) | [型付きタイマー](../../runtime/reference/diagnostics-audit-capabilities.md#262-型付きrealtimeタイマー)、[標準の待機とタイマー](../std/time/reference.md#513-clocksleeptimer-と-test-clock) |
+| タイマーとスケジューリング | [精密タイマーとスケジューラー](realtime/reference.md) | [型付きタイマー](../../runtime/reference/diagnostics-audit-capabilities.md#262-型付きrealtimeタイマー)、[標準の待機](../std/time/reference.md#513-clocksleep-と-test-clock) |
 
 ## 独立配布の公式パッケージ
 
@@ -57,4 +57,4 @@
 
 ## 公開 API の移行記録
 
-プロセスとシグナルの利用者向け API は `std.platform.system` へ移行しました。生のシステムコールと OS 依存の操作は低レベル実装で扱います。メモリ、ハードウェア、リアルタイム制御で公開する操作と提供元の範囲は、上の個別文書を参照してください。 標準ライブラリ拡張の調査 改善実装計画 改善計画の一覧
+プロセス、シグナル、メモリの利用者向け API は `std.os` にあります。生のシステムコールと OS 依存の操作は低レベル実装で扱います。メモリ、ハードウェア、リアルタイム制御で公開する操作と提供元の範囲は、上の個別文書を参照してください。 標準ライブラリ拡張の調査 改善実装計画 改善計画の一覧

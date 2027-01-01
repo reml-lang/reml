@@ -1,6 +1,6 @@
 /**
  * @file std_interop_platform_exports.c
- * @brief High-level native ABI for `std.interop.ffi` and `std.interop.resource`.
+ * @brief High-level native ABI for `std.c.ffi` and `std.c.resource`.
  */
 
 #include "../include/reml_runtime.h"

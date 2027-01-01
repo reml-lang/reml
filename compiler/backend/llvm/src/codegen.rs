@@ -167,7 +167,7 @@ const INTRINSIC_RAW_MEMORY_WRITE_HANDLE: &str = "@reml_raw_memory_write_handle_v
 const INTRINSIC_RAW_MEMORY_COPY_HANDLE: &str = "@reml_raw_memory_copy_handle_v1";
 const INTRINSIC_RAW_MEMORY_FILL_HANDLE: &str = "@reml_raw_memory_fill_handle_v1";
 const RAW_MEMORY_SCOPE_OWNER_TYPE: &str = "__reml.RawMemoryScopeOwner";
-const RAW_ADDR_OF_API: StdApiId = StdApiId::from_canonical_path("std.interop.c.raw.addr_of");
+const RAW_ADDR_OF_API: StdApiId = StdApiId::from_canonical_path("std.c.raw.addr_of");
 const INTRINSIC_PRINTLN_STR: &str = "@reml_println_str";
 const INTRINSIC_PRINT_STR: &str = "@reml_print_str";
 const INTRINSIC_EPRINTLN_STR: &str = "@reml_eprintln_str";
@@ -586,11 +586,11 @@ impl CtorRegistry {
     }
 
     fn owns_language_parameter(&self, token: &str) -> bool {
-        self.owns_sync(token) || self.owns_file(token) || self.owns_storage(token)
+        self.owns_sync(token) || self.owns_resource(token) || self.owns_storage(token)
     }
 
-    fn owns_file(&self, token: &str) -> bool {
-        is_file_owner_type(token) && !self.declares_sum(token)
+    fn owns_resource(&self, token: &str) -> bool {
+        is_resource_owner_type(token) && !self.declares_sum(token)
     }
 
     /// 標準の格納型か調べる。同じ名前の自作の直和型は共有できるので含めない。
@@ -2894,6 +2894,9 @@ struct LlvmBuilder {
     parse_arg_cleanup_scopes: Vec<Vec<String>>,
     /// Reml RC closure created by expression evaluation and still awaiting a binding, return, or argument consumption.
     owned_closure_temporaries: HashSet<String>,
+    /// Fresh values of uniquely owned types that the callee only borrows, so the caller releases them.
+    /// Maps each operand to its release function.
+    borrowed_unique_temporaries: HashMap<String, &'static str>,
     /// Values whose reference counts are decremented after a callback, tracked separately for each nested parse call.
     closure_arg_cleanup_scopes: Vec<Vec<String>>,
     /// Name of a local after its uniquely owned value moves to another binding.
@@ -3013,6 +3016,7 @@ impl LlvmSharedContext {
             owned_parse_temporaries: HashSet::new(),
             parse_arg_cleanup_scopes: Vec::new(),
             owned_closure_temporaries: HashSet::new(),
+            borrowed_unique_temporaries: HashMap::new(),
             closure_arg_cleanup_scopes: Vec::new(),
             moved_unique_locals: HashSet::new(),
         }
@@ -3042,8 +3046,30 @@ fn is_sync_owner_type(token: &str) -> bool {
     )
 }
 
-fn is_file_owner_type(token: &str) -> bool {
-    matches!(token.trim(), "File" | "std.io.File")
+/// Reference-counted values that move. The last holder releases the resource behind them.
+fn is_resource_owner_type(token: &str) -> bool {
+    let name = token.split_once('<').map_or(token, |(name, _)| name);
+    matches!(
+        name.trim(),
+        "File"
+            | "std.io.File"
+            | "Child"
+            | "std.os.process.Child"
+            | "Hasher"
+            | "std.crypto.digest.Hasher"
+            | "Rng"
+            | "std.random.Rng"
+            | "TextBuilder"
+            | "std.text.TextBuilder"
+            | "CsvReader"
+            | "std.io.CsvReader"
+            | "DiagnosticBuilder"
+            | "std.errors.DiagnosticBuilder"
+            | "JsonDecoder"
+            | "std.encode.json.JsonDecoder"
+            | "JsonEncoder"
+            | "std.encode.json.JsonEncoder"
+    )
 }
 
 fn is_io_handle_type(token: &str) -> bool {
@@ -3556,15 +3582,15 @@ impl LlvmBuilder {
             {
                 return false;
             }
-            let is_file = binding
+            let is_resource = binding
                 .source_ty
                 .as_deref()
-                .is_some_and(|ty| self.ctor_registry.owns_file(ty));
+                .is_some_and(|ty| self.ctor_registry.owns_resource(ty));
             let is_storage = binding
                 .source_ty
                 .as_deref()
                 .is_some_and(|ty| self.ctor_registry.owns_storage(ty));
-            if (is_file || is_storage)
+            if (is_resource || is_storage)
                 && !self.is_wasm
                 && !return_scope
                     .io_owner_defers
@@ -3578,7 +3604,6 @@ impl LlvmBuilder {
                 .source_ty
                 .as_deref()
                 .is_some_and(|ty| self.ctor_registry.owns_sync(ty));
-            let is_diagnostic_builder = binding.source_ty.as_deref() == Some("DiagnosticBuilder");
             let is_unique = owns_sync
                 || is_storage
                 || binding
@@ -3588,10 +3613,9 @@ impl LlvmBuilder {
                     .and_then(builtin_api_routes::resolve_type_lifecycle)
                     .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer());
             if is_unique {
-                if (owns_sync || is_file || is_storage || is_diagnostic_builder)
-                    && binding.value_operand.is_none()
-                {
-                    // Preserve the owner on paths that do not execute the move.
+                if binding.value_operand.is_none() {
+                    // Preserve the owner on paths that do not execute the move. Every release
+                    // function accepts null.
                     instrs.push(LlvmInstr::Store {
                         ty: binding.ty.clone(),
                         ptr: binding.ptr.clone(),
@@ -4770,32 +4794,47 @@ impl CodegenContext {
                 expr.std_api_id == Some(panic_flow::MATH_CLAMP)
                     || matches!(&expr.kind, MirExprKind::Block { defer_lifo, .. } if !defer_lifo.is_empty())
             });
-        self.capture_launch_capabilities =
-            functions.iter().any(|function| !function.capability_requirements.is_empty())
-                || !self.target_machine.is_wasm() && functions.iter().any(|function| {
+        self.capture_launch_capabilities = functions
+            .iter()
+            .any(|function| !function.capability_requirements.is_empty())
+            || !self.target_machine.is_wasm()
+                && functions.iter().any(|function| {
                     function.exprs.iter().any(|expr| {
                         let MirExprKind::FieldAccess { target, field } = &expr.kind else {
                             return false;
                         };
-                        field == "bind_fn" && function.exprs.iter().any(|receiver| {
-                            receiver.id == *target && receiver.ty == "FfiLibrary"
-                        })
+                        field == "bind_fn"
+                            && function.exprs.iter().any(|receiver| {
+                                receiver.id == *target && receiver.ty == "FfiLibrary"
+                            })
                     })
                 })
-                || !self.target_machine.is_wasm() && expressions().any(|expr| {
-                    matches!(expr.kind, MirExprKind::PerformCall { standard_io: true, .. }) ||
-                    expr.std_api_id.is_some_and(|id| {
+            || !self.target_machine.is_wasm()
+                && expressions().any(|expr| {
+                    matches!(
+                        expr.kind,
+                        MirExprKind::PerformCall {
+                            standard_io: true,
+                            ..
+                        }
+                    ) || expr.std_api_id.is_some_and(|id| {
                         reml_contracts::stdlib::v3::FFI_LAUNCH_ROUTES
-                            .iter().any(|(path, _)| id == StdApiId::from_canonical_path(path))
-                        || builtin_api_routes::resolve_direct_symbol(id).is_some_and(platform_resource_uses_native_launch_id)
-                        || builtin_api_routes::resolve_direct_symbol(id).is_some_and(reml_contracts::stdlib::v3::graphics_launch_route)
-                        || builtin_api_routes::resolve_direct_symbol(id) == Some(reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL)
-                        || [
-                            "profile.net.tcp.connect",
-                            "std.io.watch", "std.io.watch_with_limits",
-                            "official.archive.extract",
-                        ]
-                            .iter().any(|path| id == StdApiId::from_canonical_path(path))
+                            .iter()
+                            .any(|(path, _)| id == StdApiId::from_canonical_path(path))
+                            || builtin_api_routes::resolve_direct_symbol(id)
+                                .is_some_and(platform_resource_uses_native_launch_id)
+                            || builtin_api_routes::resolve_direct_symbol(id)
+                                .is_some_and(reml_contracts::stdlib::v3::graphics_launch_route)
+                            || builtin_api_routes::resolve_direct_symbol(id)
+                                == Some(reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL)
+                            || [
+                                "profile.net.tcp.connect",
+                                "std.io.watch",
+                                "std.io.watch_with_limits",
+                                "official.archive.extract",
+                            ]
+                            .iter()
+                            .any(|path| id == StdApiId::from_canonical_path(path))
                     })
                 });
         if self.capture_launch_capabilities && !self.target_machine.is_wasm() {
@@ -5258,11 +5297,7 @@ impl CodegenContext {
                     .to_owned()
             })
             .collect();
-        let conflicts = self
-            .module_decls
-            .borrow()
-            .externs
-            .resolve(decls, &defined);
+        let conflicts = self.module_decls.borrow().externs.resolve(decls, &defined);
         self.lowering_diagnostics.borrow_mut().extend(
             conflicts
                 .iter()
@@ -5789,7 +5824,9 @@ fn build_lambda_function(
                 ptr: local_ptr.clone(),
                 value: stored_value,
             });
-            if ssa.ctor_registry.owns_file(&param.ty) || ssa.ctor_registry.owns_storage(&param.ty) {
+            if ssa.ctor_registry.owns_resource(&param.ty)
+                || ssa.ctor_registry.owns_storage(&param.ty)
+            {
                 effect_defer::register_io_owner(&local_ptr, &mut ssa, &mut instrs);
             }
             ssa.bind_local(
@@ -7376,35 +7413,20 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
 const LAUNCH_CAPABILITIES_GLOBAL: &str = "@__reml_launch_capabilities";
 const PROFILE_TCP_CONNECT_SYMBOL: &str = "reml_profile_net_tcp_connect_v2";
 
-fn is_process_transfer_symbol(symbol: &str) -> bool {
+fn platform_resource_consumes_first_argument(symbol: &str) -> bool {
     matches!(
         symbol,
-        "reml_std_platform_system_process_from_child_v1"
-            | "reml_std_platform_system_process_into_child_v1"
+        "reml_std_platform_system_memory_into_mapped_v1"
+            | "reml_std_platform_system_memory_into_shared_v1"
+            | "reml_std_platform_system_memory_munmap_v1"
+            | "reml_std_platform_system_memory_shared_close_v1"
+            | "reml_std_platform_system_memory_unmap_v1"
     )
 }
 
-fn platform_resource_consumes_first_argument(symbol: &str) -> bool {
-    is_process_transfer_symbol(symbol)
-        || matches!(
-            symbol,
-            "reml_std_platform_system_memory_into_mapped_v1"
-                | "reml_std_platform_system_memory_into_shared_v1"
-                | "reml_std_platform_system_memory_munmap_v1"
-                | "reml_std_platform_system_memory_shared_close_v1"
-                | "reml_std_platform_system_memory_unmap_v1"
-        )
-}
-
 fn platform_resource_uses_native_launch_id(symbol: &str) -> bool {
-    is_process_transfer_symbol(symbol)
-        || symbol.starts_with("reml_std_platform_system_memory_")
-        || matches!(
-            symbol,
-            "reml_std_platform_system_process_spawn_piped_v1"
-                | "reml_std_platform_system_process_wait_with_options_v1"
-                | "reml_std_platform_system_process_collected_output_v1"
-        )
+    symbol.starts_with("reml_std_platform_system_memory_")
+        || reml_contracts::stdlib::v3::PROCESS_LAUNCH_GUARDED_SYMBOLS.contains(&symbol)
 }
 
 fn uses_native_launch_id(symbol: &str) -> bool {
@@ -9970,7 +9992,7 @@ fn lower_entry_expr_to_blocks(
                 ptr: ptr.clone(),
                 value: format!("%{}", llvm_parameter_name(name)),
             });
-            if ssa.ctor_registry.owns_file(token) || ssa.ctor_registry.owns_storage(token) {
+            if ssa.ctor_registry.owns_resource(token) || ssa.ctor_registry.owns_storage(token) {
                 effect_defer::register_io_owner(&ptr, &mut ssa, &mut owner_param_inits);
             }
             ssa.bind_local(
@@ -12006,7 +12028,7 @@ fn own_branch_value(
     if ty == ssa.string_type() {
         instrs.extend(emit_raw_string_owner_call(operand, true, ssa));
     } else if source_ty
-        .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_file(ty))
+        .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_resource(ty))
     {
         prepare_binding_ownership(expr_id, source_ty, expr_map, ssa, instrs);
     } else {
@@ -13611,7 +13633,7 @@ fn lower_match_to_operand_blocks(
                                         expr_map.get(&arm.body).map(|expr| expr.ty.as_str());
                                     let retain = if source_ty.is_some_and(|ty| {
                                         ssa.ctor_registry.owns_sync(ty)
-                                            || ssa.ctor_registry.owns_file(ty)
+                                            || ssa.ctor_registry.owns_resource(ty)
                                     }) {
                                         prepare_binding_ownership(
                                             arm.body,
@@ -14404,10 +14426,9 @@ fn retain_block_tail(
         releases.extend(emit_raw_string_owner_call(value, true, ssa));
     }
     let source_ty = expr_map.get(&tail).map(|expr| expr.ty.as_str());
-    if let Some(name) = escaped.filter(|_| {
-        source_ty
-            .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_file(ty))
-    }) {
+    if let Some(name) =
+        escaped.filter(|_| source_ty.is_some_and(|ty| is_unique_binding_type(ty, ssa)))
+    {
         if ssa.relinquish_unique_local(name, releases) {
             return;
         }
@@ -14659,6 +14680,9 @@ fn lower_stmt_to_blocks(
                             {
                                 block.instrs.push(release_inline_arc(operand, ssa));
                             } else {
+                                if ty == ssa.pointer_type() {
+                                    note_borrowed_unique_temporary(*value, &operand, expr_map, ssa);
+                                }
                                 block.instrs.extend(release_borrowed_call_temporary(
                                     *value, &operand, expr_map, ssa,
                                 ));
@@ -14946,12 +14970,6 @@ pub(super) enum BuiltinCallKind {
     CPointer(c_structs::PointerOperation),
     FfiDslInt,
     FfiDslDouble,
-    PlatformMacFoundationNsStringUtf16Len,
-    PlatformSystemDaemonDaemonize,
-    PlatformPosixProcessSpawn,
-    PlatformPosixProcessSpawnHandle,
-    PlatformPosixProcessWait,
-    PlatformPosixProcessKill,
     DiagnosticBuilder,
     DiagnosticWithCode,
     DiagnosticAddHint,
@@ -15862,7 +15880,7 @@ fn ffi_descriptor_provider(id: StdApiId) -> Option<(&'static str, &'static str)>
         Some(BuiltinCallKind::FfiDslDouble) => {
             Some(("reml_std_interop_c_dsl_double", "ffi_double"))
         }
-        _ if id == StdApiId::from_canonical_path("std.interop.c.dsl.void") => {
+        _ if id == StdApiId::from_canonical_path("std.c.dsl.void") => {
             builtin_api_routes::resolve_direct_symbol(id).map(|symbol| (symbol, "ffi_void"))
         }
         _ => None,
@@ -16698,9 +16716,19 @@ fn emit_parse_method_call_inner(
                 callee: INTRINSIC_PARSE_SPACE_ID.into(),
                 args: vec![(ssa.pointer_type(), target_ptr)],
             });
+            // `ParserId` は参照数付きの値として扱う。整数のまま返すと、解放するときに番地と取り違える。
+            let box_callee = ssa.box_i64_intrinsic();
+            ssa.register_decl(format!("declare {} {box_callee}(i64)", ssa.pointer_type()));
+            let boxed = ssa.new_tmp("parser_id");
+            instrs.push(LlvmInstr::Call {
+                result: Some(boxed.clone()),
+                ret_ty: ssa.pointer_type(),
+                callee: box_callee.into(),
+                args: vec![("i64".into(), result)],
+            });
             Some(EmittedValue {
-                ty: "i64".into(),
-                operand: result,
+                ty: ssa.pointer_type(),
+                operand: boxed,
                 instrs,
             })
         }
@@ -17214,9 +17242,6 @@ fn emit_builtin_call_inner(
     ssa: &mut LlvmBuilder,
     result_type_hint: Option<&str>,
 ) -> Option<EmittedValue> {
-    if let Some(rejected) = builtin::platform::reject_unavailable_target(kind, args.len(), ssa) {
-        return Some(rejected);
-    }
     if builtin::math::handles(kind) {
         return builtin::math::emit(kind, args, expr_map, ssa, result_type_hint);
     }
@@ -17253,21 +17278,6 @@ fn emit_builtin_call_inner(
         }
         BuiltinCallKind::FfiDslInt => builtin::constructors::ffi_int(args, ssa),
         BuiltinCallKind::FfiDslDouble => builtin::constructors::ffi_double(args, ssa),
-        BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len => {
-            builtin::platform::mac_foundation_ns_string_utf16_len(args, expr_map, ssa)
-        }
-        BuiltinCallKind::PlatformSystemDaemonDaemonize => {
-            builtin::platform::system_daemon_daemonize(args, expr_map, ssa)
-        }
-        BuiltinCallKind::PlatformPosixProcessSpawn => {
-            builtin::platform::posix_process_spawn(args, expr_map, ssa)
-        }
-        BuiltinCallKind::PlatformPosixProcessSpawnHandle => {
-            builtin::platform::posix_process_spawn_handle(args, expr_map, ssa)
-        }
-        BuiltinCallKind::PlatformPosixProcessWait | BuiltinCallKind::PlatformPosixProcessKill => {
-            builtin::platform::posix_process_wait(kind, args, expr_map, ssa)
-        }
         kind @ (BuiltinCallKind::PrintStr
         | BuiltinCallKind::PrintlnStr
         | BuiltinCallKind::EprintlnStr) => builtin::line_output::emit(kind, args, expr_map, ssa),
@@ -17466,8 +17476,7 @@ fn emit_builtin_call_inner(
         }
         BuiltinCallKind::LexLayout => builtin::lex_layout::layout(args, expr_map, ssa),
         BuiltinCallKind::ParseLayoutToken => builtin::lex_layout::token(args, expr_map, ssa),
-        BuiltinCallKind::ParseRun
-        | BuiltinCallKind::ParseRunPartial => {
+        BuiltinCallKind::ParseRun | BuiltinCallKind::ParseRunPartial => {
             unreachable!("handled by shared parse lowering")
         }
         BuiltinCallKind::ParseDiagnosticsFirstMessage => {
@@ -17696,7 +17705,17 @@ fn has_structural_equality(ty: &str, registry: &CtorRegistry) -> bool {
     (ty.starts_with('{') && ty.ends_with('}'))
         || matches!(
             base,
-            "Tuple" | "List" | "Map" | "Set" | "Json" | "Timestamp"
+            "Tuple"
+                | "List"
+                | "Map"
+                | "Set"
+                | "Json"
+                | "Timestamp"
+                // 中身が1つの整数の値。
+                | "ExitStatus"
+                | "IdentifierProfile"
+                | "ParserId"
+                | "ProcessId"
         )
         || registry.key_records.contains_key(ty)
         || registry.sum_types.contains(base)
@@ -17720,6 +17739,14 @@ fn value_equality_layout(
             CollectionKeyLayout::for_type(lhs, records, sums)
                 .unwrap_or_else(CollectionKeyLayout::plain)
         });
+    }
+    // An alias such as `Signal` can keep its name on one side only. The values still share a layout,
+    // which a comparison by tags alone cannot see: `Some(n)` may be stored as `n` itself.
+    let (records, sums) = (&registry.key_records, &registry.key_sums);
+    if let Some(layout) = CollectionKeyLayout::for_adt_equality(lhs, records, sums) {
+        if CollectionKeyLayout::for_adt_equality(rhs, records, sums).as_ref() == Some(&layout) {
+            return Some(layout);
+        }
     }
     // A record keeps its name on one side and its fields on the other after an annotation.
     (has_structural_equality(lhs, registry) && has_structural_equality(rhs, registry))
@@ -17843,21 +17870,21 @@ fn is_reml_rc_aggregate_type_token(token: &str) -> bool {
         || lower.starts_with("located<")
         || lower.starts_with("std.parse.located<")
         || lower == "ffilibrary"
-        || lower == "std.interop.c.dsl.ffi_library"
+        || lower == "std.c.dsl.ffi_library"
         || lower == "libraryhandle"
-        || lower == "std.interop.c.library_handle"
+        || lower == "std.c.library_handle"
         || lower == "ffiwrappedfn"
-        || lower == "std.interop.c.ffiwrappedfn"
-        || lower == "std.interop.c.ffi_wrapped_fn"
+        || lower == "std.c.ffiwrappedfn"
+        || lower == "std.c.ffi_wrapped_fn"
         || lower == "foreignfunction"
-        || lower == "std.interop.c.foreignfunction"
-        || lower == "std.interop.c.foreign_function"
+        || lower == "std.c.foreignfunction"
+        || lower == "std.c.foreign_function"
         || lower == "ffifnsig"
-        || lower == "std.interop.c.dsl.ffi_fn_sig"
+        || lower == "std.c.dsl.ffi_fn_sig"
         || lower == "ffirawfn"
-        || lower == "std.interop.c.dsl.ffi_raw_fn"
+        || lower == "std.c.dsl.ffi_raw_fn"
         || lower == "ffitype"
-        || lower == "std.interop.c.dsl.ffi_type"
+        || lower == "std.c.dsl.ffi_type"
         || lower == "histogrambucket"
         || lower == "std.math.histogram_bucket"
         || lower == "histogrambucketstate"
@@ -17916,10 +17943,7 @@ fn is_channel_endpoint_type_token(token: &str) -> bool {
         .unwrap_or(name.trim());
     matches!(
         name,
-        "Sender"
-            | "Receiver"
-            | "channel.Sender"
-            | "channel.Receiver"
+        "Sender" | "Receiver" | "channel.Sender" | "channel.Receiver"
     )
 }
 
@@ -18007,7 +18031,7 @@ fn owned_control_flow_result(
     if value.ty == ssa.string_type() {
         let retain = emit_raw_string_owner_call(&value.operand, true, ssa);
         value.instrs.extend(retain);
-    } else if source_ty.is_some_and(|ty| ssa.ctor_registry.owns_file(ty)) {
+    } else if source_ty.is_some_and(|ty| ssa.ctor_registry.owns_resource(ty)) {
         prepare_binding_ownership(expr_id, source_ty, expr_map, ssa, &mut value.instrs);
     } else if source_ty.is_some_and(|ty| control_flow_result_is_owned(ty, ssa)) {
         let retain = emit_managed_value_retain(&value.operand, &value.ty, source_ty, ssa);
@@ -18029,6 +18053,9 @@ fn release_borrowed_call_temporary(
     let Some(expr) = expr_map.get(&expr_id) else {
         return Vec::new();
     };
+    if let Some(symbol) = ssa.borrowed_unique_temporaries.remove(operand) {
+        return borrowed_temporary_release(&expr.ty, symbol, operand, ssa);
+    }
     if storage_loans::is_projection(expr) {
         return storage_loans::release_projection(operand, ssa);
     }
@@ -18088,8 +18115,7 @@ fn release_borrowed_call_temporary(
         || value::effect::result_is_owned(expr, ssa)
         || aggregate_projection_is_owned(expr, expr_map, ssa)
         || is_owned_nullary_constructor(expr, ssa)
-        || (control_flow_result
-            && (owns_storage || control_flow_result_is_owned(&expr.ty, ssa)))
+        || (control_flow_result && (owns_storage || control_flow_result_is_owned(&expr.ty, ssa)))
         || produces_aggregate_literal
         || produces_boxed_scalar_literal
         || produces_layout_description
@@ -18148,6 +18174,113 @@ fn release_borrowed_call_temporary(
             args: vec![(ssa.pointer_type(), operand.to_string())],
         },
     ]
+}
+
+fn borrowed_temporary_release(
+    ty: &str,
+    symbol: &str,
+    operand: &str,
+    ssa: &mut LlvmBuilder,
+) -> Vec<LlvmInstr> {
+    let callee = format!("@{}", sanitize_llvm_ident(symbol));
+    ssa.register_decl(format!("declare void {callee}({})", ssa.pointer_type()));
+    vec![
+        LlvmInstr::Comment(format!("borrowed call temporary release: {ty}")),
+        LlvmInstr::Call {
+            result: None,
+            ret_ty: "void".into(),
+            callee,
+            args: vec![(ssa.pointer_type(), operand.to_string())],
+        },
+    ]
+}
+
+/// Records a uniquely owned argument that no variable holds and the callee only borrows.
+fn note_borrowed_unique_temporary(
+    expr_id: MirExprId,
+    operand: &str,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) {
+    let release = expr_map
+        .get(&expr_id)
+        .map(|expr| borrow_target(&expr.ty))
+        .filter(|ty| !ssa.ctor_registry.owns_storage(ty))
+        .and_then(|ty| type_lifecycle(ty, ssa))
+        .filter(|lifecycle| lifecycle.is_declared_unique_pointer())
+        .and_then(|lifecycle| lifecycle.release_symbol);
+    if let Some(symbol) = release.filter(|_| produces_unique_owner(expr_id, expr_map, ssa)) {
+        ssa.borrowed_unique_temporaries
+            .insert(operand.to_owned(), symbol);
+    }
+}
+
+/// Returns the type behind a borrow. An argument passed to a `&write T` parameter has that type.
+fn borrow_target(ty: &str) -> &str {
+    let ty = ty.trim();
+    let target = ty.strip_prefix('&').unwrap_or(ty).trim_start();
+    target.strip_prefix("write ").unwrap_or(target).trim_start()
+}
+
+/// Checks whether evaluating an expression yields a uniquely owned value that nothing else releases.
+///
+/// A branch that names a variable counts only when the variable gave up its owner. Any other
+/// expression is treated as a borrow, because releasing a value twice is worse than keeping it.
+fn produces_unique_owner(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    let Some(expr) = expr_map.get(&expr_id) else {
+        return false;
+    };
+    let owned_ty = borrow_target(&expr.ty);
+    let is_resource = ssa.ctor_registry.owns_resource(owned_ty);
+    let branch = |id: MirExprId| {
+        let Some(name) = direct_local_name(id, expr_map) else {
+            return produces_unique_owner(id, expr_map, ssa);
+        };
+        // 借用の型が付いた変数は、枝の結果へ所有を移さない。
+        expr_map
+            .get(&id)
+            .is_some_and(|expr| ssa.ctor_registry.owns_resource(&expr.ty))
+            && match ssa.resolve_local(&name) {
+                // 枝の中で束縛した変数は、もう有効範囲にない。
+                None => ssa.resolve_param(&name).is_none(),
+                Some(binding) => effect_defer::owns_io_slot(&binding.ptr, ssa),
+            }
+    };
+    match &expr.kind {
+        // 借用を返す関数の結果には、ほかに所有者がいる。
+        MirExprKind::Call { callee, .. }
+            if expr.ty.trim_start().starts_with('&')
+                && expr_map
+                    .get(callee)
+                    .and_then(|callee| callee.ty.rsplit_once("->"))
+                    .is_none_or(|(_, result)| result.trim() != owned_ty) =>
+        {
+            false
+        }
+        MirExprKind::Call { callee, .. } => {
+            is_resource
+                || expr.std_api_id.is_some()
+                || expr_map
+                    .get(callee)
+                    .is_some_and(|callee| callee.std_api_id.is_some())
+                || direct_local_name(*callee, expr_map)
+                    .is_some_and(|name| ssa.function_names.contains(&name))
+        }
+        MirExprKind::Propagate { .. } | MirExprKind::Panic { .. } => true,
+        MirExprKind::Block { tail, .. } => tail.is_some_and(branch),
+        MirExprKind::IfElse {
+            then_branch,
+            else_branch,
+            ..
+        } => branch(*then_branch) && branch(*else_branch),
+        MirExprKind::Match { arms, .. } => arms.iter().all(|arm| branch(arm.body)),
+        MirExprKind::Unsafe { body } => produces_unique_owner(*body, expr_map, ssa),
+        _ => false,
+    }
 }
 
 /// Lowers ownership transfer for the `Box.of` and `Box.unbox` ABIs.
@@ -19986,14 +20119,14 @@ fn emit_interop_symbol_layout_bundle(
     result_type: &str,
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
-    let tokens = extract_generic_args_from(result_type, "std.interop.ffi.ForeignFunction")
+    let tokens = extract_generic_args_from(result_type, "std.c.ffi.ForeignFunction")
         .or_else(|| extract_generic_args_from(result_type, "ForeignFunction"));
     let Some(tokens) = tokens.filter(|tokens| tokens.len() == 2) else {
         ssa.record_recovery_error(
             "backend.interop_platform.symbol_layout_unresolved",
             "ForeignFunction<Args, Ret> result type",
             result_type,
-            "std.interop.ffi.symbolの具体Args/Ret layoutを解決できません",
+            "std.c.ffi.symbolの具体Args/Ret layoutを解決できません",
         );
         return Some(EmittedValue {
             ty: ssa.pointer_type(),
@@ -20003,7 +20136,7 @@ fn emit_interop_symbol_layout_bundle(
             ))],
         });
     };
-    emit_concrete_layout_bundle(&tokens, &[true, true], "std.interop.ffi.symbol", ssa)
+    emit_concrete_layout_bundle(&tokens, &[true, true], "std.c.ffi.symbol", ssa)
 }
 
 fn emit_interop_foreign_value_layout_bundle(
@@ -20021,7 +20154,7 @@ fn emit_interop_foreign_value_layout_bundle(
             .map(|expr| expr.ty.as_str())
     };
     let token = source_type
-        .and_then(|ty| extract_generic_args_from(ty, "std.interop.ffi.ForeignValue"))
+        .and_then(|ty| extract_generic_args_from(ty, "std.c.ffi.ForeignValue"))
         .or_else(|| source_type.and_then(|ty| extract_generic_args_from(ty, "ForeignValue")))
         .and_then(|tokens| (tokens.len() == 1).then(|| tokens[0].clone()));
     let Some(token) = token else {
@@ -20905,6 +21038,23 @@ fn move_sync_component(
         && !prepare_binding_ownership(id, ty, expr_map, ssa, &mut value.instrs)
 }
 
+/// 組、配列、レコードが参照を保持した後で解放する値を識別する。
+///
+/// 変数に入れた `File`、`Child`、`TextBuilder` は変数が解放するので、どの変数も持たない値だけを移す。
+fn move_aggregate_component(
+    id: MirExprId,
+    value: &mut EmittedValue,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> bool {
+    move_sync_component(id, value, expr_map, ssa)
+        || value.ty == ssa.pointer_type()
+            && expr_map
+                .get(&id)
+                .is_some_and(|expr| ssa.ctor_registry.owns_resource(&expr.ty))
+            && produces_unique_owner(id, expr_map, ssa)
+}
+
 /// Evaluates a diagnostic builder that the callee consumes, so its local no longer releases it.
 fn emit_consumed_diagnostic_builder(
     expr_id: MirExprId,
@@ -21387,10 +21537,9 @@ fn bind_let_pattern(
 fn binding_has_own_value(name: &str, ssa: &LlvmBuilder) -> bool {
     ssa.resolve_local(name).is_some_and(|binding| {
         binding.ty != ssa.pointer_type()
-            || binding
-                .source_ty
-                .as_deref()
-                .is_some_and(|ty| managed_retain_callee(ty, ssa).is_some())
+            || binding.source_ty.as_deref().is_some_and(|ty| {
+                ssa.ctor_registry.owns_resource(ty) || managed_retain_callee(ty, ssa).is_some()
+            })
     })
 }
 
@@ -21792,7 +21941,9 @@ fn bind_single_pattern_name(
             args: vec![(ssa.pointer_type(), operand.clone())],
         });
     }
-    if is_reml_rc_aggregate
+    // 組やレコードから取り出した `File` などは、元の集約も参照を持つ。
+    let is_shared_resource = value_reml_ty.is_some_and(|ty| ssa.ctor_registry.owns_resource(ty));
+    if (is_reml_rc_aggregate || is_shared_resource)
         && retain_managed_value
         && operand != "null"
         && !(is_parse_result && llvm_ty == parse_result_llvm_type(ssa))
@@ -21817,7 +21968,8 @@ fn bind_single_pattern_name(
     let has_special_retain = is_parse_parser
         || (is_parse_result && llvm_ty == parse_result_llvm_type(ssa))
         || is_closure
-        || is_reml_rc_aggregate;
+        || is_reml_rc_aggregate
+        || is_shared_resource;
     if retain_managed_value && operand != "null" && !has_special_retain {
         if let Some(lifecycle) = value_reml_ty
             .and_then(|ty| type_lifecycle(ty, ssa))
@@ -21836,7 +21988,7 @@ fn bind_single_pattern_name(
         }
     }
     if value_reml_ty.is_some_and(|ty| {
-        ssa.ctor_registry.owns_file(ty)
+        ssa.ctor_registry.owns_resource(ty)
             || is_io_handle_type(ty)
             || ssa.ctor_registry.owns_storage(ty)
             || matches!(ty, "Reader" | "std.io.Reader")
@@ -22055,10 +22207,9 @@ fn assign_target_operand(
         .filter(|binding| binding.ty == ty)
         .filter(|binding| {
             ty == ssa.pointer_type()
-                && binding
-                    .source_ty
-                    .as_deref()
-                    .is_some_and(|ty| ssa.ctor_registry.owns_storage(ty))
+                && binding.source_ty.as_deref().is_some_and(|ty| {
+                    ssa.ctor_registry.owns_storage(ty) || ssa.ctor_registry.owns_resource(ty)
+                })
                 && ssa.return_scopes.iter().any(|scope| {
                     scope
                         .io_owner_defers
@@ -22989,10 +23140,10 @@ fn emit_value_expr_unlocated(
                                 | "reml_std_system_process_exit_signal_v1")
                 }) || [
                     reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK,
-                    "std.net.http.try_client",
+                    "std.net.http.client",
                     "official.net.http.client",
                     "official.net.http.send",
-                    "std.testing.render",
+                    "std.test.render",
                 ]
                 .iter()
                 .any(|path| id == StdApiId::from_canonical_path(path))
@@ -23826,8 +23977,6 @@ fn native_io_error_result(symbol: &str) -> bool {
             | "reml_std_io_file_reader_read_exact_v1"
             | "reml_std_io_file_writer_write_v1"
             | "reml_std_io_file_writer_flush_v1"
-            | "reml_std_io_stream_open_reader"
-            | "reml_std_io_stream_open_writer"
             | "reml_std_io_stream_read_v1"
             | "reml_std_io_stream_read_v2"
             | "reml_std_io_stream_read_exact_v1"
@@ -24052,20 +24201,12 @@ fn emit_native_callback_layout(
 
 /// The native functions that receive a public enum as its integer tag, with the argument position,
 /// the enum, and its constructors.
-const ENUM_TAG_ARGUMENTS: [(&str, usize, &str, &[&str]); 2] = [
-    (
-        "reml_std_testing_render_v2",
-        1,
-        "ReportFormat",
-        &["Human", "Json"],
-    ),
-    (
-        "reml_std_time_duration_v1",
-        1,
-        "TimeUnit",
-        &["Seconds", "Milliseconds", "Microseconds", "Nanoseconds"],
-    ),
-];
+const ENUM_TAG_ARGUMENTS: [(&str, usize, &str, &[&str]); 1] = [(
+    "reml_std_testing_render_v2",
+    1,
+    "ReportFormat",
+    &["Human", "Json"],
+)];
 
 fn takes_enum_tag(symbol: &str) -> bool {
     ENUM_TAG_ARGUMENTS.iter().any(|entry| entry.0 == symbol)
@@ -24245,7 +24386,7 @@ impl RecordBoundaryConversion {
             .map(|(name, _)| name.trim())
             .unwrap_or(trimmed);
         let nominal_name = match nominal_name {
-            "std.interop.c.FfiError" => "FfiError",
+            "std.c.FfiError" => "FfiError",
             name => name,
         };
         // A public record may use a typed provider handle with dedicated retain and release operations.
@@ -26286,7 +26427,7 @@ fn emit_typed_tuple(
     for element in elements {
         let mut value = emit_value_expr(*element, expr_map, ssa);
         let source_ty = expr_map.get(element).map(|expr| expr.ty.as_str());
-        let moved_sync = move_sync_component(*element, &mut value, expr_map, ssa);
+        let moved_sync = move_aggregate_component(*element, &mut value, expr_map, ssa);
         if moved_sync {
             cleanup.push(release_inline_arc(value.operand.clone(), ssa));
         } else {
@@ -26345,7 +26486,7 @@ fn emit_typed_array(
     for element in elements {
         let mut value = emit_value_expr(*element, expr_map, ssa);
         let source_ty = expr_map.get(element).map(|expr| expr.ty.as_str());
-        if move_sync_component(*element, &mut value, expr_map, ssa) {
+        if move_aggregate_component(*element, &mut value, expr_map, ssa) {
             cleanup.push(release_inline_arc(value.operand.clone(), ssa));
         } else {
             cleanup.extend(release_borrowed_call_temporary(
@@ -26549,7 +26690,7 @@ fn emit_typed_record(
         let mut value = emit_value_expr(field.value, expr_map, ssa);
         let source_ty = expr_map.get(&field.value).map(|expr| expr.ty.as_str());
         let borrowed = expr_binding_requires_managed_retain(field.value, expr_map, ssa);
-        if move_sync_component(field.value, &mut value, expr_map, ssa) {
+        if move_aggregate_component(field.value, &mut value, expr_map, ssa) {
             temporary_fields.push(value.operand.clone());
         } else if value.ty == ssa.string_type() {
             if borrowed && !is_owned_url_string_projection(field.value, expr_map, ssa) {
@@ -27369,9 +27510,6 @@ fn emit_inline_builtin_call_inner(
     args: &[serde_json::Value],
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
-    if let Some(rejected) = builtin::platform::reject_unavailable_target(kind, args.len(), ssa) {
-        return Some(rejected);
-    }
     if builtin::parse_shared::handles(kind) {
         return builtin::parse_shared::emit_inline(kind, args, ssa);
     }
@@ -27399,27 +27537,11 @@ fn emit_inline_builtin_call_inner(
         }
         BuiltinCallKind::FfiDslInt => builtin::constructors::inline_ffi_int(args, ssa),
         BuiltinCallKind::FfiDslDouble => builtin::constructors::inline_ffi_double(args, ssa),
-        BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len => {
-            builtin::platform::inline_nsstring_utf16_len(args, ssa)
-        }
-        BuiltinCallKind::PlatformSystemDaemonDaemonize => {
-            builtin::platform::inline_daemonize(args, ssa)
-        }
-        BuiltinCallKind::PlatformPosixProcessSpawn => {
-            builtin::platform::inline_process_spawn(args, ssa)
-        }
-        BuiltinCallKind::PlatformPosixProcessSpawnHandle => {
-            builtin::platform::inline_process_spawn_handle(args, ssa)
-        }
-        BuiltinCallKind::PlatformPosixProcessWait | BuiltinCallKind::PlatformPosixProcessKill => {
-            builtin::platform::inline_wait_or_kill(kind, args, ssa)
-        }
         BuiltinCallKind::ParseOk => builtin::parse_primitive::inline_ok(args, ssa),
         BuiltinCallKind::ParseFail => builtin::parse_primitive::inline_fail(args, ssa),
         BuiltinCallKind::LexString => builtin::parse_primitive::inline_lex_string(args, ssa),
         BuiltinCallKind::ParseEof => unreachable!("handled by shared parse lowering"),
-        BuiltinCallKind::ParseRun
-        | BuiltinCallKind::ParseRunConfigDefault => {
+        BuiltinCallKind::ParseRun | BuiltinCallKind::ParseRunConfigDefault => {
             unreachable!("handled by shared parse lowering")
         }
         BuiltinCallKind::ParseRule | BuiltinCallKind::ParseLabel => {
@@ -30772,8 +30894,9 @@ fn bind_pattern_value_with_source(
         value: value_operand,
     });
     if unique_binding
-        && source_reml_ty
-            .is_some_and(|ty| ssa.ctor_registry.owns_file(ty) || ssa.ctor_registry.owns_storage(ty))
+        && source_reml_ty.is_some_and(|ty| {
+            ssa.ctor_registry.owns_resource(ty) || ssa.ctor_registry.owns_storage(ty)
+        })
         && binding_ty == ssa.pointer_type()
     {
         effect_defer::register_io_owner(&ptr, ssa, &mut instrs);
@@ -31423,7 +31546,8 @@ fn infer_binding_source_type(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> Option<String> {
-    let inferred = infer_expr_source_type(expr_id, expr_map, ssa);
+    let inferred = infer_expr_source_type(expr_id, expr_map, ssa)
+        .or_else(|| generic_aggregate_literal_type(expr_id, expr_map));
     let Some(expr) = expr_map
         .get(&expr_id)
         .filter(|expr| is_erased_type_variable(&expr.ty) && !calls_standard_api(expr, expr_map))
@@ -31441,14 +31565,35 @@ fn infer_binding_source_type(
         .or_else(|| Some(expr.ty.clone()))
 }
 
+/// 総称関数の中で作った `[x]` や `(x, 1)` の型。要素の型が型変数のままでも、入れ物は
+/// 参照カウントで共有するので、型を失うと解放が抜ける。
+fn generic_aggregate_literal_type(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+) -> Option<String> {
+    let expr = expr_map.get(&expr_id)?;
+    let fresh_aggregate = match &expr.kind {
+        MirExprKind::Tuple { .. } | MirExprKind::Array { .. } | MirExprKind::Record { .. } => true,
+        MirExprKind::Literal { summary } => matches!(
+            parse_literal_summary(summary),
+            LiteralSummary::Tuple { .. }
+                | LiteralSummary::Array { .. }
+                | LiteralSummary::Record { .. }
+                | LiteralSummary::Set { .. }
+        ),
+        _ => false,
+    };
+    (fresh_aggregate && is_reml_rc_aggregate_type_token(&expr.ty)).then(|| expr.ty.clone())
+}
+
 /// 利用者の関数以外を呼ぶ式か。`p.map(f)` は、型変数のままでも専用の解放が要るパーサーを返す。
 fn calls_standard_api(expr: &MirExpr, expr_map: &HashMap<MirExprId, &MirExpr>) -> bool {
     matches!(&expr.kind, MirExprKind::Call { callee, .. }
-        if expr.std_api_id.is_some()
-            || expr_map.get(callee).is_none_or(|callee| {
-                callee.std_api_id.is_some()
-                    || !matches!(callee.kind, MirExprKind::Identifier { .. })
-            }))
+    if expr.std_api_id.is_some()
+        || expr_map.get(callee).is_none_or(|callee| {
+            callee.std_api_id.is_some()
+                || !matches!(callee.kind, MirExprKind::Identifier { .. })
+        }))
 }
 
 fn infer_expr_source_type(

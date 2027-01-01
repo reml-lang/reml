@@ -1,7 +1,7 @@
 use tempfile::tempdir;
 
 use reml_runtime::platform::{
-    mac::{cocoa, darwin},
+    mac::darwin,
     posix::{
         libc::LibCFile,
         process,
@@ -31,14 +31,6 @@ fn posix_signal_check_self_succeeds() {
 fn mac_darwin_process_id_succeeds() {
     let pid = darwin::process_id().expect("darwin process_id should succeed");
     assert!(pid > 0);
-}
-
-#[cfg(target_os = "macos")]
-#[test]
-fn mac_cocoa_nsstring_utf16_len_succeeds() {
-    let value = "A🙂";
-    let len = cocoa::nsstring_utf16_len(value).expect("nsstring length should succeed");
-    assert_eq!(len, value.encode_utf16().count());
 }
 
 #[cfg(not(target_os = "windows"))]

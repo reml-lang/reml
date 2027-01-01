@@ -31,30 +31,6 @@ pub(super) fn resolve_concurrency_custom_hook(hook: &str) -> Option<BuiltinCallK
     }
 }
 
-pub(super) fn resolve_platform_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
-    match hook {
-        "std-platform-mac-foundation-nsstring-utf16-len.lowering-v1" => {
-            Some(BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len)
-        }
-        "std-platform-posix-process-kill.lowering-v1" => {
-            Some(BuiltinCallKind::PlatformPosixProcessKill)
-        }
-        "std-platform-posix-process-spawn.lowering-v1" => {
-            Some(BuiltinCallKind::PlatformPosixProcessSpawn)
-        }
-        "std-platform-posix-process-spawn-handle.lowering-v1" => {
-            Some(BuiltinCallKind::PlatformPosixProcessSpawnHandle)
-        }
-        "std-platform-posix-process-wait.lowering-v1" => {
-            Some(BuiltinCallKind::PlatformPosixProcessWait)
-        }
-        "std-platform-system-daemon-daemonize.lowering-v1" => {
-            Some(BuiltinCallKind::PlatformSystemDaemonDaemonize)
-        }
-        _ => None,
-    }
-}
-
 pub(super) fn resolve_interop_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
     match hook {
         "std-interop-c-dsl-int.lowering-v1" => Some(BuiltinCallKind::FfiDslInt),
@@ -134,12 +110,6 @@ fn numeric_intrinsic(hook: &str) -> Option<BuiltinCallKind> {
         "base.intrinsics.wrapping.add.portable-lowering-v1" => BuiltinCallKind::MathWrappingAdd,
         _ => return None,
     })
-}
-
-pub(super) fn resolve_system_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
-    match hook {
-        _ => None,
-    }
 }
 
 pub(super) fn resolve_errors_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
@@ -231,9 +201,7 @@ mod tests {
     fn unrecognized_hooks_remain_rejected_in_every_family() {
         assert!(resolve_math_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_concurrency_custom_hook("unknown.future-hook-v2").is_none());
-        assert!(resolve_platform_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_interop_custom_hook("unknown.future-hook-v2").is_none());
-        assert!(resolve_system_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_errors_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_collections_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_io_custom_hook("unknown.future-hook-v2").is_none());

@@ -33,41 +33,10 @@ process_audit() {
   sed -n 's/^\[audit\] process\.[^ ]* //p' "$out/process.audit" | jq -es "$2" > "$out/audit-check.json"
 }
 
-run_case system_process_status 42 --capability process \
-  --capability platform.posix.process.spawn --capability platform.posix.process.wait
+run_case system_process_status 42 --capability process
 process_audit system_process_status '
-  map(.envelope.metadata | select(.["event.kind"] == "process.wait") | .["process.exit_status"])
-  == [7, -15, -9]
-'
-
-run_case platform_process_transfer 42 --capability process --capability clock \
-  --capability platform.posix.process.wait
-process_audit platform_process_transfer '
   map(.envelope.metadata) as $events
-  | ($events | map(select(.["event.kind"] == "process.transfer"))) as $transfers
-  | ($events | map(.["process.pid"]) | unique | length) == 1
-    and ($events | all(.["process.pid"] > 0 and .["process.command"] == "/bin/sleep"))
-    and ($events | any(.["event.kind"] == "process.wait" and .["process.error_kind"] == "timed_out"))
-    and ($transfers | map(.["process.operation"])) == [
-      "std.platform.system.process.into_child", "std.platform.system.process.from_child",
-      "std.platform.system.process.into_child", "std.platform.system.process.from_child"
-    ]
-    and ($transfers | map(.["process.exit_status"])) == [null, -9, -9, -9]
-    and ($transfers | all(has("process.error_kind") | not))
+  | ($events | map(select(.["event.kind"] == "process.wait") | .["process.exit_status"]))
+      == [0, 7, -15, -9, 7, -15, -9]
+    and ($events | map(select(.["event.kind"] == "process.spawn")) | length) == 7
 '
-
-run_case platform_process_transfer_denied 42 --capability platform.posix.process.spawn \
-  --capability platform.posix.process.wait
-process_audit platform_process_transfer_denied '
-  map(.envelope.metadata) | length == 1 and all(
-    .["event.kind"] == "process.transfer"
-    and .["process.operation"] == "std.platform.system.process.into_child"
-    and .["process.error_kind"] == "permission_denied"
-    and .["process.command"] == "/bin/sh"
-    and .["process.pid"] > 0
-  )
-'
-
-run_case platform_process_transfer_rejected 1 --capability process
-test "$(rg -c 'ownership.unique.use_after_move' "$workspace/platform_process_transfer_rejected/stderr")" = 2
-rg -q 'ownership.scoped_io.borrow_escape' "$workspace/platform_process_transfer_rejected/stderr"

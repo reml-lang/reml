@@ -14,5 +14,5 @@
 - `time_now_handler_fixed.reml`: handler が `Timestamp` の取得結果で再開し、操作節から 42 を返します。
 - `time_monotonic_handler_fixed.reml`: handler が `Instant` の取得結果で再開し、操作節から 7 を返します。
 - `time_now_fallback.reml`: handler なしの `perform Time.now(())` が 時計提供元に委譲し、`Ok` なら 0 を返します。
-- `time_sleep_zero_fallback.reml`: handler なしの `perform Time.sleep((std.time.duration.seconds(0), cancellation))` が 時計提供元に委譲し、`Ok` なら 0 を返します。
+- `time_sleep_zero_fallback.reml`: handler なしの `perform Time.sleep((std.time.duration.from_seconds(0), cancellation))` が 時計提供元に委譲し、`Ok` なら 0 を返します。
 - `time_sleep_handler_fixed.reml` では、ハンドラに渡された期間と取消しトークンを使い、待機を再開できることを確認します。

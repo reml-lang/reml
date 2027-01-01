@@ -39,7 +39,7 @@ struct EmbeddedModule {
     parsed: OnceLock<Module>,
 }
 
-static MODULES: [EmbeddedModule; 4] = [
+static MODULES: [EmbeddedModule; 5] = [
     EmbeddedModule {
         path: "std.math.linear",
         source: include_str!("../../../../../../libraries/std/math/linear.reml"),
@@ -61,6 +61,12 @@ static MODULES: [EmbeddedModule; 4] = [
     EmbeddedModule {
         path: "std.io.binary",
         source: include_str!("../../../../../../libraries/std/io/binary.reml"),
+        requires: &[],
+        parsed: OnceLock::new(),
+    },
+    EmbeddedModule {
+        path: "std.sys.macos",
+        source: include_str!("../../../../../../libraries/std/sys/macos.reml"),
         requires: &[],
         parsed: OnceLock::new(),
     },
@@ -286,10 +292,21 @@ pub(in crate::typeck::driver) fn register_types(env: &mut TypeEnv) {
 /// 依存パッケージの公開面に内蔵モジュールの型が現れるか調べる。
 /// 現れるときは、利用側が `use` を書かなくても、同じ型を使えるようにする。
 pub fn artifacts_use_embedded_modules(artifacts: &[TraitEnvironmentArtifact]) -> bool {
-    artifacts.iter().any(appears_in)
+    !modules_in_artifacts(artifacts).is_empty()
 }
 
-fn appears_in(artifact: &TraitEnvironmentArtifact) -> bool {
+/// 依存パッケージの公開面に現れる内蔵モジュールと、それが使う内蔵モジュールの名前を返す。
+pub(in crate::typeck) fn modules_in_artifacts(
+    artifacts: &[TraitEnvironmentArtifact],
+) -> HashSet<&'static str> {
+    let mut modules = HashSet::new();
+    for artifact in artifacts {
+        add_appearing(artifact, &mut modules);
+    }
+    modules
+}
+
+fn add_appearing(artifact: &TraitEnvironmentArtifact, modules: &mut HashSet<&'static str>) {
     let texts = artifact
         .public_functions
         .iter()
@@ -313,9 +330,12 @@ fn appears_in(artifact: &TraitEnvironmentArtifact) -> bool {
         serde_json::to_string(&artifact.impls),
     ];
     texts.extend(contracts.iter().flatten().map(String::as_str));
-    MODULES
-        .iter()
-        .any(|module| texts.iter().any(|text| text.contains(module.path)))
+    for module in &MODULES {
+        if texts.iter().any(|text| text.contains(module.path)) {
+            modules.insert(module.path);
+            modules.extend(module.requires);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -465,7 +485,7 @@ impl<'a> ExpandedSources<'a> {
     pub(super) fn new<'t>(
         sources: &[SourceModuleInput<'a>],
         config: &TypecheckConfig,
-        required_by_dependencies: bool,
+        required_by_dependencies: &HashSet<&str>,
         dependency_types: impl Iterator<Item = &'t Decl>,
     ) -> Option<Self> {
         let mut expanded = Self {
@@ -484,7 +504,7 @@ impl<'a> ExpandedSources<'a> {
             .filter(|module| {
                 // 既に加えた集合を、もう一度広げない。
                 !sources.iter().any(|source| module.is(source.module))
-                    && (required_by_dependencies
+                    && (required_by_dependencies.contains(module.path)
                         || imported(module)
                         || MODULES.iter().any(|user| {
                             user.requires.contains(&module.path) && imported(user)
@@ -506,12 +526,14 @@ impl<'a> ExpandedSources<'a> {
                         derive_attribute::expand(&mut module, &mut expanded.origins);
                     }
                     std::borrow::Cow::Owned(module)
-                } else if required_by_dependencies {
+                } else if !required_by_dependencies.is_empty() {
                     // 依存から受け取った値のメソッドも使えるよう、名前を加えずに導入だけを補う。
                     let mut module = source.module.clone();
-                    module
-                        .uses
-                        .extend(used.iter().map(|module| module.hidden_use()));
+                    module.uses.extend(
+                        used.iter()
+                            .filter(|module| required_by_dependencies.contains(module.path))
+                            .map(|module| module.hidden_use()),
+                    );
                     std::borrow::Cow::Owned(module)
                 } else {
                     std::borrow::Cow::Borrowed(source.module)

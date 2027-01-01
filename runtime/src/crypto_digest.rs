@@ -293,16 +293,19 @@ pub extern "C" fn update_v1(hasher: *mut c_void, bytes: *mut c_void) -> *mut c_v
     unsafe { crate::reml_result_ok_payload(std::ptr::null_mut()) }
 }
 
+/// Consumes the hasher owner and returns the digest.
 #[export_name = "reml_std_crypto_digest_finish_v1"]
 pub extern "C" fn finish_v1(hasher: *mut c_void) -> *mut c_void {
     let Some(token) = hasher_token(hasher) else {
         return unsafe { error_result(CryptoFailure::Finalized) };
     };
-    let Some(state) = HASHERS
+    let state = HASHERS
         .lock()
         .expect("crypto hasher registry")
-        .remove(&token)
-    else {
+        .remove(&token);
+    // The destructor locks the registry, so drop the owner after the guard.
+    unsafe { crate::dec_ref(hasher) };
+    let Some(state) = state else {
         return unsafe { error_result(CryptoFailure::Finalized) };
     };
     let (algorithm, digest) = match state {
@@ -314,14 +317,12 @@ pub extern "C" fn finish_v1(hasher: *mut c_void) -> *mut c_void {
 
 #[export_name = "reml_std_crypto_digest_hasher_release_v1"]
 pub extern "C" fn hasher_release_v1(hasher: *mut c_void) -> bool {
-    let Some(token) = hasher_token(hasher) else {
+    if hasher_token(hasher).is_none() {
         return false;
-    };
-    HASHERS
-        .lock()
-        .expect("crypto hasher registry")
-        .remove(&token)
-        .is_some()
+    }
+    // The destructor of the foreign owner removes the state and the owner entry.
+    unsafe { crate::dec_ref(hasher) };
+    true
 }
 
 #[export_name = "reml_std_crypto_digest_format_v1"]
@@ -959,6 +960,7 @@ mod tests {
             assert!(crate::reml_is_ctor_tag(result_error(rejected), 3));
             assert!(crate::reml_is_ctor_tag(last, 0));
         }
+        unsafe { crate::inc_ref(hasher) };
         let result = finish_v1(hasher);
         let expected_input = bytes(b"AC");
         let expected = digest_v1(algorithm, expected_input);
@@ -968,6 +970,7 @@ mod tests {
                 .unwrap()
         };
         assert_eq!(output_bytes(result), output_bytes(expected));
+        unsafe { crate::inc_ref(hasher) };
         let duplicate = finish_v1(hasher);
         assert!(unsafe { crate::reml_is_ctor_tag(result_error(duplicate), 4) });
         for value in [

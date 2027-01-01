@@ -9,7 +9,7 @@
         "canonicalPath": "ReportFormat::Human",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.ReportFormat",
+        "namespace": "std.test.ReportFormat",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -20,14 +20,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 0
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "constructor:ReportFormat::Json",
         "canonicalPath": "ReportFormat::Json",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.ReportFormat",
+        "namespace": "std.test.ReportFormat",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -38,14 +38,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 1
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "constructor:TestCaseStatus::Excluded",
         "canonicalPath": "TestCaseStatus::Excluded",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.TestCaseStatus",
+        "namespace": "std.test.TestCaseStatus",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -56,14 +56,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 4
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "constructor:TestCaseStatus::Failed",
         "canonicalPath": "TestCaseStatus::Failed",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.TestCaseStatus",
+        "namespace": "std.test.TestCaseStatus",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -74,14 +74,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 1
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "constructor:TestCaseStatus::NotRun",
         "canonicalPath": "TestCaseStatus::NotRun",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.TestCaseStatus",
+        "namespace": "std.test.TestCaseStatus",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -92,14 +92,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 3
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "constructor:TestCaseStatus::Passed",
         "canonicalPath": "TestCaseStatus::Passed",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.TestCaseStatus",
+        "namespace": "std.test.TestCaseStatus",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -110,14 +110,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 0
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "constructor:TestCaseStatus::Skipped",
         "canonicalPath": "TestCaseStatus::Skipped",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.testing.TestCaseStatus",
+        "namespace": "std.test.TestCaseStatus",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -128,14 +128,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 2
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:CaptureLimits",
         "canonicalPath": "CaptureLimits",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
@@ -166,14 +166,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:CapturedStdio",
         "canonicalPath": "CapturedStdio",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
@@ -218,14 +218,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:FakeClock",
         "canonicalPath": "FakeClock",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
@@ -237,14 +237,14 @@
             "layout_owner": "runtime/src/testing.rs::FakeClock"
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:FakeNetwork",
         "canonicalPath": "FakeNetwork",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
@@ -256,14 +256,14 @@
             "layout_owner": "runtime/src/testing.rs::FakeNetwork"
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:Fixture",
         "canonicalPath": "Fixture",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
@@ -280,14 +280,14 @@
             "layout_owner": "runtime/src/testing.rs::Fixture"
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:Pattern",
         "canonicalPath": "Pattern",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
@@ -320,14 +320,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:ReportFormat",
         "canonicalPath": "ReportFormat",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -342,14 +342,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestAttempt",
         "canonicalPath": "TestAttempt",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -418,14 +418,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestCase",
         "canonicalPath": "TestCase",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -437,14 +437,14 @@
             "layout_owner": "runtime/src/testing.rs::TestCase"
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestCaseResult",
         "canonicalPath": "TestCaseResult",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -511,14 +511,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestCaseStatus",
         "canonicalPath": "TestCaseStatus",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -536,14 +536,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestContext",
         "canonicalPath": "TestContext",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
@@ -583,14 +583,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestFailure",
         "canonicalPath": "TestFailure",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
@@ -634,14 +634,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestGroup",
         "canonicalPath": "TestGroup",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -653,14 +653,14 @@
             "layout_owner": "runtime/src/testing.rs::TestGroup"
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestOptions",
         "canonicalPath": "TestOptions",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -709,14 +709,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestReport",
         "canonicalPath": "TestReport",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -843,14 +843,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
         "key": "type:TestSkip",
         "canonicalPath": "TestSkip",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "runner",
         "aliases": [],
@@ -871,259 +871,259 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.assert",
-        "canonicalPath": "std.testing.assert",
+        "key": "value:std.test.assert",
+        "canonicalPath": "std.test.assert",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.assert_equal",
-        "canonicalPath": "std.testing.assert_equal",
+        "key": "value:std.test.assert_equal",
+        "canonicalPath": "std.test.assert_equal",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.assert_error",
-        "canonicalPath": "std.testing.assert_error",
+        "key": "value:std.test.assert_error",
+        "canonicalPath": "std.test.assert_error",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.assert_match",
-        "canonicalPath": "std.testing.assert_match",
+        "key": "value:std.test.assert_match",
+        "canonicalPath": "std.test.assert_match",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.capture_stdio",
-        "canonicalPath": "std.testing.fixture.capture_stdio",
+        "key": "value:std.test.fixture.capture_stdio",
+        "canonicalPath": "std.test.fixture.capture_stdio",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.cleanup",
-        "canonicalPath": "std.testing.fixture.cleanup",
+        "key": "value:std.test.fixture.cleanup",
+        "canonicalPath": "std.test.fixture.cleanup",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.fake_clock",
-        "canonicalPath": "std.testing.fixture.fake_clock",
+        "key": "value:std.test.fixture.fake_clock",
+        "canonicalPath": "std.test.fixture.fake_clock",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.fake_network",
-        "canonicalPath": "std.testing.fixture.fake_network",
+        "key": "value:std.test.fixture.fake_network",
+        "canonicalPath": "std.test.fixture.fake_network",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.seeded_random",
-        "canonicalPath": "std.testing.fixture.seeded_random",
+        "key": "value:std.test.fixture.seeded_random",
+        "canonicalPath": "std.test.fixture.seeded_random",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.temp_dir",
-        "canonicalPath": "std.testing.fixture.temp_dir",
+        "key": "value:std.test.fixture.temp_dir",
+        "canonicalPath": "std.test.fixture.temp_dir",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.fixture.use",
-        "canonicalPath": "std.testing.fixture.use",
+        "key": "value:std.test.fixture.use",
+        "canonicalPath": "std.test.fixture.use",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing.fixture",
+        "namespace": "std.test.fixture",
         "catalogFamily": "testing-tooling",
         "subfamily": "fixture",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.group",
-        "canonicalPath": "std.testing.group",
+        "key": "value:std.test.group",
+        "canonicalPath": "std.test.group",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.render",
-        "canonicalPath": "std.testing.render",
+        "key": "value:std.test.render",
+        "canonicalPath": "std.test.render",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.run",
-        "canonicalPath": "std.testing.run",
+        "key": "value:std.test.run",
+        "canonicalPath": "std.test.run",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.run_with",
-        "canonicalPath": "std.testing.run_with",
+        "key": "value:std.test.run_with",
+        "canonicalPath": "std.test.run_with",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.skip",
-        "canonicalPath": "std.testing.skip",
+        "key": "value:std.test.skip",
+        "canonicalPath": "std.test.skip",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.test",
-        "canonicalPath": "std.testing.test",
+        "key": "value:std.test.test",
+        "canonicalPath": "std.test.test",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       },
       {
-        "key": "value:std.testing.test_with_id",
-        "canonicalPath": "std.testing.test_with_id",
+        "key": "value:std.test.test_with_id",
+        "canonicalPath": "std.test.test_with_id",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.testing",
+        "namespace": "std.test",
         "catalogFamily": "testing-tooling",
         "subfamily": "assertion",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/testing/reference.md"
+        "specificationOwner": "libraries/std/test/reference.md"
       }
     ],
     "frontend": [
@@ -1475,9 +1475,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "value:std.testing.assert",
+        "surfaceKey": "value:std.test.assert",
         "signature": {
-          "id": "std-testing-assert-v1",
+          "id": "std-test-assert-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -1540,9 +1540,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.assert_equal",
+        "surfaceKey": "value:std.test.assert_equal",
         "signature": {
-          "id": "std-testing-assert_equal-v1",
+          "id": "std-test-assert_equal-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -1599,7 +1599,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.testing.assert_equal.constraint-scheme-v1"
+          "id": "std.test.assert_equal.constraint-scheme-v1"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [
@@ -1614,9 +1614,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.assert_error",
+        "surfaceKey": "value:std.test.assert_error",
         "signature": {
-          "id": "std-testing-assert_error-v1",
+          "id": "std-test-assert_error-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -1678,7 +1678,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.testing.assert_error.constraint-scheme-v1"
+          "id": "std.test.assert_error.constraint-scheme-v1"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [
@@ -1693,9 +1693,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.assert_match",
+        "surfaceKey": "value:std.test.assert_match",
         "signature": {
-          "id": "std-testing-assert_match-v1",
+          "id": "std-test-assert_match-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -1757,7 +1757,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.testing.assert_match.constraint-scheme-v1"
+          "id": "std.test.assert_match.constraint-scheme-v1"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [
@@ -1776,9 +1776,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.capture_stdio",
+        "surfaceKey": "value:std.test.fixture.capture_stdio",
         "signature": {
-          "id": "std-testing-fixture-capture_stdio-v1",
+          "id": "std-test-fixture-capture_stdio-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -1867,9 +1867,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.cleanup",
+        "surfaceKey": "value:std.test.fixture.cleanup",
         "signature": {
-          "id": "std-testing-fixture-cleanup-v1",
+          "id": "std-test-fixture-cleanup-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -1939,9 +1939,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.fake_clock",
+        "surfaceKey": "value:std.test.fixture.fake_clock",
         "signature": {
-          "id": "std-testing-fixture-fake_clock-v1",
+          "id": "std-test-fixture-fake_clock-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2011,9 +2011,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.fake_network",
+        "surfaceKey": "value:std.test.fixture.fake_network",
         "signature": {
-          "id": "std-testing-fixture-fake_network-v1",
+          "id": "std-test-fixture-fake_network-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2074,9 +2074,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.seeded_random",
+        "surfaceKey": "value:std.test.fixture.seeded_random",
         "signature": {
-          "id": "std-testing-fixture-seeded_random-v1",
+          "id": "std-test-fixture-seeded_random-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2142,9 +2142,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.temp_dir",
+        "surfaceKey": "value:std.test.fixture.temp_dir",
         "signature": {
-          "id": "std-testing-fixture-temp_dir-v1",
+          "id": "std-test-fixture-temp_dir-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2216,9 +2216,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.use",
+        "surfaceKey": "value:std.test.fixture.use",
         "signature": {
-          "id": "std-testing-fixture-use-v1",
+          "id": "std-test-fixture-use-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -2324,9 +2324,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.group",
+        "surfaceKey": "value:std.test.group",
         "signature": {
-          "id": "std-testing-group-v1",
+          "id": "std-test-group-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2388,9 +2388,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.render",
+        "surfaceKey": "value:std.test.render",
         "signature": {
-          "id": "std-testing-render-v1",
+          "id": "std-test-render-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2446,9 +2446,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.run",
+        "surfaceKey": "value:std.test.run",
         "signature": {
-          "id": "std-testing-run-v1",
+          "id": "std-test-run-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2517,9 +2517,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.run_with",
+        "surfaceKey": "value:std.test.run_with",
         "signature": {
-          "id": "std-testing-run_with-v1",
+          "id": "std-test-run_with-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2617,9 +2617,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.skip",
+        "surfaceKey": "value:std.test.skip",
         "signature": {
-          "id": "std-testing-skip-v1",
+          "id": "std-test-skip-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2672,9 +2672,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.test",
+        "surfaceKey": "value:std.test.test",
         "signature": {
-          "id": "std-testing-test-v1",
+          "id": "std-test-test-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2758,9 +2758,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.testing.test_with_id",
+        "surfaceKey": "value:std.test.test_with_id",
         "signature": {
-          "id": "std-testing-test_with_id-v1",
+          "id": "std-test-test_with_id-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2865,10 +2865,10 @@
     ],
     "execution": [
       {
-        "surfaceKey": "value:std.testing.assert",
+        "surfaceKey": "value:std.test.assert",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.assert"
+          "abi_key": "abi:value:std.test.assert"
         },
         "availability": {
           "engines": [
@@ -2879,7 +2879,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -2994,10 +2994,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.assert_equal",
+        "surfaceKey": "value:std.test.assert_equal",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.assert_equal"
+          "abi_key": "abi:value:std.test.assert_equal"
         },
         "availability": {
           "engines": [
@@ -3008,7 +3008,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3123,10 +3123,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.assert_error",
+        "surfaceKey": "value:std.test.assert_error",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.assert_error"
+          "abi_key": "abi:value:std.test.assert_error"
         },
         "availability": {
           "engines": [
@@ -3137,7 +3137,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3252,10 +3252,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.assert_match",
+        "surfaceKey": "value:std.test.assert_match",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.assert_match"
+          "abi_key": "abi:value:std.test.assert_match"
         },
         "availability": {
           "engines": [
@@ -3266,7 +3266,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3381,10 +3381,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.capture_stdio",
+        "surfaceKey": "value:std.test.fixture.capture_stdio",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.capture_stdio"
+          "abi_key": "abi:value:std.test.fixture.capture_stdio"
         },
         "availability": {
           "engines": [
@@ -3395,7 +3395,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3510,10 +3510,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.cleanup",
+        "surfaceKey": "value:std.test.fixture.cleanup",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.cleanup"
+          "abi_key": "abi:value:std.test.fixture.cleanup"
         },
         "availability": {
           "engines": [
@@ -3524,7 +3524,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3639,10 +3639,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.fake_clock",
+        "surfaceKey": "value:std.test.fixture.fake_clock",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.fake_clock"
+          "abi_key": "abi:value:std.test.fixture.fake_clock"
         },
         "availability": {
           "engines": [
@@ -3653,7 +3653,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3768,10 +3768,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.fake_network",
+        "surfaceKey": "value:std.test.fixture.fake_network",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.fake_network"
+          "abi_key": "abi:value:std.test.fixture.fake_network"
         },
         "availability": {
           "engines": [
@@ -3782,7 +3782,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-001",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3897,10 +3897,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.seeded_random",
+        "surfaceKey": "value:std.test.fixture.seeded_random",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.seeded_random"
+          "abi_key": "abi:value:std.test.fixture.seeded_random"
         },
         "availability": {
           "engines": [
@@ -3911,7 +3911,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4026,10 +4026,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.temp_dir",
+        "surfaceKey": "value:std.test.fixture.temp_dir",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.temp_dir"
+          "abi_key": "abi:value:std.test.fixture.temp_dir"
         },
         "availability": {
           "engines": [
@@ -4040,7 +4040,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4155,10 +4155,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.fixture.use",
+        "surfaceKey": "value:std.test.fixture.use",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.fixture.use"
+          "abi_key": "abi:value:std.test.fixture.use"
         },
         "availability": {
           "engines": [
@@ -4169,7 +4169,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4284,10 +4284,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.group",
+        "surfaceKey": "value:std.test.group",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.group"
+          "abi_key": "abi:value:std.test.group"
         },
         "availability": {
           "engines": [
@@ -4298,7 +4298,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4413,10 +4413,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.render",
+        "surfaceKey": "value:std.test.render",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.render"
+          "abi_key": "abi:value:std.test.render"
         },
         "availability": {
           "engines": [
@@ -4427,7 +4427,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4542,10 +4542,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.run",
+        "surfaceKey": "value:std.test.run",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.run"
+          "abi_key": "abi:value:std.test.run"
         },
         "availability": {
           "engines": [
@@ -4556,7 +4556,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4671,10 +4671,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.run_with",
+        "surfaceKey": "value:std.test.run_with",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.run_with"
+          "abi_key": "abi:value:std.test.run_with"
         },
         "availability": {
           "engines": [
@@ -4685,7 +4685,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4800,10 +4800,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.skip",
+        "surfaceKey": "value:std.test.skip",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.skip"
+          "abi_key": "abi:value:std.test.skip"
         },
         "availability": {
           "engines": [
@@ -4814,7 +4814,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -4929,10 +4929,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.test",
+        "surfaceKey": "value:std.test.test",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.test"
+          "abi_key": "abi:value:std.test.test"
         },
         "availability": {
           "engines": [
@@ -4943,7 +4943,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -5058,10 +5058,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.testing.test_with_id",
+        "surfaceKey": "value:std.test.test_with_id",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.testing.test_with_id"
+          "abi_key": "abi:value:std.test.test_with_id"
         },
         "availability": {
           "engines": [
@@ -5072,7 +5072,7 @@
                 "reason": "exact v3 signature",
                 "owner": "P50-testing-tooling-portable-std-multi-layer-gap-002",
                 "evidence": [
-                  "libraries/std/testing/api/values.rs"
+                  "libraries/std/test/api/values.rs"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -5189,12 +5189,12 @@
     ],
     "artifactAbis": [
       {
-        "abiKey": "abi:value:std.testing.assert",
+        "abiKey": "abi:value:std.test.assert",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.assert"
+          "key": "value:std.test.assert"
         },
-        "logicalOperation": "std.testing.assert",
+        "logicalOperation": "std.test.assert",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5243,12 +5243,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.assert_equal",
+        "abiKey": "abi:value:std.test.assert_equal",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.assert_equal"
+          "key": "value:std.test.assert_equal"
         },
-        "logicalOperation": "std.testing.assert_equal",
+        "logicalOperation": "std.test.assert_equal",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5299,12 +5299,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.assert_error",
+        "abiKey": "abi:value:std.test.assert_error",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.assert_error"
+          "key": "value:std.test.assert_error"
         },
-        "logicalOperation": "std.testing.assert_error",
+        "logicalOperation": "std.test.assert_error",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5346,12 +5346,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.assert_match",
+        "abiKey": "abi:value:std.test.assert_match",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.assert_match"
+          "key": "value:std.test.assert_match"
         },
-        "logicalOperation": "std.testing.assert_match",
+        "logicalOperation": "std.test.assert_match",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5402,12 +5402,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.capture_stdio",
+        "abiKey": "abi:value:std.test.fixture.capture_stdio",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.capture_stdio"
+          "key": "value:std.test.fixture.capture_stdio"
         },
-        "logicalOperation": "std.testing.fixture.capture_stdio",
+        "logicalOperation": "std.test.fixture.capture_stdio",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5458,12 +5458,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.cleanup",
+        "abiKey": "abi:value:std.test.fixture.cleanup",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.cleanup"
+          "key": "value:std.test.fixture.cleanup"
         },
-        "logicalOperation": "std.testing.fixture.cleanup",
+        "logicalOperation": "std.test.fixture.cleanup",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5505,12 +5505,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.fake_clock",
+        "abiKey": "abi:value:std.test.fixture.fake_clock",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.fake_clock"
+          "key": "value:std.test.fixture.fake_clock"
         },
-        "logicalOperation": "std.testing.fixture.fake_clock",
+        "logicalOperation": "std.test.fixture.fake_clock",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5561,12 +5561,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.fake_network",
+        "abiKey": "abi:value:std.test.fixture.fake_network",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.fake_network"
+          "key": "value:std.test.fixture.fake_network"
         },
-        "logicalOperation": "std.testing.fixture.fake_network",
+        "logicalOperation": "std.test.fixture.fake_network",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5608,12 +5608,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.seeded_random",
+        "abiKey": "abi:value:std.test.fixture.seeded_random",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.seeded_random"
+          "key": "value:std.test.fixture.seeded_random"
         },
-        "logicalOperation": "std.testing.fixture.seeded_random",
+        "logicalOperation": "std.test.fixture.seeded_random",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5663,12 +5663,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.temp_dir",
+        "abiKey": "abi:value:std.test.fixture.temp_dir",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.temp_dir"
+          "key": "value:std.test.fixture.temp_dir"
         },
-        "logicalOperation": "std.testing.fixture.temp_dir",
+        "logicalOperation": "std.test.fixture.temp_dir",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5710,12 +5710,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.fixture.use",
+        "abiKey": "abi:value:std.test.fixture.use",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.fixture.use"
+          "key": "value:std.test.fixture.use"
         },
-        "logicalOperation": "std.testing.fixture.use",
+        "logicalOperation": "std.test.fixture.use",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5766,12 +5766,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.group",
+        "abiKey": "abi:value:std.test.group",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.group"
+          "key": "value:std.test.group"
         },
-        "logicalOperation": "std.testing.group",
+        "logicalOperation": "std.test.group",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5821,12 +5821,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.render",
+        "abiKey": "abi:value:std.test.render",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.render"
+          "key": "value:std.test.render"
         },
-        "logicalOperation": "std.testing.render",
+        "logicalOperation": "std.test.render",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5876,12 +5876,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.run",
+        "abiKey": "abi:value:std.test.run",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.run"
+          "key": "value:std.test.run"
         },
-        "logicalOperation": "std.testing.run",
+        "logicalOperation": "std.test.run",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5932,12 +5932,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.run_with",
+        "abiKey": "abi:value:std.test.run_with",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.run_with"
+          "key": "value:std.test.run_with"
         },
-        "logicalOperation": "std.testing.run_with",
+        "logicalOperation": "std.test.run_with",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -6005,12 +6005,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.skip",
+        "abiKey": "abi:value:std.test.skip",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.skip"
+          "key": "value:std.test.skip"
         },
-        "logicalOperation": "std.testing.skip",
+        "logicalOperation": "std.test.skip",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -6051,12 +6051,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.test",
+        "abiKey": "abi:value:std.test.test",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.test"
+          "key": "value:std.test.test"
         },
-        "logicalOperation": "std.testing.test",
+        "logicalOperation": "std.test.test",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -6106,12 +6106,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.testing.test_with_id",
+        "abiKey": "abi:value:std.test.test_with_id",
         "owner": {
           "kind": "surface",
-          "key": "value:std.testing.test_with_id"
+          "key": "value:std.test.test_with_id"
         },
-        "logicalOperation": "std.testing.test_with_id",
+        "logicalOperation": "std.test.test_with_id",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",

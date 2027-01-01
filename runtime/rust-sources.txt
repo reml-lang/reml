@@ -1,7 +1,7 @@
 libraries/std/encode/src
 libraries/std/io/src
 libraries/std/numeric/src
-libraries/std/observability/src
+libraries/std/log/src
 libraries/std/parse/src
 libraries/std/path/src
 libraries/std/text/src

@@ -34,7 +34,7 @@ unsafe fn set_next(node: CMutPtr<Node>, next: Option<CMutPtr<Node>>) -> () = uns
 
 C 互換構造体へのポインタは `unsafe` の範囲で `node.value` と読める。書き込みは `CMutPtr<T>` に対して `node.value = value` と書ける。`let` と `var` はポインタ変数そのものの再代入を制御する。`let` に束縛した `CMutPtr<T>` からも、有効な参照先へ書き込める。
 
-値として受け渡す場合は、同じ参照先の `CMutPtr<T>` から `CPtr<T>` に暗黙変換できる。`Option` で一度包んだ組にも適用する。`CMutPtr<CMutPtr<T>>` などの参照先の型はそのまま維持する。登録済み領域を使う `Ptr<T>` / `MutPtr<T>` の操作は [`std.interop.c.raw`](../../std/interop/reference.md#9-stdinteropcraw) に従う。
+値として受け渡す場合は、同じ参照先の `CMutPtr<T>` から `CPtr<T>` に暗黙変換できる。`Option` で一度包んだ組にも適用する。`CMutPtr<CMutPtr<T>>` などの参照先の型はそのまま維持する。登録済み領域を使う `Ptr<T>` / `MutPtr<T>` の操作は [`std.c.raw`](../../std/c/reference.md#9-stdcraw) に従う。
 
 `==` と `!=` は、アドレスが同じかを比べる。参照先の内容は比べない。大小の比較は使えない。 [比較の適合例](../../../spec/boundaries/cases/ffi/pointer-equality.reml)
 

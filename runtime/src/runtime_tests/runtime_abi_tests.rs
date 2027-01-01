@@ -29,9 +29,6 @@ unsafe extern "C" {
     fn reml_ctor_payload_Ok(value: *mut c_void) -> *mut c_void;
     fn reml_ctor_payload_Err(value: *mut c_void) -> *mut c_void;
     fn Map_u002Eempty_map() -> *mut c_void;
-    fn std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len(
-        value: crate::parse::ffi::reml_string_t,
-    ) -> i64;
 
     fn Flags_u002Ebuilder() -> *mut c_void;
     fn CliBuilder_u002Eflag(

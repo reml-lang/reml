@@ -9,7 +9,7 @@ effect Time : time {
 fn main() -> int {
   let result = scope jobs {
     let cancellation = Task.cancellation(jobs)
-    perform Time.sleep((std.time.duration.seconds(0), cancellation))
+    perform Time.sleep((std.time.duration.from_seconds(0), cancellation))
   }
   match result with
   | Ok(_) -> 0

@@ -1,6 +1,6 @@
 # 第一級テスト
 
-`test` 宣言、`expect` と `require` の型・効果と評価を定めます。実行時の選出と assertion API は[テストの参照資料](../../libraries/std/testing/reference.md)を参照してください。
+`test` 宣言、`expect` と `require` の型・効果と評価を定めます。実行時の選出と assertion API は[テストの参照資料](../../libraries/std/test/reference.md)を参照してください。
 
 次のテストは二つの条件が真になるため成功します。本体の終了型は `Unit` で、検査文の `test` 効果を持ちます。
 
@@ -14,7 +14,7 @@ test sums { expect add(20, 22) == 42; require add(0, 0) == 0 }
 
 ## 宣言の名前・配置・終了型
 
-終了型で使う型の定義は[std.testingの公開型](../../libraries/std/testing/reference.md#2-公開型)、通常の関数から使う検査操作は[Assertion API](../../libraries/std/testing/reference.md#3-assertion-api)で確認してください。
+終了型で使う型の定義は[std.testの公開型](../../libraries/std/test/reference.md#2-公開型)、通常の関数から使う検査操作は[Assertion API](../../libraries/std/test/reference.md#3-assertion-api)で確認してください。
 
 `test` は、モジュールのトップレベルに置く非公開のテスト宣言です。構文は `test identifier "optional display name" { ... }` です。
 
@@ -24,7 +24,7 @@ test sums { expect add(20, 22) == 42; require add(0, 0) == 0 }
 
 * **名前**: 必須の識別子は安定したテストidentityの一部です。任意の文字列は表示名であり、identityには含めません。
 * **配置と可視性**: 同じモジュールの非公開itemを参照できます。`pub test`、型パラメータ付きのtest、入れ子のtest宣言は認めません。test自身を通常プログラムのexportへ加えません。
-* **終了型**: 本体の終了型は `Unit` または `Result<(), std.testing.TestFailure>` です。後者の`TestFailure`は [std.testingの正準型](../../libraries/std/testing/reference.md)を指し、利用者が定義した同名型では代用できません。
+* **終了型**: 本体の終了型は `Unit` または `Result<(), std.test.TestFailure>` です。後者の`TestFailure`は [std.testの正準型](../../libraries/std/test/reference.md)を指し、利用者が定義した同名型では代用できません。
 
 別のモジュールに属するテストは、そのモジュールのヘッダを持つファイルの直下に置きます。旧 `module Name { ... }` の内側に `test` を書くと `language.test.invalid_scope` になります。
 
@@ -47,7 +47,7 @@ test sums { expect add(20, 22) == 42; require add(0, 0) == 0 }
 
 通常の関数内で `expect true` のような検査文を書くと `language.test.statement_outside_test` になります。
 
-通常の関数での検査には、[std.testingのassertion API](../../libraries/std/testing/reference.md)を使います。言語構文としての `expect` / `require` と、API呼出しは区別してください。
+通常の関数での検査には、[std.testのassertion API](../../libraries/std/test/reference.md)を使います。言語構文としての `expect` / `require` と、API呼出しは区別してください。
 
 <a name="a0-第一級testの効果境界"></a>
 <a name="第一級testの効果境界"></a>

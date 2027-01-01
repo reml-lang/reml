@@ -1,5 +1,5 @@
 // 関数ポインタを構造体の欄と `Option` に入れ、取り出して呼ぶ。
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 extern "C" {

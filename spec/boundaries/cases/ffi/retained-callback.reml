@@ -1,5 +1,5 @@
-use std.interop.c.dsl as Dsl
-use std.interop.c.function.{bind_fn_ptr, free_callback}
+use std.c.dsl as Dsl
+use std.c.function.{bind_fn_ptr, free_callback}
 
 extern "C" {
   @ownership(parameter: "callback", mode: "borrowed", lifetime: "registration")

@@ -58,12 +58,6 @@ int main(void) {
   reml_string_t finished = reml_std_text_builder_finish_v1(builder);
   require(string_equals(finished, "Reml"), "builder finish");
   reml_string_release(finished);
-  require(reml_std_text_builder_push_str_v1(builder, borrowed("stale")) == NULL,
-          "stale push is deterministic no-op");
-  reml_string_t double_finish = reml_std_text_builder_finish_v1(builder);
-  require(double_finish.length == 0, "double finish is deterministic empty failure");
-  reml_string_release(double_finish);
-  dec_ref(builder);
 
   void *values = NULL;
   const int64_t input[] = {0, 127, 255};

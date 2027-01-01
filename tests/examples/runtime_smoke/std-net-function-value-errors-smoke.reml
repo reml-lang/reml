@@ -1,0 +1,44 @@
+module Runtime.Smoke.StdNetFunctionValueErrors
+
+// 関数の値を通して呼んでも、失敗の種別を比べられる。
+
+use base.builtin.map as Map
+use std.net.http as Http
+use std.net.socket.tcp as Tcp
+use std.net.url as Url
+use std.text as Text
+
+fn tcp_refused(url: Url) -> bool !{net} = {
+  let connect = Tcp.connect
+  match (Tcp.connect(url), connect(url)) with
+  | (Err(direct), Err(indirect)) ->
+      direct.kind == NetErrorKind.ConnectionRefused && indirect.kind == NetErrorKind.ConnectionRefused
+  | _ -> false
+}
+
+fn http_refused(url: Url) -> bool !{net} = {
+  let send = Http.request
+  match Http.client({ timeout_ms: Some(250), max_redirects: 0, default_headers: Map.empty_map() }) with
+  | Err(_) -> false
+  | Ok(client) -> {
+      let request = {
+        method: HttpMethod.Get,
+        url: url,
+        headers: Map.empty_map(),
+        body: Text.utf8.encode(""),
+      }
+      match send(client, request) with
+      | Err(error) -> error.kind == HttpErrorKind.ConnectionFailed
+      | Ok(_) -> false
+    }
+}
+
+fn main() -> int !{io, net, mem} = {
+  match Url.parse("http://127.0.0.1:1/") with
+  | Err(_) -> 3
+  | Ok(url) -> {
+      let (tcp, http) = (tcp_refused(url), http_refused(url))
+      println("{tcp} {http}")
+      if tcp && http then 0 else 1
+    }
+}

@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringPlatformSignalOperationUnsupported
 
-use std.platform.system.signal as SignalOps
+use std.os.signal as SignalOps
 
 fn main() -> int {
   let info: SignalInfo = { signal : 15, sender : None }

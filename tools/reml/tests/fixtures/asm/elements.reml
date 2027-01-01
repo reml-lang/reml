@@ -59,7 +59,7 @@ unsafe fn addr_of_pointer() -> i64 !{native, unsafe} {
   var sum: i64 = 0
   var i: i64 = 0
   unsafe {
-    let p = std.interop.c.raw.addr_of(x)
+    let p = std.c.raw.addr_of(x)
     while i < 2 {
       sum = sum + asm(p) -> (t: i64) { "ldr $t, [$p]" }
       i = i + 1

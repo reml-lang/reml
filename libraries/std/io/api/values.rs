@@ -124,8 +124,6 @@ const VALUE_SURFACES: &[(&str, &str)] = &[
     ("std.io.read_bytes", "file"),
     ("std.io.read_stdin", "stream"),
     ("std.io.stream.flush", "stream"),
-    ("std.io.stream.open_reader", "stream"),
-    ("std.io.stream.open_writer", "stream"),
     ("std.io.stream.read", "stream"),
     ("std.io.stream.read_exact", "stream"),
     ("std.io.stream.write", "stream"),
@@ -382,8 +380,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "std.io.read_bytes" => "reml_std_io_read_bytes",
         "std.io.read_stdin" => "reml_std_io_read_stdin",
         "std.io.stream.flush" => "reml_std_io_stream_flush_v1",
-        "std.io.stream.open_reader" => "reml_std_io_stream_open_reader",
-        "std.io.stream.open_writer" => "reml_std_io_stream_open_writer",
         "std.io.stream.read" => "reml_std_io_stream_read_v2",
         "std.io.stream.read_exact" => "reml_std_io_stream_read_exact_v1",
         "std.io.stream.write" => "reml_std_io_stream_write_v1",
@@ -593,8 +589,6 @@ fn io_abi_shape(path: &str) -> AbiShape {
         "std.io.read_bytes" => vec![pointer("path"), i64_parameter("limit")],
         "std.io.read_stdin" => vec![i64_parameter("limit")],
         "std.io.stream.flush" => vec![pointer("writer"), pointer("flush_callback")],
-        "std.io.stream.open_reader" => vec![pointer("path")],
-        "std.io.stream.open_writer" => vec![pointer("path"), pointer("options")],
         "std.io.stream.read" => vec![
             pointer("reader"),
             i64_parameter("max_bytes"),
@@ -1465,8 +1459,6 @@ fn io_dependencies(path: &str) -> Vec<RegistrationDependency> {
         | "std.io.stream.read_exact"
         | "std.io.stream.write"
         | "std.io.stream.write_all" => &["IoError"],
-        "std.io.stream.open_reader" => &["File", "IoError"],
-        "std.io.stream.open_writer" => &["FileOptions", "File", "IoError"],
         "std.io.write_bytes" | "std.io.write_text_with_options" => &["FileOptions", "IoError"],
         "std.io.write_text"
         | "std.io.append_text"
@@ -1682,12 +1674,6 @@ fn io_signature(path: &str) -> Signature {
             io_result(TypeExpr::primitive(PrimitiveType::Bytes)),
         ),
         "std.io.stream.flush" => (vec!["W"], vec![variable("W")], io_result(unit())),
-        "std.io.stream.open_reader" => (vec![], vec![named("Path")], io_result(named("File"))),
-        "std.io.stream.open_writer" => (
-            vec![],
-            vec![named("Path"), named("FileOptions")],
-            io_result(named("File")),
-        ),
         "std.io.stream.read" | "std.io.stream.read_exact" => (
             vec!["R"],
             vec![variable("R"), named("UInt")],
@@ -1804,8 +1790,6 @@ fn io_signature(path: &str) -> Signature {
             "std.io.read_stdin" => vec![Ownership::Copy],
             "std.io.with_stdin_lines" => vec![Ownership::Borrowed],
             "std.io.stream.flush" => vec![Ownership::BorrowedMut],
-            "std.io.stream.open_reader" => vec![Ownership::Borrowed],
-            "std.io.stream.open_writer" => vec![Ownership::Borrowed, Ownership::Borrowed],
             "std.io.stream.read" | "std.io.stream.read_exact" => {
                 vec![Ownership::BorrowedMut, Ownership::Copy]
             }
@@ -1937,8 +1921,6 @@ fn io_signature(path: &str) -> Signature {
                 | "std.io.fs.walk"
                 | "std.io.reader_open"
                 | "std.io.writer_create"
-                | "std.io.stream.open_reader"
-                | "std.io.stream.open_writer"
                 | "std.io.write_bytes"
                 | "std.io.write_text"
                 | "std.io.write_text_with_options"
@@ -2038,11 +2020,11 @@ mod tests {
     }
 
     #[test]
-    fn io_fg1_catalog_has_unique_entries_for_67_values_29_types_and_41_constructors() {
+    fn io_fg1_catalog_has_unique_entries_for_65_values_29_types_and_41_constructors() {
         let contract = catalog_contract();
         validate_frontend_contract_v3(&contract).expect("io frontend contract valid");
-        assert_eq!(contract.surfaces.len(), 137);
-        assert_eq!(contract.frontend.len(), 137);
+        assert_eq!(contract.surfaces.len(), 135);
+        assert_eq!(contract.frontend.len(), 135);
         let create_with = contract
             .surfaces
             .iter()
@@ -2063,14 +2045,14 @@ mod tests {
             vec![Ownership::BorrowedMut]
         );
         assert_eq!(read_line_signature.ownership.result, Ownership::Owned);
-        assert_eq!(contract.execution.len(), 67);
+        assert_eq!(contract.execution.len(), 65);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            59
+            57
         );
         // `codecs.rs` の操作は、調べた実行方式だけを書く。
         let in_this_file = |entry: &ExecutionContractV3| {
@@ -2126,7 +2108,7 @@ mod tests {
                 Availability::Supported
             );
         }
-        assert_eq!(contract.artifact_abis.len(), 67);
+        assert_eq!(contract.artifact_abis.len(), 65);
         assert_eq!(
             contract
                 .artifact_abis
@@ -2143,7 +2125,7 @@ mod tests {
                 .flat_map(|abi| &abi.providers)
                 .filter(|provider| provider.strength == ArtifactProviderStrength::WeakC)
                 .count(),
-            38
+            36
         );
         for (operation, symbol) in [
             (
@@ -2173,7 +2155,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Value)
                 .count(),
-            67
+            65
         );
         assert_eq!(
             contract
@@ -2763,8 +2745,6 @@ mod tests {
         );
 
         for path in [
-            "std.io.stream.open_reader",
-            "std.io.stream.open_writer",
             "std.io.write_bytes",
             "std.io.write_text",
         ] {

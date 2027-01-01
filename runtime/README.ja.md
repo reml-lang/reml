@@ -16,7 +16,7 @@
 - [third_party](third_party/README.md) に依存パッケージのローカル版と、現在のビルドで使う版との違いを記録します。
 - `examples/`、`benches/`、`tests/` には実行例、ベンチマーク、結合試験を置きます。
 
-`src/ffi/` はランタイム本体が外部に公開する API です。逆に、独立クレートの `ffi/` は Rust から C を呼び出します。`src/native/` は `std.interop.native` の組み込み処理と監査を、`native/` は C ランタイムを担当します。
+`src/ffi/` はランタイム本体が外部に公開する API です。逆に、独立クレートの `ffi/` は Rust から C を呼び出します。`src/native/` は `std.c.native` の組み込み処理と監査を、`native/` は C ランタイムを担当します。
 
 ## ビルドと試験
 

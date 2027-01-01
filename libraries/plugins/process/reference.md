@@ -2,7 +2,7 @@
 
 <a name="process-capability-プラグイン--native-process--thread-control"></a>
 
-低レベルのプロセス生成、終了待ち、出力回収、スレッド制御を扱うドラフトである。利用者向けの操作と権限は `std.platform.system.process`、署名済み提供元が担う出力回収は[ネイティブ提供元](#31-署名済みネイティブ提供元)を参照する。 [公開のプロセス操作](../../std/platform/reference.md#34-process) [導入と実行の共通契約](../extension-plugin-runtime.md)
+低レベルのプロセス生成、終了待ち、出力回収、スレッド制御を扱うドラフトである。利用者向けの操作と権限は `std.os.process`、署名済み提供元が担う出力回収は[ネイティブ提供元](#31-署名済みネイティブ提供元)を参照する。 [公開のプロセス操作](../../std/os/reference.md#3-stdosprocess) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -13,8 +13,8 @@
 | ステータス | ドラフト（低レベル維持） |
 | プラグインID | `core.process` |
 | 効果タグ | `effect {process}`, `effect {thread}`, `effect {io.blocking}`, `effect {signal}`, `effect {hardware}`, `effect {security}` |
-| 依存モジュール | `std.platform`, `std.system`, `std.encode`, [System Capability プラグイン](../system/reference.md), [Memory Capability プラグイン](../memory/reference.md), [Signal Capability プラグイン](../signal/reference.md) |
-| 相互参照 | [std.platform](../../std/platform/reference.md), [std.system](../../std/system/reference.md), [Signal Capability プラグイン](../signal/reference.md) |
+| 依存モジュール | `std.os`, `std.encode`, [System Capability プラグイン](../system/reference.md), [Memory Capability プラグイン](../memory/reference.md), [Signal Capability プラグイン](../signal/reference.md) |
+| 相互参照 | [std.os](../../std/os/reference.md), [Signal Capability プラグイン](../signal/reference.md) |
 
 「ドラフト（低レベル維持）」は文書の状態を示す。各 API や target の実装状況は別に確認する。プラグインID・効果タグ・依存モジュールの一覧と、個別 API の import、登録ID、権限・Stage の対応は、実行台帳の F676で追跡する。
 
@@ -26,8 +26,8 @@
 
 | 対象 | 移行後の配置・責務 |
 | --- | --- |
-| プロセス・環境 API | 公開のプロセス操作は [`std.platform.system.process`](../../std/platform/reference.md#34-process)、環境変数の操作は [`std.platform.system.env`](../../std/platform/reference.md#36-env) にある |
-| Signal 連携 | `Signal` 型は [`std.platform.system.signal`](../../std/platform/reference.md#35-signal) 側に移行し、capability は低レベル操作のバックエンドとして扱う |
+| プロセス・環境 API | 公開のプロセス操作は [`std.os.process`](../../std/os/reference.md#3-stdosprocess)、環境変数の操作は [`std.os.env`](../../std/os/reference.md#1-stdosenv) にある |
+| Signal 連携 | `Signal` 型は [`std.os.signal`](../../std/os/reference.md#4-stdossignal) 側に移行し、capability は低レベル操作のバックエンドとして扱う |
 | 権限と監査 | 標準ライブラリ側は安全なデフォルトを提供する。Capability では `effect_scope` と `SecurityCapability` の審査範囲を明示する |
 
 この表は公開 API の配置と責務を整理したものである。メタデータ欄のプラグインID `core.process` と公開 namespace の対応、具体的な provider・adapter、「安全なデフォルト」の適用範囲は、実行台帳の F677で追跡する。
@@ -53,9 +53,9 @@ pub type ProcessCapability = {
 | --- | --- |
 | `Command` / `Environment` | プロセス生成時のコマンドラインと環境変数を表す構造体 |
 | `ProcessHandle` / `ThreadHandle` | OS 依存ハンドルをラップする。`Drop` 時の自動解放は行わず、明示的解放を推奨する |
-| `Signal` | [std.platform](../../std/platform/reference.md#35-signal) の `std.platform.system.signal` を正準とする |
+| `Signal` | [std.os](../../std/os/reference.md#4-stdossignal) の `std.os.signal` を正準とする |
 
-ここで示す関数 field と、[std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle) の公開 opaque `ProcessCapability` の対応は、実行台帳の F678で追跡する。同課題では、上表の低レベルハンドルと、[std.platform §3.4](../../std/platform/reference.md#34-process)の公開 `ProcessHandle` の所有・drop・操作ごとの借用や消費も照合する。
+ここで示す関数 field と、[std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle) の公開 opaque `ProcessCapability` の対応は、実行台帳の F678で追跡する。同課題では、上表の低レベルハンドルと、[std.os §3](../../std/os/reference.md#3-stdosprocess)の公開型 `Child` の所有・drop・操作ごとの借用や消費も照合する。
 
 <a name="2-プロセス生成と監査"></a>
 
@@ -83,7 +83,7 @@ pub enum StdioSpec = Inherit | Null | Pipe | File(Path)
 | 監査ログ | `AuditContext` を利用し、プロセス ID・コマンドライン・終了コードを記録する |
 | `CapabilitySecurity.effect_scope` | `audit` を含めることを推奨する |
 
-`Command.env` と `spawn_process` の第2引数 `Environment` の関係、[`std.platform`](../../std/platform/reference.md)の公開 `Command` / `SpawnOptions` との変換、追加のblocking効果を要する条件は、実行台帳の F679で追跡する。監査contextとキーの正本は [std.system §12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を参照し、イベント・記録時点・失敗時の情報は F680 で照合する。
+`Command.env` と `spawn_process` の第2引数 `Environment` の関係、[`std.os`](../../std/os/reference.md)の公開 `Command` との変換、追加のblocking効果を要する条件は、実行台帳の F679で追跡する。監査contextとキーの正本は [std.system §12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を参照し、イベント・記録時点・失敗時の情報は F680 で照合する。
 
 <a name="21-spawn_process-の動作例"></a>
 
@@ -105,7 +105,7 @@ fn spawn_pipeline(cmd: Command, audit: AuditSink) -> Result<ProcessHandle, Proce
 }
 ```
 
-公開の `new_context(domain, subject, sink)` では引数 `audit` を sink として渡す。`new_context` と `log` は `AuditError` を返す。例の順番では、`log` が失敗した時点でプロセスは生成済みであり、`try` で早期離脱すると呼出し側へ `proc_handle` が渡らない。監査失敗時のエラー変換と起動済みハンドルの扱いは未確定である。`ProcessCapability::spawn_process` の呼出し方、`cmd.clone()` / `proc_handle.pid` の利用条件、`process.spawned` / `pid` / `args` と [`std.platform`](../../std/platform/reference.md) の監査イベント・必須 metadata の対応は、実行台帳の F680で追跡する。
+公開の `new_context(domain, subject, sink)` では引数 `audit` を sink として渡す。`new_context` と `log` は `AuditError` を返す。例の順番では、`log` が失敗した時点でプロセスは生成済みであり、`try` で早期離脱すると呼出し側へ `proc_handle` が渡らない。監査失敗時のエラー変換と起動済みハンドルの扱いは未確定である。`ProcessCapability::spawn_process` の呼出し方、`cmd.clone()` / `proc_handle.pid` の利用条件、`process.spawned` / `pid` / `args` と [`std.os`](../../std/os/reference.md) の監査イベント・必須 metadata の対応は、実行台帳の F680で追跡する。
 
 <a name="3-プロセス終了待ちと時間制限"></a>
 
@@ -128,9 +128,9 @@ fn wait_with_options(proc_handle: &write ProcessHandle, options: WaitOptions) ->
 | タイムアウトが発生した場合 | `ProcessErrorKind.TimedOut` を返し、同じハンドルを再待機できる状態で借用を終える |
 | `collect_output = true` の場合 | `Pipe` を指定した標準出力・標準エラーをバッファする。追加で `effect {memory}` を要求する。[Memory Capability](../memory/reference.md)を参照する |
 
-`collect_output` が有効なら、ランタイムは読み取り済みの標準出力と標準エラーを、それぞれ上限のある独立したバッファに保持する。期限切れ後の再待機は同じバッファとパイプの読み取り位置を使う。回収を完了したとき、両ストリームの内容をそれぞれ欠落や重複なく取得できる。提供元には公開 `std.platform.system.process.spawn_piped`、`wait_with_options`、`collected_output` を通じて接続する。待機間隔、バッファ上限、権限と失敗の扱いは公開契約に定める。 [公開契約](../../std/platform/reference.md#34-process) [N181の採用仕様](../memory/decisions/rationale.md#n181-公式資源操作の失敗時の所有権と再試行)
+`collect_output` が有効なら、ランタイムは読み取り済みの標準出力と標準エラーを、それぞれ上限のある独立したバッファに保持する。期限切れ後の再待機は同じバッファとパイプの読み取り位置を使う。回収を完了したとき、両ストリームの内容をそれぞれ欠落や重複なく取得できる。提供元には公開 `std.os.process.spawn_piped` と `wait_output` を通じて接続する。バッファ上限、権限と失敗の扱いは公開契約に定める。 [公開契約](../../std/os/reference.md#3-stdosprocess) [N181の採用仕様](../memory/decisions/rationale.md#n181-公式資源操作の失敗時の所有権と再試行)
 
-`timeout` / `check_interval` の値域・既定値と待機の終了条件、回収した出力の取得方法、タイムアウト以外の失敗時のハンドル・バッファの扱いは、実行台帳の F681で追跡する。[std.platform §3.4](../../std/platform/reference.md#34-process) の公開 `Process.wait` との対応や、各targetの実装状況も同課題で照合する。
+`timeout` / `check_interval` の値域・既定値と待機の終了条件、回収した出力の取得方法、タイムアウト以外の失敗時のハンドル・バッファの扱いは、実行台帳の F681で追跡する。[std.os §3](../../std/os/reference.md#3-stdosprocess) の公開操作 `wait` と `wait_output` との対応や、各targetの実装状況も同課題で照合する。
 
 <a name="4-スレッド-api"></a>
 
@@ -164,7 +164,7 @@ pub enum ThreadPriority = Low | Normal | High | Realtime
 
 macOS arm64、GNU系Linuxの対応対象、Windows MSVC x64で、LLVM AOTに署名済み `core.process` を導入すると、出力パイプの非ブロッキング設定と読み取りを版付き `reml_process_pipe_api_v1` が実行する。POSIXのファイル記述子またはWin32の `HANDLE` と読み取り先は、呼び出し中だけ提供元に貸し出す。Windowsでは、二本の同期パイプの書き込み端を子に渡し、読み取り端を `PIPE_NOWAIT` に設定する。空のパイプと書き込み端の閉鎖を区別し、子の終了と両パイプのEOFを確認する。ランタイムは、子の終了状態、パイプと読み取り済みバイト、期限を保持する。ハンドルが解放された場合はランタイムが残りの出力を破棄しながら子を回収するため、提供元の終了後にも回収できる。 [署名と起動](../extension-plugin-runtime.md#233-ネイティブの公開バイトabi) [共有ABI](../../../compiler/contracts/src/resource_plugin.rs) [Win32のパイプモード](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-type-read-and-wait-modes)
 
-公開操作は `std.platform.system.process` から呼び出す。`wait_with_options` で出力を回収するには、提供元の起動に必要な `process` に加え `memory` の許可を要する。提供元を導入していない起動では、ランタイム内で対象OSのパイプを使う。 [公開契約](../../std/platform/reference.md#34-process)
+公開操作は `std.os.process` から呼び出す。`wait_output` で出力を回収するには、提供元の起動に必要な `process` に加え `memory` の許可を要する。提供元を導入していない起動では、ランタイム内で対象OSのパイプを使う。 [公開契約](../../std/os/reference.md#3-stdosprocess)
 
 <a name="5-エラー構造"></a>
 
@@ -191,7 +191,7 @@ pub enum ThreadErrorKind = CreationFailed | JoinFailed | InvalidAffinity | Unsup
 
 `ProcessError` / `ThreadError` は `IntoDiagnostic` を実装する。これにより、監査ログとの統合を容易にする。
 
-変換traitの公開契約は [std.errors §3.1 `IntoDiagnostic`](../../std/errors/reference.md#31-intodiagnostic-trait)を参照する。診断値への変換と、監査ログへの記録・送出は別に確認する。本節の `ProcessError.code` / `InvalidCommand` と、[std.platform §3.4](../../std/platform/reference.md#34-process) の公開 `ProcessError.context` / 5分類との対応、OSの失敗情報や `ThreadError` の情報を診断・監査へ保存する方法は、実行台帳の F683で追跡する。
+変換traitの公開契約は [std.errors §3.1 `IntoDiagnostic`](../../std/errors/reference.md#31-intodiagnostic-trait)を参照する。診断値への変換と、監査ログへの記録・送出は別に確認する。本節の `ProcessError.code` / `InvalidCommand` と、[std.os §3](../../std/os/reference.md#3-stdosprocess) の公開 `ProcessError.context` / 5分類との対応、OSの失敗情報や `ThreadError` の情報を診断・監査へ保存する方法は、実行台帳の F683で追跡する。
 
 <a name="6-capability-registry-連携と審査"></a>
 
@@ -206,7 +206,7 @@ pub enum ThreadErrorKind = CreationFailed | JoinFailed | InvalidAffinity | Unsup
 | `effect_scope` | `{process, thread, signal, hardware, audit}` を含めることを推奨する |
 | 導入時の検証 | `SecurityCapability.verify_capability_security` で外部コマンド許可リストやリソース上限を検証する |
 
-登録記法と公開registry操作の対応、依存・効果scopeの検証、外部コマンド許可リストと上限の適用主体・失敗時の扱いは、実行台帳の F684で追跡する。公開の登録・Security契約は [std.system](../../std/system/reference.md)、共通の導入判定・Capability/Sandbox・監査は [Extension Plugin Runtime](../extension-plugin-runtime.md)を参照する。
+登録記法と公開registry操作の対応、依存・効果scopeの検証、外部コマンド許可リストと上限の適用主体・失敗時の扱いは、実行台帳の F684で追跡する。公開の登録・Security契約は [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)、共通の導入判定・Capability/Sandbox・監査は [Extension Plugin Runtime](../extension-plugin-runtime.md)を参照する。
 
 <a name="7-今後の拡張項目"></a>
 

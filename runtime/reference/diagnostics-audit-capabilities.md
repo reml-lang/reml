@@ -2,7 +2,7 @@
 
 `reml` とランタイムが、診断の出力、監査の記録、能力（Capability）と Stage の検査、ネイティブ実装との接続で守る条件をまとめる。
 
-ここに書く型と関数は処理系の内部のもので、Reml のプログラムからは呼べない。公開 API としての `std.system.diagnostics`、`std.system.audit`、`std.system.runtime`、`std.system.inspect` は2026年12月に外した。見出しと説明に残るこれらの名前は、内部の担当を示す。プログラムから使う機能は [`std.system`](../../libraries/std/system/reference.md)、[`std.errors`](../../libraries/std/errors/reference.md)、[`std.observability`](../../libraries/std/observability/reference.md) にある。
+ここに書く型と関数は処理系の内部のもので、Reml のプログラムからは呼べない。公開 API としての `std.system.diagnostics`、`std.system.audit`、`std.system.runtime`、`std.system.inspect` は2026年12月に外した。見出しと説明に残るこれらの名前は、内部の担当を示す。プログラムから使う機能は [診断・監査・権限](diagnostics-audit-capabilities.md)、[`std.errors`](../../libraries/std/errors/reference.md)、[`std.log`](../../libraries/std/log/reference.md) にある。
 
 節の番号は、移す前の文書のものを保つ。
 
@@ -463,7 +463,7 @@ Mandatoryの抑止禁止、通過する値の匿名化、sinkへの送出結果�
 
 診断の生成経路が異なっても、公開監査面へ渡すときの相関語彙とenvelopeへの正規化を確認する。
 
-- [`std.system`](../../libraries/std/system/reference.md) が構築・運搬した `Diagnostic` は、本章の `AuditEnvelope` と同じ分岐条件・関連キーを共有できるように設計する。
+- [診断・監査・権限](diagnostics-audit-capabilities.md) が構築・運搬した `Diagnostic` は、本章の `AuditEnvelope` と同じ分岐条件・関連キーを共有できるように設計する。
 - `base.builtin.result` の `tap_err`、`base.builtin.option` の `tap_some`、`Option.match` / `Result.match` を経由して生成された診断でも、公開監査面へ出す際は本章の envelope へ正規化する。
 - 診断と監査を別々の語彙で組み立てるのではなく、失敗理由、発生箇所、関連 capability を共通キーで保持することを優先する。
 - 診断モデル、severity、transport 写像そのものは diagnostics 節を参照し、本章は監査相関と metadata 正規化の正本として読む。
@@ -602,18 +602,18 @@ fn log(ctx: AuditContext, event: string, payload: Json) -> Result<(), AuditError
 **Platform監査の適用条件。** 次の規則は、contextの共有、最低限のキー、capability検証時の追加情報、欠落時の診断をそれぞれ定める。
 
 - 長時間継続する platform / syscall 監査では `AuditContext` を使い、複数イベント間で同じ subject と metadata を共有する。
-- `std.platform.system.*` が出力する最低限の監査キーは `platform.api`, `platform.code`, `platform.target`, `platform.callsite` である。
+- `std.os` の操作が出力する最低限の監査キーは `platform.api`, `platform.code`, `platform.target`, `platform.callsite` である。
 - capability 検証を伴う場合は `platform.capability`, `platform.stage.required`, `platform.stage.actual` を追加する。
 - 必須キーが欠落した場合は `platform.audit.missing_key` を warning 以上で扱ってよい。
-- OS 固有 API の意味論や可用性は `std.platform.*` を参照し、本章では監査 context と key naming を正本とする。
+- OS の操作の意味論や可用性は [`std.os`](../../libraries/std/os/reference.md) を参照し、本章では監査 context と key naming を正本とする。
 
 | 条件・対象 | 記録・診断の規則 | 読み分ける境界 |
 | --- | --- | --- |
-| `std.platform.system.*`の監査出力 | `platform.api` / `platform.code` / `platform.target` / `platform.callsite`を含める | contextを持つことと、各イベントへキーを付与すること |
+| `std.os` の監査出力 | `platform.api` / `platform.code` / `platform.target` / `platform.callsite`を含める | contextを持つことと、各イベントへキーを付与すること |
 | capability検証を伴う場合 | `platform.capability` / `platform.stage.required` / `platform.stage.actual`を追加する | capability名、要求Stage、実際のStage |
 | 必須キーが欠落した場合 | `platform.audit.missing_key`をwarning以上で扱ってよい | 診断を許可する条件と、常に警告・拒否するという保証 |
 
-OS直アクセスと上位facadeの関係は[std.platform §2.4・§3.9](../../libraries/std/platform/reference.md#39-監査メタデータ境界)を読み合わせる。本章が監査contextと命名の正本であることを、OS固有APIの利用可能性や全providerの送出完了へ広げない。具体的なキーの型・値、callsiteや元ソースとの対応、未取得コードの扱い、context操作からsinkまでの所有権・失敗・metadata保存をF374・F378・F380で照合し、テスト用record生成を全経路の実証としない。
+本章が監査contextと命名の正本であることを、OS固有APIの利用可能性や全providerの送出完了へ広げない。具体的なキーの型・値、callsiteや元ソースとの対応、未取得コードの扱い、context操作からsinkまでの所有権・失敗・metadata保存をF374・F378・F380で照合し、テスト用record生成を全経路の実証としない。
 
 ## 13. `std.system.audit`: プライバシー保護とセキュリティ
 
@@ -677,7 +677,7 @@ fn record_change_set<T>(value: T, diff: ChangeSet) -> Result<T, Diagnostic>
 - FFI 呼び出し監査では `metadata["ffi"]` に `event`, `library`, `symbol`, `effect_flags`, `status` を必須で残す。
 - capability 検証やラッパ呼出しを伴う場合は `capability`, `capability_stage`, `wrapper` を追加する。
 - build / bindgen 監査では `metadata["ffi.bindgen"]` または `metadata["ffi.build"]` に `event`, `status`, `input_hash` を必須で残し、`tool_version`, `manifest_path`, `duration_ms` などは任意でよい。
-- FFI 監査の ABI 詳細やラッパ固有 metadata は [`std.interop`](../../libraries/std/interop/reference.md) を正本とし、本章ではテンプレートと命名規則だけを固定する。
+- FFI 監査の ABI 詳細やラッパ固有 metadata は [`std.c`](../../libraries/std/c/reference.md) を正本とし、本章ではテンプレートと命名規則だけを固定する。
 
 | 監査の対象・条件 | 格納先 | 必須・追加・任意の情報 |
 | --- | --- | --- |
@@ -686,7 +686,7 @@ fn record_change_set<T>(value: T, diff: ChangeSet) -> Result<T, Diagnostic>
 | build / bindgen監査 | `metadata["ffi.bindgen"]`または`metadata["ffi.build"]` | `event` / `status` / `input_hash`は必須 |
 | build / bindgenの補足情報 | 同上 | `tool_version` / `manifest_path` / `duration_ms`などは任意 |
 
-`Change` / `ChangeSet`、§6のenvelope、Config / Data側の差分モデルを対応付け、同名型やJSONの存在だけで互換とみなさない。内部helperの入力・戻り値、envelope統合の同名metadataや相関情報の優先順位、FFI各経路の条件付きキー・hash・statusの写像と送出はF379・F381で照合する。本節では新しい衝突規則・既定値やABIを選ばず、FFI固有の所有権・効果・ラッパ詳細は[`std.interop`](../../libraries/std/interop/reference.md)へ委ねる。
+`Change` / `ChangeSet`、§6のenvelope、Config / Data側の差分モデルを対応付け、同名型やJSONの存在だけで互換とみなさない。内部helperの入力・戻り値、envelope統合の同名metadataや相関情報の優先順位、FFI各経路の条件付きキー・hash・statusの写像と送出はF379・F381で照合する。本節では新しい衝突規則・既定値やABIを選ばず、FFI固有の所有権・効果・ラッパ詳細は[`std.c`](../../libraries/std/c/reference.md)へ委ねる。
 
 ## 15. `std.system.audit`: ガイドへ委ねる運用詳細
 
@@ -776,11 +776,11 @@ runtime系の公開責務は、主に次の二面へ分けて読む。新規仕�
 
 | 接続元・処理 | 接続先・正本 | 読み合わせる責務 |
 | --- | --- | --- |
-| `std.platform.*`のcapability | 本章で定義するregistryとStage検証 | Platform側の操作と実行基盤側の検証 |
+| OS の操作のcapability | 本章で定義するregistryとStage検証 | Platform側の操作と実行基盤側の検証 |
 | `std.concurrency`のscheduler / task scope | 実行基盤は`std.system.runtime`、状態参照・metrics読み取りは`std.system.inspect` | 利用者向けの並行処理と実行基盤・観測の分担 |
 | diagnosticsへの射影・監査相関 | 本章前半の`std.system.diagnostics`、監査相関は`std.system.audit`を正本とする | 公開診断への写像と、監査で同じ事象を追う情報 |
 
-接続元の契約は[std.platform](../../libraries/std/platform/reference.md)と[std.concurrency](../../libraries/std/concurrency/reference.md)を参照する。registryの情報保持、Stageやsecurityの検証、task scopeの実行・後始末、観測値の取得、診断・監査への転写はそれぞれ確認する。共通のruntimeやキー名を使うことだけで、全経路の情報保存や実行許可・送出完了を実証済みにせず、F374・F378・F384・F385で接続を追跡する。
+接続元の契約は[std.os](../../libraries/std/os/reference.md)と[std.concurrency](../../libraries/std/concurrency/reference.md)を参照する。registryの情報保持、Stageやsecurityの検証、task scopeの実行・後始末、観測値の取得、診断・監査への転写はそれぞれ確認する。共通のruntimeやキー名を使うことだけで、全経路の情報保存や実行許可・送出完了を実証済みにせず、F374・F378・F384・F385で接続を追跡する。
 
 ## 21. `std.system.runtime`: `CapabilityRegistry`
 
@@ -822,7 +822,7 @@ fn describe(cap: CapabilityId) -> Option<CapabilityDescriptor> !{runtime}
 | `get` | handle を取得する | `Option<CapabilityHandle>` |
 | `describe` | 公開メタデータを取得する | `Option<CapabilityDescriptor>` |
 
-`CapabilityRegistry` は、`registry` 操作だけが生成する、型固有の同一性を持つ読み取り専用の snapshot である。利用者による raw record literal 構築と field 再代入を認めない。これは既存の [P13-028 SY02](../../libraries/std/system/decisions/p13-028-system-reopen-judgment.md) の構築権限を明記したものであり、内部の可変 registry service を公開する契約ではない。宣言中の必須5 field と `Option` を持つ10 field の区別を保つ。
+`CapabilityRegistry` は、`registry` 操作だけが生成する、型固有の同一性を持つ読み取り専用の snapshot である。利用者による raw record literal 構築と field 再代入を認めない。これは既存の [P13-028 SY02](../../libraries/std/os/decisions/p13-028-system-reopen-judgment.md) の構築権限を明記したものであり、内部の可変 registry service を公開する契約ではない。宣言中の必須5 field と `Option` を持つ10 field の区別を保つ。
 
 `describe` は、Stage・効果タグ・提供者情報を公開診断や監査へ供給する。内部の登録・取得 API や snapshot adapter を公開署名と同一視せず、返却型、欠落時の扱い、所有権、情報の保存は実行台帳F386で照合する。
 
@@ -1074,7 +1074,7 @@ pub type CapabilityStatusDetail = {
 }
 ```
 
-`Granted` の詳細では `error` が `None` になります。その他の状態では `error` が拒否・未対応・利用不能の理由を保持します。判断材料が足りない場合は `Unavailable` と `UnavailableReason.Indeterminate` を返します。 `target` はホストの識別子または実行対象を保持します。 [ホストでの照会](../profiles/host/reference.md#マニフェストと権限の付与) [プラットフォームでの照会と要求](../../libraries/std/platform/reference.md#28-runtime-profile-root-api)
+`Granted` の詳細では `error` が `None` になります。その他の状態では `error` が拒否・未対応・利用不能の理由を保持します。判断材料が足りない場合は `Unavailable` と `UnavailableReason.Indeterminate` を返します。 `target` はホストの識別子または実行対象を保持します。 [ホストでの照会](../profiles/host/reference.md#マニフェストと権限の付与) [プラットフォームでの照会と要求](../../libraries/std/platform/reference.md#2-操作と契約)
 
 `platform_variant()` は、OS 名や architecture とは別の ABI・runtime variant を正準に判定できる場合だけ `Some` を返す。current native provider は `darwin`・`msvc`・`mingw` を使用し、それ以外は `None` とする。OS・architecture・family は `platform_info()` の読み取り専用 typed snapshot を参照する。
 
@@ -1097,12 +1097,12 @@ pub type CapabilityStatusDetail = {
 | `watcher.resource_limits` | [標準ライブラリの内部実装](../../libraries/std/internal.md), 本章 §25 | 監視リソース制限。 |
 | `memory.buffered_io` | [`std.io`](../../libraries/std/io/reference.md) §5, 本章 §25 | buffered IO に必要なメモリ許可。 |
 | `security.fs.policy` | [`std.path`](../../libraries/std/path/reference.md) §3, 本章 §24 | path sandbox / policy。 |
-| `platform.win32.kernel32.call` | [`std.platform`](../../libraries/std/platform/reference.md) | Windows 直アクセス gate。 |
-| `platform.macos.cocoa.foundation.call` | [`std.platform`](../../libraries/std/platform/reference.md) | macOS Cocoa gate。 |
-| `platform.posix.libc.call` | [`std.platform`](../../libraries/std/platform/reference.md) | POSIX libc gate。 |
-| `platform.posix.signal.call` | [`std.platform`](../../libraries/std/platform/reference.md) | POSIX signal gate。 |
+| `platform.win32.kernel32.call` | [`std.os`](../../libraries/std/os/reference.md) | Windows 直アクセス gate。 |
+| `platform.macos.cocoa.foundation.call` | [`std.os`](../../libraries/std/os/reference.md) | macOS Cocoa gate。 |
+| `platform.posix.libc.call` | [`std.os`](../../libraries/std/os/reference.md) | POSIX libc gate。 |
+| `platform.posix.signal.call` | [`std.os`](../../libraries/std/os/reference.md) | POSIX signal gate。 |
 
-`std.platform.*` API の既定検証は、`verify_capability_stage(id, StageRequirement.AtLeast(StageId.Experimental))` とする。`std.platform.system.*` facade が利用する `core.*` capability と、`std.platform.*` の昇格判定は分離して運用する。
+OS の操作の既定の検証は、`verify_capability_stage(id, StageRequirement.AtLeast(StageId.Experimental))` とする。`std.os` が利用する `core.*` capability と、`platform.*` の昇格判定は分離して運用する。
 
 表の参照先、実際に照合する ID、Stage・効果・security の検証と失敗時の診断は、それぞれ読み合わせる。表に掲載されていることを全 target の利用許可・実装対応の証拠にせず、接続の残件は実行台帳F388で追跡する。
 
@@ -1200,11 +1200,11 @@ Platform・Interop と本章の接続は、次のように役割を分ける。
 
 | 接続する面 | 役割 | 登録・検証との関係 |
 | --- | --- | --- |
-| `std.platform.*` capability | OS・domain・操作に対応する capability | `platform.<os>.<domain>.<op>` 形式で登録する |
-| `std.interop.*` | raw・FFI 境界を提供する | 本章はその利用可否と Stage を検証する |
-| `std.platform.system.*` | OS 統合を行う | registry と stage 検証を経由する |
+| `platform.*` capability | OS・domain・操作に対応する capability | `platform.<os>.<domain>.<op>` 形式で登録する |
+| `std.c.*` | raw・FFI 境界を提供する | 本章はその利用可否と Stage を検証する |
+| `std.os` | OS 統合を行う | registry と stage 検証を経由する |
 
-利用者向けの境界は [std.platform](../../libraries/std/platform/reference.md) と [std.interop](../../libraries/std/interop/reference.md) を読み合わせる。公開名・登録 ID・検証・実際の provider の対応は F19・F390 で照合し、同じ名前や gate の存在だけから全 target の対応を推定しない。
+利用者向けの境界は [std.os](../../libraries/std/os/reference.md) と [std.c](../../libraries/std/c/reference.md) を読み合わせる。公開名・登録 ID・検証・実際の provider の対応は F19・F390 で照合し、同じ名前や gate の存在だけから全 target の対応を推定しない。
 
 ### 25.1 システムプログラミング Capability 概要
 
@@ -1250,7 +1250,7 @@ type SignalCapability = {
 | 接続点 | 契約 |
 | --- | --- |
 | `audited_syscall` | 監査テンプレートと統合し、`audit` 効果を標準化する |
-| `std.platform.system.signal` | runtime 側の `SignalCapability` と `SignalInfo` を橋渡しする facade として扱う |
+| `std.os.signal` | ランタイム側の `SignalCapability` と `SignalInfo` を橋渡しする facade として扱う |
 | `HardwareCapability`・`RealTimeCapability`・`SecurityCapability` | 本章の registry と Stage 検証に従う |
 
 機能表に示す操作、内部 handle が保持する metadata、個々の callback の接続・所有権・利用条件は分けて確認する。この擬似記法を、利用者による公開 opaque 型の構築方法や、全操作の実装完了を示す一覧として読まない。

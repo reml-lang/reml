@@ -45,7 +45,7 @@ static int body_calls = 0;
 
 static void require(bool condition, const char *message) {
   if (!condition) {
-    fprintf(stderr, "std.testing runner fixture failure: %s\n", message);
+    fprintf(stderr, "std.test runner fixture failure: %s\n", message);
     exit(1);
   }
 }
@@ -148,6 +148,6 @@ int main(void) {
   dec_ref(context);
   require(reml_std_testing_live_fixture_count_v1() == 0, "fixture owner balance");
   require(reml_std_testing_live_runner_owner_count_v1() == 0, "runner owner balance");
-  puts("std.testing portable runner AOT fixture: PASS");
+  puts("std.test portable runner AOT fixture: PASS");
   return 0;
 }

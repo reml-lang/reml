@@ -94,6 +94,7 @@ pub(crate) struct GeneratedV3TypeLifecycle {
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
+    GeneratedV3TypeLifecycle { canonical_name: "base.intrinsics.atomic.Atomic", source_name: "Atomic", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

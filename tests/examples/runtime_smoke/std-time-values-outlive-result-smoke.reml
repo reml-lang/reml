@@ -1,0 +1,57 @@
+module Runtime.Smoke.StdTimeValuesOutliveResult
+
+// `match` で取り出した時刻や期限は、元の `Result` を解放した後も使える。
+
+use std.concurrency.task as Task
+use std.time as Time
+
+fn start() -> Instant !{time, panic} = match Time.instant_now() with
+  | Ok(value) -> value
+  | Err(_) -> panic("instant")
+
+fn elapsed_ok() -> bool !{time, panic} = {
+  let at = start()
+  // 解放した領域を次の割り当てが使うと、誤りが現れる。
+  let _ = (Time.instant_now(), Time.instant_now(), [1, 2, 3, 4])
+  Result.is_ok(Time.elapsed(at))
+}
+
+fn deadline_ok() -> bool !{time, panic} = {
+  let limit = match Time.deadline.after(Time.duration.from_seconds(60)) with
+    | Ok(value) -> value
+    | Err(_) -> panic("deadline")
+  let _ = (Time.instant_now(), Time.instant_now(), [1, 2, 3, 4])
+  match Time.deadline.has_expired(limit) with
+  | Ok(expired) -> !expired
+  | Err(_) -> false
+}
+
+fn clock_ok() -> bool !{time, write, panic} = {
+  let clock = match Time.testing.fake_clock(start()) with
+    | Ok(value) -> value
+    | Err(_) -> panic("clock")
+  let _ = (Time.instant_now(), Time.instant_now(), [1, 2, 3, 4])
+  Result.is_ok(Time.testing.advance(clock, Time.duration.from_millis(1)))
+}
+
+fn sleep_ok() -> bool !{time, scheduler, io.async, panic} = {
+  let held = [scope jobs { Task.cancellation(jobs) }]
+  let token = match held with
+    | [value, ..] -> value
+    | _ -> panic("cancellation")
+  let _ = (Time.instant_now(), Time.instant_now(), [1, 2, 3, 4])
+  Result.is_ok(Time.sleep(Time.duration.from_millis(1), token))
+}
+
+fn units_ok() -> bool = {
+  let micros = Time.duration.from_micros(-1)
+  let nanos = Time.duration.from_nanos(1500000001)
+  micros.seconds == -1 && micros.nanos == 999999000 && nanos.seconds == 1 && nanos.nanos == 500000001
+}
+
+fn main() -> int !{io, time, write, scheduler, io.async, panic} = {
+  let results = (elapsed_ok(), deadline_ok(), clock_ok(), sleep_ok(), units_ok())
+  let (a, b, c, d, e) = results
+  println("{a} {b} {c} {d} {e}")
+  if results == (true, true, true, true, true) then 0 else 1
+}

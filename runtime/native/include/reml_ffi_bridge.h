@@ -8,7 +8,7 @@
  * FFI 呼び出しで共有する参照カウントと Span の処理を宣言する。
  * 実装は runtime/native/src/ffi_bridge.c、
  * Rust 側の所有権と監査情報の受け渡しは runtime/ffi/README.md、
- * 公開する契約は libraries/std/interop/reference.md を参照。
+ * 公開する契約は libraries/std/c/reference.md を参照。
  */
 
 #include "reml_runtime.h"

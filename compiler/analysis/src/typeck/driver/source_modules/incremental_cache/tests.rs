@@ -446,7 +446,7 @@ fn embedded_reports_survive_a_round_trip() {
         let expanded = super::super::embedded::ExpandedSources::new(
             &sources,
             &config,
-            false,
+            &Default::default(),
             std::iter::empty(),
         )
         .unwrap();

@@ -1,4 +1,4 @@
-//! Registers value bindings for `std.interop.c.raw`.
+//! Registers value bindings for `std.c.raw`.
 
 use super::*;
 
@@ -20,7 +20,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.addr_of",
+        "std.c.raw.addr_of",
         vec![t],
         Type::arrow(vec![Type::var(t)], ptr_of(Type::var(t))),
         ["unsafe"],
@@ -28,7 +28,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.require_non_null",
+        "std.c.raw.require_non_null",
         vec![t],
         Type::arrow(
             vec![ptr_of(Type::var(t))],
@@ -42,7 +42,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.span_from_raw_parts",
+        "std.c.raw.span_from_raw_parts",
         vec![t],
         unsafe_arrow(
             vec![ptr_of(Type::var(t)), uint_ty.clone()],
@@ -56,7 +56,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
     let t = registry.next_type_var();
     let span_ty = Type::app("Span", vec![Type::var(t)]);
     registry.register_poly_with_effects(
-        "std.interop.c.raw.span_split_at",
+        "std.c.raw.span_split_at",
         vec![t],
         Type::arrow(
             vec![span_ty.clone(), uint_ty.clone()],
@@ -70,7 +70,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.debug_repr",
+        "std.c.raw.debug_repr",
         vec![t],
         Type::arrow(vec![ptr_of(Type::var(t))], str_ty),
         ["unsafe"],
@@ -78,14 +78,14 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.check_alignment",
+        "std.c.raw.check_alignment",
         vec![t],
         Type::arrow(vec![ptr_of(Type::var(t))], bool_ty),
         ["unsafe"],
     )?;
 
     registry.register_poly_with_effects(
-        "std.interop.c.raw.bounds_check",
+        "std.c.raw.bounds_check",
         Vec::new(),
         Type::arrow(
             vec![
@@ -100,7 +100,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.read",
+        "std.c.raw.read",
         vec![t],
         unsafe_arrow(
             vec![ptr_of(Type::var(t))],
@@ -111,7 +111,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.read_unaligned",
+        "std.c.raw.read_unaligned",
         vec![t],
         unsafe_arrow(
             vec![ptr_of(Type::var(t))],
@@ -122,7 +122,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.write",
+        "std.c.raw.write",
         vec![t],
         unsafe_arrow(
             vec![mut_ptr_of(Type::var(t)), Type::var(t)],
@@ -133,7 +133,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.write_unaligned",
+        "std.c.raw.write_unaligned",
         vec![t],
         unsafe_arrow(
             vec![mut_ptr_of(Type::var(t)), Type::var(t)],
@@ -144,7 +144,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.copy_to",
+        "std.c.raw.copy_to",
         vec![t],
         unsafe_arrow(
             vec![
@@ -159,7 +159,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.copy_nonoverlapping",
+        "std.c.raw.copy_nonoverlapping",
         vec![t],
         unsafe_arrow(
             vec![
@@ -174,7 +174,7 @@ pub(in super::super::super) fn apply_std_interop_c_raw(
 
     let t = registry.next_type_var();
     registry.register_poly_with_effects(
-        "std.interop.c.raw.fill",
+        "std.c.raw.fill",
         vec![t],
         unsafe_arrow(
             vec![mut_ptr_of(Type::var(t)), Type::var(t), uint_ty],

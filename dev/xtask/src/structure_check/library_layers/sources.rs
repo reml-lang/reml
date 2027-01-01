@@ -325,11 +325,18 @@ fn allowed(
             .get(system)
             .is_some_and(|names| names.iter().any(|known| known == name))
     };
+    // OS のライブラリの宣言は `std.sys` に集める。ほかの `std` は、その宣言を使う。
+    let declares_system = match own {
+        Layer::Base | Layer::Value | Layer::Os => {
+            module == "std.sys" || module.starts_with("std.sys.")
+        }
+        _ => true,
+    };
     systems.iter().all(|system| match kind {
-        "framework" => own != Layer::Base && listed(&layers.system_frameworks, system),
+        "framework" => declares_system && listed(&layers.system_frameworks, system),
         _ => {
             listed(&layers.c_libraries, system)
-                || own != Layer::Base && listed(&layers.system_libraries, system)
+                || declares_system && listed(&layers.system_libraries, system)
         }
     }) || own == Layer::Vendor
         && layers

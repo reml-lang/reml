@@ -1355,8 +1355,8 @@ fn parse_type_with_aggregates(
         "unsigned long" => Some(("U64", "u64")),
         "long long" => Some(("I64", "i64")),
         "unsigned long long" => Some(("U64", "u64")),
-        "size_t" => Some(("size_t", "std.interop.c.types.size_t")),
-        "ptrdiff_t" => Some(("ptrdiff_t", "std.interop.c.types.ptrdiff_t")),
+        "size_t" => Some(("size_t", "std.c.types.size_t")),
+        "ptrdiff_t" => Some(("ptrdiff_t", "std.c.types.ptrdiff_t")),
         "intptr_t" => Some(("ISize", "isize")),
         "uintptr_t" => Some(("USize", "usize")),
         "float" => Some(("F32", "f32")),
@@ -1434,7 +1434,7 @@ fn parse_function_or_row_pointer(spelling: &str) -> Option<ParsedType> {
             }
         };
         let result = if result == "void" { "()" } else { fixed_callback_scalar(result)? };
-        format!("std.interop.c.function.FnPtr<{params}, {result}>")
+        format!("std.c.function.FnPtr<{params}, {result}>")
     };
     Some(ParsedType { c_type: spelling.into(), resolved_c: spelling.into(), manifest: reml.clone(), reml, qualifiers })
 }
@@ -1779,7 +1779,7 @@ fn render_buffer_wrapper(
             function.name, function.return_type.reml, buffer.parameter,
         ),
         BufferKind::OutputBytes => format!(
-            "\npub unsafe fn {}({params}) -> Result<bytes, {C_OUTPUT_ERROR_TYPE}> !{{ffi, unsafe}} {{\n  unsafe {{\n    std.interop.c.memory.with_output({}, ({out}, {count}) => unsafe {{\n      let {written} = {entry}({args});\n      let {signed}: Result<i64, NumericConversionError> = base.intrinsics.convert.try_into({written});\n      match {signed} {{\n        | Ok(_) -> Ok({written})\n        | Err(_) -> Err({C_OUTPUT_ERROR_TYPE}.CallFailed)\n      }}\n    }})\n  }}\n}}\n",
+            "\npub unsafe fn {}({params}) -> Result<bytes, {C_OUTPUT_ERROR_TYPE}> !{{ffi, unsafe}} {{\n  unsafe {{\n    std.c.memory.with_output({}, ({out}, {count}) => unsafe {{\n      let {written} = {entry}({args});\n      let {signed}: Result<i64, NumericConversionError> = base.intrinsics.convert.try_into({written});\n      match {signed} {{\n        | Ok(_) -> Ok({written})\n        | Err(_) -> Err({C_OUTPUT_ERROR_TYPE}.CallFailed)\n      }}\n    }})\n  }}\n}}\n",
             function.name, buffer.length,
         ),
     }
@@ -1932,9 +1932,9 @@ mod tests {
             &[],
         );
         assert!(output.contains(
-            "fn check_limit(id: std.interop.c.types.uint32_t, limit: std.interop.c.types.size_t)"
+            "fn check_limit(id: std.c.types.uint32_t, limit: std.c.types.size_t)"
         ));
-        assert!(output.contains("-> std.interop.c.types.ptrdiff_t;"));
+        assert!(output.contains("-> std.c.types.ptrdiff_t;"));
     }
 
     #[test]

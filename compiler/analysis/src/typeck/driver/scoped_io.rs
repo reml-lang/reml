@@ -16,7 +16,7 @@ const WITH_WRITER: StdApiId = StdApiId::from_canonical_path("std.io.with_writer"
 const WITH_ATOMIC_WRITER: StdApiId = StdApiId::from_canonical_path("std.io.fs.with_atomic_writer");
 const WITH_LOCK: StdApiId = StdApiId::from_canonical_path("std.concurrency.sync.with_lock");
 const WITH_PERMIT: StdApiId = StdApiId::from_canonical_path("std.concurrency.sync.with_permit");
-const WITH_CHILD: StdApiId = StdApiId::from_canonical_path("std.system.process.with_child");
+const WITH_CHILD: StdApiId = StdApiId::from_canonical_path("std.os.process.with_child");
 const BUFFERED: StdApiId = StdApiId::from_canonical_path("std.io.buffered");
 const RESULT_OK: StdApiId = StdApiId::from_canonical_path("base.builtin.result.ok");
 const RESULT_ERR: StdApiId = StdApiId::from_canonical_path("base.builtin.result.err");
@@ -43,9 +43,11 @@ const IO_TRAIT_DATA: &[StdApiId] = &[
 const IO_DATA: &[StdApiId] = &[
     StdApiId::from_canonical_path("std.io.decode_stream"),
     StdApiId::from_canonical_path("std.io.encode_stream"),
-    StdApiId::from_canonical_path("std.system.process.try_wait"),
-    StdApiId::from_canonical_path("std.system.process.wait"),
-    StdApiId::from_canonical_path("std.system.process.terminate"),
+    StdApiId::from_canonical_path("std.os.process.kill"),
+    StdApiId::from_canonical_path("std.os.process.try_wait"),
+    StdApiId::from_canonical_path("std.os.process.wait"),
+    StdApiId::from_canonical_path("std.os.process.terminate"),
+    StdApiId::from_canonical_path("std.os.process.wait_output"),
 ];
 
 pub(super) fn check<'a>(

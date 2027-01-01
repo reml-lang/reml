@@ -40,6 +40,118 @@
     "unique": false
   },
   {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.memory.MappedMemory\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
+    "shared": false,
+    "type": "std.os.memory.MappedMemory",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.memory.SharedMemory\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
+    "shared": false,
+    "type": "std.os.memory.SharedMemory",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalDetail\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.signal.SignalDetail",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.signal.SignalError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalInfo\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.signal.SignalInfo",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.process.OutputOptions\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.process.OutputOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.process.ProcessOutput\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.process.ProcessOutput",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.process.StdioOptions\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.process.StdioOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.terminal.StandardStream\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.terminal.StandardStream",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.terminal.TerminalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.terminal.TerminalError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.terminal.TerminalSize\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.terminal.TerminalSize",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.process.Child\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_system_process_child_release_v1\") })",
+    "shared": false,
+    "type": "std.os.process.Child",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.process.ExitStatus\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.process.ExitStatus",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_os",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.process.ProcessId\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.os.process.ProcessId",
+    "unique": false
+  },
+  {
     "family": "generated_v3_concurrency",
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.MutexGuard\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
@@ -70,6 +182,150 @@
     "shared": false,
     "type": "std.concurrency.WriteGuard",
     "unique": true
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.Deadline\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.Deadline",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.Cancellation\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.Cancellation",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.AdaptiveStrategy\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.AdaptiveStrategy",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.AsyncStream\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.AsyncStream",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.Barrier\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.Barrier",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.ExecutionGraph\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.ExecutionGraph",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.InputPort\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.InputPort",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.Mutex\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.Mutex",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.Once\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.Once",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.OutputPort\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.OutputPort",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.PlanBuilder\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.PlanBuilder",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.PlanNode\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.PlanNode",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.RestartStrategy\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.RestartStrategy",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.RwLock\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.RwLock",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.SchedulerHandle\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.SchedulerHandle",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.Semaphore\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.Semaphore",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.StreamBatch\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.StreamBatch",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_concurrency",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.concurrency.TaskScope\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.concurrency.TaskScope",
+    "unique": false
   },
   {
     "family": "generated_v3_encode",
@@ -106,129 +362,161 @@
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiCapability\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiCapability\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiCapability",
+    "type": "std.c.FfiCapability",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiError",
+    "type": "std.c.FfiError",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiErrorKind\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiErrorKind\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiErrorKind",
+    "type": "std.c.FfiErrorKind",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiFnSig\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiFnSig\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiFnSig",
+    "type": "std.c.FfiFnSig",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiLibrary\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiLibrary\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiLibrary",
+    "type": "std.c.FfiLibrary",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiRawFn\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiRawFn\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiRawFn",
+    "type": "std.c.FfiRawFn",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiType\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiType\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiType",
+    "type": "std.c.FfiType",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiWrapSpec\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiWrapSpec\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiWrapSpec",
+    "type": "std.c.FfiWrapSpec",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.FfiWrappedFn\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiWrappedFn\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.FfiWrappedFn",
+    "type": "std.c.FfiWrappedFn",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.ForeignFunction\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.ForeignFunction\", carrier: \"refcounted-runtime-closure\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.ForeignFunction",
+    "type": "std.c.ForeignFunction",
     "unique": false
   },
   {
     "family": "generated_v3_interop",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.c.LibraryHandle\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.LibraryHandle\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.c.LibraryHandle",
+    "type": "std.c.LibraryHandle",
     "unique": false
   },
   {
     "family": "generated_v3_interop_platform",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.ffi.DynamicLibrary\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.ffi.DynamicLibrary\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.ffi.DynamicLibrary",
+    "type": "std.c.ffi.DynamicLibrary",
     "unique": false
   },
   {
     "family": "generated_v3_interop_platform",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.ffi.ForeignArena\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.ffi.ForeignArena\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.ffi.ForeignArena",
+    "type": "std.c.ffi.ForeignArena",
     "unique": false
   },
   {
     "family": "generated_v3_interop_platform",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.ffi.ForeignFunction\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.ffi.ForeignFunction\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.ffi.ForeignFunction",
+    "type": "std.c.ffi.ForeignFunction",
     "unique": false
   },
   {
     "family": "generated_v3_interop_platform",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.ffi.VerifiedForeignFunction\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.ffi.VerifiedForeignFunction\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.ffi.VerifiedForeignFunction",
+    "type": "std.c.ffi.VerifiedForeignFunction",
     "unique": false
   },
   {
     "family": "generated_v3_interop_platform",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.interop.ffi.ForeignValue\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.ffi.ForeignValue\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.interop.ffi.ForeignValue",
+    "type": "std.c.ffi.ForeignValue",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_interop_platform",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.resource.BorrowedHandle\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.c.resource.BorrowedHandle",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_interop_platform",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.resource.OwnedHandle\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.c.resource.OwnedHandle",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_interop_platform",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.resource.TransferredHandle\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.c.resource.TransferredHandle",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_intrinsics",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"base.intrinsics.atomic.Atomic\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "base.intrinsics.atomic.Atomic",
     "unique": false
   },
   {
@@ -304,6 +592,30 @@
     "unique": false
   },
   {
+    "family": "generated_v3_io",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.io.DirectoryRoot\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.io.DirectoryRoot",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_io",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.io.WatchStop\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.io.WatchStop",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_io",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.io.Watcher\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.io.Watcher",
+    "unique": false
+  },
+  {
     "family": "generated_v3_math",
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.HistogramBucket\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
@@ -325,6 +637,14 @@
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.LinearModel\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
     "type": "std.math.LinearModel",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.Histogram\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.Histogram",
     "unique": false
   },
   {
@@ -536,19 +856,19 @@
     "unique": false
   },
   {
-    "family": "generated_v3_observability",
+    "family": "generated_v3_log",
     "managed": null,
     "resolved": "None",
     "shared": null,
-    "type": "std.observability.log.LogError",
+    "type": "std.log.LogError",
     "unique": null
   },
   {
-    "family": "generated_v3_observability",
+    "family": "generated_v3_log",
     "managed": null,
     "resolved": "None",
     "shared": null,
-    "type": "std.observability.log.LogEvent",
+    "type": "std.log.LogEvent",
     "unique": null
   },
   {
@@ -672,51 +992,59 @@
     "unique": false
   },
   {
-    "family": "generated_v3_platform",
+    "family": "generated_v3_parse",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.MappedMemory\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
-    "type": "std.platform.MappedMemory",
-    "unique": true
-  },
-  {
-    "family": "generated_v3_platform",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.SharedMemory\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
-    "type": "std.platform.SharedMemory",
-    "unique": true
-  },
-  {
-    "family": "generated_v3_platform",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.ProcessHandle\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_platform_process_handle_drop_v1\") })",
-    "shared": false,
-    "type": "std.platform.ProcessHandle",
-    "unique": true
-  },
-  {
-    "family": "generated_v3_platform",
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.SignalDetail\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.EmbeddedNode\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.platform.SignalDetail",
+    "type": "std.parse.EmbeddedNode",
     "unique": false
   },
   {
-    "family": "generated_v3_platform",
+    "family": "generated_v3_parse",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.SignalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.IdentifierProfile\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.platform.SignalError",
+    "type": "std.parse.IdentifierProfile",
     "unique": false
   },
   {
-    "family": "generated_v3_platform",
+    "family": "generated_v3_parse",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.SignalInfo\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.Input\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.platform.SignalInfo",
+    "type": "std.parse.Input",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_parse",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.LexerSpec\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.parse.LexerSpec",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_parse",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.ParseError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.parse.ParseError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_parse",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.ParseFixIt\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.parse.ParseFixIt",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_parse",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.parse.ParserId\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.parse.ParserId",
     "unique": false
   },
   {
@@ -744,114 +1072,74 @@
     "unique": false
   },
   {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.process.OutputOptions\", carrier: \"aggregate-value\", clone_strategy: \"field-retain\", drop_strategy: \"field-release\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.process.OutputOptions",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.process.ProcessOutput\", carrier: \"aggregate-value\", clone_strategy: \"field-retain\", drop_strategy: \"field-release\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.process.ProcessOutput",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.process.StdioOptions\", carrier: \"aggregate-value\", clone_strategy: \"field-retain\", drop_strategy: \"field-release\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.process.StdioOptions",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.terminal.StandardStream\", carrier: \"immediate-adt\", clone_strategy: \"copy\", drop_strategy: \"none\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.terminal.StandardStream",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.terminal.TerminalError\", carrier: \"aggregate-value\", clone_strategy: \"field-retain\", drop_strategy: \"field-release\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.terminal.TerminalError",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.terminal.TerminalSize\", carrier: \"aggregate-value\", clone_strategy: \"field-retain\", drop_strategy: \"field-release\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.system.terminal.TerminalSize",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_system",
+    "family": "generated_v3_testing_tooling",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.system.process.Child\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_system_process_child_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.test.fixture.Fixture\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"consume-or-scope-cleanup\", retain_symbol: None, release_symbol: Some(\"reml_std_testing_fixture_release_v1\") })",
     "shared": false,
-    "type": "std.system.process.Child",
+    "type": "std.test.fixture.Fixture",
     "unique": true
   },
   {
     "family": "generated_v3_testing_tooling",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.testing.fixture.Fixture\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"consume-or-scope-cleanup\", retain_symbol: None, release_symbol: Some(\"reml_std_testing_fixture_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.test.TestCase\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"consume-or-scope-cleanup\", retain_symbol: None, release_symbol: Some(\"reml_std_testing_case_release_v1\") })",
     "shared": false,
-    "type": "std.testing.fixture.Fixture",
+    "type": "std.test.TestCase",
     "unique": true
   },
   {
     "family": "generated_v3_testing_tooling",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.testing.TestCase\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"consume-or-scope-cleanup\", retain_symbol: None, release_symbol: Some(\"reml_std_testing_case_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.test.TestGroup\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"consume-or-scope-cleanup\", retain_symbol: None, release_symbol: Some(\"reml_std_testing_group_release_v1\") })",
     "shared": false,
-    "type": "std.testing.TestCase",
+    "type": "std.test.TestGroup",
     "unique": true
   },
   {
     "family": "generated_v3_testing_tooling",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.testing.TestGroup\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"consume-or-scope-cleanup\", retain_symbol: None, release_symbol: Some(\"reml_std_testing_group_release_v1\") })",
-    "shared": false,
-    "type": "std.testing.TestGroup",
-    "unique": true
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.test.fixture.FakeClock\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.test.fixture.FakeClock",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_testing_tooling",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.test.fixture.FakeNetwork\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.test.fixture.FakeNetwork",
+    "unique": false
   },
   {
     "family": "generated_v3_text",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.DocItem\", carrier: \"reml-arc\", clone_strategy: \"inc_ref\", drop_strategy: \"dec_ref-last-owner\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.DocItem\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
     "type": "std.text.DocItem",
     "unique": false
   },
   {
     "family": "generated_v3_text",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.Regex\", carrier: \"reml-arc-foreign-owner\", clone_strategy: \"inc_ref\", drop_strategy: \"dec_ref-last-owner\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.Regex\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
     "type": "std.text.Regex",
     "unique": false
   },
   {
     "family": "generated_v3_text",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.TemplateFilterRegistry\", carrier: \"reml-arc-foreign-owner\", clone_strategy: \"inc_ref\", drop_strategy: \"dec_ref-last-owner\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.TemplateFilterRegistry\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
     "type": "std.text.TemplateFilterRegistry",
     "unique": false
   },
   {
     "family": "generated_v3_text",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.Utf8Decoder\", carrier: \"foreign-unique-owner\", clone_strategy: \"forbidden\", drop_strategy: \"last-drop\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.Utf8Decoder\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
     "type": "std.text.Utf8Decoder",
     "unique": false
   },
@@ -930,9 +1218,9 @@
   {
     "family": "generated_v3_time",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.time.Timer\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.time.Instant\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.time.Timer",
+    "type": "std.time.Instant",
     "unique": false
   },
   {
@@ -1877,7 +2165,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.SignalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "token": "SignalError"
   },
   {
@@ -1891,8 +2179,8 @@
     "token": "profile.net.SignalError"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.platform.SignalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "managed": null,
+    "resolved": "None",
     "token": "std.platform.SignalError"
   },
   {

@@ -2310,9 +2310,9 @@ fn first_class_mir_preserves_typed_assertion_failure_and_allows_recovery() {
     std::fs::write(
         &source,
         r#"
-use std.testing as Testing
+use std.test as Testing
 
-fn checked(value: bool) -> Result<Unit, std.testing.TestFailure> {
+fn checked(value: bool) -> Result<Unit, std.test.TestFailure> {
     try Testing.assert(value, "typed helper failure")
     Ok(())
 }
@@ -2408,7 +2408,7 @@ fn standard_value_runner_preserves_diagnostics_and_continues_after_panic() {
             cases[0]["id"],
             "workspace::std-testing-value-runner.reml::shared_failure"
         );
-        assert_eq!(cases[2]["id"], "std.testing:case/2");
+        assert_eq!(cases[2]["id"], "std.test:case/2");
         assert_eq!(
             cases[0]["attempts"][0]["failure"]["code"],
             "testing.assertion_failed"
@@ -2571,8 +2571,8 @@ fn first_class_mir_uses_the_same_eq_and_only_displays_a_mismatch() {
     std::fs::write(
         &source,
         r#"
-use std.testing as Testing
-use std.testing.{assert_equal}
+use std.test as Testing
+use std.test.{assert_equal}
 use base.builtin.map as Map
 use std.encode.json as Json
 
@@ -2591,12 +2591,12 @@ impl Debug<Entry> for Entry {
     value.name
   }
 }
-fn checked<T>(left: T, right: T) -> Result<Unit, std.testing.TestFailure> where T: Eq, T: Debug {
+fn checked<T>(left: T, right: T) -> Result<Unit, std.test.TestFailure> where T: Eq, T: Debug {
   Testing.assert_equal(left, right)
 }
-type EntryCompare = (Entry, Entry) -> Result<Unit, std.testing.TestFailure>
+type EntryCompare = (Entry, Entry) -> Result<Unit, std.test.TestFailure>
 type EntryHelpers = { compare: EntryCompare }
-fn through_record(helpers: EntryHelpers, left: Entry, right: Entry) -> Result<Unit, std.testing.TestFailure> {
+fn through_record(helpers: EntryHelpers, left: Entry, right: Entry) -> Result<Unit, std.test.TestFailure> {
   helpers.compare(left, right)
 }
 fn relay<T>(value: T) -> T { value }
@@ -2676,11 +2676,11 @@ fn first_class_mir_exposes_assertion_values_and_moves_error_payload() {
     std::fs::write(
         &source,
         r#"
-use std.testing as Testing
+use std.test as Testing
 use base.builtin.map as Map
 use std.encode.json as Json
 
-fn checked() -> Result<Unit, std.testing.TestFailure> {
+fn checked() -> Result<Unit, std.test.TestFailure> {
     try Testing.assert_equal(11, 22)
     Ok(())
 }
@@ -2826,7 +2826,7 @@ effect StopFile : state {
 fn read_files() -> Result<bool, IoError> {
   let first = try Fs.open(Path.from_string("first.txt"))
   defer { let _ = first.read_exact(1) }
-  let second = try Stream.open_reader(Path.from_string("second.txt"))
+  let second = try Fs.open(Path.from_string("second.txt"))
   let _ = perform StopFile.stop(0)
   let _ = try second.read_exact(1)
   Ok(false)
@@ -2834,7 +2834,7 @@ fn read_files() -> Result<bool, IoError> {
 
 fn append_file() -> Result<bool, IoError> {
   let options = { append : true, truncate : false, permissions : None }
-  let file = try Stream.open_writer(Path.from_string("output.txt"), options)
+  let file = try Fs.create(Path.from_string("output.txt"), options)
   let count = try file.write(Text.utf8.encode("x"))
   let _ = try file.flush()
   Ok(count == 1)
@@ -4435,7 +4435,7 @@ fn wasm_observe_builds_event_through_a_function_value() {
         "wasmtime",
         "--code",
         r#"
-use std.observability.log as Log
+use std.log as Log
 fn verify(make: (LogLevel, string) -> Result<LogEvent, LogError>, text: string) -> i64 {
   match make(LogLevel.Warn, text) {
     | Ok(value) -> match Log.event(value.level, value.message) {
@@ -4467,7 +4467,7 @@ fn wasm_observe_converts_builder_arguments_through_function_values() {
         "wasmtime",
         "--code",
         r#"
-use std.observability.log as Log
+use std.log as Log
 fn verify(
   field: (LogEvent, string, uint) -> Result<LogEvent, LogError>,
   error: (LogEvent, string) -> Result<LogEvent, LogError>,
@@ -4510,7 +4510,7 @@ fn wasm_observe_applies_user_witnesses_through_generic_calls() {
         "wasmtime",
         "--code",
         r#"
-use std.observability.log as Log
+use std.log as Log
 type Entry = | RejectedValue
 impl LogValue<Entry> for Entry {
   fn to_log_value(self: Entry) -> Result<Json, LogError> =

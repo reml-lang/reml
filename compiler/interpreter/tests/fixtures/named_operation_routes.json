@@ -45,11 +45,19 @@
   },
   {
     "family": "duration",
+    "name": "std.time.duration.from_micros"
+  },
+  {
+    "family": "duration",
     "name": "std.time.duration.from_millis"
   },
   {
     "family": "duration",
-    "name": "std.time.duration.seconds"
+    "name": "std.time.duration.from_nanos"
+  },
+  {
+    "family": "duration",
+    "name": "std.time.duration.from_seconds"
   },
   {
     "family": "concurrency_plan",
@@ -1377,7 +1385,7 @@
   },
   {
     "family": "host",
-    "name": "std.system.env.get"
+    "name": "std.os.env.get"
   },
   {
     "family": "host",

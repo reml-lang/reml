@@ -2,7 +2,7 @@
 
 <a name="memory-capability-プラグイン--virtual-memory--shared-regions"></a>
 
-仮想メモリのマッピング、共有領域の作成、読み書き、資源の移転と解放を扱う。公開 API は `std.platform.system.memory` にある。低レベルの宣言、署名済み提供元の役割、API を追加する設計案を以下で示す。 [公開のメモリ操作](../../std/platform/reference.md#311-memory) [導入と実行の共通契約](../extension-plugin-runtime.md)
+仮想メモリのマッピング、共有領域の作成、読み書き、資源の移転と解放を扱う。公開 API は `std.os.memory` にある。低レベルの宣言、署名済み提供元の役割、API を追加する設計案を以下で示す。 [公開のメモリ操作](../../std/os/reference.md#6-stdosmemory) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -13,8 +13,8 @@
 | ステータス | ドラフト（再検討中） |
 | プラグインID | `core.memory` |
 | 効果タグ | `effect {memory}`, `effect {syscall}`, `effect {unsafe}`, `effect {process}`, `effect {security}` |
-| 依存モジュール | `std.system`, `std.io`, `std.path`, `std.interop`, [System Capability プラグイン](../system/reference.md), [std.platform](../../std/platform/reference.md) |
-| 相互参照 | [std.platform](../../std/platform/reference.md), [std.system](../../std/system/reference.md), [std.io](../../std/io/reference.md), [std.path](../../std/path/reference.md), [std.interop](../../std/interop/reference.md) |
+| 依存モジュール | `std.io`, `std.path`, `std.c`, [System Capability プラグイン](../system/reference.md), [std.os](../../std/os/reference.md) |
+| 相互参照 | [std.os](../../std/os/reference.md), [std.io](../../std/io/reference.md), [std.path](../../std/path/reference.md), [std.c](../../std/c/reference.md) |
 
 「ドラフト（再検討中）」は文書の状態を示す。各 API や target の実装状況は別に確認する。プラグインID・効果タグ・依存モジュールの一覧と、個別 API の import、登録ID、権限・Stage の対応は、実行台帳の F686で追跡する。
 
@@ -139,13 +139,13 @@ fn remap(memory: &write MappedMemory, new_len: uint) -> Result<(), MemoryError> 
 | `map_file` | `std.io` を用いてファイルを開き、`MmapRequest` を構築する。`effect {io}` を追加する |
 | `remap` | 成功時に借用先の領域情報を更新する。成功後は更新された領域から参照を取り直す。失敗時は元の領域をそのまま使用できる。提供元がこの保証を満たせない場合は、領域に変更を加える前に `MemoryErrorKind.Unsupported` を返す |
 
-`std.platform.system.memory` から対象OSの提供元を利用できる。匿名の非共有領域を再マッピングする場合は、新しい領域に収まる範囲の内容と保護を引き継いでから所有スロットを更新する。拡張分はゼロで初期化する。旧領域の後始末は更新後にランタイムが引き受ける。ファイル由来または共有由来の領域では `Unsupported` を返す。
+`std.os.memory` から対象OSの提供元を利用できる。匿名の非共有領域を再マッピングする場合は、新しい領域に収まる範囲の内容と保護を引き継いでから所有スロットを更新する。拡張分はゼロで初期化する。旧領域の後始末は更新後にランタイムが引き受ける。ファイル由来または共有由来の領域では `Unsupported` を返す。
 
 `into_mapped` は共有オブジェクトの領域と裏付け資源を `MappedMemory` へ移す。`into_shared` は共有オブジェクト由来の領域を `SharedMemory` に戻す。移転は新しい所有スロットの確保に成功してから元のスロットを消費する。移転失敗は元の所有値と `MemoryError` の組を返す。
 
 `unmap` と `munmap` は同じ解放規則を使う。`shared_close` でも所有値を消費する。POSIXの解放では裏付けの記述子を閉じた後で領域を解放する。`close` が失敗した場合、記述子の番号を使った再試行をせず、まだ有効な領域を後始末に渡す。`munmap` が失敗し、領域が全体として未解放と確認できない場合は再試行しない。 `MemoryError.stage` と監査 `memory.release` に失敗段階を記録する。 [POSIXのmunmap](https://man7.org/linux/man-pages/man3/munmap.3p.html) [closeの再試行と記述子の再利用](https://www.man7.org/linux/man-pages/man2/close.2.html)
 
-`read`・`shared_read` は現在の領域からコピーした `bytes` を返す。`write`・`shared_write` は読み書き可能な領域の指定範囲を更新する。ファイルや共有オブジェクトの長さは、借用を含むマッピングの存続中、利用者が他の経路から切り詰めない。公開経路の操作には起動時の `memory`、ファイルを開く操作には追加の `filesystem`、共有オブジェクトを開く操作と名前を消す操作には追加の `process` の許可が必要になる。 [公開境界](../../std/platform/reference.md#311-memory)
+`read`・`shared_read` は現在の領域からコピーした `bytes` を返す。`write`・`shared_write` は読み書き可能な領域の指定範囲を更新する。ファイルや共有オブジェクトの長さは、借用を含むマッピングの存続中、利用者が他の経路から切り詰めない。公開経路の操作には起動時の `memory`、ファイルを開く操作には追加の `filesystem`、共有オブジェクトを開く操作と名前を消す操作には追加の `process` の許可が必要になる。 [公開境界](../../std/os/reference.md#6-stdosmemory)
 
 本節の操作と低レベル capability・公開APIの対応、[`std.io` のFile](../../std/io/reference.md#5-ファイルストリーム契約)の生成と解放、効果と失敗時の所有権、`int` / `MemorySize` の変換や再マッピングの条件は、実行台帳の F694で追跡する。
 
@@ -155,7 +155,7 @@ fn remap(memory: &write MappedMemory, new_len: uint) -> Result<(), MemoryError> 
 
 macOS arm64、GNU系Linuxの対応対象、Windows MSVC x64で、LLVM AOTに署名済み `core.memory` を導入すると、公開操作のマッピング、保護の設定、解放、共有オブジェクトのオープンと名前削除を、版付き `reml_memory_mapping_api_v1` が実行する。提供元は成功時に領域と取得した裏付け資源をランタイムへ渡し、失敗時はOSのエラー番号を返す。POSIXでは記述子を、Windowsではマッピングのセクションとビューを管理する。所有スロット、再マッピング時の切り替え、解放途中で残った資源の後始末はランタイムが管理する。提供元の終了後も、ランタイム内で対象OSの未解放資源を回収できる。 [署名と起動](../extension-plugin-runtime.md#233-ネイティブの公開バイトabi) [共有ABI](../../../compiler/contracts/src/resource_plugin.rs)
 
-公開操作は `std.platform.system.memory` から呼び出す。提供元を導入していない起動では、対応 OS のランタイム内実装が処理する。POSIX と Windows では、それぞれのマッピングと資源ハンドルを使う。 [Windows の提供元選択](../../../runtime/src/platform/memory/windows.rs) [公開契約](../../std/platform/reference.md#311-memory)
+公開操作は `std.os.memory` から呼び出す。提供元を導入していない起動では、対応 OS のランタイム内実装が処理する。POSIX と Windows では、それぞれのマッピングと資源ハンドルを使う。 [Windows の提供元選択](../../../runtime/src/platform/memory/windows.rs) [公開契約](../../std/os/reference.md#6-stdosmemory)
 
 <a name="7-セキュリティとポリシー"></a>
 
@@ -225,14 +225,14 @@ fn log_mmap(request: MmapRequest, result: Result<MappedMemory, MemoryError>, aud
 
 ## 標準ライブラリへの追加案
 
-追加の安全ラッパーを検討した時点の案を示す。現在公開する操作は `std.platform.system.memory` の契約を参照する。 標準ライブラリ拡張の調査 [公開のメモリ操作](../../std/platform/reference.md#311-memory)
+追加の安全ラッパーを検討した時点の案を示す。現在公開する操作は `std.os.memory` の契約を参照する。 標準ライブラリ拡張の調査 [公開のメモリ操作](../../std/os/reference.md#6-stdosmemory)
 
 | 対象 | 改訂案の範囲 |
 | --- | --- |
 | プラグイン維持 | 低レベルな仮想メモリ操作は Capability 側に残す |
 | 安全ラッパの検討 | 標準ライブラリに導入する場合は、[`MappedMemory`](#2-型定義) の安全操作や共有メモリの限定 API に留める |
 
-この表は、移行や安全ラッパの採用の完了を示すものではない。具体的な公開 namespace・provider、型の所有と安全性保証、既存の [OS契約](../../std/platform/reference.md)・[FFI契約](../../std/interop/reference.md#4-stdinteropcmemory)との分担は、実行台帳の F687で追跡する。
+この表は、移行や安全ラッパの採用の完了を示すものではない。具体的な公開 namespace・provider、型の所有と安全性保証、既存の [OS契約](../../std/os/reference.md)・[FFI契約](../../std/c/reference.md#4-stdcmemory)との分担は、実行台帳の F687で追跡する。
 
 <a name="8-将来の拡張"></a>
 

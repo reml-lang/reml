@@ -16,24 +16,24 @@ fn stdio_options() -> StdioOptions {
 }
 
 fn main() -> int {
-  let echo_command = std.system.process.command(std.path.from_string("/bin/echo"))
-  let echo_args = std.system.process.args(echo_command, base.builtin.list.to_iter(["hello"]))
-  let echo_cwd = std.system.process.cwd(echo_args, std.path.from_string("/tmp"))
-  let echo_env = std.system.process.env(echo_cwd, "REML_PROCESS_SMOKE", "1")
-  match std.system.process.output(echo_env, output_options()) with
+  let echo_command = std.os.process.command(std.path.from_string("/bin/echo"))
+  let echo_args = std.os.process.args(echo_command, base.builtin.list.to_iter(["hello"]))
+  let echo_cwd = std.os.process.cwd(echo_args, std.path.from_string("/tmp"))
+  let echo_env = std.os.process.env(echo_cwd, "REML_PROCESS_SMOKE", "1")
+  match std.os.process.output(echo_env, output_options()) with
   | Err(_) -> 1
   | Ok(_) -> {
-      let redirected = std.system.process.stdio(
+      let redirected = std.os.process.stdio(
         // terminate は終了済みの子を拒否するので、止めるまで動き続ける子を使う。
-        std.system.process.args(
-          std.system.process.command(std.path.from_string("/bin/sleep")),
+        std.os.process.args(
+          std.os.process.command(std.path.from_string("/bin/sleep")),
           base.builtin.list.to_iter(["30"]),
         ),
         stdio_options(),
       )
-      match std.system.process.spawn(redirected) with
+      match std.os.process.spawn(redirected) with
       | Err(_) -> 2
-      | Ok(child) -> match std.system.process.terminate(child, std.time.duration.from_millis(0)) with
+      | Ok(child) -> match std.os.process.terminate(child, std.time.duration.from_millis(0)) with
         | Err(_) -> 3
         | Ok(_) -> 0
     }

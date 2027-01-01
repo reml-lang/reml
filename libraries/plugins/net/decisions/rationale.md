@@ -4,7 +4,7 @@
 
 ## D08・N89 HTTP の構築・送信および所有権
 
-2026-12-03 JST 採用。設定だけで判定できる不正はクライアント生成時に検証し、`official.net.http.client` と、新設する `std.net.http.try_client` は `Result<Client, HttpError>` を返す。例えば負の `max_redirects` はこの時点でエラーにする。既存の `std.net.http.client` は互換入口とし、設定が不正なときは従来どおり最初の送信で通信開始前にエラーを返す。 [標準の設定検証](../../../std/net/reference.md#6-stdnethttp) [公式の生成契約](../reference.md#3-http第1-slice-api) [reqwest のクライアント生成](https://docs.rs/reqwest/latest/reqwest/struct.ClientBuilder.html#method.build)
+2026-12-03 JST 採用。設定だけで判定できる不正はクライアント生成時に検証し、`official.net.http.client` と、新設する `std.net.http.try_client` は `Result<Client, HttpError>` を返す。例えば負の `max_redirects` はこの時点でエラーにする。既存の `std.net.http.client` は互換入口とし、設定が不正なときは従来どおり最初の送信で通信開始前にエラーを返す。 2027-01-01 に、互換入口をなくして `std.net.http.client` が設定を検証する形にまとめた。 [標準の設定検証](../../../std/net/reference.md#6-stdnethttp) [公式の生成契約](../reference.md#3-http第1-slice-api) [reqwest のクライアント生成](https://docs.rs/reqwest/latest/reqwest/struct.ClientBuilder.html#method.build)
 
 公式の `request(method, url)` で要求を組み立て、`send` で通信を始める。空の本文や `Bytes` を持つ現在の `Request` は `send` が借用し、成功・失敗・取消しの後も呼び出し元が再利用できる。送信前の取消し後は、同じ要求を新しい送信オプションで使える。一度しか読めない送信用ストリームを将来提供する場合は、専用の型と所有権を受け取る送信操作で表す。要求の再利用と自動再送の可否は別の契約とし、自動再送は HTTP メソッドの性質や明示的な再試行方針に従う。 [現行の本文型](../reference.md#2-公開型と既存型の再利用) [現行の公式送信](../reference.md#4-http第2-slice-api) [Java の要求再利用](https://docs.oracle.com/en/java/javase/26/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html#build()) [Go の本文再生成](https://pkg.go.dev/net/http#NewRequestWithContext) [HTTP の自動再試行](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
 

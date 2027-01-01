@@ -136,7 +136,7 @@ sourceの要求属性は[capability identity](../control/effects.md#42-capabilit
 
 Capability要求は `@dsl_export(requires_capabilities: [...])` とgraph nodeの潜在効果から組み立てます。
 
-次は[std.systemの公開要求レコード](../../libraries/std/system/reference.md)の形を抜粋した宣言断片です。
+次は[公開要求レコード](../../runtime/reference/diagnostics-audit-capabilities.md)の形を抜粋した宣言断片です。
 
 各型は同章の定義を参照し、stage に自動的な Stable の既定値があるとは解釈しません。
 
@@ -156,7 +156,7 @@ type CapabilityRequirement = {
 
 sourceの `@requires_capability`、graph wire、公開レコードはそれぞれのversioned形を持ちます。
 
-公開レコードのfieldと内部wireを同じ構造だと仮定せず、[属性契約](../compile-time/attributes.md)と[std.system](../../libraries/std/system/reference.md)の契約へ接続してください。
+公開レコードのfieldと内部wireを同じ構造だと仮定せず、[属性契約](../compile-time/attributes.md)と[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md)の契約へ接続してください。
 
 要求・登録・実行時の付与の接続範囲は[効果と Capability](../control/effects.md#42-capability-identity)に従います。
 

@@ -307,7 +307,9 @@ mod tests {
 
     extern "C" {
         fn reml_std_time_duration_from_millis(value: i64) -> *mut c_void;
-        fn reml_std_time_duration_seconds(value: i64) -> *mut c_void;
+        fn reml_std_time_duration_from_micros(value: i64) -> *mut c_void;
+        fn reml_std_time_duration_from_nanos(value: i64) -> *mut c_void;
+        fn reml_std_time_duration_from_seconds(value: i64) -> *mut c_void;
         fn reml_ctor_payload_Ok(value: *mut c_void) -> *mut c_void;
         fn reml_ctor_payload_Err(value: *mut c_void) -> *mut c_void;
         fn reml_time_attach_diagnostic(
@@ -438,8 +440,20 @@ mod tests {
                         duration_into_record(Duration::from_millis(value)),
                     ),
                     (
-                        reml_std_time_duration_seconds(value),
+                        reml_std_time_duration_from_seconds(value),
                         duration_into_record(Duration::from_seconds(value)),
+                    ),
+                    (
+                        reml_std_time_duration_from_micros(value),
+                        duration_into_record(
+                            Duration::from_total_nanoseconds(i128::from(value) * 1_000).unwrap(),
+                        ),
+                    ),
+                    (
+                        reml_std_time_duration_from_nanos(value),
+                        duration_into_record(
+                            Duration::from_total_nanoseconds(i128::from(value)).unwrap(),
+                        ),
                     ),
                 ] {
                     for index in 0..2 {

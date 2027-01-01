@@ -4,6 +4,8 @@
 mod v3_builtin;
 #[path = "v3/cli.rs"]
 mod v3_cli;
+#[path = "v3/os.rs"]
+mod v3_os;
 #[path = "v3/collections.rs"]
 mod v3_collections;
 #[path = "v3/concurrency.rs"]
@@ -24,18 +26,14 @@ mod v3_io;
 mod v3_math;
 #[path = "v3/net.rs"]
 mod v3_net;
-#[path = "v3/observability.rs"]
-mod v3_observability;
+#[path = "v3/log.rs"]
+mod v3_log;
 #[path = "v3/parse.rs"]
 mod v3_parse;
 #[path = "v3/path.rs"]
 mod v3_path;
-#[path = "v3/platform.rs"]
-mod v3_platform;
 #[path = "v3/random-crypto-identity.rs"]
 mod v3_random_crypto_identity;
-#[path = "v3/system.rs"]
-mod v3_system;
 #[path = "v3/testing-tooling.rs"]
 mod v3_testing_tooling;
 #[path = "v3/text.rs"]
@@ -104,7 +102,7 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
             ))
         }))
         .chain(
-            v3_observability::REGISTRATIONS
+            v3_log::REGISTRATIONS
                 .iter()
                 .filter_map(|registration| {
                     (registration.category == "value").then_some((
@@ -196,19 +194,6 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
                 registration.phase,
             ))
         }))
-        .chain(
-            v3_platform::REGISTRATIONS
-                .iter()
-                .filter_map(|registration| {
-                    (registration.category == "value").then_some((
-                        registration.surface_key,
-                        registration.canonical_path,
-                        registration.signature_id,
-                        registration.binding,
-                        registration.phase,
-                    ))
-                }),
-        )
         .chain(v3_cli::REGISTRATIONS.iter().filter_map(|registration| {
             (registration.category == "value").then_some((
                 registration.surface_key,
@@ -218,7 +203,7 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
                 registration.phase,
             ))
         }))
-        .chain(v3_system::REGISTRATIONS.iter().filter_map(|registration| {
+        .chain(v3_os::REGISTRATIONS.iter().filter_map(|registration| {
             (registration.category == "value").then_some((
                 registration.surface_key,
                 registration.canonical_path,

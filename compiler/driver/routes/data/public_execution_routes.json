@@ -30,7 +30,7 @@
     {"sourcePath":"std.io.with_reader","capability":"filesystem","fixture":"docs/books/programming/examples/V09/check/file_copy_surface.reml","runtimeOwner":"libraries/std/io/src/mod.rs","mir":"supported","llvm":"not_audited"},
     {"sourcePath":"std.io.with_writer","capability":"filesystem","fixture":"docs/books/programming/examples/V09/check/file_copy_surface.reml","runtimeOwner":"libraries/std/io/src/mod.rs","mir":"supported","llvm":"not_audited"},
     {"sourcePath":"std.io.stream.copy","capability":"filesystem","fixture":"docs/books/programming/examples/V09/check/file_copy_surface.reml","runtimeOwner":"libraries/std/io/src/mod.rs","mir":"supported","llvm":"not_audited"},
-    {"sourcePath":"std.system.env.get","capability":"environment","fixture":"tests/examples/runtime_smoke/p30-024-ordinary-system-env.reml","runtimeOwner":"runtime/src/system_env_abi.rs","mir":"supported","llvm":"supported"},
+    {"sourcePath":"std.os.env.get","capability":"environment","fixture":"tests/examples/runtime_smoke/p30-024-ordinary-system-env.reml","runtimeOwner":"runtime/src/system_env_abi.rs","mir":"supported","llvm":"supported"},
     {"sourcePath":"std.time.now","capability":"time","fixture":"docs/books/programming/examples/V09/check/time_environment_surface.reml","runtimeOwner":"libraries/std/time/src/mod.rs","mir":"supported","llvm":"not_audited"}
   ]
 }

@@ -289,21 +289,27 @@ pub(super) fn tracks_io_owner(slot: &str, ssa: &LlvmBuilder) -> bool {
         .is_some_and(|scope| scope.io_owner_defers.iter().any(|(owner, _)| owner == slot))
 }
 
+/// Checks whether a slot in any enclosing scope owns its value.
+pub(super) fn owns_io_slot(slot: &str, ssa: &LlvmBuilder) -> bool {
+    ssa.return_scopes.iter().any(|scope| {
+        scope
+            .io_owner_defers
+            .iter()
+            .any(|(owner, _)| owner == slot)
+    })
+}
+
+pub(super) fn release_owner_slot(slot: String, ssa: &LlvmBuilder) -> LlvmInstr {
+    LlvmInstr::Call {
+        result: None,
+        ret_ty: "void".into(),
+        callee: RELEASE_OWNER_SLOT.into(),
+        args: vec![(ssa.pointer_type(), slot)],
+    }
+}
+
 pub(super) fn release_passed_io_owner(slot: String, ssa: &LlvmBuilder) -> Option<LlvmInstr> {
-    ssa.return_scopes
-        .iter()
-        .any(|scope| {
-            scope
-                .io_owner_defers
-                .iter()
-                .any(|(owner, _)| owner == &slot)
-        })
-        .then(|| LlvmInstr::Call {
-            result: None,
-            ret_ty: "void".into(),
-            callee: RELEASE_OWNER_SLOT.into(),
-            args: vec![(ssa.pointer_type(), slot)],
-        })
+    owns_io_slot(&slot, ssa).then(|| release_owner_slot(slot, ssa))
 }
 
 pub(super) fn release_io_owners(escaped: Option<&str>, ssa: &LlvmBuilder) -> Vec<LlvmInstr> {

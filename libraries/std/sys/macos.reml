@@ -1,0 +1,27 @@
+// macOS の標準ライブラリの宣言。
+//
+// C の型と名前をそのまま写す。確保、解放、スレッドの規則は Apple の資料に従う。
+module std.sys.macos
+
+use std.c.string.CStrView
+
+// Objective-C のオブジェクト、クラス、セレクター。
+pub type Id = Option<CPtr<u8>>
+
+@cfg(target_os: "macos")
+@link(library: "objc")
+extern "C" {
+  pub fn objc_getClass(name: CStrView) -> Id;
+  pub fn sel_registerName(name: CStrView) -> Id;
+}
+
+// `objc_msgSend` は、送るメッセージの型ごとに宣言する。
+@cfg(target_os: "macos")
+@link(framework: "Foundation")
+@link(library: "objc")
+extern "C" {
+  @link_name("objc_msgSend") pub fn send_id(target: Id, selector: Id) -> Id;
+  @link_name("objc_msgSend") pub fn send_text(target: Id, selector: Id, text: CStrView) -> Id;
+  @link_name("objc_msgSend") pub fn send_u64(target: Id, selector: Id) -> u64;
+  @link_name("objc_msgSend") pub fn send_unit(target: Id, selector: Id);
+}

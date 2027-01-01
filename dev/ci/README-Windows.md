@@ -160,7 +160,7 @@ Windows では `\` をパス区切り文字として使用します:
 
 - [Windows ツールチェーンの準備](../toolchains/setup-windows-toolchain.ps1)
 - [Windows の配布物](../toolchains/windows-package-README.md)
-- [FFI の契約](../../libraries/std/interop/reference.md)
+- [FFI の契約](../../libraries/std/c/reference.md)
 - [診断の形式](../../docs/guides/tooling/diagnostic-format.md)
 
 ---

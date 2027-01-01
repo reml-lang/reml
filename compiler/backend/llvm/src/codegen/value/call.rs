@@ -1879,10 +1879,14 @@ fn indirect(
         mut arg_values,
         borrowed_temporaries,
         owned_indices,
+        lent_locals,
         mut instrs,
     } = prepare_indirect_arguments(args, parameter_tokens.as_deref(), expr_map, instrs, ssa);
+    let mut ownership_table = String::new();
     if !owned_indices.is_empty() {
-        arg_values.push(emit_argument_ownership(args.len(), &owned_indices, ssa));
+        let table = emit_argument_ownership(args.len(), &owned_indices, ssa);
+        ownership_table.clone_from(&table.operand);
+        arg_values.push(table);
     }
     let (args_ptr, args_instrs) = emit_call_args_ptr(arg_values, ssa);
     instrs.extend(args_instrs);
@@ -1946,6 +1950,9 @@ fn indirect(
     if let Some(operand) = layout_operand {
         register_refcount_decls(ssa);
         instrs.push(release_inline_arc(operand, ssa));
+    }
+    for (index, slot) in lent_locals {
+        release_taken_local(&ownership_table, (index, args.len()), slot, &mut instrs, ssa);
     }
     release_indirect_temporaries(
         borrowed_temporaries,
@@ -2117,7 +2124,8 @@ fn constructor_payload(
         },
         1 => {
             let mut value = emit_value_expr(args[0], expr_map, ssa);
-            cleanup = if move_sync_component(args[0], &mut value, expr_map, ssa) {
+            cleanup = if super::super::move_aggregate_component(args[0], &mut value, expr_map, ssa)
+            {
                 vec![release_inline_arc(value.operand.clone(), ssa)]
             } else {
                 release_borrowed_call_temporary(args[0], &value.operand, expr_map, ssa)
@@ -2304,7 +2312,6 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
             | "reml_std_io_println"
             | "reml_std_io_eprintln"
             | "reml_std_testing_render_v2"
-            | "reml_std_time_duration_v1"
     ) || call_name.starts_with("reml_official_testing_")
     {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
@@ -2466,14 +2473,7 @@ fn prepare_direct_argument(
         .param_type_tokens
         .as_ref()
         .and_then(|params| params.get(index));
-    let language_owns_argument =
-        formal.is_some_and(|token| ssa.ctor_registry.owns_language_parameter(token));
-    let argument_is_owned = language_owns_argument
-        || parameter_ownership
-            .as_ref()
-            .and_then(|ownership| ownership.get(index))
-            .is_some_and(|ownership| *ownership == reml_contracts::stdlib::Ownership::Owned);
-    let unique_argument_is_borrowed = parameter_ownership
+    let contract_borrows_argument = parameter_ownership
         .as_ref()
         .and_then(|ownership| ownership.get(index))
         .is_some_and(|ownership| {
@@ -2483,9 +2483,6 @@ fn prepare_direct_argument(
                     | reml_contracts::stdlib::Ownership::BorrowedMut
             )
         })
-        // ユーザー関数の借用は MIR の仮引数に残る。所有する実引数を
-        // 一時的に貸す場合も、呼び出し元の解放責務は移動しない。
-        || (!argument_is_owned && formal.is_some_and(|token| token.starts_with('&')))
         || index == 0
             && matches!(
                 call_name,
@@ -2494,7 +2491,18 @@ fn prepare_direct_argument(
                     | "std.net.http.request"
                     | "Http.request"
                     | "Http_u002Erequest"
-            )
+            );
+    let language_owns_argument = !contract_borrows_argument
+        && formal.is_some_and(|token| ssa.ctor_registry.owns_language_parameter(token));
+    let argument_is_owned = language_owns_argument
+        || parameter_ownership
+            .as_ref()
+            .and_then(|ownership| ownership.get(index))
+            .is_some_and(|ownership| *ownership == reml_contracts::stdlib::Ownership::Owned);
+    let unique_argument_is_borrowed = contract_borrows_argument
+        // ユーザー関数の借用は MIR の仮引数に残る。所有する実引数を
+        // 一時的に貸す場合も、呼び出し元の解放責務は移動しない。
+        || (!argument_is_owned && formal.is_some_and(|token| token.starts_with('&')))
         || (!argument_is_owned
             && is_borrowed_parse_stream_continuation_argument(call_name, index, arg_source_ty))
         // `Reader` と `Writer` は借りるだけなので、呼び出し元の変数を手放さない。
@@ -2527,6 +2535,9 @@ fn prepare_direct_argument(
         || arg_source_ty
             .and_then(|ty| super::super::type_lifecycle(ty, ssa))
             .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer());
+    if unique_argument_is_borrowed && !argument_is_owned && value.ty == ssa.pointer_type() {
+        super::super::note_borrowed_unique_temporary(*arg, &value.operand, expr_map, ssa);
+    }
     let moved = is_unique
         && !unique_argument_is_borrowed
         && direct_local_name(*arg, expr_map)
@@ -3054,7 +3065,7 @@ pub(super) fn uses_wasm_log_host_unavailable(symbol: &str, ssa: &LlvmBuilder) ->
     ssa.is_wasm_target()
         && matches!(
             symbol,
-            "reml_std_observability_log_emit_v2" | "reml_std_observability_log_flush_v1"
+            "reml_std_log_emit_v2" | "reml_std_log_flush_v1"
         )
 }
 
@@ -3063,12 +3074,12 @@ pub(super) fn wasm_log_builder_symbol(symbol: &str, ssa: &LlvmBuilder) -> Option
         return None;
     }
     match symbol {
-        "reml_std_observability_log_event_v1" => Some("reml_wasm_log_event_v1"),
+        "reml_std_log_event_v1" => Some("reml_wasm_log_event_v1"),
         super::observe::FIELD => Some("reml_wasm_log_field_v1"),
         super::observe::ERROR => Some("reml_wasm_log_error_v1"),
-        "reml_std_observability_log_debug_v2"
-        | "reml_std_observability_log_info_v2"
-        | "reml_std_observability_log_warn_v2" => Some("reml_wasm_log_convenience_v1"),
+        "reml_std_log_debug_v2"
+        | "reml_std_log_info_v2"
+        | "reml_std_log_warn_v2" => Some("reml_wasm_log_convenience_v1"),
         _ => None,
     }
 }
@@ -3263,6 +3274,8 @@ struct IndirectArguments {
     arg_values: Vec<EmittedValue>,
     borrowed_temporaries: Vec<(MirExprId, String, bool)>,
     owned_indices: Vec<usize>,
+    /// Locals that keep their owner until the callee turns out to have taken the argument.
+    lent_locals: Vec<(usize, String)>,
     instrs: Vec<LlvmInstr>,
 }
 fn prepare_indirect_arguments(
@@ -3275,6 +3288,7 @@ fn prepare_indirect_arguments(
     let mut arg_values = Vec::new();
     let mut borrowed_temporaries = Vec::new();
     let mut owned_indices = Vec::new();
+    let mut lent_locals = Vec::new();
     for (index, arg) in args.iter().enumerate() {
         let value = emit_value_expr(*arg, expr_map, ssa);
         let source_ty = expr_map.get(arg).map(|expr| expr.ty.as_str());
@@ -3308,7 +3322,10 @@ fn prepare_indirect_arguments(
                 .and_then(|params| params.get(index))
                 .is_some_and(|token| token.starts_with('&'))
         {
-            if prepare_binding_ownership(*arg, source_ty, expr_map, ssa, &mut value.instrs) {
+            let lent = lent_local(*arg, source_ty, expr_map, ssa);
+            if lent.is_some()
+                || prepare_binding_ownership(*arg, source_ty, expr_map, ssa, &mut value.instrs)
+            {
                 register_refcount_decls(ssa);
                 value.instrs.push(LlvmInstr::Call {
                     result: None,
@@ -3317,8 +3334,15 @@ fn prepare_indirect_arguments(
                     args: vec![(value.ty.clone(), value.operand.clone())],
                 });
             }
+            lent_locals.extend(lent.map(|slot| (index, slot)));
             owned_indices.push(index);
         } else {
+            if parameter_tokens
+                .and_then(|params| params.get(index))
+                .is_some_and(|token| token.starts_with('&'))
+            {
+                super::super::note_borrowed_unique_temporary(*arg, &value.operand, expr_map, ssa);
+            }
             borrowed_temporaries.push((*arg, value.operand.clone(), compiler_boxed));
         }
         let EmittedValue {
@@ -3337,8 +3361,62 @@ fn prepare_indirect_arguments(
         arg_values,
         borrowed_temporaries,
         owned_indices,
+        lent_locals,
         instrs,
     }
+}
+
+/// Returns the slot of a local such as `File` or `Child` that is passed to a function value.
+///
+/// The type of a function value does not tell whether a standard function only borrows the
+/// argument, so the local stays usable until the callee reports that it took the value.
+fn lent_local(
+    arg: MirExprId,
+    source_ty: Option<&str>,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<String> {
+    source_ty.filter(|ty| ssa.ctor_registry.owns_resource(ty))?;
+    let slot = ssa.resolve_local(&direct_local_name(arg, expr_map)?)?.ptr;
+    super::super::effect_defer::owns_io_slot(&slot, ssa).then_some(slot)
+}
+
+/// Releases a lent local right after the call when the callee cleared its ownership flag.
+fn release_taken_local(
+    table: &str,
+    (index, count): (usize, usize),
+    slot: String,
+    instrs: &mut Vec<LlvmInstr>,
+    ssa: &mut LlvmBuilder,
+) {
+    let flag_slot = ssa.new_tmp("argument_owned_slot");
+    let flag = ssa.new_tmp("argument_owned");
+    let kept = ssa.new_tmp("argument_kept");
+    let unused = ssa.new_tmp("argument_unused");
+    let released = ssa.new_tmp("argument_released");
+    let pointer = ssa.pointer_type();
+    instrs.push(LlvmInstr::EntryAlloca {
+        result: unused.clone(),
+        ty: pointer.clone(),
+    });
+    instrs.push(LlvmInstr::Store {
+        ty: pointer.clone(),
+        ptr: unused.clone(),
+        value: "null".into(),
+    });
+    instrs.push(LlvmInstr::Raw(format!(
+        "{flag_slot} = getelementptr inbounds [{count} x i8], ptr {table}, i64 0, i64 {index}"
+    )));
+    instrs.push(LlvmInstr::Load {
+        result: flag.clone(),
+        ty: "i8".into(),
+        ptr: flag_slot,
+    });
+    instrs.push(LlvmInstr::Raw(format!("{kept} = icmp ne i8 {flag}, 0")));
+    instrs.push(LlvmInstr::Raw(format!(
+        "{released} = select i1 {kept}, ptr {unused}, ptr {slot}"
+    )));
+    instrs.push(super::super::effect_defer::release_owner_slot(released, ssa));
 }
 
 fn emit_argument_ownership(

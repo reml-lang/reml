@@ -8,9 +8,9 @@
 | S2-1〜S2-7 | [parse](../../libraries/std/parse/tests/matrix/) | [73件](../../libraries/std/parse/tests/expected/matrix/) |
 | S3-1 | [prelude](../../libraries/std/prelude/tests/matrix/) | [8件](../../libraries/std/prelude/tests/expected/matrix/) |
 | S3-10 | [platform](../../libraries/std/platform/tests/matrix/) | [4件](../../libraries/std/platform/tests/expected/matrix/) |
-| S3-11 | [testing](../../libraries/std/testing/tests/matrix/) | [6件](../../libraries/std/testing/tests/expected/matrix/) |
+| S3-11 | [testing](../../libraries/std/test/tests/matrix/) | [6件](../../libraries/std/test/tests/expected/matrix/) |
 | S3-16 | [dsl](../../libraries/std/dsl/tests/matrix/) | [4件](../../libraries/std/dsl/tests/expected/matrix/) |
-| S3-18 | [system](../../libraries/std/system/tests/matrix/) | [3件](../../libraries/std/system/tests/expected/matrix/) |
+| S3-18 | [os](../../libraries/std/os/tests/matrix/) | [3件](../../libraries/std/os/tests/expected/matrix/) |
 | S3-2 | [collections](../../libraries/std/collections/tests/matrix/) | [5件](../../libraries/std/collections/tests/expected/matrix/) |
 | S3-3 | [text](../../libraries/std/text/tests/matrix/) | [14件](../../libraries/std/text/tests/expected/matrix/) |
 | S3-4 | [numeric](../../libraries/std/numeric/tests/matrix/) | [8件](../../libraries/std/numeric/tests/expected/matrix/) |
@@ -18,7 +18,7 @@
 | S3-6 | [diagnostics](../../libraries/std/diagnostics/tests/matrix/) | [2件](../../libraries/std/diagnostics/tests/expected/matrix/) |
 | S3-7 | [config](../../libraries/std/config/tests/matrix/) | [17件](../../libraries/std/config/tests/expected/matrix/) |
 | S3-8 | [runtime](../../libraries/std/runtime/tests/matrix/) | 未収録 |
-| S3-9 | [interop](../../libraries/std/interop/tests/matrix/) | [6件](../../libraries/std/interop/tests/expected/matrix/) |
+| S3-9 | [interop](../../libraries/std/c/tests/matrix/) | [6件](../../libraries/std/c/tests/expected/matrix/) |
 
 ## 追加と確認
 

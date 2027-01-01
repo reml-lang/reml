@@ -48,22 +48,20 @@ mod generated_v3_interop_platform;
 mod generated_v3_intrinsics;
 #[path = "generated/stdlib_v3/io.rs"]
 mod generated_v3_io;
+#[path = "generated/stdlib_v3/log.rs"]
+mod generated_v3_log;
 #[path = "generated/stdlib_v3/math.rs"]
 mod generated_v3_math;
 #[path = "generated/stdlib_v3/net.rs"]
 mod generated_v3_net;
-#[path = "generated/stdlib_v3/observability.rs"]
-mod generated_v3_observability;
+#[path = "generated/stdlib_v3/os.rs"]
+mod generated_v3_os;
 #[path = "generated/stdlib_v3/parse.rs"]
 mod generated_v3_parse;
 #[path = "generated/stdlib_v3/path.rs"]
 mod generated_v3_path;
-#[path = "generated/stdlib_v3/platform.rs"]
-mod generated_v3_platform;
 #[path = "generated/stdlib_v3/random-crypto-identity.rs"]
 mod generated_v3_random_crypto_identity;
-#[path = "generated/stdlib_v3/system.rs"]
-mod generated_v3_system;
 #[path = "generated/stdlib_v3/testing-tooling.rs"]
 mod generated_v3_testing_tooling;
 #[path = "generated/stdlib_v3/text.rs"]
@@ -150,17 +148,9 @@ pub(super) fn unsupported_interop_api(id: StdApiId) -> Option<&'static str> {
         })
 }
 
-/// Contract lookup for diagnosing unimplemented platform routes before generic closure fallback.
-pub(super) fn unsupported_platform_api(id: StdApiId) -> Option<&'static str> {
-    generated_v3_platform::ROUTES
-        .iter()
-        .find(|route| route.id == id.0 && route.route == "unsupported")
-        .map(|route| route.canonical_path)
-}
-
-/// Contract lookup for diagnosing unimplemented system routes before generic closure fallback.
-pub(super) fn unsupported_system_api(id: StdApiId) -> Option<&'static str> {
-    generated_v3_system::ROUTES
+/// Contract lookup for diagnosing unimplemented `std.os` routes before generic closure fallback.
+pub(super) fn unsupported_os_api(id: StdApiId) -> Option<&'static str> {
+    generated_v3_os::ROUTES
         .iter()
         .find(|route| route.id == id.0 && route.route == "unsupported")
         .map(|route| route.canonical_path)
@@ -354,17 +344,11 @@ pub(super) fn resolve(id: StdApiId) -> Option<BuiltinCallKind> {
     if let Some(hook) = generated_v3_concurrency::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_concurrency_custom_hook(hook);
     }
-    if let Some(hook) = generated_v3_platform::resolve_custom_hook(id.0) {
-        return custom_hooks::resolve_platform_custom_hook(hook);
-    }
     if let Some(hook) = generated_v3_interop::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_interop_custom_hook(hook);
     }
     if let Some(hook) = generated_v3_intrinsics::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_intrinsics_custom_hook(hook);
-    }
-    if let Some(hook) = generated_v3_system::resolve_custom_hook(id.0) {
-        return custom_hooks::resolve_system_custom_hook(hook);
     }
     if let Some(hook) = generated_v3_builtin::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_builtin_custom_hook(hook);

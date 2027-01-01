@@ -1,5 +1,5 @@
-use std.interop.c.function.{bind_fn_ptr, free_callback}
-use std.interop.c.dsl as Dsl
+use std.c.function.{bind_fn_ptr, free_callback}
+use std.c.dsl as Dsl
 use std.io as Io
 
 extern "C" {
@@ -26,7 +26,7 @@ extern "C" {
   @link_name("reml_test_callback_owned")
   @callconv("c")
   @ownership(result: true, mode: "owned", allocator: "callback-fixture", destructor: "reml_test_callback_release", mutability: "const", nullable: false)
-  fn invoke_owned(callback: CallbackHandle<(), i32>, allocate: i32) -> std.interop.c.memory.ForeignPtr<i64>;
+  fn invoke_owned(callback: CallbackHandle<(), i32>, allocate: i32) -> std.c.memory.ForeignPtr<i64>;
 
   @link_name("reml_test_callback_released")
   @callconv("c")

@@ -132,10 +132,7 @@ fn portable_text_test_only_first_checks_builders_and_byte_boundaries() {
     assert!(reml_runtime_std_text_builder_push_str_v1(builder, right).is_null());
     let finished = reml_runtime_std_text_builder_finish_v1(builder);
     assert_eq!(unsafe { runtime_string_from_abi(finished) }, "Reml🙂");
-    unsafe {
-        reml_string_release(finished);
-        dec_ref(builder);
-    }
+    unsafe { reml_string_release(finished) };
 
     let mut values = std::ptr::null_mut();
     for byte in [0_i64, 127, 255] {

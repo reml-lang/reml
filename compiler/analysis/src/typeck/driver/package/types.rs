@@ -23,7 +23,7 @@ pub(super) struct PackageTypes {
     symbols: BTreeMap<String, (String, bool)>,
     dependencies: BTreeMap<String, BTreeSet<String>>,
     provider_packages: BTreeSet<String>,
-    pub(super) requires_embedded_modules: bool,
+    pub(super) required_embedded_modules: HashSet<&'static str>,
 }
 
 impl PackageTypes {
@@ -31,7 +31,7 @@ impl PackageTypes {
         artifacts: &[TraitEnvironmentArtifact],
     ) -> Result<Self, TraitArtifactExportError> {
         let mut types = Self {
-            requires_embedded_modules: embedded::artifacts_use_embedded_modules(artifacts),
+            required_embedded_modules: embedded::modules_in_artifacts(artifacts),
             ..Self::default()
         };
         for artifact in artifacts {

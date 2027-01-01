@@ -161,11 +161,7 @@ fn p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_owne
         assert!(super::super::reml_parse_result_release(rejected));
     }
 
-    let unicode_singleton = super::super::reml_parse_identifier_profile_unicode();
-    let unicode_again = super::super::reml_parse_identifier_profile_unicode();
-    let ascii_singleton = super::super::reml_parse_identifier_profile_ascii_compat();
-    assert_eq!(unicode_singleton, unicode_again);
-    assert_ne!(unicode_singleton, ascii_singleton);
+    let ascii_identifier = super::super::reml_parse_identifier_profile_ascii_compat();
 
     let identifier = super::super::reml_std_parse_identifier_v1();
     let unicode = run_prefix(identifier, "\u{03bb}_2!", std::ptr::null());
@@ -173,7 +169,8 @@ fn p50_parse_test_only_008_eight_values_preserve_profile_indent_and_integer_owne
     assert!(super::super::reml_parse_result_release(unicode));
 
     let whitespace = super::super::reml_parse_eof();
-    let ascii_profile = super::super::reml_parse_lex_profile_new(whitespace, ascii_singleton);
+    let ascii_profile = super::super::reml_parse_lex_profile_new(whitespace, ascii_identifier);
+    unsafe { dec_ref(ascii_identifier) };
     assert!(!ascii_profile.is_null());
     let ascii_config =
         super::super::reml_parse_run_config_with_lex(std::ptr::null(), ascii_profile);

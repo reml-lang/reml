@@ -1,4 +1,4 @@
-//! `std.platform.system.process` current Rust facade owner.
+//! `std.os.process` current Rust facade owner.
 //!
 //! Defines the public types, effect and capability constants, and diagnostic conversions
 //! for `std.system.Process`. Wave C Patch M-1 moves spawn, wait, and kill,

@@ -1,5 +1,5 @@
 //! Supports the compatibility name `std.system.Daemon`.
-//! `std.platform.system.daemon` current Rust facade owner.
+//! `std.os.daemon` current Rust facade owner.
 //!
 //! Defines the public boundary for `DaemonOptions`, `DaemonError`, `daemonize`,
 //! and `write_pid_file`. Process operations and daemon-specific native exports

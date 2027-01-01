@@ -46,7 +46,7 @@ pub type DslExportRef = {
 
 **実装注記:** 初期の path-backed bridge は narrow adapter であり、path 文字列そのものを `Manifest` の公開表現とはしない。typed immutable snapshot への更新と初期 bridge の違いは、§3の履歴・実装注記を参照する。
 
-実行時 source の優先順位解決は `std.system.config.resolve` 側へ委譲する。manifest の外部表現を読む処理と、実行時の有効値を決める処理を分けて読む。
+実行時 source の優先順位解決は 実行時の設定の解決へ委譲する。manifest の外部表現を読む処理と、実行時の有効値を決める処理を分けて読む。
 
 ## 3. `std.encode.manifest` 側の主要 API
 
@@ -123,7 +123,7 @@ DSL 属性と manifest の記述は、次の条件で照合する。
 
 CLIとLSPは同じ公開契約の照合を行う。不一致の診断では、`manifest_dsl` を段階とし、DSL名と公開入口名、マニフェストが要求する値、ソースが宣言した値を保持する。LSPは対応するソース宣言を指し、関連情報から `reml.toml` の項目に移動できる。ソースを開くか更新したときにマニフェストを読み込み、実行環境の権限・Stage・資源上限が未確認であることを示す。実行CLIの監査では同じ診断を `execution.dsl.diagnostic` に記録する。
 
-本節は manifest 側の整合を扱う。実行時の source merge や profile 解決は `std.system.config` を参照する。manifest 上の宣言の一致と、実行時の設定解決を読み分ける。
+本節は manifest 側の整合を扱う。実行時の source merge や profile 解決は `reml` の設定の契約を参照する。manifest 上の宣言の一致と、実行時の設定解決を読み分ける。
 
 ### DSL の公開情報と成果物
 

@@ -101,7 +101,7 @@ int main(void) {
         assert((__int128)seconds * 1000 + nanos / 1000000 == millis);
         dec_ref(duration);
     }
-    reml_record_t* max_duration = reml_std_time_duration_seconds(INT64_MAX);
+    reml_record_t* max_duration = reml_std_time_duration_from_seconds(INT64_MAX);
     assert(reml_unbox_i64(max_duration->values[0]) == INT64_MAX);
     assert(reml_unbox_i64(max_duration->values[1]) == 0);
     dec_ref(max_duration);

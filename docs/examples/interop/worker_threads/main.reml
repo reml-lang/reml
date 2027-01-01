@@ -1,6 +1,6 @@
 // 結果を返すスレッドと、待つ間は眠るロックを、C のコードなしで作る。
 use base.intrinsics.atomic.MemoryOrder
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 type Job = CMutPtr<C.Held<fn() -> ()>>

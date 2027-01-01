@@ -38,7 +38,6 @@ SUITE_PREFIXES = {
     "platform_layer": (
         "tests/examples/practical/platform_posix/",
         "tests/examples/practical/platform_windows/",
-        "tests/examples/practical/platform_macos/",
     ),
 }
 
@@ -53,7 +52,6 @@ REQUIRED_SUBDIRS = {
     "platform_layer": (
         "tests/examples/practical/platform_posix/",
         "tests/examples/practical/platform_windows/",
-        "tests/examples/practical/platform_macos/",
     ),
 }
 

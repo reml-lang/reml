@@ -1,0 +1,200 @@
+// 所有者を一人に限る値を、変数に入れずに渡す、分岐で選ぶ、組やレコードへ入れる。
+// どの形でも、最後の持ち主が一度だけ解放する。
+
+use std.io as IO
+use std.os.process as Process
+use std.path as Path
+use std.text as Text
+
+fn filled(_done: ()) -> bool = true
+
+fn make_file() -> Result<File, IoError> = IO.open(Path.from_string("owned.txt"))
+
+fn take_file() -> File = match make_file() with
+  | Ok(value) -> value
+  | Err(_) -> panic("file")
+
+fn use_file(value: File) -> bool = Result.is_ok(IO.sync_all(value))
+
+fn same_file(value: File) -> File = value
+
+fn choose_file(left: File, right: File, index: int) -> bool =
+  Result.is_ok(IO.sync_all((if index % 2 == 0 then left else right)))
+
+fn file_passed(index: int) -> bool = {
+  let _ = take_file()
+  let held = take_file()
+  let block = Result.is_ok(IO.sync_all({ let _unused = index
+    held }))
+  Result.is_ok(IO.sync_all(take_file())) &&
+    Result.is_ok(IO.sync_all((if index % 2 == 0 then take_file() else take_file()))) &&
+    Result.is_ok(IO.sync_all(same_file(take_file()))) &&
+    use_file(take_file()) && choose_file(take_file(), take_file(), index) && block
+}
+
+fn file_chosen(index: int) -> bool = {
+  let first = take_file()
+  let second = take_file()
+  let value = if index % 2 == 0 then first else second
+  let third = take_file()
+  let other = match index % 2 with
+    | 0 -> third
+    | _ -> take_file()
+  Result.is_ok(IO.sync_all(value)) && Result.is_ok(IO.sync_all(other))
+}
+
+fn file_replaced() -> bool = {
+  var value = take_file()
+  value = take_file()
+  Result.is_ok(IO.sync_all(value))
+}
+
+fn file_stored() -> bool = {
+  let record = { inner: take_file(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_file(), 1)
+  let wrapped = match Ok(take_file()) with
+    | Ok(value) -> Result.is_ok(IO.sync_all(value))
+    | Err(message) -> message == ""
+  record.count == 1 && Result.is_ok(IO.sync_all(inner)) && Result.is_ok(IO.sync_all(element)) && wrapped
+}
+
+// 関数の値にしても、借りるだけの関数には同じ変数を何度でも渡せる。
+fn file_function() -> bool = {
+  let held = take_file()
+  let borrow = IO.sync_all
+  let once = Result.is_ok(borrow(held))
+  let moved = take_file()
+  let consume = use_file
+  once && Result.is_ok(borrow(held)) && Result.is_ok(borrow(take_file())) && consume(moved)
+}
+
+fn file_ok(index: int) -> bool =
+  file_function() && file_passed(index) && file_chosen(index) && file_replaced() && file_stored()
+
+fn make_child() -> Result<Child, ProcessError> = Process.spawn(Process.command(Path.from_string("/usr/bin/true")))
+
+fn take_child() -> Child = match make_child() with
+  | Ok(value) -> value
+  | Err(_) -> panic("child")
+
+fn use_child(value: Child) -> bool = Result.is_ok(Process.wait(value, None))
+
+fn same_child(value: Child) -> Child = value
+
+fn choose_child(left: Child, right: Child, index: int) -> bool =
+  Result.is_ok(Process.wait((if index % 2 == 0 then left else right), None))
+
+fn child_passed(index: int) -> bool = {
+  let _ = take_child()
+  let held = take_child()
+  let block = Result.is_ok(Process.wait({ let _unused = index
+    held }, None))
+  Result.is_ok(Process.wait(take_child(), None)) &&
+    Result.is_ok(Process.wait((if index % 2 == 0 then take_child() else take_child()), None)) &&
+    Result.is_ok(Process.wait(same_child(take_child()), None)) &&
+    use_child(take_child()) && choose_child(take_child(), take_child(), index) && block
+}
+
+fn child_chosen(index: int) -> bool = {
+  let first = take_child()
+  let second = take_child()
+  let value = if index % 2 == 0 then first else second
+  let third = take_child()
+  let other = match index % 2 with
+    | 0 -> third
+    | _ -> take_child()
+  Result.is_ok(Process.wait(value, None)) && Result.is_ok(Process.wait(other, None))
+}
+
+fn child_replaced() -> bool = {
+  var value = take_child()
+  value = take_child()
+  Result.is_ok(Process.wait(value, None))
+}
+
+fn child_stored() -> bool = {
+  let record = { inner: take_child(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_child(), 1)
+  let wrapped = match Ok(take_child()) with
+    | Ok(value) -> Result.is_ok(Process.wait(value, None))
+    | Err(message) -> message == ""
+  record.count == 1 && Result.is_ok(Process.wait(inner, None)) && Result.is_ok(Process.wait(element, None)) && wrapped
+}
+
+// 関数の値にしても、借りるだけの関数には同じ変数を何度でも渡せる。
+fn child_function() -> bool = {
+  let held = take_child()
+  let borrow = Process.wait
+  let once = Result.is_ok(borrow(held, None))
+  let moved = take_child()
+  let consume = use_child
+  once && Result.is_ok(borrow(held, None)) && Result.is_ok(borrow(take_child(), None)) && consume(moved)
+}
+
+fn child_ok(index: int) -> bool =
+  child_function() && child_passed(index) && child_chosen(index) && child_replaced() && child_stored()
+
+fn make_builder() -> Result<TextBuilder, string> = Ok(Text.builder.new())
+
+fn take_builder() -> TextBuilder = match make_builder() with
+  | Ok(value) -> value
+  | Err(_) -> panic("builder")
+
+fn use_builder(value: TextBuilder) -> bool = filled(Text.builder.push_str(value, "a" + "b"))
+
+fn same_builder(value: TextBuilder) -> TextBuilder = value
+
+fn choose_builder(left: TextBuilder, right: TextBuilder, index: int) -> bool =
+  filled(Text.builder.push_str((if index % 2 == 0 then left else right), "a" + "b"))
+
+fn builder_passed(index: int) -> bool = {
+  let _ = take_builder()
+  let held = take_builder()
+  let block = filled(Text.builder.push_str({ let _unused = index
+    held }, "a" + "b"))
+  filled(Text.builder.push_str(take_builder(), "a" + "b")) &&
+    filled(Text.builder.push_str((if index % 2 == 0 then take_builder() else take_builder()), "a" + "b")) &&
+    filled(Text.builder.push_str(same_builder(take_builder()), "a" + "b")) &&
+    use_builder(take_builder()) && choose_builder(take_builder(), take_builder(), index) && block
+}
+
+fn builder_chosen(index: int) -> bool = {
+  let first = take_builder()
+  let second = take_builder()
+  let value = if index % 2 == 0 then first else second
+  let third = take_builder()
+  let other = match index % 2 with
+    | 0 -> third
+    | _ -> take_builder()
+  filled(Text.builder.push_str(value, "a" + "b")) && filled(Text.builder.push_str(other, "a" + "b"))
+}
+
+fn builder_replaced() -> bool = {
+  var value = take_builder()
+  value = take_builder()
+  filled(Text.builder.push_str(value, "a" + "b"))
+}
+
+fn builder_stored() -> bool = {
+  let record = { inner: take_builder(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_builder(), 1)
+  let wrapped = match Ok(take_builder()) with
+    | Ok(value) -> filled(Text.builder.push_str(value, "a" + "b"))
+    | Err(message) -> message == ""
+  record.count == 1 && filled(Text.builder.push_str(inner, "a" + "b")) && filled(Text.builder.push_str(element, "a" + "b")) && wrapped
+}
+
+fn builder_ok(index: int) -> bool =
+  builder_passed(index) && builder_chosen(index) && builder_replaced() && builder_stored()
+
+fn main() -> int = {
+  for index in 0..4 {
+    if !file_ok(index) { return 1 }
+    if !child_ok(index) { return 2 }
+    if !builder_ok(index) { return 3 }
+  }
+  0
+}

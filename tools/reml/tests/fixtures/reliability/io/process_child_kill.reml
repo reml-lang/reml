@@ -1,0 +1,40 @@
+fn start(program: string, args: List<string>) -> Result<Child, ProcessError> {
+  let command = std.os.process.args(
+    std.os.process.command(std.path.from_string(program)),
+    base.builtin.list.to_iter(args),
+  )
+  std.os.process.spawn(command)
+}
+
+fn expired_deadline() -> Option<Deadline> = match std.time.deadline.after(std.time.duration.from_millis(0)) with
+  | Ok(deadline) -> Some(deadline)
+  | Err(_) -> None
+
+fn timeout_then_stop(child: Child) -> i64 {
+  let expired = expired_deadline()
+  match std.os.process.wait(child, expired) with
+  | Ok(_) -> 11
+  | Err(error) -> match error.kind with
+    | ProcessErrorKind.TimedOut -> match std.os.process.kill(child, 9) with
+      | Err(_) -> 12
+      | Ok(_) -> match std.os.process.wait(child, None) with
+        | Err(_) -> 13
+        | Ok(_) -> match std.os.process.wait(child, expired) with
+          | Err(_) -> 14
+          | Ok(_) -> match std.os.process.kill(child, 9) with
+            | Ok(_) -> 16
+            | Err(ended) -> match ended.kind with
+              | ProcessErrorKind.SpawnFailed -> 42
+              | _ -> 17
+    | _ -> 15
+}
+
+fn main() -> i64 {
+  match start("/usr/bin/true", base.builtin.list.empty()) with
+  | Err(_) -> 1
+  | Ok(natural) -> match std.os.process.wait(natural, None) with
+    | Err(_) -> 2
+    | Ok(_) -> match start("/bin/sleep", base.builtin.list.singleton("15")) with
+      | Err(_) -> 3
+      | Ok(child) -> timeout_then_stop(child)
+}

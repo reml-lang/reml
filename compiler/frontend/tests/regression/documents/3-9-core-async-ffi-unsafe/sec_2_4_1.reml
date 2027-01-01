@@ -42,5 +42,5 @@ pub type FfiWrapSpec = {
 
 fn fn_sig(params: List<FfiType>, returns: FfiType, variadic: bool) -> FfiFnSig
 fn bind_library(name: string) -> Result<FfiLibrary, FfiError>              // `effect {ffi}`
-fn std.interop.c.dsl.ffi_library.bind_fn(name: string, sig: FfiFnSig) -> Result<FfiRawFn, FfiError> // `effect {ffi, unsafe}`
+fn std.c.dsl.ffi_library.bind_fn(name: string, sig: FfiFnSig) -> Result<FfiRawFn, FfiError> // `effect {ffi, unsafe}`
 fn wrap<Args, Ret>(raw: FfiRawFn, spec: FfiWrapSpec) -> Result<fn(Args) -> Result<Ret, FfiError>, FfiError> // `effect {ffi}`

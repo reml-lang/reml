@@ -211,7 +211,6 @@ fn time_direct_routes_resolve_twenty_two_clock_arithmetic_format_parse_and_zone_
             "std.time.deadline.remaining",
             "reml_std_time_deadline_remaining_v1",
         ),
-        ("std.time.duration", "reml_std_time_duration_v1"),
         ("std.time.elapsed", "reml_std_time_elapsed_v1"),
         ("std.time.instant_now", "reml_std_time_instant_now_v1"),
         ("std.time.sleep", "reml_std_time_sleep_v1"),
@@ -224,12 +223,11 @@ fn time_direct_routes_resolve_twenty_two_clock_arithmetic_format_parse_and_zone_
             "std.time.testing.fake_clock",
             "reml_std_time_testing_fake_clock_v1",
         ),
-        ("std.time.timer", "reml_std_time_timer_v1"),
         ("std.time.timezone", "reml_std_time_timezone"),
         ("std.time.local", "reml_std_time_local"),
         (
-            "std.time.duration.seconds",
-            "reml_std_time_duration_seconds",
+            "std.time.duration.from_seconds",
+            "reml_std_time_duration_from_seconds",
         ),
         (
             "std.time.duration.from_millis",

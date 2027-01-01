@@ -368,7 +368,6 @@ pub(crate) enum AbiHandleKind {
     ProfileWebValue = 5,
     OfficialArchiveValue = 6,
     OfficialEncodeValue = 7,
-    StdEncodeCodecValue = 8,
     ProfilePlatformValue = 9,
 }
 

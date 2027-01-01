@@ -1,4 +1,4 @@
-//! Registers value bindings for `std.interop.c`.
+//! Registers value bindings for `std.c`.
 
 use super::*;
 use reml_mir::c_scalar::{C_CALLBACK_BIND, C_CALLBACK_FREE, C_CALLBACK_HANDLE};
@@ -20,7 +20,7 @@ pub(in super::super::super) fn apply_std_interop_c(
     let library = Type::app("FfiLibrary", Vec::new());
     let result_of = |ok, err| Type::app("Result", vec![ok, err]);
     let f64_function = |name| Type::app(name, vec![Type::builtin(BuiltinType::Float); 2]);
-    let typed_function = f64_function("std.interop.ffi.ForeignFunction");
+    let typed_function = f64_function("std.c.ffi.ForeignFunction");
 
     // Derive the handle type for bind_fn_ptr from the function type's arity.
     let callback = registry.next_type_var();
@@ -54,7 +54,7 @@ pub(in super::super::super) fn apply_std_interop_c(
     )?;
 
     registry.register_poly_with_effects(
-        "std.interop.c.bind_library",
+        "std.c.bind_library",
         Vec::new(),
         Type::arrow(
             vec![str_ty.clone()],
@@ -63,7 +63,7 @@ pub(in super::super::super) fn apply_std_interop_c(
         ["ffi", "unsafe"],
     )?;
     registry.register_poly_with_effects(
-        "std.interop.c.get_function",
+        "std.c.get_function",
         Vec::new(),
         Type::arrow(
             vec![library_handle, str_ty.clone(), fn_sig.clone()],
@@ -72,7 +72,7 @@ pub(in super::super::super) fn apply_std_interop_c(
         ["ffi", "unsafe"],
     )?;
     registry.register_poly_with_effects(
-        "std.interop.c.call_ffi",
+        "std.c.call_ffi",
         Vec::new(),
         Type::arrow(
             vec![foreign_function.clone(), args.clone()],
@@ -81,7 +81,7 @@ pub(in super::super::super) fn apply_std_interop_c(
         ["ffi", "unsafe"],
     )?;
     registry.register_poly_with_effects(
-        "std.interop.c.call_with_capability",
+        "std.c.call_with_capability",
         Vec::new(),
         Type::arrow(
             vec![
@@ -94,7 +94,7 @@ pub(in super::super::super) fn apply_std_interop_c(
         ["ffi", "unsafe", "security"],
     )?;
     registry.register_poly_with_effects(
-        "std.interop.c.dsl.bind_library",
+        "std.c.dsl.bind_library",
         Vec::new(),
         Type::arrow(
             vec![str_ty.clone()],
@@ -103,19 +103,19 @@ pub(in super::super::super) fn apply_std_interop_c(
         ["ffi", "unsafe"],
     )?;
     registry.register_poly_with_effects(
-        "std.interop.c.dsl.bind_verified",
+        "std.c.dsl.bind_verified",
         Vec::new(),
         Type::arrow(
             vec![str_ty.clone(), fn_sig.clone()],
             result_of(
-                f64_function("std.interop.ffi.VerifiedForeignFunction"),
+                f64_function("std.c.ffi.VerifiedForeignFunction"),
                 error.clone(),
             ),
         ),
         ["ffi"],
     )?;
     registry.register_poly(
-        "std.interop.c.dsl.fn_sig",
+        "std.c.dsl.fn_sig",
         Vec::new(),
         Type::arrow(
             vec![
@@ -127,7 +127,7 @@ pub(in super::super::super) fn apply_std_interop_c(
         ),
     )?;
     registry.register_poly_with_effects(
-        "std.interop.c.dsl.wrap",
+        "std.c.dsl.wrap",
         Vec::new(),
         Type::arrow(
             vec![typed_function.clone(), Type::app("FfiWrapSpec", Vec::new())],
@@ -136,26 +136,26 @@ pub(in super::super::super) fn apply_std_interop_c(
         ["ffi", "unsafe"],
     )?;
     registry.register_poly(
-        "std.interop.c.dsl.ptr",
+        "std.c.dsl.ptr",
         Vec::new(),
         Type::arrow(vec![ffi_type.clone()], ffi_type.clone()),
     )?;
     registry.register_poly(
-        "std.interop.c.dsl.const_ptr",
+        "std.c.dsl.const_ptr",
         Vec::new(),
         Type::arrow(vec![ffi_type.clone()], ffi_type.clone()),
     )?;
-    registry.register_poly("std.interop.c.dsl.int", Vec::new(), ffi_type.clone())?;
-    registry.register_poly("std.interop.c.dsl.void", Vec::new(), ffi_type.clone())?;
-    registry.register_poly("std.interop.c.dsl.double", Vec::new(), ffi_type)?;
-    let canonical = "std.interop.c.dsl.ffi_library.bind_fn";
+    registry.register_poly("std.c.dsl.int", Vec::new(), ffi_type.clone())?;
+    registry.register_poly("std.c.dsl.void", Vec::new(), ffi_type.clone())?;
+    registry.register_poly("std.c.dsl.double", Vec::new(), ffi_type)?;
+    let canonical = "std.c.dsl.ffi_library.bind_fn";
     let ty = Type::arrow(
         vec![library, str_ty, fn_sig],
         result_of(typed_function, error),
     );
     registry.register_poly_with_effects(canonical, Vec::new(), ty.clone(), ["ffi", "unsafe"])?;
     registry.register_poly_public_alias_with_effects(
-        "std.interop.c.dsl.FfiLibrary.bind_fn",
+        "std.c.dsl.FfiLibrary.bind_fn",
         canonical,
         Vec::new(),
         ty,

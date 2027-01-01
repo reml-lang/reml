@@ -120,7 +120,7 @@ fn generic_raw_functions_preserve_quantified_layout_variables_and_copy_dictionar
     let report = check(
         r#"
 fn aligned<T: Copy>(ptr: Ptr<T>) -> bool {
-  std.interop.c.raw.check_alignment(ptr)
+  std.c.raw.check_alignment(ptr)
 }
 "#,
     );

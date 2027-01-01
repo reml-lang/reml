@@ -1,6 +1,6 @@
 // 音声の出力から呼ばれるクロージャを、C のコードなしで書く。
 // 装置を使わず、CoreAudio の汎用出力（GenericOutput）に波形を求めさせる。
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 type Fill = fn(CMutPtr<f32>, int) -> ()

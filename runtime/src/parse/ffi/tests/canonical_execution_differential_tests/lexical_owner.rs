@@ -518,6 +518,7 @@ fn p50_parse_test_only_010_preserves_lexeme_line_ending_and_located_ownership() 
     let whitespace = super::super::reml_std_parse_hspace0_v1();
     let identifier = super::super::reml_parse_identifier_profile_ascii_compat();
     let profile = super::super::reml_parse_lex_profile_new(whitespace, identifier);
+    unsafe { dec_ref(identifier) };
     assert!(!profile.is_null());
     super::super::reml_parse_parser_release(whitespace);
     let retained_parser = unsafe { super::super::lex_profile_arc_from_ptr(profile) }

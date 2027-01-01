@@ -49,7 +49,7 @@ pub mod signal;
 pub mod std_concurrency_runtime;
 /// Task scope management.
 pub mod task_scope;
-/// Minimal public API for `std.interop.c.raw`.
+/// Minimal public API for `std.c.raw`.
 pub mod unsafe_ops;
 #[cfg(all(
     feature = "official_native_plugin_export",

@@ -2,7 +2,7 @@
 
 > 目的: コマンドライン引数を、型の付いた値に変換する。
 
-`std.cli` は値だけを扱い、プロセスの引数を自分では読まない。引数列は呼び出し側が渡す。プログラムに渡された引数は `argv()` で取得する。環境変数と子プロセスは [`std.system`](../system/reference.md)、端末への出力は [`std.io`](../io/reference.md) を使う。
+`std.cli` は値だけを扱い、プロセスの引数を自分では読まない。引数列は呼び出し側が渡す。プログラムに渡された引数は `argv()` で取得する。環境変数と端末の状態は [`std.os`](../os/reference.md)、子プロセスは [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)、端末への出力は [`std.io`](../io/reference.md) を使う。
 
 ```reml
 use std.cli as Cli

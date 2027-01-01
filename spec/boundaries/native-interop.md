@@ -1,6 +1,6 @@
 # ネイティブ連携
 
-外部関数、C 互換構造体、`unsafe` とネイティブ効果、借用・移譲のソース条件を定めます。実行時 ABI は[FFI の参照資料](../../libraries/std/interop/reference.md)を参照してください。
+外部関数、C 互換構造体、`unsafe` とネイティブ効果、借用・移譲のソース条件を定めます。実行時 ABI は[FFI の参照資料](../../libraries/std/c/reference.md)を参照してください。
 
 <a name="d-特殊な境界ffiunsafenative-の管理"></a>
 <a name="特殊な境界ffiunsafenative-の管理"></a>
@@ -13,9 +13,9 @@
 
 ソース内の危険な範囲を `unsafe` で示し、操作に必要な効果・Capability を満たします。外部呼び出しで渡す値には、対象 ABI と所有権の契約を適用します。
 
-[FFI と unsafe ブロック](#d1-ffi-と-unsafe-ブロック)はFFIとunsafeの共通境界、[`effect {native}` の意味と境界](#d2-effect-native-の意味と境界)はnative操作、[リソース安全（`defer`）](../control/failure-and-cleanup.md#d3-リソース安全defer)は `defer`、[`unsafe` ポインタ仕様（`std.interop.c.raw.ptr`）](#d4-unsafe-ポインタ仕様stdinteropcrawptr)はraw pointerの個別契約を扱います。
+[FFI と unsafe ブロック](#d1-ffi-と-unsafe-ブロック)はFFIとunsafeの共通境界、[`effect {native}` の意味と境界](#d2-effect-native-の意味と境界)はnative操作、[リソース安全（`defer`）](../control/failure-and-cleanup.md#d3-リソース安全defer)は `defer`、[`unsafe` ポインタ仕様（`std.c.raw.ptr`）](#d4-unsafe-ポインタ仕様stdcrawptr)はraw pointerの個別契約を扱います。
 
-外部関数の属性・backendで選べるABI・所有権の正本は [FFI](#45-ffi)、raw APIの提供契約は [std.interop](../../libraries/std/interop/reference.md)を参照してください。
+外部関数の属性・backendで選べるABI・所有権の正本は [FFI](#45-ffi)、raw APIの提供契約は [std.c](../../libraries/std/c/reference.md)を参照してください。
 
 <a name="外部関数の宣言extern"></a>
 
@@ -44,7 +44,7 @@ extern "C" {
 
 呼び出しは `ffi` 効果を持ち、`unsafe expr` または `unsafe { ... }` に含めます。呼び出し側が外部実装の安全性の前提を保証し、`ffi` などの効果も外側へ伝わります。
 
-外部呼び出しの安全条件と所有権の規則は[FFI と unsafe ブロック](#d1-ffi-と-unsafe-ブロック)と[std.interop](../../libraries/std/interop/reference.md)を参照してください。
+外部呼び出しの安全条件と所有権の規則は[FFI と unsafe ブロック](#d1-ffi-と-unsafe-ブロック)と[std.c](../../libraries/std/c/reference.md)を参照してください。
 
 実装との照合で残った呼出しのunsafe検査とsymbol契約はF30、raw pointer APIとの説明差はF13で追跡します。 実行台帳のF30・F13
 
@@ -103,7 +103,7 @@ unsafe fn invoke(read: unsafe fn(CPtr<Node>) -> i32, node: CPtr<Node>) -> i32 =
 
 `unsafe fn` の本体も通常の関数と同じ規則で検査します。明示的な境界を要する操作が `unsafe` の範囲外にあれば、その操作の位置にエラーを出します。該当する操作がない本体は `unsafe` を書かずに受理され、呼び出し側の契約は保たれます。
 
-通常の `fn` の本体に `unsafe` を書いた場合は `unsafe` 効果を推論し、関数の呼び出し契約は通常のままです。`!{unsafe}` は効果の明示です。内部の `ffi` などの効果と Capability の条件も適用します。 [登録済みポインタの操作ごとの契約](../../libraries/std/interop/reference.md#931-p31-raw-guard境界)
+通常の `fn` の本体に `unsafe` を書いた場合は `unsafe` 効果を推論し、関数の呼び出し契約は通常のままです。`!{unsafe}` は効果の明示です。内部の `ffi` などの効果と Capability の条件も適用します。 [登録済みポインタの操作ごとの契約](../../libraries/std/c/reference.md#931-p31-raw-guard境界)
 
 前置形は `try` と同じ単項の優先順位です。`unsafe node.value + 1` は `(unsafe node.value) + 1` と読みます。逆向きパイプの呼び出しを囲む場合は `unsafe (read_value() <| node)` と書きます。代入や複数の文は `unsafe { ... }` に置きます。ラムダ本体の操作は、ラムダ本体の `unsafe` で囲みます。 [呼び出しと効果の検査](#d1-ffi-と-unsafe-ブロック) · [C ポインタの操作](../../libraries/base/intrinsics/reference.md)
 
@@ -118,15 +118,15 @@ unsafe fn invoke(read: unsafe fn(CPtr<Node>) -> i32, node: CPtr<Node>) -> i32 =
 extern "C" {
   @link_name("rem_fixture_sequence_sum")
   @ownership(parameter: "data", mode: "borrowed", lifetime: "call", mutability: "const", nullable: false)
-  fn sum(data: std.interop.c.memory.ForeignPtr<u8>, len: u64) -> i32;
+  fn sum(data: std.c.memory.ForeignPtr<u8>, len: u64) -> i32;
 }
 
-fn sum_bytes(data: std.interop.c.memory.ForeignPtr<u8>, len: u64) -> i32 !{ffi, unsafe} = unsafe {
+fn sum_bytes(data: std.c.memory.ForeignPtr<u8>, len: u64) -> i32 !{ffi, unsafe} = unsafe {
   sum(data, len)
 }
 ```
 
-`unsafe` ブロックは外部呼出しを行う範囲を示します。`sum_bytes` の利用側には `ffi` と `unsafe` の効果が伝わります。利用側は、呼出し終了まで `len` バイトを読み取れるメモリを保持します。リンク先のシンボルと C の型を宣言に合わせます。 [C 相互運用](../../libraries/std/interop/reference.md)
+`unsafe` ブロックは外部呼出しを行う範囲を示します。`sum_bytes` の利用側には `ffi` と `unsafe` の効果が伝わります。利用側は、呼出し終了まで `len` バイトを読み取れるメモリを保持します。リンク先のシンボルと C の型を宣言に合わせます。 [C 相互運用](../../libraries/std/c/reference.md)
 
 <a name="c-互換構造体の宣言struct"></a>
 <a name="互換構造体の宣言struct"></a>
@@ -259,7 +259,7 @@ fn start(thread: CMutPtr<u64>, work: Work) -> i32 = unsafe {
 
 構築式は型名に続けて全フィールドを一度ずつ指定し、初期化式を記述順に評価します。フィールドを `value.field` で参照し、レコードパターンで分解できます。`with` は元の式と各更新式を一度ずつ評価し、同じ構造体型の新しい値を作ります。フィールドは不変で、`var` の束縛では値全体を再代入できます。
 
-通常の型の組み合わせには構造レコードかその型エイリアスを使えます。独立した型や固有 `impl` を設ける場合は `type Name = new { ... }` を使えます。 [合成型](../values/values-and-types.md#a2-合成型データ構造の表現) · [フィールド型と C ABI の配置](../../libraries/std/interop/reference.md#73-レイアウト契約)
+通常の型の組み合わせには構造レコードかその型エイリアスを使えます。独立した型や固有 `impl` を設ける場合は `type Name = new { ... }` を使えます。 [合成型](../values/values-and-types.md#a2-合成型データ構造の表現) · [フィールド型と C ABI の配置](../../libraries/std/c/reference.md#73-レイアウト契約)
 
 <a name="d45-所有権とリソース管理"></a>
 <a name="ownership_and_resource_management"></a>
@@ -273,7 +273,7 @@ raw pointer tokenと、参照先のRC管理値の保持責任を分けて扱い�
 
 一方、RC管理値を境界の外へ保持・移譲する場合は、参照先の保持規約に従って `inc_ref` / `dec_ref` を `unsafe` 内で対にします。
 
-境界での保持とrelease handlerの責任は [std.interop §4.4](../../libraries/std/interop/reference.md#44-安全性要件)を参照してください。
+境界での保持とrelease handlerの責任は [std.c §4.4](../../libraries/std/c/reference.md#44-安全性要件)を参照してください。
 
 解放は `defer` で保護することを推奨します。これは推奨であり、tokenのdropを参照先の解放へ変更する規則ではありません。
 
@@ -316,7 +316,7 @@ externの署名、外部symbol、ABI、target、呼出規約、所有権を一�
 @link(framework: "Foundation")
 @link(library: "objc")
 extern "C" {
-  fn objc_getClass(name: std.interop.c.string.CStrView) -> Option<CPtr<u8>>;
+  fn objc_getClass(name: std.c.string.CStrView) -> Option<CPtr<u8>>;
 }
 ```
 
@@ -343,7 +343,7 @@ extern "C" {
 
 frontend は透過的なスカラーの型エイリアスを解決して外部署名を出力する。宣言と呼出しの照合は整数の符号と幅、浮動小数点の幅、ポインタの種類と参照先を区別する。狭幅整数の引数と戻り値は対象の C ABI に従って拡張する。
 
-macOS arm64、Linux x86-64、Windows x64（MSVC ABI）の LLVM AOT では、固定引数の C 宣言のスカラー引数と戻り値に `std.interop.c.types` の `size_t` と `ptrdiff_t` を使える。MIR の呼び出しはそれぞれの型の同一性を照合する。LLVM の物理署名では `size_t` を対象の符号なし整数へ、`ptrdiff_t` を符号付き整数へ対応させる。
+macOS arm64、Linux x86-64、Windows x64（MSVC ABI）の LLVM AOT では、固定引数の C 宣言のスカラー引数と戻り値に `std.c.types` の `size_t` と `ptrdiff_t` を使える。MIR の呼び出しはそれぞれの型の同一性を照合する。LLVM の物理署名では `size_t` を対象の符号なし整数へ、`ptrdiff_t` を符号付き整数へ対応させる。
 
 macOS arm64 の LLVM、QBE、Cranelift の AOT でこのスカラー境界を選べる。LLVM AOT の選定済み pointer shape には、全 pointer subject を覆う構造化 ownership 契約が必要である。
 
@@ -351,7 +351,7 @@ frontend は `unsafe { ... }` の外にある C ABI の呼出しを `ffi.contrac
 
 macOS arm64 の静的 LLVM AOT では、`extern "C" fn check(kind: i32, ...) -> i32;` を直接呼び出せる。固定引数は宣言どおりに渡し、末尾の追加引数はゼロ個以上とする。追加引数の `bool`、8・16ビットの符号付き・符号なし整数は C の `int` に、`f32` は `double` に昇格する。固定幅の32・64ビット整数と `f64` は幅を維持する。C の基本整数型には対象での幅と符号を適用する。追加引数の `CStrView` は、実行時に有効なビューから呼び出し中だけ `const char *` を借りる。固定引数として対応する型は C スカラーと借用する `CStrView` である。C 側の `va_arg` や書式文字列で期待する型は、呼び出し側が照合する。集約値、`va_list`、動的に組み立てる署名は対象外とする。 [C と Reml の対照](cases/ffi/c-varargs.reml)
 
-固定引数のスカラー C 署名を持つ extern 宣言は、値として参照すると `FnPtr<Args, Ret>` になる。正準名は `std.interop.c.function.FnPtr` である。通常の変数、関数引数、戻り値として受け渡せる。引数のタプルと戻り値には、同じ固定幅スカラーと、`CPtr<T>`、`CMutPtr<T>`、それらを一度 `Option` で包んだ型を選べる。値としての extern 宣言の参照はスカラーの署名に限る。引数がない場合は `()`、戻り値がない場合は `Unit` を使う。ABI は `C`、呼出規約は省略または `"c"` とする。可変長引数、所有権契約、選定外の型を含む extern 宣言のアドレス取得は `ffi.contract.function_value_unsupported` となる。
+固定引数のスカラー C 署名を持つ extern 宣言は、値として参照すると `FnPtr<Args, Ret>` になる。正準名は `std.c.function.FnPtr` である。通常の変数、関数引数、戻り値として受け渡せる。引数のタプルと戻り値には、同じ固定幅スカラーと、`CPtr<T>`、`CMutPtr<T>`、それらを一度 `Option` で包んだ型を選べる。値としての extern 宣言の参照はスカラーの署名に限る。引数がない場合は `()`、戻り値がない場合は `Unit` を使う。ABI は `C`、呼出規約は省略または `"c"` とする。可変長引数、所有権契約、選定外の型を含む extern 宣言のアドレス取得は `ffi.contract.function_value_unsupported` となる。
 
 `FnPtr<Args, Ret>` を求める位置にトップレベルの Reml の関数の名前を書くと、その関数を C から呼べる `FnPtr` になる。型を書いた `let`、引数、戻り値、フィールド、リストやタプルの要素と、その位置に置いたブロック、`if`、`match` の結果で変換する。`Option<FnPtr<Args, Ret>>` を求める位置の `Some(関数名)` も変換する。`モジュール名.関数名` も書ける。型を書かない `let f = 関数名` は Reml の関数のままである。変換には `unsafe` は要らず、`FnPtr` を呼び出すときに要る。
 
@@ -377,7 +377,7 @@ macOS arm64 の LLVM、QBE、Cranelift AOT では、C との引数・戻り値�
 
 `Option` に入れた関数ポインタは、`match` などで取り出してから呼び出す。C のメモリや C が返した `struct` から `FnPtr` を読むときは、NULL かどうかを検査しない。NULL がありうる場所は `Option` で包んだ型にする。QBE と Cranelift では、`Option` で包むことと、ほかの値やクロージャに入れることを拒否する。
 
-C の呼び出しの間だけ関数やクロージャを貸す場合は、extern 引数に `CallbackHandle<Args, Ret>` を宣言できる。既定の同期呼び出しでは、署名付きのコードアドレスを C に貸す。`CallbackHandle<(), ()>` に `lifetime: "registration"` を指定する形は、同じスレッドで動く C アダプターに保持用のトークンを渡す。 [同期と保持の契約](../../libraries/std/interop/reference.md#64-callback-と-trampoline)
+C の呼び出しの間だけ関数やクロージャを貸す場合は、extern 引数に `CallbackHandle<Args, Ret>` を宣言できる。既定の同期呼び出しでは、署名付きのコードアドレスを C に貸す。`CallbackHandle<(), ()>` に `lifetime: "registration"` を指定する形は、同じスレッドで動く C アダプターに保持用のトークンを渡す。 [同期と保持の契約](../../libraries/std/c/reference.md#64-callback-と-trampoline)
 
 呼出規約ごとの条件は次のとおりである。
 
@@ -423,7 +423,7 @@ Typed以降はparameter名をindexへ解決し、両方を照合用に保持す�
 
 macOS arm64 のネイティブ AOT では、固定幅整数、浮動小数点、`bool` を指す非 NULL の読み取り専用引数を `borrowed` で渡せる。生ポインタでは、同じスレッドで有効な登録か、指す値が読み取り可能で初期化済みか、型の幅とアラインメントを満たすかを確認する。生ポインタの検証に失敗すると、C 関数へ入る前に `E7201` で panic する。`ForeignPtr<T>` では、登録したレイアウトと借用側の型を照合し、所有参照と借用を呼び出し中に保持する。C 側は `call` の間だけ実アドレスを読み取りに使う。
 
-macOS arm64 の LLVM AOT では、C 互換構造体 `S` への `Ptr<S>` を、`mode: "borrowed"`、`lifetime: "call"`、`mutability: "const"` の非 NULL 引数として渡せる。C 側は対応する `const struct S *` を取る。登録した構造体の型、初期化済み領域、サイズ、アラインメント、スコープの生存期間を C に入る前に照合する。 [配置と借用例](../../libraries/std/interop/reference.md#73-レイアウト契約)
+macOS arm64 の LLVM AOT では、C 互換構造体 `S` への `Ptr<S>` を、`mode: "borrowed"`、`lifetime: "call"`、`mutability: "const"` の非 NULL 引数として渡せる。C 側は対応する `const struct S *` を取る。登録した構造体の型、初期化済み領域、サイズ、アラインメント、スコープの生存期間を C に入る前に照合する。 [配置と借用例](../../libraries/std/c/reference.md#73-レイアウト契約)
 
 同じ対象の `extern "C"` の引数に `&S` と書くと、非 NULL の読み取り専用・呼び出し中の借用を導く。呼び出し側は `S` 型の値を渡す。処理系は引数式を一度評価し、所有者を保持して同じ型・領域の検査を通し、呼び出しの終了時に一時借用を解除する。明示した `@ownership` は借用型から導く契約と整合させる。C 側の型は `const struct S *` で、C 側の読み取り専用と復帰後の非保持をライブラリ契約で確認する。 `&S` の呼び出しにも実行時の `ffi` 権限を適用する。 [Reml と C の対照](cases/ffi/reading-borrow.reml)
 
@@ -437,9 +437,9 @@ macOS arm64、Linux x86-64、Windows x64 の LLVM AOT では、固定引数の A
 
 C に生ポインタ・`ForeignPtr<T>`・`CallbackHandle<Args, Ret>` を借用として渡す呼び出しには、実行時に `ffi` の `Stable` grant が必要である。`reml run --engine aot --capability ffi` はこの grant を起動先へ渡す。`reml build` で作った実行ファイルを直接動かすときは、起動元が `REML_C_BORROW_GRANT=ffi@stable` を設定する。ランタイムはモジュール初期化より前に付与を取り込み、各借用境界で照合する。権限が欠ける場合は `execution.capability.denied` に `required_capability` と `required_stage` を記録し、Stage 不足の場合は `actual_stage` も記録したうえで、C に入る前に後始末を行う。`reml run` が渡す grant は実行要求の `--capability` から決まり、`--env` と環境の継承は他の設定に適用する。 [効果・権限と呼出し境界](#d1-ffi-と-unsafe-ブロック)
 
-`std.interop.c.raw.addr_of` で生成した借用は、登録したブロックの `defer` 実行後に失効する。条件付きの式は、実際に評価された借用だけを登録する。ループがブロックに入り直すたびに、そのブロックで新たに登録した借用を同じ規則で扱う。
+`std.c.raw.addr_of` で生成した借用は、登録したブロックの `defer` 実行後に失効する。条件付きの式は、実際に評価された借用だけを登録する。ループがブロックに入り直すたびに、そのブロックで新たに登録した借用を同じ規則で扱う。
 
-同じネイティブ AOT では、`@ownership(result: true, mode: "owned", allocator: "…", destructor: "…", nullable: false)` を付けた `std.interop.c.memory.ForeignPtr<T>` を、所有戻り値として扱う。固定幅整数、浮動小数点、`bool` を `T` に指定できる。所有契約の destructor は C ABI の `void (void *)` で、外部シンボルとしてリンク時に解決する。C 側は、正しく整列し初期化された値への所有アドレスを返す。非 NULL またはアラインメントの条件に反したときは `E7202` で panic する。生きているコピーは一つの所有状態を共有し、最後の所有参照が解放されると destructor が一度だけ実行される。
+同じネイティブ AOT では、`@ownership(result: true, mode: "owned", allocator: "…", destructor: "…", nullable: false)` を付けた `std.c.memory.ForeignPtr<T>` を、所有戻り値として扱う。固定幅整数、浮動小数点、`bool` を `T` に指定できる。所有契約の destructor は C ABI の `void (void *)` で、外部シンボルとしてリンク時に解決する。C 側は、正しく整列し初期化された値への所有アドレスを返す。非 NULL またはアラインメントの条件に反したときは `E7202` で panic する。生きているコピーは一つの所有状態を共有し、最後の所有参照が解放されると destructor が一度だけ実行される。
 
 次は属性の宣言断片である。
 
@@ -473,17 +473,17 @@ artifactの旧文字列は `backend.mir.extern.ownership.legacy`、未知version
 
 > **FFI の提供範囲。** 構造化した所有権属性では `result: true` を使います。旧 `return` 名の受理を前提にするコードは F128 の対象です。ターゲット別の呼出し規約は、フロントエンドの署名検査に続いて選択したバックエンドで確認します。共通検査と対象別規則の接続は F134 の記録にあります。 実行台帳
 
-<a name="d4-unsafe-ポインタ仕様stdinteropcrawptr"></a>
+<a name="d4-unsafe-ポインタ仕様stdcrawptr"></a>
 <a name="unsafe_ptr_spec"></a>
-<a name="unsafe-ポインタ仕様stdinteropcrawptr"></a>
+<a name="unsafe-ポインタ仕様stdcrawptr"></a>
 
 ## ポインタの操作と境界条件
 
 ここでは、言語上の安全条件を扱う範囲と、公開APIを定める参照先を確認します。分類と操作ごとの詳細は、[原始ポインタ型の分類](../../libraries/std/language-api-context.md#d41-原始ポインタ型の分類)以降で説明します。
 
-この節は、原始ポインタの分類と操作ごとの安全条件を扱います。公開raw APIの提供契約は [std.interop §9](../../libraries/std/interop/reference.md#9-stdinteropcraw)の `std.interop.c.raw` が定めます。
+この節は、原始ポインタの分類と操作ごとの安全条件を扱います。公開raw APIの提供契約は [std.c §9](../../libraries/std/c/reference.md#9-stdcraw)の `std.c.raw` が定めます。
 
-操作ごとの公開名は `std.interop.c.raw` の提供契約で確認してください。
+操作ごとの公開名は `std.c.raw` の提供契約で確認してください。
 
 FFI全体の境界・所有権・効果は[FFI と unsafe ブロック](#d1-ffi-と-unsafe-ブロック)、native命令の埋込みは[`effect {native}` の意味と境界](#d2-effect-native-の意味と境界)を参照してください。
 
@@ -641,7 +641,7 @@ nativeに関する条件は、ソースの利用、型付きABI契約、LLVMで�
 
 `native` は、ABI/メモリ境界を跨ぐネイティブ操作を監査対象として記録する効果です。`unsafe` を置き換えません。
 
-`@intrinsic` や `std.interop` / `internal` 側の埋め込みAPIを使う関数/モジュールは、`native` 効果注釈を必須とします。`asm` / `llvm_ir!` には、nativeとunsafeの両方の条件を適用します。
+`@intrinsic` や `std.c` / `internal` 側の埋め込みAPIを使う関数/モジュールは、`native` 効果注釈を必須とします。`asm` / `llvm_ir!` には、nativeとunsafeの両方の条件を適用します。
 
 ソースの構文例は [ネイティブエスケープハッチ（Inline ASM / LLVM IR）](#c71-ネイティブエスケープハッチinline-asm--llvm-ir)、属性の引数・対象は [属性契約](../compile-time/attributes.md)を参照してください。
 
@@ -733,7 +733,7 @@ raw templateやruntime値は、既定では記録しません。
 fn popcount(x: i64) -> i64 !{native} = x
 
 @cfg(not(target_arch: "aarch64"))
-fn popcount(x: i64) -> i64 = std.interop.c.raw.ctpop_fallback(x)
+fn popcount(x: i64) -> i64 = std.c.raw.ctpop_fallback(x)
 ```
 
 > **今回の確認範囲。** 元の宣言例、選定inline asm/LLVM IRと条件欠落、型付きoperand/output、branch内の式のMIR個数をfrontendで対照しました。

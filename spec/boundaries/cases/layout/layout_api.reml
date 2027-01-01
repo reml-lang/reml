@@ -6,10 +6,10 @@ struct Reading {
 
 fn main() -> i64 {
   let value = Reading { a: 2, value: 42, z: 9 }
-  let layout = std.interop.c.struct.repr_c(value)
+  let layout = std.c.struct.repr_c(value)
   let observed = layout.{ size: layout.align }
-  match (std.interop.c.struct.validate_layout(value, layout),
-         std.interop.c.struct.validate_layout(value, observed)) with
+  match (std.c.struct.validate_layout(value, layout),
+         std.c.struct.validate_layout(value, observed)) with
     | (Ok(_), Err(_)) ->
         if layout.size == type(MemoryLayout<Reading>).size && layout.name == "Reading" {
           42

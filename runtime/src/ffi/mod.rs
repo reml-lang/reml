@@ -1,16 +1,16 @@
-//! Runtime API for `std.interop.c`.
+//! Runtime API for `std.c`.
 //!
 //! Provides the types and execution hooks required for Reml FFI calls
-//! and exposes the minimal `std.interop.c.dsl` implementation.
+//! and exposes the minimal `std.c.dsl` implementation.
 //! Use [`dsl`](crate::ffi::dsl) to build FFI types and signatures.
 
 use crate::{audit::AuditEnvelope, platform::TargetInfo};
 
 pub(crate) mod callback;
 
-/// Exposes the minimal runtime implementation of `std.interop.c.dsl`.
+/// Exposes the minimal runtime implementation of `std.c.dsl`.
 ///
-/// See `libraries/std/interop/reference.md` for the specification.
+/// See `libraries/std/c/reference.md` for the specification.
 ///
 /// # Examples
 ///
@@ -21,7 +21,7 @@ pub(crate) mod callback;
 /// let _ = sig;
 /// ```
 pub mod dsl;
-/// High-level provider boundary for `std.interop.ffi` and `std.interop.resource`.
+/// High-level provider boundary for `std.c.ffi` and `std.c.resource`.
 pub mod platform;
 
 /// Diagnostic code for an unsupported platform.
@@ -37,7 +37,7 @@ pub use dsl::{
     FfiWrapCallMode, FfiWrapSpec, FfiWrappedFn, Ownership, PublicFfiWrapSpec, DOUBLE, INT,
 };
 
-/// Calling convention for `std.interop.c`.
+/// Calling convention for `std.c`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CallingConvention {
     C,

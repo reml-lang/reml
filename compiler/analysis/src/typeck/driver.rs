@@ -2340,7 +2340,7 @@ impl TypecheckDriver {
                 violations.push(test_contract_violation(
                     "language.test.invalid_return_type",
                     format!(
-                        "test `{}` の終了型はUnitまたはResult<Unit, std.testing.TestFailure>である必要があります（実際: {return_type}）",
+                        "test `{}` の終了型はUnitまたはResult<Unit, std.test.TestFailure>である必要があります（実際: {return_type}）",
                         test.identifier.name
                     ),
                     test.body.span,
@@ -6595,7 +6595,7 @@ fn insert_builtin_stdlib_trait_impls(index: &mut TraitImplIndex, env: &TypeEnv) 
                 target: label,
             };
             index.entry(key).or_default().push(TraitImplEntry {
-                impl_id: format!("stdlib::std.observability.log::LogValue<{name}> for {name}"),
+                impl_id: format!("stdlib::std.log::LogValue<{name}> for {name}"),
                 trait_identity: trait_identity.clone(),
                 head_target: ty.clone(),
                 head_arguments: vec![ty],
@@ -14770,7 +14770,7 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
                 None
             }
         }
-        "FfiLibrary" if method == "bind_fn" => Some("std.interop.c.dsl.ffi_library.bind_fn".into()),
+        "FfiLibrary" if method == "bind_fn" => Some("std.c.dsl.ffi_library.bind_fn".into()),
         _ => None,
     }
 }
@@ -21393,7 +21393,7 @@ fn expand_type_alias(
     // Tuple and Record are structural types in source, so nominal generic application is invalid.
     // The internal runtime ABI representation does not set the arity of source annotations.
     // `std.parse.Span` is a zero-argument record for source locations.
-    // `std.interop.c.raw.Span<T>` is a borrowed memory view. Until the registry supports
+    // `std.c.raw.Span<T>` is a borrowed memory view. Until the registry supports
     // namespaced standard library types, the frontend registers short names and keeps
     // the one-argument raw Span separate from the zero-argument parser Span.
     if binding.name == "Span" && args.len() == 1 {
@@ -23066,16 +23066,16 @@ fn intrinsic_type_allowed(ty: &Type) -> bool {
 }
 
 fn raw_memory_copy_operand(api: Option<StdApiId>) -> Option<usize> {
-    const READ: StdApiId = StdApiId::from_canonical_path("std.interop.c.raw.read");
+    const READ: StdApiId = StdApiId::from_canonical_path("std.c.raw.read");
     const READ_UNALIGNED: StdApiId =
-        StdApiId::from_canonical_path("std.interop.c.raw.read_unaligned");
-    const COPY: StdApiId = StdApiId::from_canonical_path("std.interop.c.raw.copy_to");
+        StdApiId::from_canonical_path("std.c.raw.read_unaligned");
+    const COPY: StdApiId = StdApiId::from_canonical_path("std.c.raw.copy_to");
     const COPY_NONOVERLAPPING: StdApiId =
-        StdApiId::from_canonical_path("std.interop.c.raw.copy_nonoverlapping");
-    const WRITE: StdApiId = StdApiId::from_canonical_path("std.interop.c.raw.write");
+        StdApiId::from_canonical_path("std.c.raw.copy_nonoverlapping");
+    const WRITE: StdApiId = StdApiId::from_canonical_path("std.c.raw.write");
     const WRITE_UNALIGNED: StdApiId =
-        StdApiId::from_canonical_path("std.interop.c.raw.write_unaligned");
-    const FILL: StdApiId = StdApiId::from_canonical_path("std.interop.c.raw.fill");
+        StdApiId::from_canonical_path("std.c.raw.write_unaligned");
+    const FILL: StdApiId = StdApiId::from_canonical_path("std.c.raw.fill");
     match api {
         Some(READ | READ_UNALIGNED | COPY | COPY_NONOVERLAPPING) => Some(0),
         Some(WRITE | WRITE_UNALIGNED | FILL) => Some(1),
@@ -30198,8 +30198,8 @@ fn observable_assignment_span(body: &typed::TypedExpr) -> Option<Span> {
         return observable;
     }
 
-    let address_of = StdApiId::from_canonical_path("std.interop.c.raw.addr_of");
-    let address_of_mut = StdApiId::from_canonical_path("std.interop.c.raw.addr_of_mut");
+    let address_of = StdApiId::from_canonical_path("std.c.raw.addr_of");
+    let address_of_mut = StdApiId::from_canonical_path("std.c.raw.addr_of_mut");
     walk_typed_expr(body, true, |expr| match &expr.kind {
         typed::TypedExprKind::Lambda { body, .. } | typed::TypedExprKind::TaskBody { body, .. } => {
             // Writable captures can expose the binding. Read-only captures copy the value.

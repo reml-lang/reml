@@ -12,7 +12,7 @@
 | 効果タグ | `@pure`, `effect {mem}`, `effect {unicode}`, `effect {io}` |
 | 正準名 | `std.text` |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.io`, `std.text.unicode` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.parse`](../parse/reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.parse`](../parse/reference.md), [`std.os`](../os/reference.md) |
 
 効果タグは本章で扱う操作の分類であり、すべてのAPIが4種類の効果を持つという指定ではない。個々の署名・条件で必要な効果を確認する。正式仕様という文書の位置付けも、各engine・targetの実装対応や検証済みの範囲とは分けて読む。
 
@@ -445,7 +445,7 @@ fn std.text.template.filter_registry.empty() -> TemplateFilterRegistry
 
 **実装確認。** `DecodeLimits` のfieldを整数リテラルやその定数式で指定して範囲外になる場合、型検査で `language.decode_limits.out_of_range` を報告する。macOS arm64のLLVM AOTでは、動的な値が範囲外でABIがnullを返すと、`decoder` の呼び出しで `execution.program.panic` を報告する。 C60の検証
 
-`Utf8Decoder`はcopy不能なunique ownerである。`utf8.decoder` は厳密モードを、`utf8.decoder_lossy` は置換モードを選ぶ。どちらも同じ `feed` と `finish` を使う。
+`Utf8Decoder`は参照数で管理する値で、別の名前に束縛しても同じdecoderを指す。一方で `finish` を呼ぶと、ほかの名前からも使えなくなり、以後の `feed` と `finish` は失敗を返す。`utf8.decoder` は厳密モードを、`utf8.decoder_lossy` は置換モードを選ぶ。どちらも同じ `feed` と `finish` を使う。
 
 | 操作・状態 | 結果・次の状態 |
 | --- | --- |
@@ -954,7 +954,7 @@ fn unicode_result_to_diagnostic<T>(span: Span, phase: string, result: Result<T, 
 | 接続面 | 役割・返値 |
 | --- | --- |
 | `unicode_error_to_parse_error` | `ParseError`を返す軽量なhelper。[`std.parse`](../parse/reference.md)側で期待値や`span`を保ち、失敗を伝える |
-| `unicode_error_to_diagnostic` | `GuardDiagnostic`を返す正規変換面。[`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md)を通じて`std.errors.diagnostic` / 診断の出力へ接続する |
+| `unicode_error_to_diagnostic` | `GuardDiagnostic`を返す正規変換面。[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)を通じて`std.errors.diagnostic` / 診断の出力へ接続する |
 | `unicode_result_to_diagnostic<T>` | `Result<T, UnicodeError>`から`Result<T, GuardDiagnostic>`への橋渡し。成功側の型`T`と、診断へ変換する失敗側を区別する |
 
 引数の`phase`は、`lex`、`normalize`、`render`など、呼出し側の責務名を表し、診断キーの一部として使う。エラー値自身の`UnicodeError.phase`や、呼出し側が渡す`span`と読み分ける。
@@ -1192,7 +1192,7 @@ MIR 実行とネイティブ AOT は同じ照合の実装を使い、結果も�
 | 正準名 | `std.text.template` |
 | 効果タグ | `@pure`, `effect {mem}`, `effect {audit}` |
 | 契約参照モジュール | `std.text`, `std.errors.diagnostic` |
-| 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.os`](../os/reference.md) |
 
 「正式仕様」は文書の区分を示す。個々のAPI・filterについて、公開pathや型、効果、capability・Stage、engine・targetでの提供を別々に確認する。`@pure` / `effect {mem}` / `effect {audit}`のタグは、各操作やfilterの条件と対応付けて読む。契約参照モジュールの列挙と、利用者のimportやpackage artifactも区別する。
 
@@ -1327,7 +1327,7 @@ fn from_parse_error(parse: ParseError) -> TemplateError
 
 ### 11.7 diagnostics・audit との接続
 
-template固有失敗の既定domainは`DiagnosticDomain::Template`とする。診断値のモデルは[`std.errors`](../errors/reference.md)の`std.errors.diagnostic`、公開診断の提示・transportと監査への正規化は[`std.system`](../system/reference.md)を参照する。
+template固有失敗の既定domainは`DiagnosticDomain::Template`とする。診断値のモデルは[`std.errors`](../errors/reference.md)の`std.errors.diagnostic`、公開診断の提示・transportと監査への正規化は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)を参照する。
 
 本節の正準コードは、`template.render.failure`、`template.filter.unknown`、`template.capability.missing`、`template.escape.bypassed`である。失敗値のvariantと診断コードは、それぞれの契約として対応を確認する。
 

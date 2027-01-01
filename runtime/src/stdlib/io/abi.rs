@@ -98,7 +98,7 @@ mod tests {
                 .iter()
                 .filter(|provider| provider.strength == "weak_c")
                 .count(),
-            38
+            36
         );
     }
 }

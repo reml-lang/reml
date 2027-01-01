@@ -1,4 +1,4 @@
-//! Bounded deterministic structured logging provider for `std.observability.log`.
+//! Bounded deterministic structured logging provider for `std.log`.
 
 use crate::collections_map_abi::{runtime_map_entries, runtime_map_insert_owned_local};
 use crate::{
@@ -338,7 +338,7 @@ fn level_from_value(value: *mut c_void) -> Result<LogLevel, LogError> {
     .ok_or_else(|| LogError::InvalidEvent("observe.level.type".into()))
 }
 
-#[export_name = "reml_std_observability_log_event_v1"]
+#[export_name = "reml_std_log_event_v1"]
 pub extern "C" fn event_v1(
     level: *mut c_void,
     message: super::super::RuntimeAbiString,
@@ -349,7 +349,7 @@ pub extern "C" fn event_v1(
     })())
 }
 
-#[export_name = "reml_std_observability_log_field_v1"]
+#[export_name = "reml_std_log_field_v1"]
 pub extern "C" fn field_v1(
     source: *mut c_void,
     key: super::super::RuntimeAbiString,
@@ -367,7 +367,7 @@ pub extern "C" fn field_v1(
     })())
 }
 
-#[export_name = "reml_std_observability_log_error_v1"]
+#[export_name = "reml_std_log_error_v1"]
 pub extern "C" fn error_v1(source: *mut c_void, diagnostic: *mut c_void) -> *mut c_void {
     result_owner((|| {
         let (source, _) = event_from_record(source)?;
@@ -376,12 +376,12 @@ pub extern "C" fn error_v1(source: *mut c_void, diagnostic: *mut c_void) -> *mut
     })())
 }
 
-#[export_name = "reml_std_observability_log_emit_v1"]
+#[export_name = "reml_std_log_emit_v1"]
 pub extern "C" fn emit_v1(source: *mut c_void) -> *mut c_void {
     result_with_abi(emit_record(source), true)
 }
 
-#[export_name = "reml_std_observability_log_emit_v2"]
+#[export_name = "reml_std_log_emit_v2"]
 pub extern "C" fn emit_v2(source: *mut c_void) -> *mut c_void {
     result_owner(emit_record(source))
 }
@@ -404,37 +404,37 @@ fn convenience(
     result_with_abi(result, legacy_pressure)
 }
 
-#[export_name = "reml_std_observability_log_debug_v1"]
+#[export_name = "reml_std_log_debug_v1"]
 pub extern "C" fn debug_v1(message: super::super::RuntimeAbiString) -> *mut c_void {
     convenience(LogLevel::Debug, message, true)
 }
 
-#[export_name = "reml_std_observability_log_info_v1"]
+#[export_name = "reml_std_log_info_v1"]
 pub extern "C" fn info_v1(message: super::super::RuntimeAbiString) -> *mut c_void {
     convenience(LogLevel::Info, message, true)
 }
 
-#[export_name = "reml_std_observability_log_warn_v1"]
+#[export_name = "reml_std_log_warn_v1"]
 pub extern "C" fn warn_v1(message: super::super::RuntimeAbiString) -> *mut c_void {
     convenience(LogLevel::Warn, message, true)
 }
 
-#[export_name = "reml_std_observability_log_debug_v2"]
+#[export_name = "reml_std_log_debug_v2"]
 pub extern "C" fn debug_v2(message: super::super::RuntimeAbiString) -> *mut c_void {
     convenience(LogLevel::Debug, message, false)
 }
 
-#[export_name = "reml_std_observability_log_info_v2"]
+#[export_name = "reml_std_log_info_v2"]
 pub extern "C" fn info_v2(message: super::super::RuntimeAbiString) -> *mut c_void {
     convenience(LogLevel::Info, message, false)
 }
 
-#[export_name = "reml_std_observability_log_warn_v2"]
+#[export_name = "reml_std_log_warn_v2"]
 pub extern "C" fn warn_v2(message: super::super::RuntimeAbiString) -> *mut c_void {
     convenience(LogLevel::Warn, message, false)
 }
 
-#[export_name = "reml_std_observability_log_flush_v1"]
+#[export_name = "reml_std_log_flush_v1"]
 pub extern "C" fn flush_v1(deadline: *mut c_void) -> *mut c_void {
     if deadline.is_null() {
         return unit_result(Err(LogError::InvalidEvent(

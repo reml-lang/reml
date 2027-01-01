@@ -551,7 +551,6 @@ extern "C" {
     fn reml_record_from(field_count: i64, values: *mut *mut c_void) -> *mut c_void;
     fn reml_adt_new(tag: i32, payload: *mut c_void) -> *mut c_void;
     fn reml_is_ctor_tag(ptr: *mut c_void, tag: i32) -> bool;
-    fn reml_box_string(value: reml_string_t) -> *mut c_void;
     fn reml_unbox_string(ptr: *mut c_void) -> reml_string_t;
     fn reml_result_ok_payload(payload: *mut c_void) -> *mut c_void;
     fn reml_result_err_payload(payload: *mut c_void) -> *mut c_void;
@@ -561,7 +560,6 @@ extern "C" {
         event: *const c_char,
         metadata_json: *const c_char,
     );
-    fn mem_alloc(size: usize) -> *mut c_void;
     fn inc_ref(ptr: *mut c_void);
     fn dec_ref(ptr: *mut c_void);
     fn reml_runtime_io_perform_set(
@@ -1198,24 +1196,7 @@ unsafe fn io_handle_from_value(value: *mut c_void) -> Option<*mut RuntimeIoHandl
 
 /// Converts bytes to a Reml string value.
 unsafe fn box_bytes(bytes: &[u8]) -> *mut c_void {
-    let len = bytes.len();
-    if len == 0 {
-        let empty = reml_string_t {
-            data: ptr::null(),
-            length: 0,
-        };
-        return reml_box_string(empty);
-    }
-    let data = mem_alloc(len) as *mut u8;
-    if data.is_null() {
-        return ptr::null_mut();
-    }
-    ptr::copy_nonoverlapping(bytes.as_ptr(), data, len);
-    let value = reml_string_t {
-        data: data as *const u8,
-        length: len as i64,
-    };
-    reml_box_string(value)
+    crate::native_value_codec::box_owned_bytes(bytes)
 }
 
 /// Builds a Reml `Result::Ok`.
@@ -1335,24 +1316,7 @@ unsafe fn io_error_kind_value(kind: IoErrorKind) -> *mut c_void {
 
 /// Converts UTF-8 text to a Reml string value.
 unsafe fn box_string(value: &str) -> *mut c_void {
-    if value.is_empty() {
-        let empty = reml_string_t {
-            data: ptr::null(),
-            length: 0,
-        };
-        return reml_box_string(empty);
-    }
-    let bytes = value.as_bytes();
-    let data = mem_alloc(bytes.len()) as *mut u8;
-    if data.is_null() {
-        return ptr::null_mut();
-    }
-    ptr::copy_nonoverlapping(bytes.as_ptr(), data, bytes.len());
-    let boxed = reml_string_t {
-        data: data as *const u8,
-        length: bytes.len() as i64,
-    };
-    reml_box_string(boxed)
+    box_bytes(value.as_bytes())
 }
 
 /// Applies the minimal escaping required for a JSON string.

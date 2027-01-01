@@ -53,17 +53,17 @@
 
 ### 所有権・借用・失敗制御
 
-- **所有権 (Ownership)** — 値や資源を保持し、その利用・移譲・解放に責任を持つ関係。FFIの公開 `Ownership` は `Borrowed`・`Owned`・`Transferred` の3モードを区別する。個別の操作で誰が保持し、いつ責務が移るかは[std.interop §1.4](../../../libraries/std/interop/reference.md#14-高水準-stdinteropffi--stdinteropresource)と[§4.3](../../../libraries/std/interop/reference.md#43-所有権境界)を参照。
+- **所有権 (Ownership)** — 値や資源を保持し、その利用・移譲・解放に責任を持つ関係。FFIの公開 `Ownership` は `Borrowed`・`Owned`・`Transferred` の3モードを区別する。個別の操作で誰が保持し、いつ責務が移るかは[std.c §1.4](../../../libraries/std/c/reference.md#14-高水準-stdcffi--stdcresource)と[§4.3](../../../libraries/std/c/reference.md#43-所有権境界)を参照。
 - **借用（Borrow）** — 所有権を移さず、定められた範囲で値にアクセスすること。`&T` が読み取り、`&write T` が読み書きの借用を表す。`Ref.borrow` などの互換操作は取得時点の値を返す。 [参照型](../../../spec/values/values-and-types.md#関数型と参照型) [Ref の契約](../../../libraries/std/collections/reference.md#18-stdcollectionsref)
 - **共有借用 (Shared Borrow)** — 借用先を変更せずに読むための参照。同じ対象への可変借用と有効期間が重なる場合は競合する。参照を借りることと、`clone_ref` で共有所有者を増やすことは別の操作である。[値・式・型の案内](../../../spec/README.ja.md#値式型)と[std.collections §18](../../../libraries/std/collections/reference.md#18-stdcollectionsref)を参照。
 - **可変借用 (Mutable Borrow)** — 借用先を更新するための `&write T` によるアクセス。規定した期間に同じ対象へ競合する借用を置けない。Refの格納値を置き換える操作は `Ref.set` を参照。[値・式・型](../../../spec/README.ja.md#値式型)と[std.collections §18](../../../libraries/std/collections/reference.md#18-stdcollectionsref)を参照。
-- **借用検査 (Borrow Checker)** — 参照の有効期間、競合するアクセス、移動・解放との整合性を静的に確認する処理。Remlのメモリ証明には、単一関数内の規定した部分集合という適用範囲がある。FFIの実行時検証や監査記録と、その静的保証を区別する。[値・式・型の案内](../../../spec/README.ja.md#値式型)と[std.interop §1.4](../../../libraries/std/interop/reference.md#14-高水準-stdinteropffi--stdinteropresource)を参照。
-- **ライフタイム (Lifetime `'a`)** — 参照や借用先の値を利用できる期間。ここでの `'a` は期間を説明する記号である。FFIでは `lifetime = "call"` 等の属性やcallbackの有効範囲で条件を表す。呼出しを越えて保持する場合は、所有権移譲と解放の契約を確認する。[所有権属性](../../../spec/boundaries/native-interop.md#45-ffi)と[std.interop §4.4](../../../libraries/std/interop/reference.md#44-安全性要件)を参照。
-- **所有権移動 (Move Semantics)** — 値を保持する責務を、別の束縛や受取り側へ移すこと。メモリ証明の状態遷移では、移動元は明示的に再初期化するまで使えない。共有所有者を増やすcopy/retainや、失敗時に元のhandleを返すFFIのtransfer契約とは区別する。[値・式・型](../../../spec/README.ja.md#値式型)と[std.interop §1.4](../../../libraries/std/interop/reference.md#14-高水準-stdinteropffi--stdinteropresource)を参照。
-- **解放責務 (Drop)** — 保持している資源を、契約で定めた終端で解放する責務。共有値では最後の所有者の解放、一意所有のhandleではcloseや移譲の成否を区別する。FFIのrelease callbackと、スコープ脱出時に処理する `defer` の条件は[std.interop §1.4](../../../libraries/std/interop/reference.md#14-高水準-stdinteropffi--stdinteropresource)と[D.3](../../../spec/control/failure-and-cleanup.md#d3-リソース安全defer)を参照。
+- **借用検査 (Borrow Checker)** — 参照の有効期間、競合するアクセス、移動・解放との整合性を静的に確認する処理。Remlのメモリ証明には、単一関数内の規定した部分集合という適用範囲がある。FFIの実行時検証や監査記録と、その静的保証を区別する。[値・式・型の案内](../../../spec/README.ja.md#値式型)と[std.c §1.4](../../../libraries/std/c/reference.md#14-高水準-stdcffi--stdcresource)を参照。
+- **ライフタイム (Lifetime `'a`)** — 参照や借用先の値を利用できる期間。ここでの `'a` は期間を説明する記号である。FFIでは `lifetime = "call"` 等の属性やcallbackの有効範囲で条件を表す。呼出しを越えて保持する場合は、所有権移譲と解放の契約を確認する。[所有権属性](../../../spec/boundaries/native-interop.md#45-ffi)と[std.c §4.4](../../../libraries/std/c/reference.md#44-安全性要件)を参照。
+- **所有権移動 (Move Semantics)** — 値を保持する責務を、別の束縛や受取り側へ移すこと。メモリ証明の状態遷移では、移動元は明示的に再初期化するまで使えない。共有所有者を増やすcopy/retainや、失敗時に元のhandleを返すFFIのtransfer契約とは区別する。[値・式・型](../../../spec/README.ja.md#値式型)と[std.c §1.4](../../../libraries/std/c/reference.md#14-高水準-stdcffi--stdcresource)を参照。
+- **解放責務 (Drop)** — 保持している資源を、契約で定めた終端で解放する責務。共有値では最後の所有者の解放、一意所有のhandleではcloseや移譲の成否を区別する。FFIのrelease callbackと、スコープ脱出時に処理する `defer` の条件は[std.c §1.4](../../../libraries/std/c/reference.md#14-高水準-stdcffi--stdcresource)と[D.3](../../../spec/control/failure-and-cleanup.md#d3-リソース安全defer)を参照。
 - **短絡型 (Try Types)** — `try` による失敗の早期伝播を支える型。Remlの対象は `Result<T, E>` と `Option<T>` に限る。最内の関数・lambdaの返却型と合わせて使い、Resultのerror型を暗黙に変換しない。内部のTry相当インターフェイスを任意の利用者型へ拡げて解釈しない。[std.errors §4](../../../libraries/std/errors/reference.md#4--伝播演算子)を参照。
-- **非安全ブロック (unsafe block)** — `unsafe { … }` により、unsafe操作を行う境界を明示する構文。操作ごとの前提条件や、checked APIの実行時検証は引き続き適用される。構文・効果は[D.1](../../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)、raw APIの条件とエラーは[std.interop §9](../../../libraries/std/interop/reference.md#9-stdinteropcraw)を参照。
-- **安全境界 (Safety Boundary)** — unsafe操作やFFIで、呼出し側と処理系が満たす前提を明示する境界。unsafeブロック、能力検証、raw APIの検査を区別する。[非安全ブロックの定義](#所有権とリソース管理)、[D.1](../../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)、[std.interop](../../../libraries/std/interop/reference.md)を参照。
+- **非安全ブロック (unsafe block)** — `unsafe { … }` により、unsafe操作を行う境界を明示する構文。操作ごとの前提条件や、checked APIの実行時検証は引き続き適用される。構文・効果は[D.1](../../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)、raw APIの条件とエラーは[std.c §9](../../../libraries/std/c/reference.md#9-stdcraw)を参照。
+- **安全境界 (Safety Boundary)** — unsafe操作やFFIで、呼出し側と処理系が満たす前提を明示する境界。unsafeブロック、能力検証、raw APIの検査を区別する。[非安全ブロックの定義](#所有権とリソース管理)、[D.1](../../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)、[std.c](../../../libraries/std/c/reference.md)を参照。
 
 <a name="標準ライブラリにおける-unicode-とテキスト処理"></a>
 <a name="unicode-とテキスト処理"></a>
@@ -158,7 +158,7 @@
 - **RuntimeBridgeRegistry** — 登録済みブリッジを管理する内部レジストリ。`register_bridge`・`acquire_bridge` はcompiler/runtime間の内部操作であり、利用者は `describe_bridge` 等の公開facadeから情報を得る。[std.system §30](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
 - **RuntimeBridgeReloadSpec** — ブリッジの再読込指定に使う不透明型。現在のproviderには構築経路がなく、取得したhandleの `reload` は `None` である。詳細な再読込形式や操作は接続時の契約として定める。[std.system §30](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
 - **RunConfigTarget** — ターゲット設定の説明で、OS・ABI・Capability等をまとめたモデルを指す名称。`RunConfig.extensions["target"]` とbridgeの照合は[std.system §30.1](../../../runtime/reference/diagnostics-audit-capabilities.md#301-bridge-と-target-の責務境界)を参照。
-- **PlatformInfo** — プラットフォームのOS・アーキテクチャ・familyを表す、field非公開の不変snapshot。`platform_info()` が返し、能力の集合は別の照会で得る。[std.platform §3.6](../../../libraries/std/platform/reference.md#36-env)と[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
+- **PlatformInfo** — プラットフォームのOS・アーキテクチャ・familyを表す、field非公開の不変snapshot。`platform_info()` が返し、能力の集合は別の照会で得る。[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
 - **StreamSignal** — ストリーミングとbridgeの運用説明で使う状態通知モデルの名称。供給待ちや再開等の通知を監査へ結び付ける。この設計上の名称と内部FFIの通知表現を、Remlの公開recordや `RuntimeBridgeHandle` の公開methodだと仮定しない。[現在のストリーミング操作](../../../libraries/std/parse/reference.md#12-stdparsestream)と[bridgeの公開境界](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
 
 <a name="非同期実行と-ffi"></a>
@@ -238,6 +238,6 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 過去の移行や回帰検証の記録を読むための用語です。現在の利用方法は[公開 CLI ガイド](../../guides/tooling/reml-cli-current.md)、実装の入口は[Rust コンパイラ](../../../compiler/README.md)にあります。
 
 - **Rust Frontend / `poc_frontend`** — `Rust Frontend` は `compiler/frontend` にあるRust版フロントエンドを指す。`poc_frontend` は移行期に使われた旧エントリ名である。現在の開発用バイナリは `reml_frontend` で、利用者向けCLIは `reml` である。[compilerの入口](../../../compiler/README.md)、Rust移行資産の説明、[公開CLIガイド](../../guides/tooling/reml-cli-current.md)を参照。
-- **FFI/Core Prelude 回帰カテゴリー** — FFIとPreludeの連携を確認する回帰検証の分類名。Phase 4では `FFI-CORE-PRELUDE-001` 等の識別子で追跡した。過去の登録経緯はPhase 4の回帰是正計画で確認する。現在のPreludeとCapabilityの規則は[std.errors](../../../libraries/std/errors/reference.md)、[std.collections](../../../libraries/std/collections/reference.md)、[std.system](../../../libraries/std/system/reference.md)に従い、旧テスト名やshimの手順を現在の必須手順とはみなさない。
+- **FFI/Core Prelude 回帰カテゴリー** — FFIとPreludeの連携を確認する回帰検証の分類名。Phase 4では `FFI-CORE-PRELUDE-001` 等の識別子で追跡した。過去の登録経緯はPhase 4の回帰是正計画で確認する。現在のPreludeとCapabilityの規則は[std.errors](../../../libraries/std/errors/reference.md)、[std.collections](../../../libraries/std/collections/reference.md)、[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)に従い、旧テスト名やshimの手順を現在の必須手順とはみなさない。
 - **仕様整合性監査** — 仕様内外の用語・契約・リンク・例・Schema・実装証跡を照合する作業。観点は監査チェックリスト、過去の実施記録は2026年7月の監査計画を参照。監査の完了は、その対象・基準時点・検証範囲についての記録である。
 - **`rust-gap` ラベル** — 仕様とRustフロントエンドの差分を移行期に追跡したラベル。差分の内容と実行証拠を対応付けて扱う。2025年の記録とclose状況は監査チェックリストの追跡表を参照し、ラベルの存在だけで現在も未対応とは判断しない。

@@ -1,8 +1,8 @@
 module Book.V08.TableSurface
 
-use std.testing as Testing
+use std.test as Testing
 
-fn checked() -> Result<(), std.testing.TestFailure> {
+fn checked() -> Result<(), std.test.TestFailure> {
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },

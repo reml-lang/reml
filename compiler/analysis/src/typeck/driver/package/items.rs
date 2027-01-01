@@ -41,7 +41,7 @@ use reml_contracts::trait_environment::{
     TypeSyntaxVersion, BUILTIN_DEFINITION_PACKAGE,
 };
 use reml_mir::rewrite_type_identifiers;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 #[derive(Default)]
 pub(in crate::typeck::driver) struct PackageItemImports {
@@ -476,8 +476,8 @@ impl PackageItemImports {
     }
 
     /// 依存パッケージの公開面に、内蔵モジュールの型が現れるか。
-    pub(in crate::typeck::driver) fn requires_embedded_modules(&self) -> bool {
-        self.types.requires_embedded_modules
+    pub(in crate::typeck::driver) fn required_embedded_modules(&self) -> &HashSet<&'static str> {
+        &self.types.required_embedded_modules
     }
 
     pub(in crate::typeck::driver) fn resolve(
@@ -955,7 +955,7 @@ impl PackageItemImports {
         stdlib_surface::types::apply_prelude_types(&mut value_types);
         self.types
             .register_provider_type_declarations(&mut value_types);
-        if self.types.requires_embedded_modules {
+        if !self.types.required_embedded_modules.is_empty() {
             embedded::register_types(&mut value_types);
         }
         self.types.register(&mut value_types, &HashMap::new());

@@ -88,7 +88,7 @@ fn finish(file: &write File) -> Result<(), IoError> {
   IO.sync_all(file)
 }
 
-fn open(name: string) -> Result<File, IoError> = IO.stream.open_reader(Path.from_string(name))
+fn open(name: string) -> Result<File, IoError> = IO.open(Path.from_string(name))
 
 fn run() -> Result<(), IoError> {
   let file = try open("letters.txt")
@@ -116,7 +116,7 @@ fn run() -> Result<(), IoError> {
   println(try IO.with_reader(Path.from_string("letters.txt"), (inner) => Ok(one(inner) + dynamic(inner))))
 
   let source = try open("letters.txt")
-  let target = try IO.stream.open_writer(Path.from_string("borrowed.txt"), { append: false, truncate: true, permissions: None })
+  let target = try IO.create(Path.from_string("borrowed.txt"), { append: false, truncate: true, permissions: None })
   let _ = try transfer(source, target)
   let _ = try finish(target)
   IO.stream.close(target)

@@ -875,10 +875,10 @@ impl Machine<'_> {
             .with_detail("operation_path", name));
         }
         let (path, mode) = match (name, args) {
-            ("std.io.open" | "std.io.stream.open_reader", [path]) => {
+            ("std.io.open", [path]) => {
                 (path, adt("IoOpenMode::Read", Vec::new()))
             }
-            ("std.io.create" | "std.io.stream.open_writer", [path, options]) => {
+            ("std.io.create", [path, options]) => {
                 (path, adt("IoOpenMode::CreateWith", vec![options.clone()]))
             }
             _ => {

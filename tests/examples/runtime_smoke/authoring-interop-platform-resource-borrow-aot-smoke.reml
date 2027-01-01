@@ -1,8 +1,8 @@
 module examples.runtime_smoke.authoring_interop_platform_resource_borrow_aot_smoke
 
-use std.interop.resource as resource
+use std.c.resource as resource
 fn exercise_borrow(
-  owned: std.interop.resource.OwnedHandle<int>
+  owned: std.c.resource.OwnedHandle<int>
 ) -> int !{ffi} =
   match resource.borrow(owned, _borrowed => Ok(0)) with
   | Err(_) -> 1

@@ -1,0 +1,24 @@
+module Runtime.Smoke.StdOsProcessSpawnError
+
+use std.os.process as Process
+
+fn missing() -> Command = Process.command(std.path.from_string("/no/such/program"))
+
+// 操作を直接呼んでも、関数の値として呼んでも、失敗の中身を同じように読めること。
+fn kind(result: Result<Child, ProcessError>) -> int = match result with
+  | Ok(_) -> 1
+  | Err(error) -> match error.kind with
+    | ProcessErrorKind.SpawnFailed -> if error.message == "" then 2 else 0
+    | _ -> 3
+
+// 名前が空の環境変数は、起動したときの失敗になること。
+fn unnamed() -> Command = Process.env(Process.command(std.path.from_string("/bin/sh")), "", "value")
+
+fn main() -> int {
+  let start = Process.spawn
+  match Process.spawn(missing()) with
+  | Ok(_) -> 4
+  | Err(error) -> match error.kind with
+    | ProcessErrorKind.SpawnFailed -> if error.message == "" then 5 else kind(start(missing())) + kind(Process.spawn(unnamed())) * 10
+    | _ -> 6
+}

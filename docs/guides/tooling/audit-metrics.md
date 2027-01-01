@@ -5,7 +5,7 @@
 ## 入力と検査
 
 - [診断 JSON の検証](../../../dev/json-schema/validate-diagnostic-json.sh)には[診断スキーマ](../../../compiler/frontend/schemas/diagnostic.schema.json)と[検査用の入力](../../schemas/README.md)を使用する。
-- [監査スキーマ](../../../dev/runtime/audit-schema.json)を変更したら、[システム API の契約](../../../libraries/std/system/reference.md)と照合する。
+- [監査スキーマ](../../../dev/runtime/audit-schema.json)を変更したら、[システム API の契約](../../../runtime/reference/diagnostics-audit-capabilities.md)と照合する。
 - 監査ログから[インデックスを作成](../../../dev/ci/create-audit-index.py)し、[メタデータを検証](../../../dev/ci/verify-audit-metadata.py)する。集計結果は `reports/audit/`、診断の検査結果は `reports/spec-audit/` に保存する。
 
 ## 記録する指標
@@ -38,7 +38,7 @@
 ## Net 監査メタデータ欠落の運用
 
 - `net.audit.missing_metadata` は、そのネットワークイベントの必須キーが欠落したときに warning として追加する。 [イベントごとの契約](../../../libraries/std/net/reference.md#10-監査ログと診断キー)
-- 診断キーそのものと最小 metadata 契約は [`std.system`](../../../libraries/std/system/reference.md), [`std.system`](../../../libraries/std/system/reference.md), [`std.net`](../../../libraries/std/net/reference.md) を正本とし、本書では検出・集計・CI 判定だけを扱う。
+- 診断キーそのものと最小 metadata 契約は [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md), [`std.net`](../../../libraries/std/net/reference.md) を正本とし、本書では検出・集計・CI 判定だけを扱う。
 - `scripts/validate-diagnostic-json.sh` または監査メタデータ検証ジョブは、`Diagnostic.domain = Net` または `event.kind = net.*` を持つレコードに対して必須キー欠落を数え、`diagnostic.audit_presence_rate` に含める。
 - `net.audit.missing_metadata` が発生した場合、CI では少なくとも `event.kind`, `module`, `helper`, `net.url` の有無、`net.elapsed_ms` の欠落理由をサマリへ残す。
 - retry / timeout / capability 差異によって値が空になる実装では、キー自体は `null` で残し、完全欠落と区別する。

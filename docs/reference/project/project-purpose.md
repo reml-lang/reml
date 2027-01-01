@@ -132,8 +132,8 @@ Capability Registry・Runtime Bridge・DSL プラグインで Stage と監査方
 
 | 観点 | 具体的な基準 |
 | --- | --- |
-| Stage の厳密性 | `StageRequirement.Exact` と `StageRequirement.AtLeast` に基づき、`verify_capability_stage` と `RuntimeBridgeRegistry` の検証結果が [std.system](../../../libraries/std/system/reference.md) の `effects.contract.stage_mismatch` / `bridge.stage.*` 診断へ即時反映されること。 |
-| 監査ログの整合 | `AuditEnvelope.metadata` に `effect.stage.required`・`bridge.reload` など共通キーを記録し、`RuntimeBridgeAuditSpec`（[`std.system`](../../../libraries/std/system/reference.md)）と同一のエビデンスでレビューできること。 |
+| Stage の厳密性 | `StageRequirement.Exact` と `StageRequirement.AtLeast` に基づき、`verify_capability_stage` と `RuntimeBridgeRegistry` の検証結果が [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) の `effects.contract.stage_mismatch` / `bridge.stage.*` 診断へ即時反映されること。 |
+| 監査ログの整合 | `AuditEnvelope.metadata` に `effect.stage.required`・`bridge.reload` など共通キーを記録し、`RuntimeBridgeAuditSpec`（[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)）と同一のエビデンスでレビューできること。 |
 | DSL プラグイン連携 | [Parse Plugin と DSL 拡張](../../../libraries/plugins/core-parse/reference.md) の署名検証・配布契約と Capability Stage の下限を照合し、各契約で昇格条件を共有する。 |
 | 実行ストリームとの同居 | 分割入力と継続を扱う解析にも同じ Stage の方針を適用し、入力の供給制御と権限の監査を両立させる。 [逐次解析の契約](../../../libraries/std/parse/reference.md#12-stdparsestream) |
 
@@ -165,7 +165,7 @@ Capability Registry・Runtime Bridge・DSL プラグインで Stage と監査方
 | --- | --- |
 | エディタ連携 | Language Server Protocol (LSP) 実装で自動補完、シンタックスハイライト、リアルタイムエラー表示を提供 |
 | ビルドシステム | JSON形式の構造化ログでCI/CDツールと連携 |
-| DSLファーストアプローチ | `std.parse`、`std.interop`、`std.concurrency` を活用したドメイン特化言語による開発フロー支援 |
+| DSLファーストアプローチ | `std.parse`、`std.c`、`std.concurrency` を活用したドメイン特化言語による開発フロー支援 |
 | 拡張性 | プラグインAPIでカスタムリントルールやコードジェネレータの組み込みをサポート |
 
 各ツールの担当範囲と文書の成熟度・提供段階は[開発ツールチェーン](../../../tools/reference/developer-toolchain.md)で確認してください。設計目標の記載と、個々の機能の実装・検証の記録を分けて読みます。
@@ -311,10 +311,10 @@ Reml プロジェクトが目指す具体的な成果です。短期・中期・
 | 期間 | 目指す成果 |
 | --- | --- |
 | **短期目標（1〜2年）** | JSON、CSV、設定形式などを扱うパーサーの実装時間を他ツール比で50%短縮し、DSL を使った試作を数日以内で行えるようにする |
-| **中期目標（3-5年）** | Reml言語仕様の全機能を使ったセルフホストコンパイラの完成、`std.interop`・`std.concurrency` を活用した複合DSLシステムの実現 |
+| **中期目標（3-5年）** | Reml言語仕様の全機能を使ったセルフホストコンパイラの完成、`std.c`・`std.concurrency` を活用した複合DSLシステムの実現 |
 | **長期目標（5年以内）** | 商用プロダクトまたはOSSプロジェクトでの本格採用事例10件以上 |
 
-`std.interop` と `std.concurrency` の具体的な公開 API・利用条件は、それぞれ[相互運用](../../../libraries/std/interop/reference.md)と[並行処理](../../../libraries/std/concurrency/reference.md)の正準章で確認してください。
+`std.c` と `std.concurrency` の具体的な公開 API・利用条件は、それぞれ[相互運用](../../../libraries/std/c/reference.md)と[並行処理](../../../libraries/std/concurrency/reference.md)の正準章で確認してください。
 
 <a name="42-技術面での成功"></a>
 

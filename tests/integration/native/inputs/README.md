@@ -1,6 +1,6 @@
 # native サンプル
 
-`std.interop.c.raw` の intrinsic、native hosting API、`asm` / `llvm_ir!` を検証するサンプルを収録します。
+`std.c.raw` の intrinsic、native hosting API、`asm` / `llvm_ir!` を検証するサンプルを収録します。
 
 `asm` / `llvm_ir!` は Experimental 機能です。LLVM 19 の `opt` / `llc` を用意し、`dev/examples/run_examples.sh --suite native` で、frontend、LLVM事前・事後検証、object生成、link/run、compile-fail診断を一括検証します。LLVM toolchainがない場合はskipせず環境不備として失敗します。
 

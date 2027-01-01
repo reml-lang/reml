@@ -6,13 +6,13 @@ fn portable_observability_resolves_to_eight_direct_symbols() {
     for operation in [
         "debug", "emit", "error", "event", "field", "flush", "info", "warn",
     ] {
-        let path = format!("std.observability.log.{operation}");
+        let path = format!("std.log.{operation}");
         // The leveled entry points moved to the v2 ABI; the rest keep v1.
         let version = match operation {
             "debug" | "emit" | "info" | "warn" => "v2",
             _ => "v1",
         };
-        let expected = format!("reml_std_observability_log_{operation}_{version}");
+        let expected = format!("reml_std_log_{operation}_{version}");
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(&path)),
             Some(expected.as_str()),

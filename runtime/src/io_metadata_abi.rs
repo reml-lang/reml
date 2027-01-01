@@ -2,8 +2,9 @@
 use super::{
     config_string_from_value, dec_ref, reml_box_i64, reml_record_from, reml_result_err_payload,
     reml_result_ok_payload, reml_runtime_io_copy_resources, reml_source_metadata_register_record,
-    runtime_build_guard_diagnostic_payload,
 };
+use crate::io::IoErrorKind;
+use crate::runtime::io_handler::io_error_record;
 use std::ffi::c_void;
 
 pub extern "C" fn reml_runtime_io_copy(reader: *mut c_void, writer: *mut c_void) -> *mut c_void {
@@ -15,18 +16,26 @@ pub extern "C" fn reml_runtime_io_copy(reader: *mut c_void, writer: *mut c_void)
 
 pub extern "C" fn reml_runtime_io_metadata(path: *mut c_void) -> *mut c_void {
     if !unsafe { crate::reml_path_has_native_style(path) } {
-        return metadata_invalid_path_result("path style does not match the host");
+        return metadata_error_result(
+            IoErrorKind::InvalidInput,
+            "path style does not match the host",
+            Some(path),
+        );
     }
-    let path = match unsafe { config_string_from_value(path) } {
-        Ok(Some(path)) => path,
+    let text = match unsafe { config_string_from_value(path) } {
+        Ok(Some(text)) => text,
         Ok(None) | Err(_) => {
-            return metadata_invalid_path_result("metadata bridge expects path");
+            return metadata_error_result(
+                IoErrorKind::InvalidInput,
+                "metadata expects a path",
+                None,
+            );
         }
     };
 
-    match crate::io::File::metadata_at(std::path::Path::new(&path)) {
+    match crate::io::File::metadata_at(std::path::Path::new(&text)) {
         Ok(metadata) => unsafe { reml_result_ok_payload(box_io_metadata_record(&metadata)) },
-        Err(error) => metadata_error_result(error),
+        Err(error) => metadata_error_result(error.kind(), error.message(), Some(path)),
     }
 }
 
@@ -82,31 +91,42 @@ fn box_io_permissions_record(permissions: crate::io::FilePermissions) -> *mut c_
 fn box_io_metadata_record(metadata: &crate::io::FileMetadata) -> *mut c_void {
     const SCHEMA: &[u8] = b"size\x1fcreated\x1fmodified\x1fpermissions";
     let size = unsafe { reml_box_i64(metadata.size() as i64) };
-    // P12b defines the public timestamp carrier. For the current shared provider contract, unavailable values are None.
-    let created = std::ptr::null_mut();
-    let modified = std::ptr::null_mut();
+    let created = box_optional_timestamp(metadata.created_at());
+    let modified = box_optional_timestamp(metadata.modified_at());
     let permissions = box_io_permissions_record(metadata.permissions());
     let mut fields = [size, created, modified, permissions];
     let record = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
     unsafe {
         reml_source_metadata_register_record(record, SCHEMA.as_ptr(), SCHEMA.len() as i64);
-        dec_ref(size);
-        dec_ref(permissions);
+        for field in fields {
+            dec_ref(field);
+        }
     }
     record
 }
 
-fn metadata_invalid_path_result(message: &str) -> *mut c_void {
-    metadata_error_result(
-        crate::io::IoError::new(crate::io::IoErrorKind::InvalidInput, message).with_context(
-            crate::io::IoContext::new("file.metadata").with_capability("io.fs.permissions.read"),
-        ),
+#[cfg(any(feature = "time", feature = "metrics"))]
+type FileTime = crate::time::Timestamp;
+#[cfg(not(any(feature = "time", feature = "metrics")))]
+type FileTime = std::time::SystemTime;
+
+/// A time that the file system does not provide stays `None`.
+fn box_optional_timestamp(value: Option<FileTime>) -> *mut c_void {
+    #[cfg(not(any(feature = "time", feature = "metrics")))]
+    let value = value.and_then(|time| crate::time::Timestamp::from_system_time(time).ok());
+    value.map_or(
+        std::ptr::null_mut(),
+        crate::time::carrier::timestamp_into_record,
     )
 }
 
-fn metadata_error_result(error: crate::io::IoError) -> *mut c_void {
-    let diagnostic = crate::prelude::ensure::IntoDiagnostic::into_diagnostic(error);
-    unsafe { reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic)) }
+/// Returns the `IoError` record that the public signature declares.
+fn metadata_error_result(
+    kind: IoErrorKind,
+    message: &str,
+    path: Option<*mut c_void>,
+) -> *mut c_void {
+    unsafe { reml_result_err_payload(io_error_record(kind, message, path, Some("metadata"))) }
 }
 
 #[cfg(test)]
@@ -148,16 +168,14 @@ mod metadata_boundary_tests {
             }
             let rejected = reml_runtime_io_metadata(wrong);
             assert!(crate::reml_is_ctor_tag(rejected, crate::RESULT_TAG_ERR));
-            let diagnostic = crate::reml_adt_payload(rejected);
-            let fields = crate::p50_errors_record_fields(
-                diagnostic,
-                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
-            )
-            .unwrap();
+            let fields =
+                crate::p50_errors_record_fields(crate::reml_adt_payload(rejected), 5).unwrap();
+            assert!(crate::reml_is_ctor_tag(fields[0], 3));
             assert_eq!(
-                crate::capability_abi_decode::capability_abi_string_from_ptr(fields[2]).as_deref(),
-                Some("std.io file.metadata failed: metadata bridge expects path")
+                crate::capability_abi_decode::capability_abi_string_from_ptr(fields[1]).as_deref(),
+                Some("metadata expects a path")
             );
+            assert!(fields[2].is_null());
             assert_eq!(crate::reml_unbox_i64(wrong), 1);
             dec_ref(rejected);
             dec_ref(wrong);

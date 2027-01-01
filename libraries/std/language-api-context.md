@@ -271,7 +271,7 @@ Unicodeデータや依存ライブラリを更新するときは、次の順序�
 5. **警告の指標を確認する。** confusable検査はF110で確定する対象と分母に基づき、CIで誤検知率2%未満を維持します。
 
    必要に応じて禁止リストを更新し、規格への適合検査の結果とは別に記録します。
-6. **利用者向けの説明を同期する。** 本章、[`std.text`](text/reference.md)、[`std.parse`](parse/reference.md)、[`std.system`](system/reference.md)など、影響する契約の版番号・更新日を変更し、リリースノートへ互換性の注意点を記載します。
+6. **利用者向けの説明を同期する。** 本章、[`std.text`](text/reference.md)、[`std.parse`](parse/reference.md)、[診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md)など、影響する契約の版番号・更新日を変更し、リリースノートへ互換性の注意点を記載します。
 
    API、データ、実行方式のどこが変わったかが分かるようにします。
 
@@ -521,11 +521,11 @@ conductor宣言への主診断は全profile共通の `language.conductor.retired
 
 <a name="b4-stdplatform-直アクセス-api-の既定効果"></a>
 
-### `std.platform` 直アクセス API の既定効果
+### OS 直アクセス API の既定効果
 
 先に既定の5タグ、推論・監査・Stageの条件を確認し、その後に型行モードと実装注記を読みます。モードの使用目的と正本の扱いは[コンパイラ内部での効果管理](../../spec/control/effects.md#f1-コンパイラ内部での効果管理)に従います。
 
-OS直アクセス層の `std.platform` APIは、次の5タグを既定セットとして扱います。
+OSを直接呼ぶ層のAPIは、次の5タグを既定セットとして扱います。
 
 これは一般のI/Oや高水準APIの効果を、すべてこの5タグへ置き換えるという規則ではありません。
 
@@ -540,11 +540,11 @@ OS直アクセス層の `std.platform` APIは、次の5タグを既定セット�
 | 対象 | 契約 |
 | --- | --- |
 | 呼出し側の潜在効果 | OS直アクセスAPIを経由する関数の効果推論へ、上の集合を加算します |
-| 監査メタデータ | [std.platform §2.4](platform/reference.md#24-効果タグと監査キー)と同じ集合を出力し、高水準の `std.platform.system` facadeから呼ぶ場合も引き継ぎます |
+| 監査メタデータ | [監査の記録](../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)と同じ集合を出力し、`std.os` から呼ぶ場合も引き継ぎます |
 | Stageの利用条件 | 初期Stageを `Experimental` とし、同じCapability IDについて `verify_capability_stage` で `StageRequirement::AtLeast(Experimental)` を検証します。満たさない場合は `effects.contract.stage_mismatch` を報告します |
 | Stageの監査情報 | 少なくとも `effect.stage.required`、`effect.stage.actual`、`effect.capability` を記録します |
 
-CapabilityのID・Stage・効果scopeの検証は [std.system](system/reference.md) §21〜§22に従います。
+CapabilityのID・Stage・効果scopeの検証は [診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md) §21〜§22に従います。
 
 効果タグを付けることは、Capabilityの登録・grantやtargetの対応確認を代替しません。
 
@@ -607,22 +607,22 @@ Parserのバックトラックや `cut` はパーサー値の制御状態とし�
 | `Ptr<T>` | 非所有・不変・NULL許容のデータポインタ | 参照先の生存、初期化、整列、領域の有効性 |
 | `MutPtr<T>` | 非所有・可変のデータポインタ。書込み先を表す | 所有権の移譲、参照先の生存、排他的アクセス |
 | `NonNullPtr<T>` | 非所有で、NULL不可を型で表したポインタ | 整列・境界・生存期間や、書込み権限の証明 |
-| `Ptr<void>` | 参照先の型を消したポインタの表記 | 型付きの読書きやcastの安全性。[`std.interop`](interop/reference.md)の `VoidPtr = Ptr<Void>` との表記の照合は下記を参照 |
+| `Ptr<void>` | 参照先の型を消したポインタの表記 | 型付きの読書きやcastの安全性。[`std.c`](c/reference.md)の `VoidPtr = Ptr<Void>` との表記の照合は下記を参照 |
 | `FnPtr<Args, Ret>` | C の規約で呼ぶ関数のアドレス。C の関数のほか、Reml のトップレベルの関数の名前からも作れる | 呼出先の実在、署名・呼出規約・所有権の適合 |
 
 `Ptr<T>` / `MutPtr<T>` / `NonNullPtr<T>` はopaqueなraw pointer tokenです。bitwise copyで参照先のownerを増減せず、tokenのdropも参照先を解放しません。
 
 NULLでないことと、有効なメモリを安全に操作できることは別の条件です。raw操作に必要な `unsafe` も、それらの条件を自動的に証明しません。
 
-操作ごとの条件は[生成と取得](#d42-生成と取得)以降と [std.interop §9.3](interop/reference.md#93-raw-api)を参照してください。
+操作ごとの条件は[生成と取得](#d42-生成と取得)以降と [std.c §9.3](c/reference.md#93-raw-api)を参照してください。
 
 `MutPtr<T>` と `FnPtr` はFFIで使う場面が多くありますが、ポインタ型を受け渡すだけの操作と、外部関数の呼出しによる `ffi` 効果は区別します。
 
-`ConstPtr<T>`、`VoidPtr`、`Span<T>` 等の関連する公開型も[`std.interop`](interop/reference.md) §9.3が定めます。
+`ConstPtr<T>`、`VoidPtr`、`Span<T>` 等の関連する公開型も[`std.c`](c/reference.md) §9.3が定めます。
 
 > **表記と実装の照合（F13）。** 現行frontendでは `Ptr<int>`、`MutPtr<int>`、`NonNullPtr<int>` の受け渡しと、固定幅スカラーと C ポインタの署名の `FnPtr<Args, Ret>` を受理します。`FnPtr<(i32,), i32>` は、`i32` を一つ受け取り C の規約で呼ぶ関数を参照します。間接呼び出しは `unsafe { ... }` 内に置き、`ffi` 効果を伴います。NULL になりうる関数ポインタは `Option<FnPtr<Args, Ret>>` で表します。`Ptr<void>` と `Ptr<Void>` の注釈は未解決です。対象と ABI の条件は [FFI](../../spec/boundaries/native-interop.md#45-ffi) に従います。
 >
-> [`std.interop`](interop/reference.md)のVoid系・関数ポインタの公開表記、generic引数、FFIでのcarrierを実行台帳のF13で照合します。
+> [`std.c`](c/reference.md)のVoid系・関数ポインタの公開表記、generic引数、FFIでのcarrierを実行台帳のF13で照合します。
 >
 > 受渡しの型検査をNULL・provenance・生存期間や実行ABIの検証とはしません。
 >
@@ -638,19 +638,19 @@ NULLでないことと、有効なメモリを安全に操作できることは�
 
 取得したポインタは非所有であり、参照先のownerや生存期間を増やしません。`addr_of` の結果を入力参照より長く使うことは禁止します。
 
-公開契約の詳細は [std.interop §9.3.1](interop/reference.md#931-p31-raw-guard境界)を参照してください。
+公開契約の詳細は [std.c §9.3.1](c/reference.md#931-p31-raw-guard境界)を参照してください。
 
 **NULLの検査。** `require_non_null<T>(ptr)` の返値は `Result<NonNullPtr<T>, UnsafeError>` です。成功時は `Ok` 内にNULL不可の非所有ポインタを返し、NULLは `UnsafeErrorKind::NullPointer` を持つ `Err` にします。成功しても参照先のownerや生存期間は増えません。
 
 公開native providerは、NULLに加えてhandleの登録・生存世代・allocation rangeを検証します。
 
-`addr_of` や `require_non_null` など、登録や検査だけを行う操作は通常の呼び出しとして扱います。効果の `unsafe` は推論されます。メモリの読み書きには、その操作を囲む `unsafe` が必要です。 [操作ごとの契約](interop/reference.md#931-p31-raw-guard境界)
+`addr_of` や `require_non_null` など、登録や検査だけを行う操作は通常の呼び出しとして扱います。効果の `unsafe` は推論されます。メモリの読み書きには、その操作を囲む `unsafe` が必要です。 [操作ごとの契約](c/reference.md#931-p31-raw-guard境界)
 
 NULL不可という型だけを、読書きに必要な整列・領域・権限の証明とはしないでください。
 
-`Option<NonNullPtr<T>>` はこの昇格操作の返値ではありません。[`std.interop`](interop/reference.md)の `from_option` は逆方向の変換で、`Some` を `Ptr<T>` へ、`None` をNULLへ写します。`NullPointer` は `UnsafeErrorKind` の値です。
+`Option<NonNullPtr<T>>` はこの昇格操作の返値ではありません。[`std.c`](c/reference.md)の `from_option` は逆方向の変換で、`Some` を `Ptr<T>` へ、`None` をNULLへ写します。`NullPointer` は `UnsafeErrorKind` の値です。
 
-公開エラー型とkindは [std.interop §9.4.1](interop/reference.md#941-unsafeerror)を参照してください。
+公開エラー型とkindは [std.c §9.4.1](c/reference.md#941-unsafeerror)を参照してください。
 
 `Ptr<void>` のcastは必ず `unsafe` 内で行います。castしても参照先の整列・サイズ・有効性を得られるわけではありません。
 
@@ -672,7 +672,7 @@ macOS arm64 のネイティブ AOT では、対応するスカラーの読み取
 
 raw memory操作は、`unsafe` の利用条件に加え、参照先の有効性・領域・権限・初期化・必要な整列を満たす必要があります。`unsafe` や `T: Copy` は、これらを自動的に証明するものではありません。
 
-一方、[std.interop §9.3.2](interop/reference.md#932-p31-raw-memory境界)の公開providerは、登録済みprovenance・生存世代・範囲・権限等をメモリアクセス前に検査し、検査失敗を `UnsafeError` を持つ `Result::Err` として返す契約です。検査によって拒否した呼出しまで、未定義動作として扱ってはいけません。
+一方、[std.c §9.3.2](c/reference.md#932-p31-raw-memory境界)の公開providerは、登録済みprovenance・生存世代・範囲・権限等をメモリアクセス前に検査し、検査失敗を `UnsafeError` を持つ `Result::Err` として返す契約です。検査によって拒否した呼出しまで、未定義動作として扱ってはいけません。
 
 次の7 APIはすべて `T: Copy` と `unsafe` を要求します。pointerは非所有で、成功値や返却する `Result` の所有権とは区別します。
 
@@ -700,7 +700,7 @@ copy/fillも、要素数と型のサイズから計算したbyte range、overflo
 
 境界を持つviewを使える場合は、元の `Span<T>` / `Slice<T>` のようなviewを経由し、`Ptr<T>` へ降格する位置をレビューで明示します。viewの型名だけで、参照先のownerや生存期間が延長されるわけではありません。
 
-interopの `Span<T>` と生成・分割APIは[`std.interop`](interop/reference.md) §9.3.1を参照し、具体的な型identityとproviderの利用可能性を確認してください。
+interopの `Span<T>` と生成・分割APIは[`std.c`](c/reference.md) §9.3.1を参照し、具体的な型identityとproviderの利用可能性を確認してください。
 
 > **実装と検証の範囲（2026-10-30）。** P50の後発判断は、write 2種のCopy制約と `require_non_null` 等のcustom LLVM経路を採用しています。`span_from_raw_parts` / `span_split_at` はinterop `Span<T>` の型identityを閉じるまでstable unsupportedです。
 >
@@ -722,7 +722,7 @@ interopの `Span<T>` と生成・分割APIは[`std.interop`](interop/reference.m
 
 `to_int` / `from_int` / `cast` / `cast_mut` は、`unsafe` の明示とABIの整列要件の遵守を必須とします。型や整数表現を変えても、参照先のowner・生存期間・有効領域を新たに得るわけではありません。
 
-raw操作の提供契約と署名は [std.interop §9.3](interop/reference.md#93-raw-api)を参照してください。
+raw操作の提供契約と署名は [std.c §9.3](c/reference.md#93-raw-api)を参照してください。
 
 ポインタ比較は `==` / `!=` のみに限定し、順序比較は未規定です。整数化して順序を比較できたとしても、それをポインタの順序保証へ読み替えてはいけません。
 
@@ -744,15 +744,15 @@ raw操作の提供契約と署名は [std.interop §9.3](interop/reference.md#93
 
 | 境界 | pointerを使う目的と責務 | 正本・確認先 |
 | --- | --- | --- |
-| FFI | `extern "C"` でデータポインタや関数ポインタを渡す。ABI・署名・所有権・寿命を合わせ、必要な監査拡張APIを使う | [FFI と unsafe ブロック](../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)と[`std.interop`](interop/reference.md)。元の `Ptr<u8>` / `FnPtr` の型表記・generic引数は[原始ポインタ型の分類](#d41-原始ポインタ型の分類)/F13/F27で照合する |
+| FFI | `extern "C"` でデータポインタや関数ポインタを渡す。ABI・署名・所有権・寿命を合わせ、必要な監査拡張APIを使う | [FFI と unsafe ブロック](../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)と[`std.c`](c/reference.md)。元の `Ptr<u8>` / `FnPtr` の型表記・generic引数は[原始ポインタ型の分類](#d41-原始ポインタ型の分類)/F13/F27で照合する |
 | GPU / I/O | `Ptr<void>` をデバイスハンドルとして使う境界では `runtime` / `gpu` 系効果を明示し、`defer` で解放を予約する。opaque handleと実リソースの解放責任を合わせる | [GPU profile](../../runtime/profiles/gpu-gui/reference.md)とprovider契約。高水準 `profile.gpu` は独立artifactとunique resourceの契約を持つ |
-| GCルート | `NonNullPtr<Object>` をrootとして保持し、世代間更新を保護する。root登録と解除、更新時のbarrierの責務を分ける | [std.interop §9.6](interop/reference.md#96-代表ユースケースと-gc-連携)の公開 `RootGuard` 契約と実行provider |
+| GCルート | `NonNullPtr<Object>` をrootとして保持し、世代間更新を保護する。root登録と解除、更新時のbarrierの責務を分ける | [std.c §9.6](c/reference.md#96-代表ユースケースと-gc-連携)の公開 `RootGuard` 契約と実行provider |
 
 GPU profileの解決・conformance providerの成功は、任意のrawデバイスハンドルやreal GPU/OS providerの利用可能性を保証しません。
 
 `profile.gpu` の型・effect・artifact条件を、coreの `Ptr<void>` だけで満たしたことにはしないでください。
 
-GCルートについて元に記載した `runtime::register_root` / `write_barrier` は、提供先とソース表記をF13で照合中です。[`std.interop`](interop/reference.md)の公開 `RootGuard` と、Rust内部の `RootScope` / `Gc::pin` は同じ公開API名ではありません。
+GCルートについて元に記載した `runtime::register_root` / `write_barrier` は、提供先とソース表記をF13で照合中です。[`std.c`](c/reference.md)の公開 `RootGuard` と、Rust内部の `RootScope` / `Gc::pin` は同じ公開API名ではありません。
 
 内部の最小GCモデルはroot情報と監査を扱いますが、その存在だけでRemlのroot/barrier呼出しや世代間メモリ管理の実装完了とはしません。
 

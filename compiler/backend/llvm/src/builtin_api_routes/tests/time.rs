@@ -15,7 +15,7 @@ fn time_operations_use_generated_routes_without_compatibility_fallback() {
     }
     for path in [
         "std.time.now",
-        "std.time.duration.seconds",
+        "std.time.duration.from_seconds",
         "std.time.timezone",
         "user.time.format",
     ] {

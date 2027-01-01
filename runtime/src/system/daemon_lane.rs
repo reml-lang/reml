@@ -1,4 +1,4 @@
-//! Implements operations for the `std.platform.system.daemon` facade.
+//! Implements operations for the `std.os.daemon` facade.
 //!
 //! Wave C Patch M-1 consolidates `daemonize` and `write_pid_file` in this module.
 //! Shares process identity and maps daemon failures into their own stable error kinds.

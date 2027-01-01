@@ -1,6 +1,6 @@
 use package(OfficialTesting).official.testing.property as Property
 use base.builtin.list as List
-use std.testing as Testing
+use std.test as Testing
 
 fn values() { yield 0; yield 18; yield 77; () }
 

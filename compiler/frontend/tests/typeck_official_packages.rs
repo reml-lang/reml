@@ -429,7 +429,7 @@ use package(OfficialTesting).official.testing.property as Property
 use package(OfficialTesting).official.testing.snapshot as SnapshotApi
 fn make_benchmark(name: string, context: BenchmarkContext, run: (BenchmarkContext) -> Unit) -> Result<Benchmark, official.testing.TestFailure> { Benchmarking.benchmark(name, context, run) }
 fn discover_docs(paths: List<Path>, options: official.testing.TestOptions) -> Result<List<DocTest>, official.testing.TestFailure> { DocTestApi.discover(paths, options) }
-fn core_count(report: std.testing.TestReport) -> uint { report.not_run }
+fn core_count(report: std.test.TestReport) -> uint { report.not_run }
 fn official_count(report: official.testing.TestReport) -> uint { report.discovered }
 fn run_docs(tests: List<DocTest>, options: official.testing.TestOptions) -> official.testing.TestReport { DocTestApi.run(tests, options) }
 fn run_doc_cases(tests: List<DocTest>, options: official.testing.TestOptions, policy: official.testing.CasePolicy, evaluate: (DocTest) -> Result<string, official.testing.TestFailure>) -> official.testing.CaseReport { DocTestApi.run_cases(tests, options, policy, evaluate) }

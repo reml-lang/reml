@@ -391,7 +391,7 @@ QBE と Cranelift は、対応型の引数と戻り値を持つ関数値を間�
 
 プロジェクト入力では、frontend が各ソースの参照を解決し、型付き MIR を結合する。別モジュールの `pub fn` を呼び出せる。QBE と Cranelift が生成する実行ファイル用オブジェクトでは `main` を定義済みの外部シンボルとし、残りの関数をオブジェクト内に閉じる。同名の直和型とコンストラクタは定義元のモジュールで区別する。対応型に確定するジェネリック関数は呼び出しごとに必要な型の組み合わせで具体化し、同じ型への再帰では生成済みの関数を参照する。型を変える再帰で新たな具体化が必要な場合と、辞書やコピーの証拠引数を必要とする場合は、オブジェクト生成前に診断する。
 
-ネイティブ LLVM AOT でも、辞書や `Copy` の証拠を必要としない通常のジェネリック関数へ `string` や対応する集約値を渡せる。型付き MIR の具体的な関数型ごとにオブジェクト内用の関数を生成し、同じ型の再帰や具体化した関数値から再利用する。文字列や集約値の引数・戻り値は、それぞれの具体型と通常の所有権規則で受け渡す。raw メモリ操作が要求するレイアウトと ABI は [std.interop の仕様](../../../libraries/std/interop/reference.md#932-p31-raw-memory境界) に従う。
+ネイティブ LLVM AOT でも、辞書や `Copy` の証拠を必要としない通常のジェネリック関数へ `string` や対応する集約値を渡せる。型付き MIR の具体的な関数型ごとにオブジェクト内用の関数を生成し、同じ型の再帰や具体化した関数値から再利用する。文字列や集約値の引数・戻り値は、それぞれの具体型と通常の所有権規則で受け渡す。raw メモリ操作が要求するレイアウトと ABI は [std.c の仕様](../../../libraries/std/c/reference.md#932-p31-raw-memory境界) に従う。
 
 LLVM AOT の型消去されたジェネリック呼び出しで、ボックス化されたスカラー引数は呼び出し側が保持する。関数から持ち出す戻り値には独立した所有参照を確保する。呼び出し側は戻り値からスカラーを取り出した後、その戻り値のボックスを解放する。
 
@@ -445,9 +445,9 @@ MIR とネイティブ AOT の LLVM・QBE・Cranelift では、ファイルス�
 
 ##### 効果、unsafe、C ABI
 
-MIR で値の操作と配置問い合わせを扱う。macOS arm64 の LLVM AOT で同じ値の操作と配置問い合わせを照合しており、C に呼び出し中だけ有効な読み取り専用借用を渡せる。値渡し・値返しは macOS arm64、Linux x86-64、Windows x64 の LLVM AOT で扱う。QBE、Cranelift、LLVM JIT、Wasm は構造体を含むモジュールを実行前に診断する。 [配置と提供範囲](../../../libraries/std/interop/reference.md#73-レイアウト契約) · 実機の照合記録
+MIR で値の操作と配置問い合わせを扱う。macOS arm64 の LLVM AOT で同じ値の操作と配置問い合わせを照合しており、C に呼び出し中だけ有効な読み取り専用借用を渡せる。値渡し・値返しは macOS arm64、Linux x86-64、Windows x64 の LLVM AOT で扱う。QBE、Cranelift、LLVM JIT、Wasm は構造体を含むモジュールを実行前に診断する。 [配置と提供範囲](../../../libraries/std/c/reference.md#73-レイアウト契約) · 実機の照合記録
 
-QBE と Cranelift は、frontend が受理した `effect {…}` と `unsafe {…}` の字句スコープで、対応型と既存の対応演算を実行できる。対応演算には `std.io.println` と、スカラーまたは読み取り専用の借用引数を持つ `extern "C"` の直接呼び出しを含む。`std.interop.c.raw.addr_of` では固定幅の対応スカラーを登録し、生成したブロック内の `defer` が終わるまで借用を保持する。スコープの本体を一度評価し、条件分岐では選ばれた枝だけを実行する。宣言や純粋性の違反は frontend が診断する。その他の raw ポインタ操作、選定範囲外の extern 契約、代数的効果の操作とハンドラ、`scope`・`spawn`・`join`・`race`、インラインアセンブリ、LLVM IR 埋め込みは、代替バックエンドではオブジェクト生成前に `execution.aot.backend_unsupported` となる。実行されない枝や呼び出されないジェネリック関数に含まれる未対応の操作も検査する。 [FFI の選定範囲](../../../spec/boundaries/native-interop.md#45-ffi)
+QBE と Cranelift は、frontend が受理した `effect {…}` と `unsafe {…}` の字句スコープで、対応型と既存の対応演算を実行できる。対応演算には `std.io.println` と、スカラーまたは読み取り専用の借用引数を持つ `extern "C"` の直接呼び出しを含む。`std.c.raw.addr_of` では固定幅の対応スカラーを登録し、生成したブロック内の `defer` が終わるまで借用を保持する。スコープの本体を一度評価し、条件分岐では選ばれた枝だけを実行する。宣言や純粋性の違反は frontend が診断する。その他の raw ポインタ操作、選定範囲外の extern 契約、代数的効果の操作とハンドラ、`scope`・`spawn`・`join`・`race`、インラインアセンブリ、LLVM IR 埋め込みは、代替バックエンドではオブジェクト生成前に `execution.aot.backend_unsupported` となる。実行されない枝や呼び出されないジェネリック関数に含まれる未対応の操作も検査する。 [FFI の選定範囲](../../../spec/boundaries/native-interop.md#45-ffi)
 
 macOS arm64 の LLVM・QBE・Cranelift は、`extern "C"` の `ForeignPtr<T>` 所有戻り値を通常の参照カウントに接続する。対象となる固定幅スカラーと destructor の ABI は FFI の契約に従う。 [所有戻り値の選定条件](../../../spec/boundaries/native-interop.md#45-ffi)
 

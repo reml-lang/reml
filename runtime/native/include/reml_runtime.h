@@ -376,8 +376,6 @@ void* reml_closure__reml_std_io_file_reader_read_exact_v1(void* env, int64_t arg
 void* reml_closure__reml_std_io_file_writer_write_v1(void* env, int64_t argc, void** argv);
 void* reml_closure__reml_std_io_file_writer_flush_v1(void* env, int64_t argc, void** argv);
 void* reml_std_io_stream_flush_v1(void* writer, void* callback);
-void* reml_std_io_stream_open_reader(void* path);
-void* reml_std_io_stream_open_writer(void* path, void* options);
 void* reml_std_io_stream_read_v1(void* reader, int64_t max_bytes, void* callback);
 void* reml_std_io_stream_read_exact_v1(void* reader, int64_t size, void* callback);
 void* reml_std_io_stream_write_v1(void* writer, void* bytes, void* callback);
@@ -1912,14 +1910,14 @@ void* reml_std_io_permissions_windows_attributes(void* permissions);
 
 /* std.math */
 
-/* std.interop.c.raw */
+/* std.c.raw */
 void* reml_std_interop_c_raw_addr_of(int64_t value);
 void* reml_std_interop_c_raw_require_non_null(void* ptr);
 void* reml_std_interop_c_raw_span_from_raw_parts(void* ptr, int64_t len);
 void* reml_std_interop_c_raw_span_split_at(void* span, int64_t index);
 void* reml_std_interop_c_raw_bounds_check(void* ptr, int64_t span_len, int64_t start, int64_t end);
 
-/* std.interop.c.dsl */
+/* std.c.dsl */
 void* reml_std_interop_c_dsl_double(void);
 void* reml_std_interop_c_dsl_int(void);
 void* reml_std_interop_c_dsl_fn_sig(void* params, void* returns, bool variadic);
@@ -2025,7 +2023,7 @@ void* reml_std_collections_iter_generator_take(void* iter_ptr, int64_t count);
 uint64_t reml_std_collections_iter_fold(void* iter_ptr, uint64_t init, uint32_t acc_tag, void* closure);
 
 /*
- * As of Wave 4 H-3, `std.platform.system.process` and `std.platform.system.signal`
+ * As of Wave 4 H-3, `std.os.process` and `std.os.signal`
  * are still Rust facade witness families without a dedicated C ABI.
  */
 
@@ -2034,14 +2032,14 @@ uint64_t reml_std_collections_iter_fold(void* iter_ptr, uint64_t init, uint32_t 
 /* Runtime launch checks */
 int reml_std_system_runtime_capability_reentrant_resume_allowed(const char* effect);
 
-/* std.platform.system.daemon */
+/* std.os.daemon */
 void* reml_std_platform_system_daemon_daemonize(
     const char* name,
     const char* pid_file,
     const char* working_dir,
     const char* reserved
 );
-void* std_u002Eplatform_u002Esystem_u002Edaemon_u002Edaemonize(void* options);
+void* reml_std_platform_system_daemon_daemonize_v2(void* options);
 void* reml_std_platform_system_daemon_write_pid_file(const char* path, int64_t pid);
 
 /* ========== Set ABI (Phase 3 minimal implementation) ========== */

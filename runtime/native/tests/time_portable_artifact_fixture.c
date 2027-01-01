@@ -21,7 +21,7 @@ extern size_t reml_debug_get_free_count(void);
 
 extern reml_value reml_std_time_add_v1(reml_value, reml_value);
 extern reml_value reml_std_time_compare_v1(reml_value, reml_value);
-extern reml_value reml_std_time_duration_v1(int64_t, int32_t);
+extern reml_value reml_std_time_duration_from_micros(int64_t);
 extern reml_value reml_std_time_deadline_after_v1(reml_value);
 extern reml_value reml_std_time_deadline_has_expired_v1(reml_value);
 extern reml_value reml_std_time_deadline_remaining_v1(reml_value);
@@ -56,8 +56,7 @@ static reml_value ok_payload(reml_value result) {
 int main(void) {
   size_t allocations_before = reml_debug_get_alloc_count();
   size_t frees_before = reml_debug_get_free_count();
-  reml_value micros_result = reml_std_time_duration_v1(2, 2);
-  reml_value micros = ok_payload(micros_result);
+  reml_value micros = reml_std_time_duration_from_micros(2);
   require(field_int(micros, 0, 2) == 0 && field_int(micros, 1, 2) == 2000,
           "microsecond conversion");
 
@@ -82,10 +81,7 @@ int main(void) {
   reml_value negative = record2(-1, 0);
   reml_value rejected = reml_std_time_deadline_after_v1(negative);
   require(reml_is_ctor_tag(rejected, 1), "negative deadline rejected");
-  reml_value invalid_unit = reml_std_time_duration_v1(1, 99);
-  require(reml_is_ctor_tag(invalid_unit, 1), "unknown unit rejected");
 
-  dec_ref(invalid_unit);
   dec_ref(rejected);
   dec_ref(negative);
   dec_ref(remaining_result);
@@ -95,7 +91,7 @@ int main(void) {
   dec_ref(ordering);
   dec_ref(added_result);
   dec_ref(instant);
-  dec_ref(micros_result);
+  dec_ref(micros);
   size_t allocations = reml_debug_get_alloc_count() - allocations_before;
   size_t frees = reml_debug_get_free_count() - frees_before;
   require(allocations > 0 && allocations == frees, "owner balance");

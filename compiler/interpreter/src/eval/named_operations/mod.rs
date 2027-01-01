@@ -93,10 +93,7 @@ impl Machine<'_> {
             };
             return self.allocate(result);
         }
-        if matches!(
-            name,
-            "std.io.open" | "std.io.create" | "std.io.stream.open_reader" | "std.io.stream.open_writer"
-        ) {
+        if matches!(name, "std.io.open" | "std.io.create") {
             return self.call_handled_file_open(function, expr, name, &args);
         }
         if name == "std.io.format_error" || io::is_stdio_operation(name, &args) {
@@ -199,7 +196,10 @@ impl Machine<'_> {
         ) || fixture_file_operation
             || matches!(
                 name,
-                "std.time.duration.from_millis" | "std.time.duration.seconds"
+                "std.time.duration.from_seconds"
+                    | "std.time.duration.from_millis"
+                    | "std.time.duration.from_micros"
+                    | "std.time.duration.from_nanos"
             ) {
             None
         } else if matches!(name, "std.io.read_bytes" | "std.io.write_bytes") {
@@ -213,7 +213,7 @@ impl Machine<'_> {
             Some("filesystem")
         } else if name.starts_with("std.time.") {
             Some("time")
-        } else if name.starts_with("std.system.env.") && name != "std.system.env.get" {
+        } else if name.starts_with("std.os.env.") && name != "std.os.env.get" {
             Some("environment")
         } else if name.starts_with("std.random.") {
             Some("random")
@@ -270,7 +270,10 @@ impl Machine<'_> {
                 name,
                 args,
             ),
-            "std.time.duration.from_millis" | "std.time.duration.seconds" => duration::call(
+            "std.time.duration.from_seconds"
+            | "std.time.duration.from_millis"
+            | "std.time.duration.from_micros"
+            | "std.time.duration.from_nanos" => duration::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
@@ -363,13 +366,13 @@ impl Machine<'_> {
                 self.call_concurrency_task_operation(function, expr, name, args)
             }
             ASSERTION_MISMATCH_KEY
-            | "std.testing.assert"
-            | "std.testing.assert_equal"
-            | "std.testing.assert_error" => {
+            | "std.test.assert"
+            | "std.test.assert_equal"
+            | "std.test.assert_error" => {
                 self.call_test_execution_operation(function, expr, name, args)
             }
-            "std.testing.test" | "std.testing.test_with_id" | "std.testing.run" | "std.testing.run_with"
-            | "std.testing.render" => {
+            "std.test.test" | "std.test.test_with_id" | "std.test.run" | "std.test.run_with"
+            | "std.test.render" => {
                 self.call_test_runner_operation(function, expr, name, args)
             }
             "std.errors.diagnostic.builder"
@@ -911,7 +914,7 @@ impl Machine<'_> {
             | "std.time.elapsed"
             | "std.time.sleep"
             | "std.time.sleep_until"
-            | "std.system.env.get"
+            | "std.os.env.get"
             | "std.random.next_u64" => self.call_host_operation(function, expr, name, args),
             _ => Err(at_expr(
                 &self.program.functions[function].wire.name,

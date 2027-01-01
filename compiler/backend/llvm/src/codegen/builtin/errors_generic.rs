@@ -114,7 +114,6 @@ pub(in crate::codegen) fn emit_mir(
     };
     // それ以外の引数は借りるだけなので、呼び出しのために作った値はここで解放する。
     let mut borrowed = Vec::new();
-    let releases_arguments = !symbol.starts_with("reml_std_errors_diagnostic_with_");
     let values = args
         .iter()
         .enumerate()
@@ -151,7 +150,7 @@ pub(in crate::codegen) fn emit_mir(
             };
             let mut value = box_unless_pointer(value, source.as_deref(), ssa);
             value.instrs.extend(made_string);
-            if releases_arguments && index >= consumed_arguments {
+            if index >= consumed_arguments {
                 borrowed.push((arg, value.operand.clone(), compiler_boxed));
             }
             value

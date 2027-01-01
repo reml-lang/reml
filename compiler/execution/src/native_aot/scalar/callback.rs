@@ -6,10 +6,10 @@ use reml_mir::c_scalar::{CFunctionPointer, C_CALLBACK_BIND, C_CALLBACK_FREE};
 
 const BIND: StdApiId = StdApiId::from_canonical_path(C_CALLBACK_BIND);
 const FREE: StdApiId = StdApiId::from_canonical_path(C_CALLBACK_FREE);
-const SIGNATURE: StdApiId = StdApiId::from_canonical_path("std.interop.c.dsl.fn_sig");
-const DOUBLE: StdApiId = StdApiId::from_canonical_path("std.interop.c.dsl.double");
-const INT: StdApiId = StdApiId::from_canonical_path("std.interop.c.dsl.int");
-const VOID: StdApiId = StdApiId::from_canonical_path("std.interop.c.dsl.void");
+const SIGNATURE: StdApiId = StdApiId::from_canonical_path("std.c.dsl.fn_sig");
+const DOUBLE: StdApiId = StdApiId::from_canonical_path("std.c.dsl.double");
+const INT: StdApiId = StdApiId::from_canonical_path("std.c.dsl.int");
+const VOID: StdApiId = StdApiId::from_canonical_path("std.c.dsl.void");
 pub(super) const BORROW_SYMBOL: &str = "reml_extern_pointer_call_add_callback_v1";
 pub(super) const FINISH_SYMBOL: &str = "reml_extern_pointer_call_finish_v2";
 

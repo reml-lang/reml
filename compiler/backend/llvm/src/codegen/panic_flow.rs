@@ -139,7 +139,7 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
     const WITH_ATOMIC_WRITER: StdApiId = StdApiId::from_canonical_path("std.io.fs.with_atomic_writer");
     const STREAM_READ: StdApiId = StdApiId::from_canonical_path("std.io.stream.read");
     const READ_LINE: StdApiId = StdApiId::from_canonical_path("std.io.read_line");
-    const WITH_CHILD: StdApiId = StdApiId::from_canonical_path("std.system.process.with_child");
+    const WITH_CHILD: StdApiId = StdApiId::from_canonical_path("std.os.process.with_child");
     const WITH_GUI_FRAME: StdApiId = StdApiId::from_canonical_path("profile.gui.with_frame");
     const WITH_GPU_DEVICE: StdApiId = StdApiId::from_canonical_path("profile.gpu.with_device");
     const CHAR_AT: StdApiId = StdApiId::from_canonical_path("std.text.char_at");
@@ -158,8 +158,8 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
     const CIVIL_TO_TIMESTAMP: StdApiId =
         StdApiId::from_canonical_path("official.time.civil.to_timestamp");
     const JSON_NUMBER: StdApiId = StdApiId::from_canonical_path("std.encode.json.number");
-    const RESOURCE_BORROW: StdApiId = StdApiId::from_canonical_path("std.interop.resource.borrow");
-    const RESOURCE_CLOSE: StdApiId = StdApiId::from_canonical_path("std.interop.resource.close");
+    const RESOURCE_BORROW: StdApiId = StdApiId::from_canonical_path("std.c.resource.borrow");
+    const RESOURCE_CLOSE: StdApiId = StdApiId::from_canonical_path("std.c.resource.close");
     if matches!(
         expr.std_api_id,
         Some(

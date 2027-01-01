@@ -564,7 +564,7 @@ fn main() -> int {
 
 標準の `std.math.complex.Complex` どうしの `+`、`-`、`*` は、それぞれ `std.math.complex.add`、`sub`、`mul` を呼び出します。両辺を記述順に一度ずつ評価します。除算の失敗は `std.math.complex.checked_div` の `Result` で扱います。 [複素数の契約](../../libraries/std/math/reference.md#43-複素数)
 
-同じ型の値を比較する `std.testing.assert_equal` は、`==` に選ばれる `Eq.eq` を使います。比較の回数、型制約、不一致時の表示は[標準アサーションの仕様](../../libraries/std/testing/reference.md#3-assertion-api)を参照してください。
+同じ型の値を比較する `std.test.assert_equal` は、`==` に選ばれる `Eq.eq` を使います。比較の回数、型制約、不一致時の表示は[標準アサーションの仕様](../../libraries/std/test/reference.md#3-assertion-api)を参照してください。
 
 組み込みの対応も実装もない型に `+`、`-`、`*`、`/`、`%` を使うと `type.mismatch` になります。`<`、`<=`、`>`、`>=` を、組み込みの対応がない型に使った場合も同じです。たとえば `bool` どうしの `<` が該当します。順序の演算子は、利用者が実装したトレイトを呼び出しません。 [適合例](cases/core/runtime/operator-operand-error.reml)
 

@@ -4,7 +4,7 @@ pub(super) mod generated;
 pub(super) mod types;
 pub(super) mod values;
 
-pub(super) const TEST_FAILURE_TYPE: &str = "std.testing.TestFailure";
+pub(super) const TEST_FAILURE_TYPE: &str = "std.test.TestFailure";
 
 /// Resolves a contract's short name to the type identity of its standard declaration.
 fn contract_type_name(path: &str) -> &str {

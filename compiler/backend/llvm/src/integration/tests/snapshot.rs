@@ -328,7 +328,7 @@ fn llvm_ir_ffi_value_access_uses_typed_api_id() -> Result<(), MirSnapshotError> 
         {
           "id": 1,
           "ty": "FfiType",
-          "std_api_id": 14785707828524280328,
+          "std_api_id": 13705912145559209337,
           "kind": {
             "kind": "field_access",
             "target": 0,
@@ -378,7 +378,7 @@ fn llvm_ir_ffi_direct_call_uses_typed_api_id() -> Result<(), MirSnapshotError> {
         {
           "id": 0,
           "ty": "(Str) -> Result<FfiLibrary, FfiError>",
-          "std_api_id": 16272152226181289937,
+          "std_api_id": 17167382354206395788,
           "kind": {
             "kind": "identifier",
             "ident": {

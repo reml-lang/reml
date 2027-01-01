@@ -86,22 +86,10 @@ fn third_io_stream_batch_resolves_five_custom_hooks_and_three_direct_routes() {
     ] {
         assert_eq!(resolve(StdApiId::from_canonical_path(path)), Some(expected));
     }
-    for (path, symbol) in [
-        (
-            "std.io.stream.open_reader",
-            "reml_std_io_stream_open_reader",
-        ),
-        (
-            "std.io.stream.open_writer",
-            "reml_std_io_stream_open_writer",
-        ),
-        ("std.io.write_bytes", "reml_std_io_write_bytes"),
-    ] {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol)
-        );
-    }
+    assert_eq!(
+        resolve_direct_symbol(StdApiId::from_canonical_path("std.io.write_bytes")),
+        Some("reml_std_io_write_bytes")
+    );
 }
 
 #[test]

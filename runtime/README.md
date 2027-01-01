@@ -16,7 +16,7 @@ The runtime manages values, memory ownership, and communication with external sy
 - [third_party](third_party/README.md) records differences between local dependency versions and those used by the current build.
 - `examples/`, `benches/`, and `tests/` contain runnable examples, benchmarks, and integration tests respectively.
 
-The runtime exposes APIs through `src/ffi/`. The separate `ffi/` crate calls C from Rust. The `src/native/` directory handles `std.interop.native` intrinsics and auditing, while `native/` contains the C runtime.
+The runtime exposes APIs through `src/ffi/`. The separate `ffi/` crate calls C from Rust. The `src/native/` directory handles `std.c.native` intrinsics and auditing, while `native/` contains the C runtime.
 
 ## Build and test
 

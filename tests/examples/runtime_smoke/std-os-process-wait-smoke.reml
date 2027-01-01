@@ -1,0 +1,26 @@
+module Runtime.Smoke.StdOsProcessWait
+
+use std.os.process as Process
+
+fn shell(script: string) -> Command =
+  Process.arg(Process.arg(Process.command(std.path.from_string("/bin/sh")), "-c"), script)
+
+// ブロックの末尾で返した子プロセスを、受け取った側で待てること。
+fn started(detached: bool) -> Child = match Process.spawn(
+  if detached then Process.detach(shell("exit 7")) else shell("exit 7"),
+) with
+  | Ok(child) -> {
+      let _ = Process.try_wait(child)
+      child
+    }
+  | Err(_) -> panic("spawn")
+
+fn code(detached: bool) -> Option<uint> = match Process.wait(started(detached), None) with
+  | Ok(status) -> Process.exit_code(status)
+  | Err(_) -> None
+
+fn main() -> int {
+  if code(false) != Some(7 as uint) { 1 }
+  else if code(true) != Some(7 as uint) { 2 }
+  else { 0 }
+}

@@ -25,11 +25,11 @@ fn qualified_record_literals_check_the_selected_type() {
     let report = check(
         r#"
 use base.builtin.map as Map
-use std.observability.log as Log
-use std.observability.log.{LogEvent as Event}
+use std.log as Log
+use std.log.{LogEvent as Event}
 
 fn fully_qualified() -> Event {
-  std.observability.log.LogEvent { level: LogLevel.Info, message: "a", fields: Map.empty_map(), diagnostic: None }
+  std.log.LogEvent { level: LogLevel.Info, message: "a", fields: Map.empty_map(), diagnostic: None }
 }
 fn module_alias() -> Log.LogEvent {
   Log.LogEvent { level: LogLevel.Info, message: "a", fields: Map.empty_map(), diagnostic: None }
@@ -51,7 +51,7 @@ fn bad() { Unknown.Envelope { value: 42 } }
     );
 
     let wrong_fields = check(
-        "use base.builtin.map as Map\nfn bad() { std.observability.log.LogEvent { level: 42, message: \"a\", fields: Map.empty_map(), diagnostic: None } }",
+        "use base.builtin.map as Map\nfn bad() { std.log.LogEvent { level: 42, message: \"a\", fields: Map.empty_map(), diagnostic: None } }",
     );
     assert!(
         codes(&wrong_fields).contains(&"type.mismatch"),

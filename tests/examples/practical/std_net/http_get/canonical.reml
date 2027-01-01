@@ -8,7 +8,7 @@ use std.text as Text
 
 fn get_text(url: Url) -> Result<Response, HttpError> {  // effect {net}
   let headers = Map.empty_map();
-  let client = Http.client({
+  let client = try Http.client({
     timeout_ms: Some(1500),
     max_redirects: 2,
     default_headers: headers,

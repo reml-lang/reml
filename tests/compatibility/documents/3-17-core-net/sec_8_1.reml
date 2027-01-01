@@ -19,7 +19,7 @@ fn get_text(url_text: string) -> Result<Http.Response, Http.HttpError>  // effec
 {
   let url = try parse_http_url(url_text);
   let headers = base.builtin.map.empty_map();
-  let client = std.net.http.client({
+  let client = try std.net.http.client({
     timeout_ms: Some(1500),
     max_redirects: 2,
     default_headers: headers,

@@ -980,14 +980,19 @@ fn rebinding_a_continuation_transfers_release_responsibility_without_retaining()
         .iter()
         .map(|expression| (expression.id, expression))
         .collect();
+    let mut transfer = Vec::new();
     assert!(!prepare_binding_ownership(
         1,
         Some("Continuation<Int>"),
         &expr_map,
         &mut builder,
-        &mut Vec::new(),
+        &mut transfer,
     ));
-    assert!(builder.is_moved_unique_local("continuation"));
+    // The slot keeps its owner on the paths that do not run this move.
+    assert!(matches!(
+        transfer.as_slice(),
+        [LlvmInstr::Store { ptr, value, .. }] if ptr == "%continuation_addr" && value == "null"
+    ));
 
     let moved = MirPattern {
         ty: None,
@@ -1009,16 +1014,12 @@ fn rebinding_a_continuation_transfers_release_responsibility_without_retaining()
         format!("{releases:?}")
             .matches("reml_std_parse_stream_continuation_drop_v1")
             .count(),
-        1
+        2
     );
-
-    let used_after_move = emit_value_expr(1, &expr_map, &mut builder);
-    assert_eq!(used_after_move.operand, "null");
-    assert!(format!("{:?}", used_after_move.instrs).contains("use-after-move rejected"));
 }
 
 #[test]
-fn rebinding_a_process_handle_transfers_scope_drop_responsibility_without_retaining() {
+fn rebinding_a_child_transfers_scope_drop_responsibility_without_retaining() {
     let (_codegen, mut builder) = test_builder();
     builder.bind_local(
         "process".into(),
@@ -1026,14 +1027,15 @@ fn rebinding_a_process_handle_transfers_scope_drop_responsibility_without_retain
             ptr: "%process_addr".into(),
             value_operand: None,
             ty: "ptr".into(),
-            source_ty: Some("ProcessHandle".into()),
+            source_ty: Some("Child".into()),
             is_parse_parser: false,
         },
     );
+    super::super::effect_defer::register_io_owner("%process_addr", &mut builder, &mut Vec::new());
     let expressions = [MirExpr {
         id: 1,
         span: None,
-        ty: "ProcessHandle".into(),
+        ty: "Child".into(),
         std_api_id: None,
         runtime_call_id: None,
         kind: MirExprKind::Identifier {
@@ -1044,14 +1046,19 @@ fn rebinding_a_process_handle_transfers_scope_drop_responsibility_without_retain
         .iter()
         .map(|expression| (expression.id, expression))
         .collect();
+    let mut transfer = Vec::new();
     assert!(!prepare_binding_ownership(
         1,
-        Some("ProcessHandle"),
+        Some("Child"),
         &expr_map,
         &mut builder,
-        &mut Vec::new(),
+        &mut transfer,
     ));
-    assert!(builder.is_moved_unique_local("process"));
+    // The slot keeps its owner on the paths that do not run this move.
+    assert!(matches!(
+        transfer.as_slice(),
+        [LlvmInstr::Store { ptr, value, .. }] if ptr == "%process_addr" && value == "null"
+    ));
 
     let moved = MirPattern {
         ty: None,
@@ -1063,22 +1070,18 @@ fn rebinding_a_process_handle_transfers_scope_drop_responsibility_without_retain
         &moved,
         "%process".into(),
         "ptr".into(),
-        Some("ProcessHandle"),
+        Some("Child"),
         false,
         &mut builder,
     );
-    assert!(!format!("{binding:?}").contains("retain"));
+    assert!(!format!("{binding:?}").contains("inc_ref"));
     let releases = emit_current_scope_managed_releases(None, &mut builder);
     assert_eq!(
         format!("{releases:?}")
-            .matches("reml_std_platform_process_handle_drop_v1")
+            .matches("reml_effect_release_owner_slot_v1")
             .count(),
-        1
+        2
     );
-
-    let used_after_move = emit_value_expr(1, &expr_map, &mut builder);
-    assert_eq!(used_after_move.operand, "null");
-    assert!(format!("{:?}", used_after_move.instrs).contains("use-after-move rejected"));
 }
 
 #[test]

@@ -16,7 +16,7 @@
 | 効果タグ | `effect {io}`, `effect {write}`, `effect {mem}`, `effect {io.blocking}`, `effect {io.async}`, `effect {security}` |
 | 正準名 | `std.io` |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.path`, `std.time`, `std.text` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.path`](../path/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.path`](../path/reference.md), [`std.errors`](../errors/reference.md), [`std.os`](../os/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 正式仕様という区分は、本章の契約の位置付けを示す。個別APIの実装時点、計画中の高位API、engine・targetごとの提供範囲は、[§3](#3-api-成熟度と責務境界)と各APIの本文で確認する。章全体のステータスだけから、すべての入口が同じ環境で使えるとは判断しない。
 
@@ -32,7 +32,7 @@
 - CSV、JSON、バイナリの形式と値の変換は `std.encode` へ分ける。`Reader` と `Writer` を直接使う操作は、[§5.5](#55-csvjsonバイナリの読み書き)で扱う。
 - 診断の基本モデルは `std.errors.diagnostic`、report / transport は診断の出力、監査相関は監査の記録を参照する。
 - watcher や非同期橋渡しは `std.concurrency.*` を参照しつつ整理し、本章は同期 API と移植的 I/O 契約の正準面を優先する。
-- file / attrs のような filesystem 固有契約は、将来の `std.fs` 側へ分離し得るが、現時点では本章で扱う。
+- ファイルの操作も本章で扱う。パスを指定してファイルシステムを調べたり変えたりする操作は `std.io.fs`、中身を読み書きする操作は `std.io` に置く。
 
 | 調べたいこと | 担当する正本 | 確認する範囲 |
 | --- | --- | --- |
@@ -43,7 +43,7 @@
 | 監査の相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope) | audit IDやevent・metadataを関連付ける規約 |
 | channel、backpressure、watcherの非同期橋渡し | [`std.concurrency`](../concurrency/reference.md) | 同期I/Oから非同期transport・flow制御への境界 |
 
-filesystem操作の現在の正準配置は、[§4.1の`std.io.fs`](#41-正準namespaceと互換入口)を参照する。上に述べた将来の`std.fs`への分離案と、この現在のnamespaceを区別し、分離済みだと読み替えない。
+`std.io.fs` の操作の一覧は [§5.3](#53-filesystem-path操作) にある。
 
 I/Oの成熟度を記した時点とAPIごとの提供範囲、公開名・効果・所有・失敗と各consumerの対応は実行台帳F06で照合する。Rust内部のmoduleや再公開の存在は、同じ綴りのReml公開入口や全engineの実行証拠とは分けて確認する。
 
@@ -94,7 +94,7 @@ I/Oの成熟度を記した時点とAPIごとの提供範囲、公開名・効�
 | --- | --- | --- | --- |
 | `std.io` | 同期 I/O 実体、`Reader` / `Writer`、watcher、text stream 連携 | `copy`, `with_reader`, `sync_all`, `watch_with_limits`, `decode_stream` | `libraries/std/io/src/*` |
 | `std.path` | パス抽象、正規化、結合、検証、glob | `path`, `join`, `normalize`, `glob`, `normalize_path_str` | [`std.path`](../path/reference.md) |
-| `std.errors.diagnostic` / 診断の出力 | `Diagnostic` 基本モデル、`metadata.io.*` / `unicode.*` キーの診断射影 | `IoError::into_diagnostic`, render / sink | [`std.errors`](../errors/reference.md), [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| `std.errors.diagnostic` / 診断の出力 | `Diagnostic` 基本モデル、`metadata.io.*` / `unicode.*` キーの診断射影 | `IoError::into_diagnostic`, render / sink | [`std.errors`](../errors/reference.md), [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | `std.concurrency.*` | watcher transport、async bridge、timeout / pool 運用 | async read / write bridge, channel, stream | [`std.concurrency`](../concurrency/reference.md) |
 
 ### 3.1 効果ハンドラ正準 API（計画 API）
@@ -169,7 +169,7 @@ pub type IoHandle = opaque
 | `with_reader` / `with_writer` | `perform Io.close(handle)` を `defer` で保証 | `io.fs.read` / `io.fs.write`, `StageRequirement::AtLeast(Stable)` | 既存の解放保証を維持 |
 | `copy(reader, writer)` | `Io.read` + `Io.write` のループ | `io.fs.read`, `io.fs.write`, `StageRequirement::AtLeast(Stable)` | `metadata.io.helper = "copy"` を継承 |
 
-標準 `Io` のハンドラーが有効なスコープでは、`std.io.open` と `std.io.stream.open_reader` は `Io.open(path, Read)`、`std.io.create` と `std.io.stream.open_writer` は `Io.open(path, CreateWith(options))` として捕捉できる。呼び出し先の関数がこれらのAPIを使ったときも、呼び出し元のハンドラーが受け取る。ハンドラーが成功した `IoHandle` で再開した場合、呼び出し元は `File` として受け取る。
+標準 `Io` のハンドラーが有効なスコープでは、`std.io.open` は `Io.open(path, Read)`、`std.io.create` は `Io.open(path, CreateWith(options))` として捕捉できる。呼び出し先の関数がこれらのAPIを使ったときも、呼び出し元のハンドラーが受け取る。ハンドラーが成功した `IoHandle` で再開した場合、呼び出し元は `File` として受け取る。
 
 `reml test --io-fixture` を指定すると、同じオープンAPIをフィクスチャのメモリ提供元で実行できる。利用者の標準 `Io` ハンドラーが操作を捕捉した場合は、そのハンドラーを使う。これらのオープン API にフィクスチャや標準ハンドラーを指定しない場合、AOT は通常の直接呼び出しを使い、MIR では標準 `Io` ハンドラーが必要となる。MIR でスコープ付き API が実ファイルを直接扱う条件は[公開 MIR のスコープ付きファイル I/O](#公開-mir-のスコープ付きファイル-io)を参照する。
 
@@ -251,6 +251,8 @@ fn printf(template: string, args: ...) -> () !{io}
 | ストリーム間のcopy | `std.io.stream.copy` | `std.io.copy` |
 | filesystemのmetadata取得 | `std.io.fs.metadata` | `std.io.metadata` |
 | filesystemのremove | `std.io.fs.remove` | `std.io.remove` |
+| 読み取り用に開く | `std.io.open` | `std.io.stream.open_reader` |
+| 作って書き込み用に開く | `std.io.create` | `std.io.stream.open_writer` |
 
 - **copyの型制約と結果。** `std.io.stream.copy`は`R: Reader`と`W: Writer`を実際の型制約として要求し、成功時のbyte数を`uint`で返す。
 - **metadataの所有権。** `std.io.fs.metadata`が返すsnapshotは入力Path storageから独立したowned nominal valueである。
@@ -301,8 +303,6 @@ fn with_writer<T>(path: Path, f: (Writer) -> Result<T, IoError>) -> Result<T, Io
 fn reader_open(path: string) -> Result<Reader, IoError> !{io, io.blocking}
 fn writer_create(path: string) -> Result<Writer, IoError> !{io, io.blocking}
 
-fn std.io.stream.open_reader(path: Path) -> Result<File, IoError> !{io, io.blocking}
-fn std.io.stream.open_writer(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking}
 fn std.io.stream.read<R: Reader>(reader: &write R, max_bytes: uint) -> Result<bytes, IoError> !{io, read, write, panic}
 fn std.io.stream.read_exact<R: Reader>(reader: &write R, size: uint) -> Result<bytes, IoError> !{io, write}
 fn std.io.stream.write<W: Writer>(writer: &write W, bytes: &bytes) -> Result<uint, IoError> !{io, write}
@@ -355,6 +355,7 @@ pub enum IoErrorKind = {
 | バイトを書き込む | `Some("Write")` | 出力ファイル |
 | 書き込みをフラッシュする | `Some("Flush")` | 出力ファイル |
 | ファイルを閉じる | `Some("Close")` | 閉じたファイル |
+| `std.io.fs` の操作 | `Some("metadata")` など、操作の名前 | 失敗した側のパス。`temp_dir` は `None` |
 
 - `stream.copy` の読み取り失敗には Reader のパス、書き込みまたはフラッシュの失敗には Writer のパスが入る。複数資源を開く `with` でも `try` で返したエラーの操作名とパスを保つ。処理と後始末の両方が失敗した場合、処理のエラーの `kind`、`operation`、`path` を保持する。後始末だけが失敗した場合は `Close` とそのファイルのパスを返す。 [ファイル連結の実行例](../../../docs/examples/file_io/join_files/main.reml)
 - `read_exact` が必要なバイト数に達する前に EOF になった場合の操作名は `ReadExact` とする。一括テキスト操作の引数、サイズ制限、復号に関するエラーは `ReadText` または `WriteText` で表す。
@@ -499,10 +500,6 @@ pub type FileMetadata = {
 - `sync_all` を完全同期の正準 API とし、`sync_data` は補助 API として位置付ける。
 - 対象プラットフォームで提供されない操作は `IoErrorKind.UnsupportedPlatform` を返し、`target.config.unsupported_value` 診断へ接続する。
 
-**将来の配置。**
-
-- `File` / `metadata` / `permissions` は現時点では本章で扱うが、filesystem 固有契約の将来的な正本は `std.fs` 側で受ける余地を残す。
-
 同期操作のborrow・Resultとtargetの既決判断は[対応する設計判断](decisions/p50-io-portable-std-test-only-002-architecture-decision.md)、本章の解放と統合は[§7](#7-リソース解放監査非同期統合)を参照する。内部RustのFileやclose、公開のconsuming Close、native tokenの検査は、それぞれの適用先で確認する。生成・移動・解放、設定の検証と失敗、公開型とtargetの実装対応は実行台帳F347で追跡する。
 
 ### 5.1 `copy` / `metadata` の現行物理 ABI
@@ -518,9 +515,9 @@ pub type FileMetadata = {
 
 - scoped `with_reader` / `with_writer` から物理 `copy` へ渡る handle は callback 中だけ借用可能である。高水準の `Reader` / `Writer` 契約と path-backed native adapter の差は、この寿命境界を越えて観測可能にしてはならない。
 
-**時刻と公開診断。** `FileMetadata.created` / `modified`は`Option<Timestamp>`であり、未提供の時刻は`None`とする。未提供をepoch 0へ置換しない（[P12B-02の確定判断](decisions/p12b-02-file-options-metadata-first-judgment.md)）。型宣言だけで各providerが実時刻を供給済みとは判断しない。公開`Diagnostic`の完全構造と変換責務は[std.errors §8.1](../errors/reference.md#81-diagnostic-完全構造)と[§3.1](../errors/reference.md#31-intodiagnostic-trait)へ進む。
+**時刻と公開診断。** `FileMetadata.created` / `modified`は`Option<Timestamp>`であり、未提供の時刻は`None`とする。未提供をepoch 0へ置換しない（[P12B-02の確定判断](decisions/p12b-02-file-options-metadata-first-judgment.md)）。macOS arm64 の AOT では、ファイルシステムが持つ作成時刻と変更時刻を返す。公開`Diagnostic`の完全構造と変換責務は[std.errors §8.1](../errors/reference.md#81-diagnostic-完全構造)と[§3.1](../errors/reference.md#31-intodiagnostic-trait)へ進む。
 
-**履歴: P05時点のcarrier合意。** 次の段落・表と2項は、2026-09-04のP05証跡に対応する当時の説明として残す。「現行」「共通provider」はその記録時点を指す。旧3-field Diagnosticを、現在の公開`IoError`や完全な`Diagnostic`の定義として使わない。
+**履歴: P05時点のcarrier合意。** 次の段落・表と2項は、2026-09-04のP05証跡に対応する当時の説明として残す。現在の `metadata` は時刻を返し、失敗の型は `IoError` である。「現行」「共通provider」はその記録時点を指す。旧3-field Diagnosticを、現在の公開`IoError`や完全な`Diagnostic`の定義として使わない。
 
 > `copy` と `metadata` の公開契約は上記の高水準型を正本とする。現行 native direct-call ABI では入力を借用し、返却する `Result`、成功 payload、失敗時の診断をすべて Reml ARC の独立 owner とする。Rust strong provider と native C weak provider は、次の同じ record graph を返さなければならない。
 
@@ -612,7 +609,7 @@ pub fn std.io.fs.walk(path: Path, max_depth: uint, max_entries: uint) -> Result<
 | `atomic_replace` | 同一filesystemの単一rename commitで置換する | commit前failureでは両path不変。durabilityは保証しない |
 | `with_atomic_writer` | 一時ファイルへ順次書き込み、コールバックと Writer のクローズが成功した後に置換する | 置換前の失敗では既存の出力先を保持する |
 
-- `create_dir`は親を作らない非recursive操作で、既存entryを成功扱いにしない。
+- `create_dir`は親を作らない非recursive操作で、同じ名前のものがあれば `IoErrorKind.AlreadyExists` を返す。
 - `copy`はregular fileをdestinationへcreate/truncateし、成功時にbyte数を返す。atomicではなく、open後の失敗ではpartial destinationが残り得る。同一file identityはtruncate前に拒否する。
 - `move`は同一filesystem内の非上書きrenameである。cross-filesystem時にcopy/deleteへfallbackせず、競合destinationを上書きしない。
 - `atomic_replace`は同一filesystem内でsource regular fileをdestinationへ単一rename commitする。directory-entry置換のatomicityだけを保証し、data/metadata durabilityは保証しない。commit前failureでは両pathを変更しない。
@@ -664,7 +661,7 @@ pub fn std.io.fs.walk(path: Path, max_depth: uint, max_entries: uint) -> Result<
 
 **共通の拒否条件。**
 
-null、不正tag、空path、NUL、同一source/destination、directory種別違反はside effect前に`InvalidInput`へ正規化する。already-existsとcross-filesystemも現行`IoErrorKind`閉包では`InvalidInput`とし、operation/path診断metadataで区別する。
+null、不正tag、空path、NUL、同一source/destination、directory種別違反はside effect前に`InvalidInput`へ正規化する。同じ名前のものがあるときは `AlreadyExists`、別のファイルシステムへ移すときは `CrossDevice` を返す。
 
 **providerとengine/target。**
 
@@ -1076,7 +1073,7 @@ LLVM のネイティブ実行では、ワーカーで実行中のタスクが `T
 
 ### 6.8 移植的stream操作とpath一括write
 
-この節は、型制約からmethodを選ぶ5つのstream操作と、pathから開く・一括で書く3つの操作を扱う。利用者が渡す公開引数と、内部で合成するcallbackを区別する。
+この節は、型制約からmethodを選ぶ5つのstream操作と、pathへ一括で書く操作を扱う。利用者が渡す公開引数と、内部で合成するcallbackを区別する。
 
 **型制約から選ぶmethodと、共通する所有権**
 
@@ -1109,9 +1106,9 @@ LLVM のネイティブ実行では、ワーカーで実行中のタスクが `T
 
 `write_all` の成功と `flush` は、永続媒体への同期を保証しない。永続化は既存の `sync_data` / `sync_all` の責務であり、[§5のファイル契約](#5-ファイルストリーム契約)を参照する。この区別は[P50の確定判断](decisions/p50-io-filesystem-path-portable-std-multi-layer-gap-003-architecture-decision.md)に従う。
 
-**pathからの生成・一括書込みと失敗の優先順位**
+**一括書込みと失敗の優先順位**
 
-`std.io.stream.open_reader`は`std.io.open`、`open_writer`は`std.io.create`と同じFile owner、失敗分類、`FileOptions`正規化を使用する。`std.io.write_bytes` はファイルを開き、すべてのバイトを書き込み、フラッシュして閉じる。ファイルを取得した後は、書き込みの成否にかかわらずクローズを一度試みる。書き込みまたはフラッシュとクローズの両方が失敗した場合は、先に失敗した段階の `kind`、`operation`、`path` を保持し、`IoError.message` にクローズ失敗の分類も記録する。クローズだけが失敗した場合は、その `IoError` を返す。 D19の検証
+`std.io.write_bytes` はファイルを開き、すべてのバイトを書き込み、フラッシュして閉じる。ファイルを取得した後は、書き込みの成否にかかわらずクローズを一度試みる。書き込みまたはフラッシュとクローズの両方が失敗した場合は、先に失敗した段階の `kind`、`operation`、`path` を保持し、`IoError.message` にクローズ失敗の分類も記録する。クローズだけが失敗した場合は、その `IoError` を返す。 D19の検証
 
 `write_bytes` は保存先への直接書き込みを行う。原子的に保存する入口は `std.io.fs.write_atomic(destination, contents, durability)` とする。保存先の親ディレクトリを開き、同じディレクトリに非公開権限の一時ファイルを作って全量を書き、保存先を一度に置き換える。保存先が欠落している場合は新規に作る。
 
@@ -1144,7 +1141,7 @@ pub enum AtomicWriteError =
 
 **提供targetと検証範囲**
 
-この節の8関数はDarwin native LLVM AOTをcurrent supported targetとする。WASIおよびinterpreterに同等のtrait dispatch・filesystem providerがない間は、コンパイル時のstable unsupportedとして副作用前に停止し、native symbolをwasm artifactへ残さない。
+この節の関数はDarwin native LLVM AOTをcurrent supported targetとする。WASIおよびinterpreterに同等のtrait dispatch・filesystem providerがない間は、コンパイル時のstable unsupportedとして副作用前に停止し、native symbolをwasm artifactへ残さない。
 
 methodとstream関数の公開型・guard、Bytesのaliasとcallbackの失敗・owner、targetごとの提供・検証範囲は実行台帳のF357で照合する。native helperや過去のAOT結果だけで、全providerの意味・所有権・target同等性を宣言しない。
 
@@ -1188,9 +1185,9 @@ fn into_inner<T>(guard: ScopeGuard<T>) -> T
 | 責務と正本 | 章への入口 |
 | --- | --- |
 | scheduler、pool、queue、backpressure の正本は `std.concurrency.*`。 | [`std.concurrency`](../concurrency/reference.md) |
-| diagnostics transport や sink の正本は診断の出力。 | [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) |
-| audit event 名、metadata naming、相関値の正本は監査の記録。 | [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) |
-| platform 固有の file handle や watcher backend は `std.platform.*` または internal 実装側を参照する。 | [`std.platform`](../platform/reference.md) |
+| diagnostics transport や sink の正本は診断の出力。 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| audit event 名、metadata naming、相関値の正本は監査の記録。 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| platform 固有の file handle や watcher backend は `std.sys.*` または internal 実装側を参照する。 | [`std.os`](../os/reference.md) |
 
 <a name="10-公開mir-scoped-copy-slice"></a>
 
@@ -1340,7 +1337,7 @@ Prelude の `print` と `println` はそれぞれ `std.io.print` と `std.io.pri
 | 責務 | 読み替える正本 |
 | --- | --- |
 | 診断の基本モデル・公開構造 | [std.errorsの`std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) |
-| 診断の提示・収集・report / transport | [診断の出力](../system/reference.md#1-位置付け) |
+| 診断の提示・収集・report / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 監査イベント・相関値・metadata | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope) |
 | 非同期I/Oのtransport・pool等 | [std.concurrencyの`std.concurrency.*`](../concurrency/reference.md) |
 

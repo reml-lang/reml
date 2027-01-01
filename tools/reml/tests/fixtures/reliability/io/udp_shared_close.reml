@@ -47,7 +47,7 @@ fn run_udp(address: SocketAddress, live: Cancellation, cancelled: Cancellation, 
 }
 
 fn main() -> i64 {
-  match (std.system.env.get("REML_UDP_ADDRESS"), Clock.deadline.after(Clock.duration.from_millis(0))) with
+  match (std.os.env.get("REML_UDP_ADDRESS"), Clock.deadline.after(Clock.duration.from_millis(0))) with
   | (Ok(Option.Some(peer)), Ok(expires)) -> match std.net.addr.parse_socket(peer) with
     | Ok(address) -> match run_udp(address, token(false), token(true), expires) with
       | Ok(true) -> 42

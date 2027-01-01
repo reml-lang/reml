@@ -1,7 +1,7 @@
 module examples.runtime_smoke.authoring_interop_platform_symbol_call_aot_smoke
 
-use std.interop.ffi as interop
-use std.interop.ffi.LibraryOptions as LibraryOptions
+use std.c.ffi as interop
+use std.c.ffi.LibraryOptions as LibraryOptions
 use std.path as path
 
 fn verify(value: float) -> int = if value == 1.0 then 0 else 4

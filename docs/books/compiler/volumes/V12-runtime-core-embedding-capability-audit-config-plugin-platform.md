@@ -888,7 +888,7 @@ real project と symlink 経由の working directory を用意し、cache path �
 
 ```mermaid
 flowchart TD
-  U["Reml std.system / host"] --> S["system semantic API"]
+  U["Reml std.os / host"] --> S["system semantic API"]
   S --> C["system capability lane"]
   C --> P["platform facade"]
   P --> X["POSIX"]

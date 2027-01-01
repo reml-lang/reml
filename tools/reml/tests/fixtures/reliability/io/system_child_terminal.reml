@@ -1,38 +1,38 @@
 fn check_terminal(child: Child) -> i64 {
-  match std.system.process.wait(child, None) with
+  match std.os.process.wait(child, None) with
   | Err(_) -> 1
-  | Ok(_) -> match std.system.process.terminate(child, std.time.duration.from_millis(0)) with
+  | Ok(_) -> match std.os.process.terminate(child, std.time.duration.from_millis(0)) with
     | Ok(_) -> 10
     | Err(error) -> match error.kind with
-      | ProcessErrorKind.SpawnFailed -> match std.system.process.try_wait(child) with
+      | ProcessErrorKind.SpawnFailed -> match std.os.process.try_wait(child) with
         | Err(_) -> 7
         | Ok(status) -> match status with
           | Option.None -> 8
-          | Option.Some(_) -> match std.system.process.wait(child, None) with
+          | Option.Some(_) -> match std.os.process.wait(child, None) with
             | Err(_) -> 9
             | Ok(_) -> 42
       | _ -> 11
 }
 
 fn check_running(child: Child) -> i64 {
-  match std.system.process.try_wait(child) with
+  match std.os.process.try_wait(child) with
   | Err(_) -> 12
   | Ok(status) -> match status with
     | Option.Some(_) -> 13
     | Option.None -> match std.time.deadline.after(std.time.duration.from_millis(0)) with
       | Err(_) -> 14
-      | Ok(deadline) -> match std.system.process.wait(child, Some(deadline)) with
+      | Ok(deadline) -> match std.os.process.wait(child, Some(deadline)) with
         | Ok(_) -> 15
         | Err(error) -> match error.kind with
-          | ProcessErrorKind.TimedOut -> match std.system.process.terminate(child, std.time.duration.from_millis(0)) with
+          | ProcessErrorKind.TimedOut -> match std.os.process.terminate(child, std.time.duration.from_millis(0)) with
             | Err(_) -> 16
             | Ok(_) -> check_terminal(child)
           | _ -> 17
 }
 
 fn check_natural_exit() -> i64 {
-  let command = std.system.process.command(std.path.from_string("/usr/bin/true"))
-  match std.system.process.spawn(command) with
+  let command = std.os.process.command(std.path.from_string("/usr/bin/true"))
+  match std.os.process.spawn(command) with
   | Err(_) -> 2
   | Ok(child) -> check_terminal(child)
 }
@@ -42,8 +42,8 @@ fn main() -> i64 {
   if result != 42 {
     result
   } else {
-    let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")
-    match std.system.process.spawn(command) with
+    let command = std.os.process.arg(std.os.process.command(std.path.from_string("/bin/sleep")), "15")
+    match std.os.process.spawn(command) with
     | Err(_) -> 3
     | Ok(child) -> check_running(child)
   }

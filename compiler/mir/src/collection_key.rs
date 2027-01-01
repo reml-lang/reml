@@ -47,13 +47,13 @@ pub fn typed_collection_symbol(symbol: &str) -> Option<&'static str> {
     })
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
 pub struct CollectionKeyLayout {
     version: u32,
     pub nodes: Vec<KeyNode>,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
 pub enum KeyNode {
     Plain,
     Bytes,
@@ -227,7 +227,7 @@ impl<'a> LayoutBuilder<'a> {
                 | "ArchiveErrorKind"
                 | "official.archive.ArchiveErrorKind"
                 | "FfiErrorKind"
-                | "std.interop.c.FfiErrorKind"
+                | "std.c.FfiErrorKind"
                 | "GpuErrorKind"
                 | "profile.gpu.GpuErrorKind"
                 | "GuiErrorKind"

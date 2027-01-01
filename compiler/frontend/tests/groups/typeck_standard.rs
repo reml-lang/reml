@@ -28,18 +28,16 @@ mod typeck_std_io_file_type;
 mod typeck_std_iter_bindings;
 #[path = "../typeck_std_math_bindings.rs"]
 mod typeck_std_math_bindings;
+#[path = "../typeck_std_os_daemon_env_types.rs"]
+mod typeck_std_os_daemon_env_types;
+#[path = "../typeck_std_os_process_types.rs"]
+mod typeck_std_os_process_types;
 #[path = "../typeck_std_parse_bindings.rs"]
 mod typeck_std_parse_bindings;
 #[path = "../typeck_std_parse_streaming_bindings.rs"]
 mod typeck_std_parse_streaming_bindings;
 #[path = "../typeck_std_path_security_records.rs"]
 mod typeck_std_path_security_records;
-#[path = "../typeck_std_platform_daemon_env_types.rs"]
-mod typeck_std_platform_daemon_env_types;
-#[path = "../typeck_std_platform_os_direct_bindings.rs"]
-mod typeck_std_platform_os_direct_bindings;
-#[path = "../typeck_std_platform_process_types.rs"]
-mod typeck_std_platform_process_types;
 #[path = "../typeck_std_system_flags_bindings.rs"]
 mod typeck_std_system_flags_bindings;
 #[path = "../typeck_std_text_bindings.rs"]

@@ -2,7 +2,7 @@
 
 <a name="signal-capability-プラグイン--inter-process-signals--handlers"></a>
 
-低レベルのシグナル送受信、ハンドラー登録、スレッドのマスク操作を扱うドラフトである。公開のシグナル型と操作には `std.platform.system.signal`、ホストから明示的に権限を受ける OS シグナルの購読・取消し・マスクの復元には `profile.system` の契約を参照する。 [標準のシグナル操作](../../std/platform/reference.md#35-signal) [シグナルのランタイムプロファイル](../../../runtime/profiles/system/reference.md) [導入と実行の共通契約](../extension-plugin-runtime.md)
+低レベルのシグナル送受信、ハンドラー登録、スレッドのマスク操作を扱うドラフトである。公開のシグナル型と操作には `std.os.signal`、ホストから明示的に権限を受ける OS シグナルの購読・取消し・マスクの復元には `profile.system` の契約を参照する。 [標準のシグナル操作](../../std/os/reference.md#4-stdossignal) [シグナルのランタイムプロファイル](../../../runtime/profiles/system/reference.md) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -13,8 +13,8 @@
 | ステータス | ドラフト（低レベル維持） |
 | プラグインID | `core.signal` |
 | 効果タグ | `effect {signal}`, `effect {process}`, `effect {unsafe}`, `effect {audit}`, `effect {security}`, `effect {io.blocking}` |
-| 依存モジュール | `std.platform`, `std.system`, `std.interop`, [System Capability プラグイン](../system/reference.md), [Process Capability プラグイン](../process/reference.md) |
-| 相互参照 | [std.platform](../../std/platform/reference.md), [std.system](../../std/system/reference.md), [std.interop](../../std/interop/reference.md) |
+| 依存モジュール | `std.os`, `std.c`, [System Capability プラグイン](../system/reference.md), [Process Capability プラグイン](../process/reference.md) |
+| 相互参照 | [std.os](../../std/os/reference.md), [std.c](../../std/c/reference.md) |
 
 「ドラフト（低レベル維持）」は文書の状態を示す。各 API や target の実装状況は別に確認する。プラグインID・効果タグ・依存モジュールの一覧と、個別 API の import、登録ID、権限・Stage の対応は、実行台帳の F697で追跡する。
 
@@ -26,7 +26,7 @@
 
 | 対象 | 移行先・役割 |
 | --- | --- |
-| `std.platform.system.signal` への移行 | シグナル型・安全な送受信 API は [std.platform §3.5 `signal`](../../std/platform/reference.md#35-signal) に移行済み |
+| `std.os.signal` への移行 | シグナル型・安全な送受信 API は [std.os §4](../../std/os/reference.md#4-stdossignal) に移行済み |
 | capability | 低レベルのハンドラ登録や OS 依存機能を capability 側に留め、標準 API は安全な操作のみを公開する |
 
 移行の決定と、各 API や target の実装状況は分けて確認する。公開型・操作と本章の低レベル型・操作の対応、所有と失敗時の扱い、OS ごとの提供経路は、実行台帳の F698で追跡する。
@@ -71,7 +71,7 @@ pub type SignalHandler = fn(Signal) -> ()
 pub type SignalMask = Set<Signal>
 ```
 
-公開 API で用いる型は [std.platform §3.5 `signal`](../../std/platform/reference.md#35-signal)を参照する。同節の `Signal` は `int` の別名であり、`SignalInfo` と `SignalDetail` はレコード型である。
+公開 API で用いる型は [std.os §4](../../std/os/reference.md#4-stdossignal)を参照する。同節の `Signal` は `int` の別名であり、`SignalInfo` と `SignalDetail` はレコード型である。
 
 本節の型と公開型の同一性・変換、ハンドラの効果と寿命、マスクの所有と復元、`PreviousHandler` など参照先の型は、実行台帳の F700で追跡する。
 
@@ -122,7 +122,7 @@ fn wait_for_child() -> Result<SignalInfo, SignalError> {
 
 指定したタイムアウトが経過した場合は、`SignalErrorKind.TimedOut` を返す。
 
-配列記法 `[SIGCHLD]` と §1 の `Set<Signal>`、`Duration::from_secs` と時間型、成功時の `SignalInfo` と公開 API の `SignalDetail` の対応、受信 backend とタイムアウトの結果は、実行台帳の F703で追跡する。公開 API の型・待機条件は [std.platform §3.5 `signal`](../../std/platform/reference.md#35-signal)を参照する。
+配列記法 `[SIGCHLD]` と §1 の `Set<Signal>`、`Duration::from_secs` と時間型、成功時の `SignalInfo` と公開 API の `SignalDetail` の対応、受信 backend とタイムアウトの結果は、実行台帳の F703で追跡する。公開 API の型・待機条件は [std.os §4](../../std/os/reference.md#4-stdossignal)を参照する。
 
 <a name="5-今後の拡張"></a>
 
@@ -136,6 +136,6 @@ fn wait_for_child() -> Result<SignalInfo, SignalError> {
 | OS 固有機能のラッパ | Windows Job Object や macOS Dispatch Sources へのラッパ |
 | リアルタイムシグナル | リアルタイムシグナルの範囲（`SIGRTMIN`〜`SIGRTMAX`）とベクタ化ハンドラ |
 
-各項目の採用か保留、型・効果・所有・失敗時の扱いと対象 OS は、実行台帳の F704で追跡する。現行の公開 API と OS ごとの契約は [std.platform](../../std/platform/reference.md)を参照する。
+各項目の採用か保留、型・効果・所有・失敗時の扱いと対象 OS は、実行台帳の F704で追跡する。現行の公開 API と OS ごとの契約は [std.os](../../std/os/reference.md)を参照する。
 
 配布と審査の経路は、[レジストリと配布](../../../tools/reml/reference/registry-distribution.md#プラグインの配布)を参照する。

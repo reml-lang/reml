@@ -43,7 +43,7 @@ DSLファーストアプローチを運用する際の性能測定・最適化�
 
 1. **`std.parse` 層**: Packrat キャッシュサイズ、左再帰最適化、トランポリンの適用状況を確認。
 2. **`std.concurrency` 層**: `with_execution_plan` で指定したスケジューリングと実際のランタイム挙動を比較。
-3. **`std.interop.c` 層**: `auto_bind` された関数の呼び出し時間を計測し、同期ブロッキングを検出。
+3. **`std.c` 層**: `auto_bind` された関数の呼び出し時間を計測し、同期ブロッキングを検出。
 4. **計測**: メトリクス収集のオーバーヘッドを測り、必要ならサンプリング率を調整。
 
 ## 4. 手順テンプレート
@@ -71,6 +71,6 @@ fn run_dsl_benchmark(config: BenchConfig) -> Result<BenchReport, Diagnostic> = {
 
 - [`conductor` 移行ガイド](conductor-pattern.md)
 - [`std.concurrency`](../../../libraries/std/concurrency/reference.md)
-- [2-3-1 `std.interop.c`](../../../libraries/std/interop/reference.md)
+- [2-3-1 `std.c`](../../../libraries/std/c/reference.md)
 - [2-2-3 `std.errors.diagnostic`](../../../libraries/std/errors/reference.md)
 - DSL enhancement proposal

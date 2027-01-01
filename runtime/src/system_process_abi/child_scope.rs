@@ -1,9 +1,7 @@
 //! 明示的な子プロセス管理スコープの開始、退出と失敗の保持。
 
 use super::*;
-use crate::platform::process::{exit_status_value, wait_for_exit};
-use crate::system::audit::{record_process_outcome, ProcessAuditEvent};
-use crate::system::process::{ensure_process_capability, EFFECTS_PROCESS_BLOCKING};
+use crate::platform::process::wait_for_exit;
 use crate::{
     reml_adt_new, reml_adt_payload, reml_call_propagating, reml_is_ctor_tag, reml_panic_generation,
     reml_tuple_from, REML_TAG_CLOSURE, RESULT_TAG_ERR, RESULT_TAG_OK,
@@ -16,9 +14,9 @@ unsafe extern "C" {
     fn reml_panic_record_process_cleanup_incomplete_v1(message: *mut c_void);
 }
 
-const SCOPE: &str = "std.system.process.with_child";
-const WAIT: &str = "std.system.process.with_child.wait";
-const CLEANUP: &str = "std.system.process.with_child.cleanup";
+const SCOPE: &str = "std.os.process.with_child";
+const WAIT: &str = "std.os.process.with_child.wait";
+const CLEANUP: &str = "std.os.process.with_child.cleanup";
 
 // ChildScopeErrorの内部は、生成コードが直接読むソース側のフィールド順を使う。
 #[repr(i32)]
@@ -46,11 +44,10 @@ pub extern "C" fn with_child(
         if body.is_null() || unsafe { reml_get_type_tag(body) } != REML_TAG_CLOSURE {
             return Err(invalid_child_request("本体の関数が不正です", SCOPE));
         }
-        ensure_process_capability(EFFECTS_PROCESS_BLOCKING)
-            .map_err(|error| error.with_context(SCOPE))?;
+        control::guard(EFFECTS_PROCESS_BLOCKING, SCOPE)?;
         let process = spawn_system_child(command, SCOPE)?;
         record_process_outcome(ProcessAuditEvent::Spawn, &process, None, None, None);
-        let owner = runtime_system_child_owner(process, true);
+        let owner = runtime_system_child_owner(process);
         if owner.is_null() {
             return Err(invalid_child_request(
                 "Childの所有ハンドルを確保できませんでした",

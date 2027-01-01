@@ -1,9 +1,9 @@
 module Runtime.Smoke.AuthoringPlatformPortableTestFirst
 
-use std.platform.system.env as Env
+use std.os.env as Env
 
 fn main() -> int {
-  match Env.remove_env("REML_P50_PLATFORM_AOT_ABSENT") with
+  match Env.remove("REML_P50_PLATFORM_AOT_ABSENT") with
     | Err(_) -> 1
     | Ok(_) -> {
         println("portable platform test first=ok")

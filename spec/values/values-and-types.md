@@ -33,7 +33,7 @@ Reml の基本型と、その意味を示します。
 
   一般数値型には、ターゲットによって幅が変わる `isize` / `usize` を置きません。
 
-  ポインタ幅に依存する量は `MemorySize`、`MemoryOffset`、`MemoryAddress` で表し、C ABI のサイズとポインタ差分は `std.interop.c.types` の `size_t`、`ptrdiff_t` で表します。
+  ポインタ幅に依存する量は `MemorySize`、`MemoryOffset`、`MemoryAddress` で表し、C ABI のサイズとポインタ差分は `std.c.types` の `size_t`、`ptrdiff_t` で表します。
 
   これらは、それぞれ独立した型として区別される nominal type です。
 * **文字の範囲**: `char` は **Unicode スカラ値のみ**を保持します。
@@ -140,7 +140,7 @@ Prelude の型を、基本型、構造型、言語コアの代数的データ型
 | 日常用の別名 | `int`、`uint`、`float` | 順に `i64`、`u64`、`f64` と同一。通常の計算、件数、添字に使う |
 | 固定幅型 | `i8`、`i16`、`i32`、`i64`、`u8`、`u16`、`u32`、`u64`、`f32`、`f64` | 幅、値域、ABIを明示する |
 | layoutの意味を持つ型 | `MemorySize`、`MemoryOffset`、`MemoryAddress` | raw memoryの量・差分・addressを用途ごとのnominal typeとして区別する |
-| C ABI型 | `size_t`、`ptrdiff_t`、`c_int`、`c_long`、`c_char` など | `std.interop.c.types` から導入する独立した型。一般整数や上のレイアウト型との変換は値域を検査する |
+| C ABI型 | `size_t`、`ptrdiff_t`、`c_int`、`c_long`、`c_char` など | `std.c.types` から導入する独立した型。一般整数や上のレイアウト型との変換は値域を検査する |
 
 **リテラルと変換。** 期待型のない整数リテラルは `int`、小数リテラルは `float` に解決します。
 
@@ -348,11 +348,11 @@ fn main() -> int {
 
 **型の同一性と値の処理。** レコードは、同じfield名と型を持てば記述順が違っても同じ構造型です。これは、任意のレコード値について`==`が使えるという規則ではありません。
 
-構造レコードの初期化式の評価と格納は [レコードの初期化ルール](#c5-レコードの初期化ルール) に従います。C 互換構造体では宣言元が型の同一性を決めます。型エイリアスは元の構造体の同一性を保ち、別の構造体や構造レコードとの暗黙変換は診断します。 [C ABI の配置](../../libraries/std/interop/reference.md#73-レイアウト契約)
+構造レコードの初期化式の評価と格納は [レコードの初期化ルール](#c5-レコードの初期化ルール) に従います。C 互換構造体では宣言元が型の同一性を決めます。型エイリアスは元の構造体の同一性を保ち、別の構造体や構造レコードとの暗黙変換は診断します。 [C ABI の配置](../../libraries/std/c/reference.md#73-レイアウト契約)
 
 レコードの旧`key = expr`形は受理しません。
 
-`Point { ... }` のように型名を前置すると、その型の定義とフィールドの型を照合します。型名は、`std.observability.log.LogEvent { ... }` のように、ドットで修飾できます。モジュールの別名を導入した場合は、`Log.LogEvent { ... }` のようにその別名から型を選べます。
+`Point { ... }` のように型名を前置すると、その型の定義とフィールドの型を照合します。型名は、`std.log.LogEvent { ... }` のように、ドットで修飾できます。モジュールの別名を導入した場合は、`Log.LogEvent { ... }` のようにその別名から型を選べます。
 
 aliasと独立した型の区別は[型エイリアス（別名）とニュータイプ](#a4-型エイリアス別名とニュータイプ)を参照してください。
 
@@ -659,7 +659,7 @@ fn main() {
 
 空の `[]` は、期待型がなければ長さ0の固定長配列を選びます。`[]` と `[*]` の要素型は期待型や利用箇所の制約から具体化します。固定長の不一致は `type.mismatch` を報告します。 [型検査の詳細](type-inference.md#c4-リテラル数値や配列などのデフォルト型)
 
-`List<T>`、固定長配列、借用スライスをそれぞれ別の型として扱います。`T[]` と `[T]` は借用の直接の対象に使います。単独の型注釈では `type.sequence.dynamic_array_removed` を報告します。外部 C 宣言で渡す連続区間は、ポインタと長さなどの C 側の表現を明示します。 [リテラル](#e13-array-リテラルの意味論型付けの概要) · [C 相互運用](../../libraries/std/interop/reference.md)
+`List<T>`、固定長配列、借用スライスをそれぞれ別の型として扱います。`T[]` と `[T]` は借用の直接の対象に使います。単独の型注釈では `type.sequence.dynamic_array_removed` を報告します。外部 C 宣言で渡す連続区間は、ポインタと長さなどの C 側の表現を明示します。 [リテラル](#e13-array-リテラルの意味論型付けの概要) · [C 相互運用](../../libraries/std/c/reference.md)
 
 <a name="型宣言type"></a>
 
@@ -818,7 +818,7 @@ fn main() -> int {
 
 Core仕様では、利用者がソースでtagの数値を明示指定することを認めません。
 
-タグを直接受け渡す公開ABIは、番号、整数幅、付随データの配置を個別に規定します。 [FfiErrorKindのタグとレイアウト](../../libraries/std/interop/reference.md#24-ffierror)
+タグを直接受け渡す公開ABIは、番号、整数幅、付随データの配置を個別に規定します。 [FfiErrorKindのタグとレイアウト](../../libraries/std/c/reference.md#24-ffierror)
 
 > **確認した範囲（2026-10-30）。** Preludeの分類とOrderingのtagはcatalogと、Neverの型合わせはsolverおよび既存テストと照合しました。
 >

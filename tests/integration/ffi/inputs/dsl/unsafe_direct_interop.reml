@@ -1,7 +1,7 @@
 module examples.ffi.dsl.unsafe_direct_interop
 
-use std.interop.c.dsl as Dsl
-use std.interop.ffi as Ffi
+use std.c.dsl as Dsl
+use std.c.ffi as Ffi
 
 pub fn cos_raw(x: f64) -> Result<f64, FfiError> =
   effect {ffi, unsafe} {

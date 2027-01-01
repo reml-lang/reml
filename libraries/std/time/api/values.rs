@@ -28,7 +28,6 @@ const VALUES: &[(&str, &str)] = &[
     ("std.time.deadline.after", "deadline"),
     ("std.time.deadline.has_expired", "deadline"),
     ("std.time.deadline.remaining", "deadline"),
-    ("std.time.duration", "duration"),
     ("std.time.elapsed", "arithmetic"),
     ("std.time.instant_now", "clock"),
     ("std.time.now", "clock"),
@@ -36,9 +35,10 @@ const VALUES: &[(&str, &str)] = &[
     ("std.time.sleep_until", "timer"),
     ("std.time.testing.advance", "testing"),
     ("std.time.testing.fake_clock", "testing"),
-    ("std.time.timer", "timer"),
-    ("std.time.duration.seconds", "duration"),
+    ("std.time.duration.from_seconds", "duration"),
     ("std.time.duration.from_millis", "duration"),
+    ("std.time.duration.from_micros", "duration"),
+    ("std.time.duration.from_nanos", "duration"),
     ("std.time.format", "format"),
     ("std.time.parse", "format"),
     ("std.time.local", "timezone"),
@@ -56,12 +56,6 @@ const ERROR_CONSTRUCTORS: &[(&str, u32)] = &[
     ("TimeErrorKind::TimeOverflow", 2),
     ("TimeErrorKind::InvalidFormat", 3),
 ];
-const TIME_UNIT_CONSTRUCTORS: &[(&str, u32)] = &[
-    ("TimeUnit::Seconds", 0),
-    ("TimeUnit::Milliseconds", 1),
-    ("TimeUnit::Microseconds", 2),
-    ("TimeUnit::Nanoseconds", 3),
-];
 
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut surfaces = VALUES
@@ -72,12 +66,10 @@ pub fn catalog_contract() -> StdlibContractV3 {
         record_type("Duration", "duration"),
         opaque_type("Timestamp", "clock", "libraries/std/time/src/mod.rs::Timestamp"),
         opaque_type("Instant", "arithmetic", "libraries/std/time/src/mod.rs::Instant"),
-        opaque_type("Timer", "timer", "runtime/src/stdlib/time/portable.rs::TimerOwner"),
         record_type("TimeError", "errors"),
         record_type("Timezone", "timezone"),
         sum_type("TimeErrorKind", "errors", ERROR_CONSTRUCTORS),
         time_format_type(),
-        sum_type("TimeUnit", "duration", TIME_UNIT_CONSTRUCTORS),
     ]);
     surfaces.extend(
         CONSTRUCTORS
@@ -88,11 +80,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         ERROR_CONSTRUCTORS
             .iter()
             .map(|(path, tag)| constructor_surface(path, *tag, "TimeErrorKind")),
-    );
-    surfaces.extend(
-        TIME_UNIT_CONSTRUCTORS
-            .iter()
-            .map(|(path, tag)| constructor_surface(path, *tag, "TimeUnit")),
     );
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
     let mut frontend = surfaces
@@ -140,7 +127,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         evidence_policy: EvidencePolicy {
             fixtures: vec![if matches!(path, "std.time.timezone" | "std.time.local") {
                 "tests/examples/runtime_smoke/authoring-time-zone-lifecycle-smoke.reml".into()
-            } else if path.starts_with("std.time.duration.") || path == "std.time.duration" {
+            } else if path.starts_with("std.time.duration.") {
                 "tests/examples/runtime_smoke/authoring-time-duration-lifecycle-smoke.reml".into()
             } else if matches!(path, "std.time.sleep" | "std.time.sleep_until") {
                 WAIT_EVIDENCE.into()
@@ -189,14 +176,12 @@ fn time_availability(path: &str, direct: bool) -> AvailabilityContract {
             | "std.time.deadline.after"
             | "std.time.deadline.has_expired"
             | "std.time.deadline.remaining"
-            | "std.time.duration"
             | "std.time.elapsed"
             | "std.time.instant_now"
             | "std.time.sleep"
             | "std.time.sleep_until"
             | "std.time.testing.advance"
             | "std.time.testing.fake_clock"
-            | "std.time.timer"
             | "std.time.now"
     );
     let second_slice = matches!(
@@ -206,7 +191,6 @@ fn time_availability(path: &str, direct: bool) -> AvailabilityContract {
             | "std.time.sleep_until"
             | "std.time.testing.advance"
             | "std.time.testing.fake_clock"
-            | "std.time.timer"
             | "std.time.now"
     );
     let portable_owner = if second_slice {
@@ -378,17 +362,17 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "std.time.deadline.after" => "reml_std_time_deadline_after_v1",
         "std.time.deadline.has_expired" => "reml_std_time_deadline_has_expired_v1",
         "std.time.deadline.remaining" => "reml_std_time_deadline_remaining_v1",
-        "std.time.duration" => "reml_std_time_duration_v1",
         "std.time.elapsed" => "reml_std_time_elapsed_v1",
         "std.time.instant_now" => "reml_std_time_instant_now_v1",
         "std.time.sleep" => "reml_std_time_sleep_v1",
         "std.time.sleep_until" => "reml_std_time_sleep_until_v1",
         "std.time.testing.advance" => "reml_std_time_testing_advance_v1",
         "std.time.testing.fake_clock" => "reml_std_time_testing_fake_clock_v1",
-        "std.time.timer" => "reml_std_time_timer_v1",
         "std.time.now" => "reml_std_time_now",
-        "std.time.duration.seconds" => "reml_std_time_duration_seconds",
+        "std.time.duration.from_seconds" => "reml_std_time_duration_from_seconds",
         "std.time.duration.from_millis" => "reml_std_time_duration_from_millis",
+        "std.time.duration.from_micros" => "reml_std_time_duration_from_micros",
+        "std.time.duration.from_nanos" => "reml_std_time_duration_from_nanos",
         "std.time.timezone" => "reml_std_time_timezone",
         "std.time.local" => "reml_std_time_local",
         "std.time.format" => "reml_std_time_format_v1",
@@ -406,17 +390,17 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             | "std.time.deadline.after"
             | "std.time.deadline.has_expired"
             | "std.time.deadline.remaining"
-            | "std.time.duration"
             | "std.time.elapsed"
             | "std.time.instant_now"
             | "std.time.sleep"
             | "std.time.sleep_until"
             | "std.time.testing.advance"
             | "std.time.testing.fake_clock"
-            | "std.time.timer"
             | "std.time.now"
-            | "std.time.duration.seconds"
+            | "std.time.duration.from_seconds"
             | "std.time.duration.from_millis"
+            | "std.time.duration.from_micros"
+            | "std.time.duration.from_nanos"
             | "std.time.format"
             | "std.time.parse"
             | "std.time.convert_timezone"
@@ -470,29 +454,12 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
                     "std.time.deadline.has_expired" | "std.time.deadline.remaining" => {
                         vec![ptr("deadline")]
                     }
-                    "std.time.duration" => vec![
-                        AbiParameter {
-                            name: "value".into(),
-                            ty: AbiType::Scalar {
-                                scalar: AbiScalar::I64,
-                            },
-                            ownership: Ownership::Copy,
-                        },
-                        AbiParameter {
-                            name: "unit_tag".into(),
-                            ty: AbiType::Scalar {
-                                scalar: AbiScalar::I32,
-                            },
-                            ownership: Ownership::Copy,
-                        },
-                    ],
                     "std.time.elapsed" => vec![ptr("since")],
                     "std.time.instant_now" | "std.time.now" => Vec::new(),
                     "std.time.sleep" => vec![ptr("duration"), ptr("cancellation")],
                     "std.time.sleep_until" => vec![ptr("deadline"), ptr("cancellation")],
                     "std.time.testing.advance" => vec![ptr("clock"), ptr("duration")],
                     "std.time.testing.fake_clock" => vec![ptr("start")],
-                    "std.time.timer" => vec![ptr("interval")],
                     "std.time.format" => vec![ptr("timestamp"), ptr("format")],
                     "std.time.convert_timezone" => {
                         vec![ptr("timestamp"), ptr("from"), ptr("to")]
@@ -606,15 +573,13 @@ fn time_dependencies(path: &str) -> Vec<RegistrationDependency> {
         "std.time.deadline.after" => &["Duration", "TimeError"],
         "std.time.deadline.has_expired" => &["TimeError"],
         "std.time.deadline.remaining" => &["Duration", "TimeError"],
-        "std.time.duration" => &["Duration", "TimeUnit", "TimeError"],
         "std.time.instant_now" => &["Instant", "TimeError"],
         "std.time.sleep" => &["Duration"],
         "std.time.sleep_until" => &[],
         "std.time.testing.advance" => &["Duration", "TimeError"],
         "std.time.testing.fake_clock" => &["Instant", "TimeError"],
-        "std.time.timer" => &["Duration", "Timer", "TimeError"],
         "std.time.now" => &["Timestamp", "TimeError"],
-        "std.time.duration.seconds" | "std.time.duration.from_millis" => &["Duration"],
+        path if path.starts_with("std.time.duration.") => &["Duration"],
         "std.time.format" | "std.time.parse" => &["Timestamp", "TimeFormat"],
         "std.time.local" | "std.time.timezone" => &["Timezone", "TimeError"],
         "std.time.convert_timezone" => &["Timestamp", "Timezone", "TimeError"],
@@ -655,10 +620,6 @@ fn time_signature(path: &str) -> Signature {
             vec![named("Deadline")],
             result(named("Duration"), named("TimeError")),
         ),
-        "std.time.duration" => (
-            vec![int(), named("TimeUnit")],
-            result(named("Duration"), named("TimeError")),
-        ),
         "std.time.elapsed" => (
             vec![named("Instant")],
             result(named("Duration"), named("TimeError")),
@@ -686,14 +647,8 @@ fn time_signature(path: &str) -> Signature {
             vec![named("Instant")],
             result(named("FakeClock"), named("TimeError")),
         ),
-        "std.time.timer" => (
-            vec![named("Duration")],
-            result(named("Timer"), named("TimeError")),
-        ),
         "std.time.now" => (vec![], result(named("Timestamp"), named("TimeError"))),
-        "std.time.duration.seconds" | "std.time.duration.from_millis" => {
-            (vec![int()], named("Duration"))
-        }
+        path if path.starts_with("std.time.duration.") => (vec![int()], named("Duration")),
         "std.time.format" => (
             vec![named("Timestamp"), named("TimeFormat")],
             result(string(), named("Diagnostic")),
@@ -728,7 +683,6 @@ fn time_signature(path: &str) -> Signature {
         result: output,
         effects: if path == "std.time.now"
             || path == "std.time.instant_now"
-            || path == "std.time.timer"
             || path == "std.time.elapsed"
             || path.starts_with("std.time.deadline.")
         {
@@ -878,8 +832,6 @@ fn constructor_surface(path: &str, tag: u32, owner: &str) -> SurfaceCatalogEntry
         subfamily: Some(
             if owner == "TimeFormat" {
                 "format"
-            } else if owner == "TimeUnit" {
-                "duration"
             } else {
                 "errors"
             }
@@ -906,10 +858,10 @@ mod tests {
     use crate::stdlib::v3::validate_contract_v3;
 
     #[test]
-    fn time_catalog_has_24_values_nine_types_and_11_constructors() {
+    fn time_catalog_has_22_values_seven_types_and_seven_constructors() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).expect("time full contract valid");
-        assert_eq!(contract.surfaces.len(), 42);
+        assert_eq!(contract.surfaces.len(), 36);
         assert_eq!(
             contract
                 .surfaces
@@ -918,7 +870,7 @@ mod tests {
                 .count(),
             22
         );
-        assert_eq!(contract.frontend.len(), 42);
+        assert_eq!(contract.frontend.len(), 36);
         assert_eq!(contract.execution.len(), 22);
         assert_eq!(contract.artifact_abis.len(), 22);
         assert_eq!(
@@ -927,7 +879,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Type)
                 .count(),
-            9
+            7
         );
         assert_eq!(
             contract
@@ -935,7 +887,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Constructor)
                 .count(),
-            11
+            7
         );
     }
     #[test]
@@ -980,7 +932,6 @@ mod tests {
         for (path, tag) in CONSTRUCTORS
             .iter()
             .chain(ERROR_CONSTRUCTORS)
-            .chain(TIME_UNIT_CONSTRUCTORS)
         {
             let surface = contract
                 .surfaces
@@ -1151,7 +1102,7 @@ mod tests {
     }
 
     #[test]
-    fn eight_portable_time_apis_reject_wasm32_wasip2() {
+    fn seven_portable_time_apis_reject_wasm32_wasip2() {
         let contract = catalog_contract();
         for path in [
             "std.time.add",
@@ -1160,7 +1111,6 @@ mod tests {
             "std.time.deadline.after",
             "std.time.deadline.has_expired",
             "std.time.deadline.remaining",
-            "std.time.duration",
             "std.time.elapsed",
         ] {
             let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);

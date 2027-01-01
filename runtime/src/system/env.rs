@@ -1,4 +1,4 @@
-//! Canonical Rust facade for `std.system.env`.
+//! Canonical Rust facade for `std.os.env`.
 //!
 //! Re-exports environment operations and `PlatformInfo`.
 //! Their implementations and low-level target metadata are provided by separate modules.

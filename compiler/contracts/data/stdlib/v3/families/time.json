@@ -154,78 +154,6 @@
         "specificationOwner": "libraries/std/time/reference.md"
       },
       {
-        "key": "constructor:TimeUnit::Microseconds",
-        "canonicalPath": "TimeUnit::Microseconds",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.time.TimeUnit",
-        "catalogFamily": "time",
-        "subfamily": "duration",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:TimeUnit",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 2
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
-        "key": "constructor:TimeUnit::Milliseconds",
-        "canonicalPath": "TimeUnit::Milliseconds",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.time.TimeUnit",
-        "catalogFamily": "time",
-        "subfamily": "duration",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:TimeUnit",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 1
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
-        "key": "constructor:TimeUnit::Nanoseconds",
-        "canonicalPath": "TimeUnit::Nanoseconds",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.time.TimeUnit",
-        "catalogFamily": "time",
-        "subfamily": "duration",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:TimeUnit",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 3
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
-        "key": "constructor:TimeUnit::Seconds",
-        "canonicalPath": "TimeUnit::Seconds",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.time.TimeUnit",
-        "catalogFamily": "time",
-        "subfamily": "duration",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:TimeUnit",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 0
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
         "key": "type:Duration",
         "canonicalPath": "Duration",
         "category": "type",
@@ -422,49 +350,6 @@
         "specificationOwner": "libraries/std/time/reference.md"
       },
       {
-        "key": "type:TimeUnit",
-        "canonicalPath": "TimeUnit",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.time",
-        "catalogFamily": "time",
-        "subfamily": "duration",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "sum",
-            "constructors": [
-              "constructor:TimeUnit::Seconds",
-              "constructor:TimeUnit::Milliseconds",
-              "constructor:TimeUnit::Microseconds",
-              "constructor:TimeUnit::Nanoseconds"
-            ]
-          }
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
-        "key": "type:Timer",
-        "canonicalPath": "Timer",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.time",
-        "catalogFamily": "time",
-        "subfamily": "timer",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "opaque",
-            "layout_owner": "runtime/src/stdlib/time/portable.rs::TimerOwner"
-          }
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
         "key": "type:Timestamp",
         "canonicalPath": "Timestamp",
         "category": "type",
@@ -619,11 +504,11 @@
         "specificationOwner": "libraries/std/time/reference.md"
       },
       {
-        "key": "value:std.time.duration",
-        "canonicalPath": "std.time.duration",
+        "key": "value:std.time.duration.from_micros",
+        "canonicalPath": "std.time.duration.from_micros",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.time",
+        "namespace": "std.time.duration",
         "catalogFamily": "time",
         "subfamily": "duration",
         "aliases": [],
@@ -647,8 +532,22 @@
         "specificationOwner": "libraries/std/time/reference.md"
       },
       {
-        "key": "value:std.time.duration.seconds",
-        "canonicalPath": "std.time.duration.seconds",
+        "key": "value:std.time.duration.from_nanos",
+        "canonicalPath": "std.time.duration.from_nanos",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.time.duration",
+        "catalogFamily": "time",
+        "subfamily": "duration",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/time/reference.md"
+      },
+      {
+        "key": "value:std.time.duration.from_seconds",
+        "canonicalPath": "std.time.duration.from_seconds",
         "category": "value",
         "stability": "stable",
         "namespace": "std.time.duration",
@@ -801,20 +700,6 @@
         "specificationOwner": "libraries/std/time/reference.md"
       },
       {
-        "key": "value:std.time.timer",
-        "canonicalPath": "std.time.timer",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.time",
-        "catalogFamily": "time",
-        "subfamily": "timer",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/time/reference.md"
-      },
-      {
         "key": "value:std.time.timezone",
         "canonicalPath": "std.time.timezone",
         "category": "value",
@@ -957,78 +842,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
-        "surfaceKey": "constructor:TimeUnit::Microseconds",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:TimeUnit"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:TimeUnit::Milliseconds",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:TimeUnit"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:TimeUnit::Nanoseconds",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:TimeUnit"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:TimeUnit::Seconds",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:TimeUnit"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
         "surfaceKey": "type:Duration",
         "signature": null,
         "binding": {
@@ -1082,32 +895,6 @@
       },
       {
         "surfaceKey": "type:TimeFormat",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "type:TimeUnit",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "type:Timer",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -1624,9 +1411,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_time"
       },
       {
-        "surfaceKey": "value:std.time.duration",
+        "surfaceKey": "value:std.time.duration.from_micros",
         "signature": {
-          "id": "std-time-duration-v1",
+          "id": "std-time-duration-from_micros-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -1635,31 +1422,12 @@
                 "kind": "primitive",
                 "primitive": "int"
               }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "named",
-                "path": "TimeUnit",
-                "arguments": []
-              }
             }
           ],
           "result": {
             "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "Duration",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "TimeError",
-                "arguments": []
-              }
-            ]
+            "path": "Duration",
+            "arguments": []
           },
           "effects": {
             "effects": [],
@@ -1667,7 +1435,6 @@
           },
           "ownership": {
             "parameters": [
-              "owned",
               "owned"
             ],
             "result": "owned"
@@ -1681,14 +1448,6 @@
           {
             "kind": "surface",
             "key": "type:Duration"
-          },
-          {
-            "kind": "surface",
-            "key": "type:TimeUnit"
-          },
-          {
-            "kind": "surface",
-            "key": "type:TimeError"
           }
         ],
         "produces": [],
@@ -1742,9 +1501,54 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_time"
       },
       {
-        "surfaceKey": "value:std.time.duration.seconds",
+        "surfaceKey": "value:std.time.duration.from_nanos",
         "signature": {
-          "id": "std-time-duration-seconds-v1",
+          "id": "std-time-duration-from_nanos-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Duration",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:Duration"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_time"
+      },
+      {
+        "surfaceKey": "value:std.time.duration.from_seconds",
+        "signature": {
+          "id": "std-time-duration-from_seconds-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -2397,73 +2201,6 @@
           {
             "kind": "surface",
             "key": "type:Instant"
-          },
-          {
-            "kind": "surface",
-            "key": "type:TimeError"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_time"
-      },
-      {
-        "surfaceKey": "value:std.time.timer",
-        "signature": {
-          "id": "std-time-timer-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Duration",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "Timer",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "TimeError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "time"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "owned"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:Duration"
-          },
-          {
-            "kind": "surface",
-            "key": "type:Timer"
           },
           {
             "kind": "surface",
@@ -3490,10 +3227,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.time.duration",
+        "surfaceKey": "value:std.time.duration.from_micros",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.time.duration"
+          "abi_key": "abi:value:std.time.duration.from_micros"
         },
         "availability": {
           "engines": [
@@ -3526,7 +3263,7 @@
                 "reason": "current family evidenceで実装を確認",
                 "owner": "runtime",
                 "evidence": [
-                  "runtime/src/stdlib/time/portable.rs"
+                  "runtime/native/src/std_time_exports.c"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3548,7 +3285,7 @@
                 "reason": "current family evidenceで実装を確認",
                 "owner": "compiler/backend/llvm",
                 "evidence": [
-                  "runtime/src/stdlib/time/portable.rs"
+                  "runtime/native/src/std_time_exports.c"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3576,9 +3313,9 @@
             {
               "engine": "wasm",
               "availability": {
-                "status": "unsupported",
-                "reason": "current engine route/providerがない",
-                "owner": "P50-time-portable-std-multi-layer-gap-001",
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-time-FG5",
                 "evidence": [],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3592,7 +3329,7 @@
                 "reason": "current family evidenceで実装を確認",
                 "owner": "runtime",
                 "evidence": [
-                  "runtime/src/stdlib/time/portable.rs"
+                  "runtime/native/src/std_time_exports.c"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3600,9 +3337,9 @@
             {
               "target": "wasm32-wasip2",
               "availability": {
-                "status": "unsupported",
-                "reason": "current engine route/providerがない",
-                "owner": "P50-time-portable-std-multi-layer-gap-001",
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-time-FG5",
                 "evidence": [],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -3762,10 +3499,146 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.time.duration.seconds",
+        "surfaceKey": "value:std.time.duration.from_nanos",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.time.duration.seconds"
+          "abi_key": "abi:value:std.time.duration.from_nanos"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current family evidenceで実装を確認",
+                "owner": "compiler/frontend",
+                "evidence": [
+                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "compiler/interpreter",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current family evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/native/src/std_time_exports.c"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "compiler/interpreter",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current family evidenceで実装を確認",
+                "owner": "compiler/backend/llvm",
+                "evidence": [
+                  "runtime/native/src/std_time_exports.c"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-time-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-time-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-time-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current family evidenceで実装を確認",
+                "owner": "runtime",
+                "evidence": [
+                  "runtime/native/src/std_time_exports.c"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W4-time-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tests/examples/runtime_smoke/authoring-time-duration-lifecycle-smoke.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "SIC2-W4-time-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.time.duration.from_seconds",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.time.duration.from_seconds"
         },
         "availability": {
           "engines": [
@@ -5285,142 +5158,6 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.time.timer",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.time.timer"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current family evidenceで実装を確認",
-                "owner": "compiler/frontend",
-                "evidence": [
-                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional profileは未監査として明示",
-                "owner": "compiler/interpreter",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current family evidenceで実装を確認",
-                "owner": "runtime",
-                "evidence": [
-                  "runtime/src/stdlib/time/portable.rs"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional profileは未監査として明示",
-                "owner": "compiler/interpreter",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current family evidenceで実装を確認",
-                "owner": "compiler/backend/llvm",
-                "evidence": [
-                  "runtime/src/stdlib/time/portable.rs"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional profileは未監査として明示",
-                "owner": "SIC2-W4-time-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional profileは未監査として明示",
-                "owner": "SIC2-W4-time-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "unsupported",
-                "reason": "current engine route/providerがない",
-                "owner": "P50-time-portable-std-multi-layer-gap-002",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current family evidenceで実装を確認",
-                "owner": "runtime",
-                "evidence": [
-                  "runtime/src/stdlib/time/portable.rs"
-                ],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "unsupported",
-                "reason": "current engine route/providerがない",
-                "owner": "P50-time-portable-std-multi-layer-gap-002",
-                "evidence": [],
-                "reopenCondition": "provider、engine、target evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/native/src/std_time_exports.c"
-          ],
-          "requiredEngines": [
-            "direct_runtime",
-            "llvm_aot"
-          ],
-          "owner": "SIC2-W4-time-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
         "surfaceKey": "value:std.time.timezone",
         "route": {
           "kind": "direct_native",
@@ -5935,12 +5672,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.time.duration",
+        "abiKey": "abi:value:std.time.duration.from_micros",
         "owner": {
           "kind": "surface",
-          "key": "value:std.time.duration"
+          "key": "value:std.time.duration.from_micros"
         },
-        "logicalOperation": "std.time.duration",
+        "logicalOperation": "std.time.duration.from_micros",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -5950,14 +5687,6 @@
               "ty": {
                 "kind": "scalar",
                 "scalar": "i64"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "unit_tag",
-              "ty": {
-                "kind": "scalar",
-                "scalar": "i32"
               },
               "ownership": "copy"
             }
@@ -5977,7 +5706,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_time_duration_v1",
+            "symbol": "reml_std_time_duration_from_micros",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-time-v1",
@@ -6035,12 +5764,12 @@
         "nativeOwner": "not-applicable"
       },
       {
-        "abiKey": "abi:value:std.time.duration.seconds",
+        "abiKey": "abi:value:std.time.duration.from_nanos",
         "owner": {
           "kind": "surface",
-          "key": "value:std.time.duration.seconds"
+          "key": "value:std.time.duration.from_nanos"
         },
-        "logicalOperation": "std.time.duration.seconds",
+        "logicalOperation": "std.time.duration.from_nanos",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -6069,7 +5798,53 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_time_duration_seconds",
+            "symbol": "reml_std_time_duration_from_nanos",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-time-v1",
+            "sourceOwner": "runtime/src/stdlib/time/portable.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/time/portable.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.time.duration.from_seconds",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.time.duration.from_seconds"
+        },
+        "logicalOperation": "std.time.duration.from_seconds",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_time_duration_from_seconds",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-time-v1",
@@ -6556,53 +6331,6 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_std_time_testing_fake_clock_v1",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-time-v1",
-            "sourceOwner": "runtime/src/stdlib/time/portable.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/time/portable.rs",
-        "nativeOwner": "not-applicable"
-      },
-      {
-        "abiKey": "abi:value:std.time.timer",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.time.timer"
-        },
-        "logicalOperation": "std.time.timer",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "interval",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_time_timer_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-time-v1",

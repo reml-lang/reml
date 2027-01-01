@@ -68,16 +68,17 @@
     "libraries/base/intrinsics/reference.md",
     "libraries/base/runtime/reference.md",
     "libraries/std/cli/reference.md",
-    "libraries/std/interop/reference.md",
+    "libraries/std/c/reference.md",
     "libraries/std/io/reference.md",
     "libraries/std/math/reference.md",
     "libraries/std/net/reference.md",
-    "libraries/std/observability/reference.md",
+    "libraries/std/log/reference.md",
+    "libraries/std/os/reference.md",
     "libraries/std/parse/reference.md",
     "libraries/std/path/reference.md",
     "libraries/std/platform/reference.md",
-    "libraries/std/system/reference.md",
-    "libraries/std/testing/reference.md",
+    "libraries/std/sys/reference.md",
+    "libraries/std/test/reference.md",
     "libraries/std/text/reference.md",
     "libraries/std/time/reference.md",
     "libraries/std/stdlib-overview.md",
@@ -390,7 +391,7 @@
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1293
+          "line": 1290
         },
         {
           "path": "spec/boundaries/native-interop.md",
@@ -1414,7 +1415,7 @@
       "sources": [
         {
           "path": "spec/control/effects.md",
-          "line": 859
+          "line": 857
         }
       ]
     },
@@ -1426,7 +1427,7 @@
       "sources": [
         {
           "path": "libraries/std/io/reference.md",
-          "line": 879
+          "line": 876
         }
       ]
     },
@@ -1614,11 +1615,11 @@
         },
         {
           "path": "docs/reference/README.ja.md",
-          "line": 116
+          "line": 117
         },
         {
           "path": "docs/reference/README.md",
-          "line": 111
+          "line": 112
         },
         {
           "path": "docs/reference/project/code-style-guide.md",
@@ -1630,11 +1631,11 @@
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1285
+          "line": 1282
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1293
+          "line": 1290
         },
         {
           "path": "libraries/std/text/reference.md",
@@ -1646,11 +1647,11 @@
         },
         {
           "path": "spec/control/effects.md",
-          "line": 873
+          "line": 871
         },
         {
           "path": "spec/control/effects.md",
-          "line": 873
+          "line": 871
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
@@ -1910,7 +1911,7 @@
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1219
+          "line": 1216
         },
         {
           "path": "tools/reference/developer-toolchain.md",

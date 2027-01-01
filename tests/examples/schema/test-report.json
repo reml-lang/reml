@@ -22,14 +22,14 @@
           "expected": "alpha",
           "span": null,
           "details": {
-            "operation": "std.testing.assert_eq"
+            "operation": "std.test.assert_eq"
           }
         }
       ],
       "operations": [
         {
           "sequence": 1,
-          "operation_path": "std.testing.assert_eq",
+          "operation_path": "std.test.assert_eq",
           "engine": "mir",
           "stage": "execute",
           "status": "invoked"

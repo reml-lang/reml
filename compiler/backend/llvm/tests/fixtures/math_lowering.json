@@ -236,7 +236,7 @@
     "declarations": [
       "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
     ],
-    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "hint": "Result<std.c.types.size_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"6\")] }]",
     "kind": "MathTryInto",
     "operand": "%math_try_into1",
@@ -250,7 +250,7 @@
     "declarations": [
       "declare ptr @reml_std_math_try_from_i64_v1(i64, i32)"
     ],
-    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "hint": "Result<std.c.types.ptrdiff_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"7\")] }]",
     "kind": "MathTryInto",
     "operand": "%math_try_into1",
@@ -348,7 +348,7 @@
     "declarations": [
       "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
     ],
-    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "hint": "Result<std.c.types.size_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"6\")] }]",
     "kind": "MathTryInto",
     "operand": "%math_try_into1",
@@ -362,7 +362,7 @@
     "declarations": [
       "declare ptr @reml_std_math_try_from_u64_v1(i64, i32)"
     ],
-    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "hint": "Result<std.c.types.ptrdiff_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i32\", \"7\")] }]",
     "kind": "MathTryInto",
     "operand": "%math_try_into1",
@@ -460,7 +460,7 @@
     "declarations": [
       "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
     ],
-    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "hint": "Result<std.c.types.size_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"6\")] }]",
     "kind": "MathTryInto",
     "operand": "%math_try_into1",
@@ -474,7 +474,7 @@
     "declarations": [
       "declare ptr @reml_std_math_try_from_f64_v1(double, i32)"
     ],
-    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "hint": "Result<std.c.types.ptrdiff_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_try_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_try_from_f64_v1\", args: [(\"double\", \"%arg0\"), (\"i32\", \"7\")] }]",
     "kind": "MathTryInto",
     "operand": "%math_try_into1",
@@ -578,7 +578,7 @@
     "declarations": [
       "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
     ],
-    "hint": "Result<std.interop.c.types.size_t, NumericConversionError>",
+    "hint": "Result<std.c.types.size_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"6\")] }]",
     "kind": "MathRoundInto",
     "operand": "%math_round_into1",
@@ -593,7 +593,7 @@
     "declarations": [
       "declare ptr @reml_std_math_round_into_f64_v1(double, ptr, i32)"
     ],
-    "hint": "Result<std.interop.c.types.ptrdiff_t, NumericConversionError>",
+    "hint": "Result<std.c.types.ptrdiff_t, NumericConversionError>",
     "instructions": "[Call { result: Some(\"%math_round_into1\"), ret_ty: \"ptr\", callee: \"@reml_std_math_round_into_f64_v1\", args: [(\"double\", \"%arg0\"), (\"ptr\", \"%arg1\"), (\"i32\", \"7\")] }]",
     "kind": "MathRoundInto",
     "operand": "%math_round_into1",

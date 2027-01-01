@@ -49,16 +49,17 @@
 - [`base.builtin`](../../libraries/base/builtin/reference.md)
 - [`base.intrinsics`](../../libraries/base/intrinsics/reference.md)
 - [`base.runtime`](../../libraries/base/runtime/reference.md)
-- [`std.interop`](../../libraries/std/interop/reference.md)
+- [`std.c`](../../libraries/std/c/reference.md)
 - [`std.io`](../../libraries/std/io/reference.md)
 - [`std.math`](../../libraries/std/math/reference.md)
 - [`std.net`](../../libraries/std/net/reference.md)
-- [`std.observability` 仕様](../../libraries/std/observability/reference.md)
+- [`std.log` 仕様](../../libraries/std/log/reference.md)
+- [`std.os`](../../libraries/std/os/reference.md)
 - [`std.parse`](../../libraries/std/parse/reference.md)
 - [`std.path`](../../libraries/std/path/reference.md)
 - [`std.platform`](../../libraries/std/platform/reference.md)
-- [`std.system`](../../libraries/std/system/reference.md)
-- [`std.testing` 仕様](../../libraries/std/testing/reference.md)
+- [`std.sys`](../../libraries/std/sys/reference.md)
+- [`std.test` 仕様](../../libraries/std/test/reference.md)
 - [`std.text`](../../libraries/std/text/reference.md)
 - [`std.time`](../../libraries/std/time/reference.md)
 
@@ -117,7 +118,7 @@
 | 依存の追加、配布物の検索、プラグインの導入 | [パッケージ管理と CLI](../../tools/reml/reference/package-manager-cli.md)から、[レジストリと配布](../../tools/reml/reference/registry-distribution.md)や[拡張プラグインの共通契約](../../libraries/plugins/extension-plugin-runtime.md)へ進む。Reml のコードから依存を操作する場合は [`profile.package`](../../runtime/profiles/package/reference.md) を参照する。 |
 | ソースで使える API と実行条件 | [標準モジュール](../../libraries/std/stdlib-overview.md#2-章ガイド)、[明示的に導入するランタイムプロファイル](execution/README.ja.md#ランタイムプロファイル)、[独立配布の公式パッケージ](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ)から用途に合う契約を選ぶ。 |
 | DSL の公開、パーサーの API、拡張の登録 | [言語側の DSL 宣言](../../spec/boundaries/dsl.md)、[標準のパーサー API](../../libraries/std/parse/reference.md#13-stdparseplugin)、[プラグイン固有の登録条件](../../libraries/plugins/core-parse/reference.md)を参照する。 |
-| 診断、構造化ログ、監査 | [診断と監査を結ぶ共通型](../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)、[標準の構造化ログ](../../libraries/std/observability/reference.md)、[公式の観測パッケージ](../../libraries/plugins/observe/reference.md)を用途に応じて参照する。 |
+| 診断、構造化ログ、監査 | [診断と監査を結ぶ共通型](../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)、[標準の構造化ログ](../../libraries/std/log/reference.md)、[公式の観測パッケージ](../../libraries/plugins/observe/reference.md)を用途に応じて参照する。 |
 
 ## 言語規則の適合例
 

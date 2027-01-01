@@ -12,21 +12,21 @@
 | 効果タグ | `@pure`, `effect {time}`, `effect {unicode}`, `effect {audit}` |
 | 正準名 | `std.time` |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.math` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.math`](../math/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.math`](../math/reference.md), [`std.os`](../os/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 効果タグは、本章で扱う操作の分類を示す。個々のAPIやeffect operationの効果・利用条件は、それぞれの宣言と説明で確認する。正式仕様という文書の位置付けと、target・engineごとの実装・検証状況は分けて読む。
 
 ## 1. 位置付け
 
-本章は`std.time`の正本章であり、instant、duration、timer、format、zoneを扱う入口である。時間型そのものの意味と計算規約は本章を含むtime系列に残し、時計の導入や実行制御と区別する。
+本章は`std.time`の正本章であり、instant、duration、deadline、format、zoneを扱う入口である。時間型そのものの意味と計算規約は本章を含むtime系列に残し、時計の導入や実行制御と区別する。
 
 | 確認する契約 | 正本・参照先 |
 | --- | --- |
 | 時間型、時刻・期間の計算、format / zone | 本章。型と操作は§5、フォーマットとタイムゾーンは§6で定める |
 | 診断の基本モデル | [`std.errors`](../errors/reference.md)の`std.errors.diagnostic` |
 | 診断のreport / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
-| `ClockProvider`の実行環境への導入、capability gate、仮想時間の注入 | 能力の検査。[`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) §28のTime provider注入と、本章§7を読み合わせる |
-| profile、時計のmetricsなどの観測 | 計測の読み取り。[`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) §29と本章§7.1を参照する |
+| `ClockProvider`の実行環境への導入、capability gate、仮想時間の注入 | 能力の検査。[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) §28のTime provider注入と、本章§7を読み合わせる |
+| profile、時計のmetricsなどの観測 | 計測の読み取り。[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) §29と本章§7.1を参照する |
 | timeout、sleep、task scope、schedulerとの統合 | [`std.concurrency`](../concurrency/reference.md)の`std.concurrency.*`。時間型の意味を前提に、実行制御を接続する |
 
 **official packageとの境界:** RFC 3339やtimezone databaseを使う`official.time.civil`の契約は、[Official Time Package](../../plugins/time/reference.md)で定める。`reml-official-time`は独立したSemVer packageであり、解決済みpackage artifactを必要とする。coreの`std.time`へ登録するAPI群ではない。`std.time`の基本契約を読むことと、official packageの型・API・利用条件を確認することを分ける。
@@ -40,11 +40,11 @@
 | 時刻・期間の型、所有権、clock domain | [§5](#5-時刻期間型)・[§5.1](#51-所有権とclock-domain) |
 | 時間の加算・比較、duration、deadline | [§5.1.2](#512-arithmetic-と-deadline)。deadlineの実行制御は[`std.concurrency`](../concurrency/reference.md)も参照する |
 | 壁時計・単調時計の取得と効果 | [時計取得の通常公開境界](#511-時計取得の通常公開境界) |
-| sleep、timer、test clock | [待機とテスト用時計](#513-clocksleeptimer-と-test-clock) |
+| sleep、test clock | [待機とテスト用時計](#513-clocksleep-と-test-clock) |
 | source-levelの`Time` effect | [§5.2](#52-time-効果-surface) |
 | 時間操作の失敗と診断への接続 | [§5.3 `TimeError`](#53-timeerror)と、§1で示した診断の正本 |
 | 時刻のformat / parse、timezoneの解決・変換 | [§6](#6-フォーマットとタイムゾーン)。time系列内の読み分けは[§6.1](#61-sibling-章への読み分け) |
-| 時計の差し替え、仮想時間、profile・metricsの観測 | [§7](#7-clockprovider-と補助-api)・[§7.1](#71-runtime--inspect--concurrency-の境界)と、[`std.system`](../system/reference.md)のruntime / inspect |
+| 時計の差し替え、仮想時間、profile・metricsの観測 | [§7](#7-clockprovider-と補助-api)・[§7.1](#71-runtime--inspect--concurrency-の境界)と、[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)のruntime / inspect |
 
 `std.time.*`をmodule APIとして呼ぶ場合と、`perform Time.*`でeffect operationを呼ぶ場合は、名前解決の入口が異なる。同じ時間操作に接続していても、両者を同じ公開名やaliasとして読み替えない。effect operationとその互換表記は§5.2、module APIの正準pathは§6で確認する。
 
@@ -59,9 +59,9 @@ runtime注入や仮想時間は、本章の型意味論を前提として能力�
 | 時間型 | `Timestamp`, `Duration` |
 | 時刻取得・期間計算・待機 | `now`, `instant_now`, `duration_between`, `add_duration`, `sleep` |
 | フォーマット | `format`, `parse` |
-| タイムゾーン | `utc`, `local`, `timezone`, `convert_timezone` |
+| タイムゾーン | `local`, `timezone`, `convert_timezone` |
 
-time系列の見取り図には、`std.time.instant` / `std.time.date` / `std.time.duration` / `std.time.timer` / `std.time.format` / `std.time.zone`という区分がある。関連する定義への読み分けは§2と§6.1を参照する。この区分名や初期API一覧だけを、現在のimport元・呼出し名・実装済み一覧としては扱わない。公開入口との対応が未確認の名前はF249で照合する。
+time系列の見取り図には、`std.time.instant` / `std.time.date` / `std.time.duration` / `std.time.deadline` / `std.time.format` / `std.time.zone`という区分がある。関連する定義への読み分けは§2と§6.1を参照する。この区分名や初期API一覧だけを、現在のimport元・呼出し名・実装済み一覧としては扱わない。公開入口との対応が未確認の名前はF249で照合する。
 
 ## 5. 時刻・期間型
 
@@ -76,8 +76,6 @@ pub type Duration = {
   seconds: int,
   nanos: int,
 }
-
-pub enum TimeUnit = Seconds | Milliseconds | Microseconds | Nanoseconds
 
 fn now() -> Result<Timestamp, TimeError> !{time}
 fn instant_now() -> Result<Instant, TimeError> !{time}
@@ -98,10 +96,12 @@ fn sleep(duration: Duration, cancellation: std.concurrency.Cancellation) -> Resu
 
 | 正準入口 | 入力と結果 |
 | --- | --- |
-| `std.time.duration.seconds(value)` | 秒数からowned `Duration`を返す |
+| `std.time.duration.from_seconds(value)` | 秒数からowned `Duration`を返す |
 | `std.time.duration.from_millis(value)` | ミリ秒数からowned `Duration`を返す。負値も正規化する |
+| `std.time.duration.from_micros(value)` | マイクロ秒数からowned `Duration`を返す。負値も正規化する |
+| `std.time.duration.from_nanos(value)` | ナノ秒数からowned `Duration`を返す。負値も正規化する |
 
-両操作は、すべてのi64入力を表現できる。たとえば`from_millis(-1)`の結果は、`seconds = -1`、`nanos = 999000000`である。copyは同じownerを保持し、最後のdropで成分を解放する。
+4つの操作は、すべてのi64入力を表現できる。失敗しないので`Result`を使わない。たとえば`from_millis(-1)`の結果は、`seconds = -1`、`nanos = 999000000`である。copyは同じownerを保持し、最後のdropで成分を解放する。
 
 公開MIRとmacOS arm64のLLVM AOTで、負値の正規化、i64の両端と、補助関数から返した値の両fieldを確認した。MIRのタイマーは、待機に使える非負の期間をナノ秒精度で比較する。 C63の修正と境界値の実測
 
@@ -148,7 +148,6 @@ fn add(instant: Instant, duration: Duration) -> Result<Instant, TimeError>
 fn add_timestamp(timestamp: Timestamp, duration: Duration) -> Result<Timestamp, TimeError>
 fn compare(left: Instant, right: Instant) -> Ordering
 
-fn duration(value: int, unit: TimeUnit) -> Result<Duration, TimeError>
 fn elapsed(since: Instant) -> Result<Duration, TimeError> effect {time}
 
 fn deadline.after(duration: Duration) -> Result<std.concurrency.Deadline, TimeError> effect {time}
@@ -160,9 +159,7 @@ fn deadline.remaining(deadline: std.concurrency.Deadline) -> Result<Duration, Ti
 
 | 操作・型 | 条件と結果 |
 | --- | --- |
-| `TimeUnit` | `TimeUnit.Seconds`、`TimeUnit.Milliseconds`、`TimeUnit.Microseconds`、`TimeUnit.Nanoseconds` の内部タグは順に0〜3 |
-| `duration` | 単位換算を検査し、表現範囲外を`TimeErrorKind.TimeOverflow`の`TimeError`で返す |
-| `add` / `add_timestamp` | 検査付き加算を行い、入力値のclock domainを保存する |
+| `add` / `add_timestamp` | 検査付き加算を行い、表現範囲外を`TimeErrorKind.TimeOverflow`の`TimeError`で返す。入力値のclock domainを保存する |
 | `compare` | 同じruntime/provider lineageで生成された`Instant`を全順序比較する |
 
 `TimeOverflow`は独立したerror型ではなく、`TimeErrorKind`のconstructorである。`compare`には、異なるprovider lineageの値を混在させない前提がある。この前提は`Instant`生成とfixture境界の不変条件であり、整数や`Timestamp`からのraw構築を許さない。providerを差し替えた前後の値の扱いはF252で照合する。
@@ -179,18 +176,17 @@ fn deadline.remaining(deadline: std.concurrency.Deadline) -> Result<Duration, Ti
 
 **署名の履歴:** draftの`MonotonicClock = Clock.monotonic()`既定引数は、生成APIのない型を利用者へ要求しないため、[P50の決定](decisions/p50-time-portable-std-multi-layer-gap-001-architecture-decision.md)で削除した。上の宣言に、時計引数やその自動補完を追加しない。
 
-#### 5.1.3 clock、sleep、timer と test clock
+#### 5.1.3 clock、sleep と test clock
 
-時計取得、待機、タイマー、テスト用時計の入口を分ける。次はAPI宣言断片である。
+時計取得、待機、テスト用時計の入口を分ける。次はAPI宣言断片である。
 
 ```reml
 fn instant_now() -> Result<Instant, TimeError> !{time}
 fn now() -> Result<Timestamp, TimeError> !{time}
 fn sleep(duration: Duration, cancellation: std.concurrency.Cancellation) -> Result<(), std.concurrency.AsyncError> !{time, io.async}
 fn sleep_until(deadline: std.concurrency.Deadline, cancellation: std.concurrency.Cancellation) -> Result<(), std.concurrency.AsyncError> !{time, io.async}
-fn timer(interval: Duration) -> Result<Timer, TimeError> effect {time}
-fn testing.fake_clock(start: Instant) -> Result<std.testing.fixture.FakeClock, TimeError>
-fn testing.advance(clock: std.testing.fixture.FakeClock, duration: Duration) -> Result<(), TimeError> effect {write}
+fn testing.fake_clock(start: Instant) -> Result<std.test.fixture.FakeClock, TimeError>
+fn testing.advance(clock: std.test.fixture.FakeClock, duration: Duration) -> Result<(), TimeError> effect {write}
 ```
 
 | 時計取得API | 提供元と返却型 |
@@ -208,9 +204,9 @@ fn testing.advance(clock: std.testing.fixture.FakeClock, duration: Duration) -> 
 
 仮想時計でも同じ規則を適用する。開始時に取り消されている場合は時計を進めない。 [N54の設計判断](decisions/rationale.md#n54-待機の取消しと失敗の共通契約)
 
-**タイマーの所有:** `timer`は正のintervalだけを受理する。次回monotonic deadlineを保持するowned opaque `Timer`を返し、最後のownerのdropでtimer stateを解放する。
+**一定の間隔で動かす:** `deadline.after`で次の期限を作り、`sleep_until`で待つ。
 
-**テスト用時計と注入の違い:** `testing.fake_clock` / `testing.advance`は既存の`std.testing.fixture.FakeClock` identityを使うdetached fixtureである。生成しただけではprocess-wide providerを黙示変更しない。providerのinstall / restoreは、`install_clock_provider`系APIの明示scopeが担う。`advance`は負値、overflow、foreign / stale ownerを`TimeError`で拒否する。fixtureとprocess-wide provider、差し替え前後の値の対応もF252で確認する。
+**テスト用時計と注入の違い:** `testing.fake_clock` / `testing.advance`は既存の`std.test.fixture.FakeClock` identityを使うdetached fixtureである。生成しただけではprocess-wide providerを黙示変更しない。providerのinstall / restoreは、`install_clock_provider`系APIの明示scopeが担う。`advance`は負値、overflow、foreign / stale ownerを`TimeError`で拒否する。fixtureとprocess-wide provider、差し替え前後の値の対応もF252で確認する。
 
 **署名の履歴:** draftの`MonotonicClock` / `WallClock`既定引数は公開constructorがないため削除し、未宣言の`TimerOptions`既定引数も採用していない。現在の署名は[P50の決定](decisions/p50-time-portable-std-multi-layer-gap-002-architecture-decision.md)に従う。
 
@@ -283,7 +279,6 @@ pub type Timezone = {
   offset: Duration,
 }
 
-fn utc() -> Timezone
 fn local() -> Result<Timezone, TimeError>
 fn timezone(name: string) -> Result<Timezone, TimeError>
 fn convert_timezone(ts: Timestamp, from: Timezone, to: Timezone) -> Result<Timestamp, TimeError>
@@ -328,7 +323,7 @@ fn convert_timezone(ts: Timestamp, from: Timezone, to: Timezone) -> Result<Times
 
 `format` はUTCの日時を出力する。`parse` は入力全体を照合し、年・月・日を必要とする。時刻の成分は時、分、秒、秒未満のうち末尾から省略でき、省略値は0になる。オフセットを指定しない日時はUTCとして読む。`XXX` を指定した入力では `1970-01-01T09:00:00+09:00` と `1970-01-01T00:00:00Z` が同じ `Timestamp` になる。月名や曜日名のような言語依存の表示は公式パッケージが扱う。 [N55の日時書式](decisions/rationale.md#n55-日時書式と地域時刻の公開契約) [公式の日時機能](../../plugins/time/reference.md)
 
-**`Timezone`の生成と所有:** `Timezone`は`name: string`と`offset: Duration`を読める、operation生成専用のnominal readonly recordである。`utc`、`local`、`timezone`がcanonical nameと正規化offsetを生成する。raw record literalによる構築と更新はできず、nameのownerはrecordの生存期間を通して保持する。`utc`の公開入口との対応はF249で確認する。
+**`Timezone`の生成と所有:** `Timezone`は`name: string`と`offset: Duration`を読める、operation生成専用のnominal readonly recordである。`local`、`timezone`がcanonical nameと正規化offsetを生成する。raw record literalによる構築と更新はできず、nameのownerはrecordの生存期間を通して保持する。UTCは`timezone("UTC")`で作る。
 
 | 操作の境界 | 契約 |
 | --- | --- |
@@ -348,8 +343,18 @@ fn convert_timezone(ts: Timestamp, from: Timezone, to: Timezone) -> Result<Times
 | --- | --- | --- |
 | `std.time.instant` | `Timestamp` / `now` / `instant_now`の意味論 | §5・§5.1・§5.1.1 |
 | `std.time.duration` | `Duration` / `duration_between` / `add_duration`の意味論 | §5・§5.1・§5.1.2 |
-| `std.time.timer`と`std.concurrency.task` | sleep / deadline / timeoutの接続 | §5.1.2・§5.1.3と[std.concurrency](../concurrency/reference.md) |
+| `std.time.deadline`と`std.concurrency.task` | sleep / deadline / timeoutの接続 | §5.1.2・§5.1.3と[std.concurrency](../concurrency/reference.md) |
 | `std.time.format` / `std.time.zone` | format / parse、timezone解決と変換 | §6 |
+
+### 6.2 外した名前と置き換え先
+
+次の名前はなくなった。使うと、型検査が代わりの操作を案内する。
+
+| 外した名前 | 代わり |
+| --- | --- |
+| `std.time.duration(value, TimeUnit.Seconds)` | `std.time.duration.from_seconds(value)`。ほかの単位は`from_millis`、`from_micros`、`from_nanos`。結果は`Result`ではなく`Duration` |
+| `std.time.duration.seconds(value)` | `std.time.duration.from_seconds(value)` |
+| `std.time.timer(interval)`と型`Timer` | `std.time.deadline.after(interval)`と`std.time.sleep_until`。`Timer`には、待つ操作がなかった |
 
 ## 7. ClockProvider と補助 API
 
@@ -402,6 +407,6 @@ metricsやprofileの読み出しは計測の読み取り、schedulerやtask time
 
 旧`2-4-core-numeric-time.md`のTime部分は本章へ移した。旧章名は移行の履歴として読む。
 
-移行後も、時間型・期間型・timezone・formatの意味は`std.time`に残す。`ClockProvider`の導入、詳細なstage / capability制御、観測は[`std.system`](../system/reference.md)のruntime / inspectと、sleep・timeout・task scopeの実行統合は[`std.concurrency`](../concurrency/reference.md)と読み合わせる。時間の意味を実行制御の章へ移すという分担ではない。
+移行後も、時間型・期間型・timezone・formatの意味は`std.time`に残す。`ClockProvider`の導入、詳細なstage / capability制御、観測は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)のruntime / inspectと、sleep・timeout・task scopeの実行統合は[`std.concurrency`](../concurrency/reference.md)と読み合わせる。時間の意味を実行制御の章へ移すという分担ではない。
 
 過去の初期APIや簡易署名と、後続の正準署名を区別する。たとえばmodule APIの`sleep`は、[P50の決定](decisions/p50-time-portable-std-multi-layer-gap-002-architecture-decision.md)でcancellationを明示する署名へ定まった。§5の宣言もこの決定へ同期し、旧版の1引数の待機はRust補助関数の説明に限る。公開のmoduleと`Time`効果では、期間と取消しトークンを渡す。

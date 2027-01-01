@@ -11,8 +11,8 @@
 | ステータス | 正式仕様 |
 | 正準名 | `std.path` |
 | 効果タグ | `@pure`, `effect {security}`。適用する操作は各宣言に従う |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.time`, `std.platform.*` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md) |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.time` |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.os`](../os/reference.md) |
 
 正式仕様という分類と、個々のtarget・engineでの実装状況は区別する。公開MIRの実行範囲は[§7](#7-公開mirの字句path-slice)を参照する。
 
@@ -97,7 +97,7 @@ pub enum PathErrorKind =
 
 値の生成とパターン照合では、`PathErrorKind.Empty` のように型名からドットで構築子を選ぶ。
 
-diagnosticsへの射影は[`std.errors`](../errors/reference.md)の`std.errors.diagnostic`を正本とし、表示・transportは[`std.system`](../system/reference.md)に従う。公開recordのfield型・構築を検証する既存fixtureと現source構文の同期はF203で追跡する。
+diagnosticsへの射影は[`std.errors`](../errors/reference.md)の`std.errors.diagnostic`を正本とし、表示・transportは[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)に従う。公開recordのfield型・構築を検証する既存fixtureと現source構文の同期はF203で追跡する。
 
 ### 2.1 正準字句操作と互換入口
 
@@ -233,7 +233,7 @@ fn join_paths(parts: List<string>, style: PathStyle) -> Result<string, PathError
 
 各定数は参照ごとに対応するowned `PathStyle`値をmaterializeする。現ABIでは順にtag 0、1、2へ対応するが、source契約は正準名とconstructor identityであり、数値tag自体には依存しない。旧free-standing value pathの`std.path.Native`、`std.path.Posix`、`std.path.Windows`は、M0互換aliasとしてM4 major reviewまで同じ型・canonical API IDへforwardする。
 
-`Native`は`platform_info().os`に従う。解決やstyle差のplatform情報は`std.platform.*`を参照するが、移植的なpath意味論の正本は本章に残す。
+`Native`は`platform_info().os`に従う。解決やstyle差のplatform情報はランタイムが決めるが、移植的なpath意味論の正本は本章に残す。
 
 **文字列化と互換入口:** `to_string(path: Path) -> string`はPathを呼出し中だけ借用し、字句表現を変えずに独立したowned `string`を返す。filesystem参照、正規化、style変換は行わない。
 

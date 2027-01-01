@@ -565,13 +565,13 @@ module Book.V11.HttpSurface
 use std.net.http as Http
 
 fn main() -> int {
-  let _: ClientConfig -> Client = Http.client
+  let _: ClientConfig -> Result<Client, HttpError> = Http.client
   let _: (Client, Request) -> Result<Response, HttpError> = Http.request
   0
 }
 ```
 
-この例は、`std.net.http`が公開する二つの入口を型として確かめます。`Http.client`は`ClientConfig`から再利用可能な`Client`を作り、`Http.request`はそのclientと`Request`を受け取って`Result<Response, HttpError>`を返します。HTTP失敗を例外的な脱出ではなく、呼び出し側が分岐する値として表す形です。
+この例は、`std.net.http`が公開する二つの入口を型として確かめます。`Http.client`は`ClientConfig`の値を調べ、再利用可能な`Client`か`HttpError`を返します。`Http.request`はそのclientと`Request`を受け取って`Result<Response, HttpError>`を返します。HTTP失敗を例外的な脱出ではなく、呼び出し側が分岐する値として表す形です。
 
 ただし、このsourceがcheck/testを通ることと、public MIR経路でHTTP通信を完走できることは、同じことの証拠ではありません。`ClientConfig`と`Request`を実際に構築するdirect fixtureはfrontendを通過し、現在のpublic MIR runでは`std.net.http.client`または`std.net.http.request`を保持した`execution.mir.operation_unsupported`で停止します。この例から確認できるのは公開名と関数型までであり、record値の構築を型検査できても、実送信やresponse fieldの利用までを実行で証明したことにはなりません。
 

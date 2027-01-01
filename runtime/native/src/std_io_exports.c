@@ -109,6 +109,8 @@ static int32_t reml_io_error_kind_tag(const char* code) {
         kind_tag = 12;
     } else if (strcmp(code, "io.broken_pipe") == 0) {
         kind_tag = 13;
+    } else if (strcmp(code, "io.already_exists") == 0) {
+        kind_tag = 16;
     }
     return kind_tag;
 }
@@ -225,6 +227,9 @@ static const char* reml_io_errno_code(void) {
     }
     if (errno == EACCES || errno == EPERM) {
         return "io.permission_denied";
+    }
+    if (errno == EEXIST) {
+        return "io.already_exists";
     }
     if (errno == ENOTSUP) {
         return "io.unsupported_platform";
@@ -1084,12 +1089,12 @@ static void* reml_io_box_permissions_snapshot(const char* path, const struct sta
     return permissions;
 }
 
-/* Existing private std.time Timestamp layout: [clock_domain, nanos, seconds]. */
+/* Private std.time Timestamp layout: [seconds, nanos, clock_domain]. */
 static void* reml_io_box_timestamp_snapshot(int64_t seconds) {
     void* fields[3] = {
-        reml_box_i64(0),
-        reml_box_i64(0),
         reml_box_i64(seconds),
+        reml_box_i64(0),
+        reml_box_i64(0),
     };
     void* timestamp = reml_record_from(3, fields);
     dec_ref(fields[0]);
@@ -1101,25 +1106,25 @@ static void* reml_io_box_timestamp_snapshot(int64_t seconds) {
 #if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 REML_WEAK void* reml_std_io_metadata(void* path_value) {
     if (!reml_path_has_native_style(path_value)) {
-        return reml_io_path_style_error();
+        return reml_io_file_error_result("io.invalid_input", "metadata", path_value, "path style does not match the host");
     }
     if (reml_io_fixture_active()) {
-        return reml_io_error_result("io.unsupported_platform", "metadata is unavailable in the I/O fixture");
+        return reml_io_file_error_result("io.unsupported_platform", "metadata", path_value, "metadata is unavailable in the I/O fixture");
     }
     char path_buffer[1024];
     struct stat stat_info;
     void* metadata_fields[4];
 
     if (path_value == NULL || reml_get_type_tag(path_value) != REML_TAG_STRING) {
-        return reml_io_error_result("io.invalid_input", "metadata expects a path");
+        return reml_io_file_error_result("io.invalid_input", "metadata", path_value, "metadata expects a path");
     }
 
     if (!reml_copy_path_to_c_string(reml_unbox_string(path_value), path_buffer, sizeof(path_buffer))) {
-        return reml_io_error_result("io.invalid_input", "metadata path is invalid");
+        return reml_io_file_error_result("io.invalid_input", "metadata", path_value, "metadata path is invalid");
     }
 
     if (stat(path_buffer, &stat_info) != 0) {
-        return reml_io_error_result(reml_io_errno_code(), "metadata lookup failed");
+        return reml_io_file_errno_error("metadata", path_value, "metadata lookup failed");
     }
 
     metadata_fields[0] = reml_box_i64((int64_t)stat_info.st_size);
@@ -1210,20 +1215,20 @@ REML_WEAK void* reml_std_io_fs_same_file(void* left, void* right) {
 
 REML_WEAK void* reml_std_io_fs_create_dir(void* path_value) {
     if (!reml_path_has_native_style(path_value)) {
-        return reml_io_path_style_error();
+        return reml_io_file_error_result("io.invalid_input", "create_dir", path_value, "path style does not match the host");
     }
     if (reml_io_fixture_active()) {
-        return reml_io_error_result("io.unsupported_platform", "create_dir is unavailable in the I/O fixture");
+        return reml_io_file_error_result("io.unsupported_platform", "create_dir", path_value, "create_dir is unavailable in the I/O fixture");
     }
     char path[1024];
     if (!reml_io_path_value(path_value, path, sizeof(path))) {
-        return reml_io_error_result("io.invalid_input", "create_dir path is invalid");
+        return reml_io_file_error_result("io.invalid_input", "create_dir", path_value, "create_dir path is invalid");
     }
 #if defined(_WIN32)
-    return reml_io_error_result("io.unsupported_platform", "create_dir provider is not audited on Windows");
+    return reml_io_file_error_result("io.unsupported_platform", "create_dir", path_value, "create_dir provider is not audited on Windows");
 #else
     if (mkdir(path, 0777) != 0) {
-        return reml_io_error_result(reml_io_errno_code(), "create_dir failed");
+        return reml_io_file_errno_error("create_dir", path_value, "create_dir failed");
     }
     return reml_result_ok_payload(NULL);
 #endif
@@ -1317,29 +1322,29 @@ REML_WEAK void* reml_std_io_fs_atomic_replace(void* source_value, void* destinat
 
 REML_WEAK void* reml_std_io_fs_remove(void* path_value) {
     if (!reml_path_has_native_style(path_value)) {
-        return reml_io_path_style_error();
+        return reml_io_file_error_result("io.invalid_input", "remove", path_value, "path style does not match the host");
     }
     if (reml_io_fixture_active()) {
-        return reml_io_error_result("io.unsupported_platform", "remove is unavailable in the I/O fixture");
+        return reml_io_file_error_result("io.unsupported_platform", "remove", path_value, "remove is unavailable in the I/O fixture");
     }
     char path[1024];
     if (!reml_io_path_value(path_value, path, sizeof(path))) {
-        return reml_io_error_result("io.invalid_input", "remove path is invalid");
+        return reml_io_file_error_result("io.invalid_input", "remove", path_value, "remove path is invalid");
     }
 #if defined(__APPLE__)
     struct stat info;
     if (lstat(path, &info) != 0) {
-        return reml_io_error_result(reml_io_errno_code(), "remove path is missing or inaccessible");
+        return reml_io_file_errno_error("remove", path_value, "remove path is missing or inaccessible");
     }
     if (S_ISDIR(info.st_mode)) {
-        return reml_io_error_result("io.invalid_input", "remove does not delete directories");
+        return reml_io_file_error_result("io.invalid_input", "remove", path_value, "remove does not delete directories");
     }
     if (unlink(path) != 0) {
-        return reml_io_error_result(reml_io_errno_code(), "remove failed");
+        return reml_io_file_errno_error("remove", path_value, "remove failed");
     }
     return reml_result_ok_payload(NULL);
 #else
-    return reml_io_error_result("io.unsupported_platform", "remove provider is not audited on this target");
+    return reml_io_file_error_result("io.unsupported_platform", "remove", path_value, "remove provider is not audited on this target");
 #endif
 }
 
@@ -1349,26 +1354,26 @@ static int reml_io_compare_paths(const void* left, const void* right) {
 
 REML_WEAK void* reml_std_io_fs_read_dir(void* path_value) {
     if (!reml_path_has_native_style(path_value)) {
-        return reml_io_path_style_error();
+        return reml_io_file_error_result("io.invalid_input", "read_dir", path_value, "path style does not match the host");
     }
     if (reml_io_fixture_active()) {
-        return reml_io_error_result("io.unsupported_platform", "read_dir is unavailable in the I/O fixture");
+        return reml_io_file_error_result("io.unsupported_platform", "read_dir", path_value, "read_dir is unavailable in the I/O fixture");
     }
     char directory_path[1024];
     if (!reml_io_path_value(path_value, directory_path, sizeof(directory_path))) {
-        return reml_io_error_result("io.invalid_input", "read_dir path is invalid");
+        return reml_io_file_error_result("io.invalid_input", "read_dir", path_value, "read_dir path is invalid");
     }
 #if defined(__APPLE__)
     DIR* directory = opendir(directory_path);
     if (directory == NULL) {
-        return reml_io_error_result(reml_io_errno_code(), "read_dir open failed");
+        return reml_io_file_errno_error("read_dir", path_value, "read_dir open failed");
     }
     size_t count = 0;
     size_t capacity = 8;
     char** paths = (char**)calloc(capacity, sizeof(char*));
     if (paths == NULL) {
         closedir(directory);
-        return reml_io_error_result("io.out_of_memory", "read_dir allocation failed");
+        return reml_io_file_error_result("io.out_of_memory", "read_dir", path_value, "read_dir allocation failed");
     }
     errno = 0;
     for (struct dirent* entry = readdir(directory); entry != NULL; entry = readdir(directory)) {
@@ -1403,7 +1408,7 @@ REML_WEAK void* reml_std_io_fs_read_dir(void* path_value) {
         for (size_t index = 0; index < count; ++index) free(paths[index]);
         free(paths);
         errno = saved_errno;
-        return reml_io_error_result(reml_io_errno_code(), "read_dir iteration failed");
+        return reml_io_file_errno_error("read_dir", path_value, "read_dir iteration failed");
     }
     qsort(paths, count, sizeof(char*), reml_io_compare_paths);
     void* list = NULL;
@@ -1422,7 +1427,7 @@ REML_WEAK void* reml_std_io_fs_read_dir(void* path_value) {
     free(paths);
     return reml_result_ok_payload(list);
 #else
-    return reml_io_error_result("io.unsupported_platform", "read_dir provider is not audited on this target");
+    return reml_io_file_error_result("io.unsupported_platform", "read_dir", path_value, "read_dir provider is not audited on this target");
 #endif
 }
 
@@ -1538,23 +1543,23 @@ static reml_io_walk_status_t reml_io_walk_directory(
 
 REML_WEAK void* reml_std_io_fs_walk(void* path_value, int64_t max_depth, int64_t max_entries) {
     if (!reml_path_has_native_style(path_value)) {
-        return reml_io_path_style_error();
+        return reml_io_file_error_result("io.invalid_input", "walk", path_value, "path style does not match the host");
     }
     if (reml_io_fixture_active()) {
-        return reml_io_error_result("io.unsupported_platform", "walk is unavailable in the I/O fixture");
+        return reml_io_file_error_result("io.unsupported_platform", "walk", path_value, "walk is unavailable in the I/O fixture");
     }
     char root[1024];
     if (max_depth < 0 || max_entries < 0 ||
         !reml_io_path_value(path_value, root, sizeof(root))) {
-        return reml_io_error_result("io.invalid_input", "walk path or limits are invalid");
+        return reml_io_file_error_result("io.invalid_input", "walk", path_value, "walk path or limits are invalid");
     }
 #if defined(__APPLE__)
     struct stat root_info;
     if (lstat(root, &root_info) != 0) {
-        return reml_io_error_result(reml_io_errno_code(), "walk root stat failed");
+        return reml_io_file_errno_error("walk", path_value, "walk root stat failed");
     }
     if (!S_ISDIR(root_info.st_mode)) {
-        return reml_io_error_result("io.invalid_input", "walk root must be a directory");
+        return reml_io_file_error_result("io.invalid_input", "walk", path_value, "walk root must be a directory");
     }
     if (max_depth == 0) {
         return reml_result_ok_payload(NULL);
@@ -1568,13 +1573,13 @@ REML_WEAK void* reml_std_io_fs_walk(void* path_value, int64_t max_depth, int64_t
         int saved_errno = collector.saved_errno;
         reml_io_walk_release(&collector);
         if (status == REML_IO_WALK_LIMIT_EXCEEDED) {
-            return reml_io_error_result("io.limit_exceeded", "walk entry limit exceeded");
+            return reml_io_file_error_result("io.limit_exceeded", "walk", path_value, "walk entry limit exceeded");
         }
         if (status == REML_IO_WALK_OUT_OF_MEMORY) {
-            return reml_io_error_result("io.out_of_memory", "walk allocation failed");
+            return reml_io_file_error_result("io.out_of_memory", "walk", path_value, "walk allocation failed");
         }
         errno = saved_errno;
-        return reml_io_error_result(reml_io_errno_code(), "walk traversal failed");
+        return reml_io_file_errno_error("walk", path_value, "walk traversal failed");
     }
     qsort(collector.paths, collector.count, sizeof(char*), reml_io_compare_paths);
     void* list = NULL;
@@ -1593,7 +1598,7 @@ REML_WEAK void* reml_std_io_fs_walk(void* path_value, int64_t max_depth, int64_t
     return reml_result_ok_payload(list);
 #else
     (void)root;
-    return reml_io_error_result("io.unsupported_platform", "walk provider is not audited on this target");
+    return reml_io_file_error_result("io.unsupported_platform", "walk", path_value, "walk provider is not audited on this target");
 #endif
 }
 
@@ -1674,11 +1679,11 @@ static bool reml_io_valid_temp_prefix(reml_string_t prefix) {
 
 REML_WEAK void* reml_std_io_fs_temp_dir(reml_string_t prefix) {
     if (reml_io_fixture_active()) {
-        return reml_io_error_result("io.unsupported_platform", "temp_dir is unavailable in the I/O fixture");
+        return reml_io_file_error_result("io.unsupported_platform", "temp_dir", NULL, "temp_dir is unavailable in the I/O fixture");
     }
 #if defined(__APPLE__)
     if (!reml_io_valid_temp_prefix(prefix)) {
-        return reml_io_error_result("io.invalid_input", "temp_dir prefix is invalid");
+        return reml_io_file_error_result("io.invalid_input", "temp_dir", NULL, "temp_dir prefix is invalid");
     }
     const char* temporary_root = getenv("TMPDIR");
     if (temporary_root == NULL || temporary_root[0] == '\0') temporary_root = "/tmp";
@@ -1686,12 +1691,12 @@ REML_WEAK void* reml_std_io_fs_temp_dir(reml_string_t prefix) {
     bool separator = root_length > 0U && temporary_root[root_length - 1U] != '/';
     size_t prefix_length = (size_t)prefix.length;
     if (root_length > SIZE_MAX - prefix_length - 8U) {
-        return reml_io_error_result("io.out_of_memory", "temp_dir path is too large");
+        return reml_io_file_error_result("io.out_of_memory", "temp_dir", NULL, "temp_dir path is too large");
     }
     size_t template_length = root_length + (separator ? 1U : 0U) + prefix_length + 6U;
     char* path_template = (char*)malloc(template_length + 1U);
     if (path_template == NULL) {
-        return reml_io_error_result("io.out_of_memory", "temp_dir allocation failed");
+        return reml_io_file_error_result("io.out_of_memory", "temp_dir", NULL, "temp_dir allocation failed");
     }
     memcpy(path_template, temporary_root, root_length);
     size_t offset = root_length;
@@ -1701,21 +1706,21 @@ REML_WEAK void* reml_std_io_fs_temp_dir(reml_string_t prefix) {
     memcpy(path_template + offset, "XXXXXX", 7U);
     if (mkdtemp(path_template) == NULL) {
         free(path_template);
-        return reml_io_error_result(reml_io_errno_code(), "temp_dir creation failed");
+        return reml_io_file_errno_error("temp_dir", NULL, "temp_dir creation failed");
     }
     if (chmod(path_template, 0700) != 0) {
         int saved_errno = errno;
         (void)rmdir(path_template);
         free(path_template);
         errno = saved_errno;
-        return reml_io_error_result(reml_io_errno_code(), "temp_dir mode setup failed");
+        return reml_io_file_errno_error("temp_dir", NULL, "temp_dir mode setup failed");
     }
     reml_io_temp_dir_token_t* token =
         (reml_io_temp_dir_token_t*)malloc(sizeof(*token));
     if (token == NULL) {
         (void)rmdir(path_template);
         free(path_template);
-        return reml_io_error_result("io.out_of_memory", "temp_dir token allocation failed");
+        return reml_io_file_error_result("io.out_of_memory", "temp_dir", NULL, "temp_dir token allocation failed");
     }
     token->path = path_template;
     char* owned_path = (char*)mem_alloc(template_length + 1U);
@@ -1730,12 +1735,12 @@ REML_WEAK void* reml_std_io_fs_temp_dir(reml_string_t prefix) {
     if (!reml_object_register_finalizer(path_value, token, reml_io_temp_dir_finalize)) {
         (void)reml_io_temp_dir_finalize(token);
         dec_ref(temp_dir);
-        return reml_io_error_result("io.out_of_memory", "temp_dir finalizer registration failed");
+        return reml_io_file_error_result("io.out_of_memory", "temp_dir", NULL, "temp_dir finalizer registration failed");
     }
     return reml_result_ok_payload(temp_dir);
 #else
     (void)prefix;
-    return reml_io_error_result("io.unsupported_platform", "temp_dir provider is not audited on this target");
+    return reml_io_file_error_result("io.unsupported_platform", "temp_dir", NULL, "temp_dir provider is not audited on this target");
 #endif
 }
 
@@ -3606,14 +3611,6 @@ REML_WEAK void* reml_std_io_create(void* path, void* options) {
         }
     }
     return reml_io_create_direct(path, options);
-}
-
-REML_WEAK void* reml_std_io_stream_open_reader(void* path) {
-    return reml_std_io_open(path);
-}
-
-REML_WEAK void* reml_std_io_stream_open_writer(void* path, void* options) {
-    return reml_std_io_create(path, options);
 }
 
 REML_WEAK void* reml_std_io_write_bytes(void* path, void* bytes, void* options) {

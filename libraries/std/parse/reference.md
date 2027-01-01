@@ -12,7 +12,7 @@
 | 効果タグ | `@pure`, `effect {diagnostic}`, `effect {trace}` |
 | 正準名 | `std.parse` |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.text`, `std.text.unicode` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.os`](../os/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 ステータスは、本章の設計と提供に関する位置付けを示す。個別操作のengine別の提供範囲は[§0.1](#01-current-engine-availability)、experimentalな機能の利用条件やopt-inは各節で確認する。
 
@@ -160,7 +160,7 @@ type ParserProfile = {
 
 **プロファイルと検証。** `ParserProfile`はrunner生成専用のreadonly recordであり、literal構築を許可しない。6 counterは非負`int`として観測し、収集無効時はprofile自体を返さない。Rustの`u64` / `usize`表現とJSON出力先は公開ABIではない。
 
-parser testのtyped expectationはこの結果を投影し、正常値、未消費入力、`span`、診断code / position、`recovered`、profile metricsを独立に検証できなければならない。公開matcherはruntime tag番号、numeric record key、pointer表現を観測してはならない。検査は[`std.testing`](../testing/reference.md)で書く。
+parser testのtyped expectationはこの結果を投影し、正常値、未消費入力、`span`、診断code / position、`recovered`、profile metricsを独立に検証できなければならない。公開matcherはruntime tag番号、numeric record key、pointer表現を観測してはならない。検査は[`std.test`](../test/reference.md)で書く。
 
 **公開型・生成制限と実装の照合（F310）:** 7型の形、provider/runnerだけが生成する規則、所有・借用・解放、結果と診断への投影は実行台帳F310で追跡する。選定prebuilt frontendでの名前付き`ParserProfile`構築やtyped `Reply` constructorの受理を、公開の生成制限を緩める根拠にはしない。Rust内部のfieldやnative carrier、型の受理、一部の実行値は、公開情報・全owner/consumer・各engineの適合と分けて確認する。現在のsourceとprebuiltのbuild同一性もF286へ残す。
 
@@ -1669,7 +1669,7 @@ fn regex_token(pattern: Regex, to_token: string -> Token) -> Parser<Token>
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {trace}`, `effect {diagnostic}`, `effect {audit}` |
 | 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
-| 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 相互参照 | [`std.parse`](reference.md), [`std.os`](../os/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 正式仕様という区分、効果タグの記載、各入口の公開署名・実装状況・対応targetは別々に確認する。個別操作の効果・失敗・所有は、後続の契約と照合する。
 
@@ -1896,7 +1896,7 @@ cancelの競合・回収、plan認定とprefix回収後の絶対位置、excerpt
 | ステータス | 正式仕様 |
 | 効果タグ | `effect {plugin}`, `effect {diagnostic}`, `effect {audit}` |
 | 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
-| 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md), [`std.encode`](../encode/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 相互参照 | [`std.parse`](reference.md), [`std.os`](../os/reference.md), [`std.encode`](../encode/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 ### 13.2 位置付け
 
@@ -1945,7 +1945,7 @@ cancelの競合・回収、plan認定とprefix回収後の絶対位置、excerpt
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {plugin}`, `effect {diagnostic}`, `effect {audit}` |
 | 契約参照モジュール | `std.parse`, `std.parse.plugin`, `std.errors.diagnostic` |
-| 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [`std.parse`](reference.md), [`std.os`](../os/reference.md) |
 
 ### 14.2 位置付け
 
@@ -2104,7 +2104,7 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 | ステータス | 正式仕様 |
 | 効果タグ | `effect {diagnostic}`, `effect {trace}`, `effect {audit}` |
 | 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
-| 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md) |
+| 相互参照 | [`std.parse`](reference.md), [`std.os`](../os/reference.md) |
 
 ### 15.2 位置付け
 

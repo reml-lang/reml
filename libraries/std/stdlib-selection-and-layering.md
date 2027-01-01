@@ -12,7 +12,7 @@
 | 適用範囲 | 標準ライブラリ全体、公開 API 命名、層分離、再エクスポート方針 |
 | 主対象 | `std.*`、`base.*`、`internal.*`、互換alias、境界API |
 | 非対象 | 個別 API の詳細シグネチャ、各 OS API の個別契約、特定 runtime/backend の実装詳細 |
-| 相互参照 | [設計指針](../../docs/reference/project/project-purpose.md)、[標準ライブラリ全体像](stdlib-overview.md)、[std.system](system/reference.md)、[std.interop](interop/reference.md)、[std.platform](platform/reference.md)、[internal](internal.md) |
+| 相互参照 | [設計指針](../../docs/reference/project/project-purpose.md)、[標準ライブラリ全体像](stdlib-overview.md)、[std.os](os/reference.md)、[std.c](c/reference.md)、[std.os](os/reference.md)、[internal](internal.md) |
 
 ## 1. この章の役割
 
@@ -115,7 +115,7 @@ Reml全体の安全性・性能などの判断基準は、[設計指針の価値
 
 ### 3.2 境界
 
-C の関数、生ポインタ、`unsafe`、OS 固有の契約を扱う API を境界と呼ぶ。`std.interop.*`、`std.platform.*`、`base.intrinsics` がこれに当たる。使う側が前提を理解して明示的に選ぶため、名前から境界だと分かるようにする。
+C の関数、生ポインタ、`unsafe`、OS 固有の契約を扱う API を境界と呼ぶ。`std.c.*`、`std.sys.*`、`base.intrinsics` がこれに当たる。使う側が前提を理解して明示的に選ぶため、名前から境界だと分かるようにする。
 
 ## 4. 層ごとの選定原則
 
@@ -244,7 +244,7 @@ collectionsの4行では公開名と整理名が同じであり、別の浅いal
 
 - 主系列の入口から専門的な機能を再公開する場合は、基本導線に不可欠な少数に限る。
 - 再公開する入口と、機能を定義する場所を区別する。
-- `std.interop.*` や `std.platform.*` を高水準層へ丸ごと引き上げてはならない。
+- `std.c.*` や `std.sys.*` を高水準層へ丸ごと引き上げてはならない。
 - 境界 API や内部実装の存在を名前空間上で消してはならない。
 
 ### 7.4 実体の所在を曖昧にしない
@@ -264,22 +264,22 @@ collectionsの4行では公開名と整理名が同じであり、別の浅いal
 
 ## 8. 境界 API と内部 API の扱い
 
-本節では、[境界（§3.2）](#32-境界)と内部実装の公開方法を定める。std.interop.*は[§8.1](#81-stdinterop)、std.platform.*は[§8.2](#82-stdplatform)、internal.*は[§8.3](#83-internal)で確認する。
+本節では、[境界（§3.2）](#32-境界)と内部実装の公開方法を定める。std.c.*は[§8.1](#81-stdc)、std.os.*とstd.sys.*は[§8.2](#82-stdos-と-stdsys)、internal.*は[§8.3](#83-internal)で確認する。
 
-### 8.1 `std.interop.*`
+### 8.1 `std.c.*`
 
-境界の意味は[§3.2](#32-境界)、再公開の制限は[§7.3](#73-限定再エクスポート)で確認する。ABI / FFI / raw の個別契約は[std.interop](interop/reference.md#1-stdinterop-の位置付け)に従う。
+境界の意味は[§3.2](#32-境界)、再公開の制限は[§7.3](#73-限定再エクスポート)で確認する。ABI / FFI / raw の個別契約は[std.c](c/reference.md#1-stdc-の位置付け)に従う。
 
-- `std.interop.*` の import 時点で、通常の高水準 API とは異なる境界を利用していると分かる構造にしなければならない。
+- `std.c.*` の import 時点で、通常の高水準 API とは異なる境界を利用していると分かる構造にしなければならない。
 - 境界 API を主系列へ紛れ込ませてはならない。
 
-### 8.2 `std.platform.*`
+### 8.2 `std.os.*` と `std.sys.*`
 
-境界の意味は[§3.2](#32-境界)で確認する。facadeの意味は[§1](#1-この章の役割)、OS固有契約の区分は[std.platform §1](platform/reference.md#1-stdplatform-の位置付け)に従う。
+境界の意味は[§3.2](#32-境界)で確認する。
 
-- OS 固有 API は `std.platform.*` に明示的に隔離する。
-- 高水準 facade と OS 直結 API は分けてよい。
-- Raw API は境界に留めなければならない。
+- OS に頼んで扱う機能は、OS によらない型で [`std.os`](os/reference.md) に置く。
+- OS のライブラリの関数は、C の名前と型のまま [`std.sys`](sys/reference.md) に置く。
+- `std.sys` の関数を `std.os` から再公開しない。
 
 ### 8.3 `internal.*`
 

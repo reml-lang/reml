@@ -75,6 +75,12 @@ pub(crate) unsafe fn config_i64_from_value(value: *mut c_void) -> Result<i64, St
     Ok(unsafe { reml_unbox_i64(value) })
 }
 
+/// `ProcessId` の値を読む。プロセス番号でない値は、どの操作も断る `-1` にする。
+#[cfg(not(target_family = "wasm"))]
+pub(crate) unsafe fn process_id_from_value(value: *mut c_void) -> i64 {
+    unsafe { config_i64_from_value(value) }.unwrap_or(-1)
+}
+
 pub(crate) unsafe fn config_string_array_from_value(
     value: *mut c_void,
 ) -> Result<Vec<String>, String> {

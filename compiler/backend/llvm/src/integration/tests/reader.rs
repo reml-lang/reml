@@ -506,7 +506,7 @@ fn function_pointers_follow_the_c_abi_of_each_target() -> Result<(), MirSnapshot
         })
         .collect::<Vec<_>>();
     functions.extend(types.iter().enumerate().map(|(index, ty)| {
-        let pointer = format!("std.interop.c.function.FnPtr<Tuple<{ty}>, {ty}>");
+        let pointer = format!("std.c.function.FnPtr<Tuple<{ty}>, {ty}>");
         serde_json::json!({
             "name": format!("address{index}"),
             "return_type": pointer,

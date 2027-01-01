@@ -1,16 +1,20 @@
 //! Borrowed Command values, Child registry and ownership, and host process control.
 use super::{
-    config_string_from_value, dec_ref, inc_ref, p50_record_field, reml_array_from, reml_box_i64,
-    reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag, reml_record_from,
-    reml_result_err_payload, reml_result_ok_payload, reml_unbox_i64, runtime_box_string,
-    runtime_collect_ptr_list, runtime_iter_values_from_input, runtime_map_entries,
-    runtime_map_insert_owned_local, runtime_string_from_abi, List_u002Epush_back,
-    Map_u002Eempty_map, RemlArray, RemlRecord, REML_TAG_ARRAY, REML_TAG_FOREIGN_OWNER,
-    REML_TAG_INT, REML_TAG_LIST, REML_TAG_RECORD, REML_TAG_STRING,
+    config_string_from_value, dec_ref, inc_ref, p50_record_field, reml_array_from, reml_box_bool,
+    reml_box_i64, reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag,
+    reml_record_from, reml_result_err_payload, reml_result_ok_payload, reml_unbox_bool,
+    reml_unbox_i64, runtime_box_string, runtime_collect_ptr_list, runtime_iter_values_from_input,
+    runtime_map_entries, runtime_map_insert_owned_local, runtime_string_from_abi,
+    List_u002Epush_back, Map_u002Eempty_map, RemlArray, RemlRecord, REML_TAG_ARRAY, REML_TAG_BOOL,
+    REML_TAG_FOREIGN_OWNER, REML_TAG_INT, REML_TAG_LIST, REML_TAG_RECORD, REML_TAG_STRING,
 };
 use crate::bytes_array_abi::runtime_box_bytes_array;
 use crate::platform::process::{exit_status_value, wait_until_exit, PlatformChild};
-use crate::system::process::{ProcessError, ProcessErrorKind};
+use crate::system::audit::{record_process_outcome, ProcessAuditEvent};
+use crate::system::process::{
+    ProcessError, ProcessErrorKind, EFFECTS_PROCESS, EFFECTS_PROCESS_BLOCKING,
+    EFFECTS_PROCESS_SIGNAL,
+};
 use crate::{
     concurrency_control_abi::p50_deadline_from_value,
     concurrency_duration_abi::actor_duration_from_value,
@@ -27,14 +31,15 @@ use std::{
 
 #[cfg(not(target_family = "wasm"))]
 mod child_scope;
+#[cfg(not(target_family = "wasm"))]
+mod control;
 
 const SYSTEM_CHILD_HANDLE_MAGIC: u64 = 0x5359534348494C44; // "SYSCHILD"
-const PROCESS_OUTPUT_CONTEXT: &str = "std.system.process.output";
+const PROCESS_OUTPUT_CONTEXT: &str = "std.os.process.output";
 
 #[repr(C)]
-pub(super) struct RuntimeSystemChildHandle {
+struct RuntimeSystemChildHandle {
     magic: u64,
-    scoped: bool,
     child: Mutex<Option<PlatformChild>>,
 }
 
@@ -47,7 +52,8 @@ pub extern "C" fn reml_runtime_system_process_arg(
     command: *mut c_void,
     value: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
-    let Some([program, args, cwd, env, stdio]) = runtime_system_command_fields(command) else {
+    let Some([program, args, cwd, env, stdio, detach]) = runtime_system_command_fields(command)
+    else {
         return std::ptr::null_mut();
     };
     if program.is_null() {
@@ -57,8 +63,8 @@ pub extern "C" fn reml_runtime_system_process_arg(
     let Some(next_args) = append_system_arg(args, value) else {
         return std::ptr::null_mut();
     };
-    let mut fields = [program, next_args, cwd, env, stdio];
-    let next = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
+    let next =
+        unsafe { runtime_system_owned_command([program, next_args, cwd, env, stdio, detach]) };
     unsafe {
         dec_ref(next_args);
         dec_ref(value);
@@ -66,39 +72,23 @@ pub extern "C" fn reml_runtime_system_process_arg(
     next
 }
 
-fn runtime_system_command_fields(value: *mut c_void) -> Option<[*mut c_void; 5]> {
+/// Returns `program`, `args`, `cwd`, `env`, `stdio`, and `detach` without retaining them.
+fn runtime_system_command_fields(value: *mut c_void) -> Option<[*mut c_void; 6]> {
     if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_RECORD {
         return None;
     }
     let record = unsafe { &*(value as *const RemlRecord) };
-    if !matches!(record.field_count, 4 | 5) || record.values.is_null() {
+    if record.field_count != 6 || record.values.is_null() {
         return None;
     }
-    Some([
-        unsafe { *record.values.add(0) },
-        unsafe { *record.values.add(1) },
-        unsafe { *record.values.add(2) },
-        unsafe { *record.values.add(3) },
-        if record.field_count == 5 {
-            unsafe { *record.values.add(4) }
-        } else {
-            std::ptr::null_mut()
-        },
-    ])
+    Some(std::array::from_fn(|index| unsafe {
+        *record.values.add(index)
+    }))
 }
 
-unsafe fn runtime_system_owned_command(fields: [*mut c_void; 5]) -> *mut c_void {
+unsafe fn runtime_system_owned_command(fields: [*mut c_void; 6]) -> *mut c_void {
     let mut fields = fields;
     unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) }
-}
-
-fn runtime_system_process_error(
-    kind: crate::system::process::ProcessErrorKind,
-    message: impl Into<String>,
-    context: &'static str,
-) -> *mut c_void {
-    let error = crate::system::process::ProcessError::new(kind, message).with_context(context);
-    unsafe { reml_result_err_payload(runtime_box_process_error(&error)) }
 }
 
 fn system_io_error(error: std::io::Error, context: &'static str) -> ProcessError {
@@ -116,14 +106,13 @@ pub extern "C" fn reml_runtime_system_process_command(program: *mut c_void) -> *
     if runtime_system_string_value(program).is_none() {
         return std::ptr::null_mut();
     }
+    let absent = std::ptr::null_mut();
     unsafe {
-        runtime_system_owned_command([
-            program,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-        ])
+        let detach = reml_box_bool(0);
+        let command =
+            runtime_system_owned_command([program, absent, absent, absent, absent, detach]);
+        dec_ref(detach);
+        command
     }
 }
 
@@ -134,7 +123,8 @@ pub extern "C" fn reml_runtime_system_process_args(
     values: *mut c_void,
 ) -> *mut c_void {
     crate::callback::propagating(|| {
-        let Some([program, args, cwd, env, stdio]) = runtime_system_command_fields(command) else {
+        let Some([program, args, cwd, env, stdio, detach]) = runtime_system_command_fields(command)
+        else {
             return std::ptr::null_mut();
         };
         let Some(values) = (unsafe { runtime_iter_values_from_input(values) }) else {
@@ -148,7 +138,8 @@ pub extern "C" fn reml_runtime_system_process_args(
             combined.push(value);
         }
         let next_args = unsafe { reml_array_from(combined.len() as i64, combined.as_mut_ptr()) };
-        let next = unsafe { runtime_system_owned_command([program, next_args, cwd, env, stdio]) };
+        let next =
+            unsafe { runtime_system_owned_command([program, next_args, cwd, env, stdio, detach]) };
         unsafe { dec_ref(next_args) };
         next
     })
@@ -160,13 +151,14 @@ pub extern "C" fn reml_runtime_system_process_cwd(
     command: *mut c_void,
     path: *mut c_void,
 ) -> *mut c_void {
-    let Some([program, args, _, env, stdio]) = runtime_system_command_fields(command) else {
+    let Some([program, args, _, env, stdio, detach]) = runtime_system_command_fields(command)
+    else {
         return std::ptr::null_mut();
     };
     if runtime_system_string_value(path).is_none() {
         return std::ptr::null_mut();
     }
-    unsafe { runtime_system_owned_command([program, args, path, env, stdio]) }
+    unsafe { runtime_system_owned_command([program, args, path, env, stdio, detach]) }
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -176,16 +168,15 @@ pub extern "C" fn reml_runtime_system_process_env(
     key: crate::parse::ffi::reml_string_t,
     value: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
-    let Some([program, args, cwd, env, stdio]) = runtime_system_command_fields(command) else {
+    let Some([program, args, cwd, env, stdio, detach]) = runtime_system_command_fields(command)
+    else {
         return std::ptr::null_mut();
     };
     let key_text = unsafe { runtime_string_from_abi(key) };
     let value_text = unsafe { runtime_string_from_abi(value) };
-    if !valid_system_env_pair(&key_text, &value_text) {
-        return std::ptr::null_mut();
-    }
+    // `configure_system_env` reports an invalid pair when the command starts.
     let map = updated_system_env(env, &key_text, &value_text);
-    let next = unsafe { runtime_system_owned_command([program, args, cwd, map, stdio]) };
+    let next = unsafe { runtime_system_owned_command([program, args, cwd, map, stdio, detach]) };
     unsafe { dec_ref(map) };
     next
 }
@@ -196,13 +187,27 @@ pub extern "C" fn reml_runtime_system_process_stdio(
     command: *mut c_void,
     options: *mut c_void,
 ) -> *mut c_void {
-    let Some([program, args, cwd, env, _]) = runtime_system_command_fields(command) else {
+    let Some([program, args, cwd, env, _, detach]) = runtime_system_command_fields(command) else {
         return std::ptr::null_mut();
     };
     if options.is_null() || (0..3).any(|index| p50_record_field(options, index, 3).is_none()) {
         return std::ptr::null_mut();
     }
-    unsafe { runtime_system_owned_command([program, args, cwd, env, options]) }
+    unsafe { runtime_system_owned_command([program, args, cwd, env, options, detach]) }
+}
+
+#[cfg(not(target_family = "wasm"))]
+#[export_name = "reml_std_system_process_detach_v1"]
+pub extern "C" fn reml_runtime_system_process_detach(command: *mut c_void) -> *mut c_void {
+    let Some([program, args, cwd, env, stdio, _]) = runtime_system_command_fields(command) else {
+        return std::ptr::null_mut();
+    };
+    unsafe {
+        let detach = reml_box_bool(1);
+        let next = runtime_system_owned_command([program, args, cwd, env, stdio, detach]);
+        dec_ref(detach);
+        next
+    }
 }
 
 fn runtime_system_string_value(value: *mut c_void) -> Option<String> {
@@ -212,11 +217,11 @@ fn runtime_system_string_value(value: *mut c_void) -> Option<String> {
     unsafe { config_string_from_value(value).ok().flatten() }
 }
 
-pub(super) fn runtime_system_native_command(
+fn runtime_system_native_command(
     command: *mut c_void,
     capture: bool,
 ) -> Result<std::process::Command, String> {
-    let [program, args, cwd, env, stdio] =
+    let [program, args, cwd, env, stdio, detach] =
         runtime_system_command_fields(command).ok_or("invalid Command record")?;
     if !unsafe {
         crate::reml_path_has_native_style(program) && crate::reml_path_has_native_style(cwd)
@@ -234,7 +239,44 @@ pub(super) fn runtime_system_native_command(
     }
     configure_system_env(&mut native, env)?;
     configure_system_stdio(&mut native, capture, stdio)?;
+    if detach.is_null() || unsafe { reml_get_type_tag(detach) } != REML_TAG_BOOL {
+        return Err("Command.detach must be Bool".into());
+    }
+    if unsafe { reml_unbox_bool(detach) } {
+        detach_system_child(&mut native)?;
+    }
     Ok(native)
+}
+
+/// Starts the child outside the session and console of this process.
+fn detach_system_child(native: &mut std::process::Command) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        // `setsid` is async-signal-safe, so it may run between `fork` and `exec`.
+        unsafe {
+            native.pre_exec(|| {
+                if libc::setsid() == -1 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
+        Ok(())
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const DETACHED_PROCESS: u32 = 0x0000_0008;
+        const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+        native.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP);
+        Ok(())
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = native;
+        Err("detach is not available on this target".into())
+    }
 }
 
 extern "C" fn release_runtime_system_child(payload: *mut c_void) {
@@ -249,8 +291,8 @@ extern "C" fn release_runtime_system_child(payload: *mut c_void) {
     drop(unsafe { Box::from_raw(payload as *mut RuntimeSystemChildHandle) });
 }
 
-fn runtime_system_child_owner(mut child: PlatformChild, scoped: bool) -> *mut c_void {
-    let owner = new_system_child_slot(scoped);
+fn runtime_system_child_owner(mut child: PlatformChild) -> *mut c_void {
+    let owner = new_system_child_slot();
     if let Some(handle) = runtime_system_child_from_value(owner) {
         handle.set_child(child);
     } else {
@@ -259,10 +301,9 @@ fn runtime_system_child_owner(mut child: PlatformChild, scoped: bool) -> *mut c_
     owner
 }
 
-pub(super) fn new_system_child_slot(scoped: bool) -> *mut c_void {
+fn new_system_child_slot() -> *mut c_void {
     let payload = Box::into_raw(Box::new(RuntimeSystemChildHandle {
         magic: SYSTEM_CHILD_HANDLE_MAGIC,
-        scoped,
         child: Mutex::new(None),
     })) as *mut c_void;
     SYSTEM_CHILD_PAYLOADS
@@ -277,7 +318,7 @@ pub(super) fn new_system_child_slot(scoped: bool) -> *mut c_void {
     owner
 }
 
-pub(super) fn runtime_system_child_from_value(
+fn runtime_system_child_from_value(
     value: *mut c_void,
 ) -> Option<&'static RuntimeSystemChildHandle> {
     if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_FOREIGN_OWNER {
@@ -297,24 +338,20 @@ pub(super) fn runtime_system_child_from_value(
 }
 
 impl RuntimeSystemChildHandle {
-    pub(super) fn is_scoped(&self) -> bool {
-        self.scoped
-    }
-
-    pub(super) fn set_child(&self, child: PlatformChild) {
+    fn set_child(&self, child: PlatformChild) {
         let mut slot = self.child.lock().expect("system child mutex poisoned");
         assert!(slot.is_none(), "新しいChildには子プロセスがいません");
         *slot = Some(child);
     }
 
-    pub(super) fn take_child(&self) -> Option<PlatformChild> {
+    fn take_child(&self) -> Option<PlatformChild> {
         self.child
             .lock()
             .expect("system child mutex poisoned")
             .take()
     }
 
-    pub(super) fn with_child<T>(
+    fn with_child<T>(
         &self,
         operation: impl FnOnce(&mut PlatformChild) -> std::io::Result<T>,
     ) -> std::io::Result<T> {
@@ -341,21 +378,36 @@ fn spawn_system_child(
 }
 
 #[cfg(not(target_family = "wasm"))]
-#[export_name = "reml_std_system_process_spawn"]
+#[export_name = "reml_std_system_process_spawn_v2"]
 pub extern "C" fn reml_runtime_system_process_spawn(command: *mut c_void) -> *mut c_void {
-    match spawn_system_child(command, "std.system.process.spawn") {
-        Ok(child) => {
-            let owner = runtime_system_child_owner(child, false);
-            if owner.is_null() {
-                return runtime_system_process_error(
-                    crate::system::process::ProcessErrorKind::SpawnFailed,
-                    "Childの所有ハンドルを確保できませんでした",
-                    "std.system.process.spawn",
-                );
-            }
-            unsafe { reml_result_ok_payload(owner) }
+    const CONTEXT: &str = "std.os.process.spawn";
+    let start = || {
+        control::guard(EFFECTS_PROCESS, CONTEXT)?;
+        let child = spawn_system_child(command, CONTEXT)?;
+        record_process_outcome(ProcessAuditEvent::Spawn, &child, None, None, None);
+        owned_child(child, CONTEXT)
+    };
+    boxed_result(start())
+}
+
+fn owned_child(child: PlatformChild, context: &'static str) -> Result<*mut c_void, ProcessError> {
+    let owner = runtime_system_child_owner(child);
+    if owner.is_null() {
+        return Err(invalid_child_request(
+            "Childの所有ハンドルを確保できませんでした",
+            context,
+        ));
+    }
+    Ok(owner)
+}
+
+/// Returns the payload, or the error with its fields in the declared order.
+fn boxed_result(result: Result<*mut c_void, ProcessError>) -> *mut c_void {
+    unsafe {
+        match result {
+            Ok(value) => reml_result_ok_payload(value),
+            Err(error) => reml_result_err_payload(runtime_box_declared_process_error(&error)),
         }
-        Err(error) => unsafe { reml_result_err_payload(runtime_box_process_error(&error)) },
     }
 }
 
@@ -503,12 +555,12 @@ fn system_child_terminate(
     child: *mut c_void,
     grace: *mut c_void,
 ) -> Result<std::process::ExitStatus, ProcessError> {
-    const CONTEXT: &str = "std.system.process.terminate";
-    let handle = runtime_system_child_from_value(child)
-        .ok_or_else(|| invalid_child_request("invalid Child handle", CONTEXT))?;
+    const CONTEXT: &str = "std.os.process.terminate";
+    let handle = child_handle(child, CONTEXT)?;
     let grace = actor_duration_from_value(grace)
         .ok_or_else(|| invalid_child_request("invalid grace Duration", CONTEXT))?;
-    handle
+    control::guard(EFFECTS_PROCESS_SIGNAL, CONTEXT)?;
+    let result = handle
         .with_child(|process| {
             if process.try_wait()?.is_some() {
                 return Err(std::io::Error::new(
@@ -518,7 +570,49 @@ fn system_child_terminate(
             }
             terminate_system_child(process, grace)
         })
-        .map_err(|error| system_io_error(error, CONTEXT))
+        .map_err(|error| system_io_error(error, CONTEXT));
+    record_child_wait(handle, &result);
+    result
+}
+
+fn child_handle(
+    child: *mut c_void,
+    context: &'static str,
+) -> Result<&'static RuntimeSystemChildHandle, ProcessError> {
+    runtime_system_child_from_value(child)
+        .ok_or_else(|| invalid_child_request("invalid Child handle", context))
+}
+
+fn decode_child_deadline(
+    deadline: *mut c_void,
+    context: &'static str,
+) -> Result<Option<Instant>, ProcessError> {
+    if deadline.is_null() {
+        return Ok(None);
+    }
+    p50_deadline_from_value(deadline)
+        .map(|deadline| Some(deadline.expires_at()))
+        .ok_or_else(|| invalid_child_request("invalid Deadline", context))
+}
+
+fn record_child_wait(
+    handle: &RuntimeSystemChildHandle,
+    result: &Result<std::process::ExitStatus, ProcessError>,
+) {
+    // A closed scope leaves no child to describe.
+    let _ = handle.with_child(|process| {
+        record_process_outcome(
+            ProcessAuditEvent::Wait,
+            process,
+            result
+                .as_ref()
+                .ok()
+                .map(|status| exit_status_value(*status)),
+            None,
+            result.as_ref().err().map(|error| error.kind.as_str()),
+        );
+        Ok(())
+    });
 }
 
 fn invalid_child_request(message: &str, context: &'static str) -> ProcessError {
@@ -572,9 +666,8 @@ pub extern "C" fn reml_runtime_system_process_try_wait_v3(child: *mut c_void) ->
 fn system_child_try_wait(
     child: *mut c_void,
 ) -> Result<Option<std::process::ExitStatus>, ProcessError> {
-    const CONTEXT: &str = "std.system.process.try_wait";
-    let handle = runtime_system_child_from_value(child)
-        .ok_or_else(|| invalid_child_request("invalid Child handle", CONTEXT))?;
+    const CONTEXT: &str = "std.os.process.try_wait";
+    let handle = child_handle(child, CONTEXT)?;
     handle
         .with_child(PlatformChild::try_wait)
         .map_err(|error| system_io_error(error, CONTEXT))
@@ -623,18 +716,14 @@ fn system_child_wait(
     child: *mut c_void,
     deadline: *mut c_void,
 ) -> Result<std::process::ExitStatus, ProcessError> {
-    const CONTEXT: &str = "std.system.process.wait";
-    let handle = runtime_system_child_from_value(child)
-        .ok_or_else(|| invalid_child_request("invalid Child handle", CONTEXT))?;
-    let deadline = if deadline.is_null() {
-        None
-    } else {
-        let deadline = p50_deadline_from_value(deadline)
-            .ok_or_else(|| invalid_child_request("invalid Deadline", CONTEXT))?;
-        Some(deadline.expires_at())
-    };
-    wait_until_exit(deadline, || handle.with_child(PlatformChild::try_wait))
-        .map_err(|error| system_io_error(error, CONTEXT))
+    const CONTEXT: &str = "std.os.process.wait";
+    let handle = child_handle(child, CONTEXT)?;
+    let deadline = decode_child_deadline(deadline, CONTEXT)?;
+    control::guard(EFFECTS_PROCESS_BLOCKING, CONTEXT)?;
+    let result = wait_until_exit(deadline, || handle.with_child(PlatformChild::try_wait))
+        .map_err(|error| system_io_error(error, CONTEXT));
+    record_child_wait(handle, &result);
+    result
 }
 
 #[export_name = "reml_std_system_process_child_release_v1"]
@@ -860,7 +949,7 @@ fn join_process_output(readers: ProcessOutputReaders) -> Result<(Vec<u8>, Vec<u8
     Ok((stdout, stderr))
 }
 
-pub(super) fn boxed_process_output(status: i64, stdout: &[u8], stderr: &[u8]) -> *mut c_void {
+fn boxed_process_output(status: i64, stdout: &[u8], stderr: &[u8]) -> *mut c_void {
     let status = unsafe { reml_box_i64(status) };
     let stdout = unsafe { runtime_box_bytes_array(stdout) };
     let stderr = unsafe { runtime_box_bytes_array(stderr) };
@@ -883,7 +972,18 @@ fn terminate_system_child(
         match process.try_wait() {
             Ok(Some(status)) => break Ok(status),
             Ok(None) if started.elapsed() >= grace => {
-                if let Err(error) = process.kill() {
+                let stopped = process.kill();
+                record_process_outcome(
+                    ProcessAuditEvent::Kill,
+                    process,
+                    None,
+                    Some(9),
+                    stopped
+                        .as_ref()
+                        .err()
+                        .map(|_| ProcessErrorKind::SpawnFailed.as_str()),
+                );
+                if let Err(error) = stopped {
                     break Err(error);
                 }
                 break process.wait();
@@ -958,9 +1058,9 @@ mod p50_system_process_third_runtime_tests {
         let command = reml_runtime_system_process_command(program);
         let values = unsafe { string_iter(&["hello"]) };
         let configured = reml_runtime_system_process_args(command, values);
-        assert_eq!(p50_record_field(command, 1, 5), Some(std::ptr::null_mut()));
+        assert_eq!(p50_record_field(command, 1, 6), Some(std::ptr::null_mut()));
         assert_eq!(
-            unsafe { runtime_collect_ptr_list(p50_record_field(configured, 1, 5).expect("args")) }
+            unsafe { runtime_collect_ptr_list(p50_record_field(configured, 1, 6).expect("args")) }
                 .len(),
             1
         );
@@ -1324,7 +1424,7 @@ mod process_boundary_tests {
         let child =
             PlatformChild::spawn(std::process::Command::new("/bin/sleep").arg("0.3")).unwrap();
         let pid = child.pid().unwrap() as libc::pid_t;
-        let owner = runtime_system_child_owner(child, false);
+        let owner = runtime_system_child_owner(child);
         let payload = unsafe { reml_foreign_owner_payload(owner) };
         assert!(SYSTEM_CHILD_PAYLOADS
             .lock()

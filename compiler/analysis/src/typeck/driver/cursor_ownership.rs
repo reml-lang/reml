@@ -524,21 +524,17 @@ fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
             "official.net.http.send",
             "official.net.http.get",
             "official.net.http.get_json",
-            "std.system.process.wait",
-            "std.system.process.try_wait",
-            "std.system.process.terminate",
-            "std.platform.system.process.collected_output",
-            "std.platform.system.process.wait",
-            "std.platform.system.process.wait_with_options",
-            "std.platform.system.process.kill",
-            "std.platform.posix.process.wait",
-            "std.platform.posix.process.kill",
-            "std.platform.system.memory.len",
-            "std.platform.system.memory.read",
-            "std.platform.system.memory.remap",
-            "std.platform.system.memory.shared_read",
-            "std.platform.system.memory.shared_write",
-            "std.platform.system.memory.write",
+            "std.os.process.wait",
+            "std.os.process.try_wait",
+            "std.os.process.terminate",
+            "std.os.process.wait_output",
+            "std.os.process.kill",
+            "std.os.memory.len",
+            "std.os.memory.read",
+            "std.os.memory.remap",
+            "std.os.memory.shared_read",
+            "std.os.memory.shared_write",
+            "std.os.memory.write",
         ]
         .iter()
         .any(|path| id == Some(StdApiId::from_canonical_path(path)))
@@ -566,12 +562,12 @@ fn contains_sync_owner<'a>(
     if let Some(contains_owner) = parameters.get(ty) {
         return *contains_owner;
     }
-    let platform_type = ty.strip_prefix("std.platform.").unwrap_or(ty);
+    let memory_type = ty.strip_prefix("std.os.memory.").unwrap_or(ty);
     let standard = !is_program_type(ty, lookup_type);
     if standard
         && (is_direct_sync_owner(ty)
             || is_parse_continuation(ty)
-            || matches!(platform_type, "MappedMemory" | "SharedMemory")
+            || matches!(memory_type, "MappedMemory" | "SharedMemory")
             || is_http_client(ty))
         || is_task_owner(ty, lookup_type)
         || is_crypto_owner(ty, lookup_type)
@@ -1133,7 +1129,7 @@ impl<'module> Checker<'module> {
             || standard
                 && (ty.starts_with("Iter<")
                     || ty.starts_with("Generator<")
-                    || matches!(ty, "Child" | "ProcessHandle"))
+                    || ty == "Child")
             || standard
                 && context.host_profile_enabled
                 && matches!(

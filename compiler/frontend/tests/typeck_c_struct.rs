@@ -150,7 +150,7 @@ fn function_pointer_fields_keep_their_signature() {
 
     let report = check(
         r#"
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 type alias Next = Option<FnPtr<(CMutPtr<Node>,), ()>>
 struct Node { visit: FnPtr<(CMutPtr<Node>,), ()>, next: Next }
 fn touch(node: CMutPtr<Node>) -> () { () }
@@ -159,7 +159,7 @@ fn empty() -> Node { full().{ next: None } }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
-    let expected = "std.interop.c.function.FnPtr<Tuple<CMutPtr<Node>>, Unit>";
+    let expected = "std.c.function.FnPtr<Tuple<CMutPtr<Node>>, Unit>";
     for (field, optional) in report.mir.c_structs[0].fields.iter().zip([false, true]) {
         assert!(
             matches!(&field.ty, FunctionPointer { signature, nullable }
@@ -190,11 +190,11 @@ fn c_pointer_dereference_checks_permissions_and_pointee_type() {
         ),
         ("struct Node { next: Ptr<Node> }", "type.struct.field_type_unsupported"),
         (
-            "use std.interop.c.function.FnPtr\nstruct Hooks { call: Option<Option<FnPtr<(), ()>>> }",
+            "use std.c.function.FnPtr\nstruct Hooks { call: Option<Option<FnPtr<(), ()>>> }",
             "type.struct.field_type_unsupported",
         ),
         (
-            "use std.interop.c.function.FnPtr\nstruct Hooks { call: FnPtr<(string,), ()> }",
+            "use std.c.function.FnPtr\nstruct Hooks { call: FnPtr<(string,), ()> }",
             "ffi.contract.function_pointer_signature",
         ),
     ] {

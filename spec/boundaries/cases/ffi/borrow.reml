@@ -20,6 +20,6 @@ unsafe fn main() -> i64 {
     let reading = Reading { a: 2, value: 1, z: 9 }
     let changed = reading.{ value: 42 }
     let packet = Packet { tag: 3, samples: [reading, changed] }
-    read(std.interop.c.raw.addr_of(reading), std.interop.c.raw.addr_of(packet))
+    read(std.c.raw.addr_of(reading), std.c.raw.addr_of(packet))
   }
 }

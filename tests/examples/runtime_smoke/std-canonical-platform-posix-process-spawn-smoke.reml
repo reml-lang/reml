@@ -1,5 +1,0 @@
-module Runtime.Smoke.StdCanonicalPlatformPosixProcessSpawn
-
-fn main() -> int {
-  std.platform.posix.process.spawn("/usr/bin/true")
-}

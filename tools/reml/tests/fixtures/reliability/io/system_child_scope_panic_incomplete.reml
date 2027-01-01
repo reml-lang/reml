@@ -3,8 +3,8 @@ fn body_failure(_child: Child) -> Result<i64, string> {
 }
 
 fn main() -> i64 {
-  let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "0.5")
+  let command = std.os.process.arg(std.os.process.command(std.path.from_string("/bin/sleep")), "0.5")
   let duration = std.time.duration.from_millis(0)
-  let _ = std.system.process.with_child(command, duration, duration, body_failure)
+  let _ = std.os.process.with_child(command, duration, duration, body_failure)
   7
 }

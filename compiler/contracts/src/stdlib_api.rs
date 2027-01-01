@@ -12,6 +12,10 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.identity.uuid.v4", "std.random.uuid.v4"),
     ("std.identity.uuid.v7", "std.random.uuid.v7"),
     ("std.interop.c.pointer", "base.intrinsics"),
+    ("std.interop.c", "std.c"),
+    ("std.interop.ffi", "std.c.ffi"),
+    ("std.interop.resource", "std.c.resource"),
+    ("std.interop", "std.c"),
     ("std.collections.array", "base.builtin.array"),
     ("std.collections.buffer", "base.builtin.buffer"),
     ("std.collections.iter", "base.builtin.iter"),
@@ -32,9 +36,23 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.math.convert", "base.intrinsics.convert"),
     ("std.math.saturating", "base.intrinsics.saturating"),
     ("std.math.wrapping", "base.intrinsics.wrapping"),
+    ("std.observability.log", "std.log"),
+    ("std.observability", "std.log"),
     ("std.path.exists", "std.io.fs.exists"),
     ("std.path.is_safe_symlink", "std.io.fs.is_safe_symlink"),
+    // The declarations in `std.sys.macos` replace the only operation of this module.
+    ("std.platform.mac.cocoa.foundation", "std.sys.macos"),
+    ("std.platform.posix.process", "std.os.process"),
+    ("std.platform.system.daemon", "std.os.daemon"),
+    ("std.platform.system.env", "std.os.env"),
+    ("std.platform.system.memory", "std.os.memory"),
+    ("std.platform.system.process", "std.os.process"),
+    ("std.platform.system.signal", "std.os.signal"),
     ("std.system.cli", "std.cli"),
+    ("std.system.env", "std.os.env"),
+    ("std.system.process", "std.os.process"),
+    ("std.system.terminal", "std.os.terminal"),
+    ("std.testing", "std.test"),
 ];
 
 /// Names that stayed while most of their module moved.
@@ -382,6 +400,118 @@ pub fn retired_cli_operation_message(id: StdApiId) -> Option<&'static str> {
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
 }
 
+// `std.platform.system.env` had these names. A moved module keeps its operation names, so they are
+// looked up in the new module.
+const RETIRED_ENV_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.os.env.get_env",
+        "Env.get_env は廃止されました。Env.get に移行してください。",
+    ),
+    (
+        "std.os.env.get_temp_dir",
+        "Env.get_temp_dir は廃止されました。Env.temp_dir に移行してください。",
+    ),
+    (
+        "std.os.env.remove_env",
+        "Env.remove_env は廃止されました。Env.remove に移行してください。",
+    ),
+    (
+        "std.os.env.set_env",
+        "Env.set_env は廃止されました。Env.set に移行してください。",
+    ),
+];
+
+/// 名前を変えた環境変数の操作に対応する案内を返す。
+pub fn retired_env_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_ENV_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
+// `std.platform.system.process` and `std.platform.posix.process` had these names.
+const RETIRED_PROCESS_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.os.process.collected_output",
+        "Process.collected_output は廃止されました。Process.wait_output の結果を使ってください。",
+    ),
+    (
+        "std.os.process.from_child",
+        "Process.from_child は廃止されました。子プロセスの型は Child だけになったので、変換は不要です。",
+    ),
+    (
+        "std.os.process.into_child",
+        "Process.into_child は廃止されました。子プロセスの型は Child だけになったので、変換は不要です。",
+    ),
+    (
+        "std.os.process.spawn_handle",
+        "Process.spawn_handle は廃止されました。Process.command と Process.args で作った Command を Process.spawn に渡してください。",
+    ),
+    (
+        "std.os.process.wait_with_options",
+        "Process.wait_with_options は廃止されました。出力を回収するときは Process.wait_output、終了だけを待つときは Process.wait に移行してください。",
+    ),
+];
+
+/// 廃止したプロセスの操作に対応する案内を返す。
+pub fn retired_process_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_PROCESS_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
+// Both returned the same `File` as the operations of `std.io`.
+const RETIRED_IO_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.io.stream.open_reader",
+        "std.io.stream.open_reader は廃止されました。std.io.open(path) に移行してください。",
+    ),
+    (
+        "std.io.stream.open_writer",
+        "std.io.stream.open_writer は廃止されました。std.io.create(path, options) に移行してください。",
+    ),
+];
+
+/// 廃止した入出力の操作に対応する案内を返す。
+pub fn retired_io_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_IO_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
+const RETIRED_TIME_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.time.duration",
+        "std.time.duration は廃止されました。std.time.duration.from_seconds、from_millis、from_micros、from_nanos のどれかに移行してください。結果は Result ではなく Duration です。",
+    ),
+    (
+        "std.time.duration.seconds",
+        "std.time.duration.seconds は廃止されました。std.time.duration.from_seconds に移行してください。",
+    ),
+    (
+        "std.time.timer",
+        "std.time.timer は廃止されました。時間が来るまで待つときは std.time.deadline.after と std.time.sleep_until を使ってください。",
+    ),
+];
+
+/// 廃止した時刻の操作に対応する案内を返す。
+pub fn retired_time_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_TIME_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
+const RETIRED_NET_OPERATIONS: &[(&str, &str)] = &[(
+    "std.net.http.try_client",
+    "std.net.http.try_client は廃止されました。std.net.http.client に移行してください。設定を調べ、同じ Result を返します。",
+)];
+
+/// 廃止したネットワークの操作に対応する案内を返す。
+pub fn retired_net_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_NET_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
 /// 廃止した標準の操作の名前に対する案内を返す。移した操作には [`moved_library_path`] を使う。
 pub fn retired_operation_message(path: &str) -> Option<&'static str> {
     let id = StdApiId::from_canonical_path(path);
@@ -390,6 +520,11 @@ pub fn retired_operation_message(path: &str) -> Option<&'static str> {
         .or_else(|| retired_error_operation_message(id))
         .or_else(|| retired_parse_operation_message(id))
         .or_else(|| retired_cli_operation_message(id))
+        .or_else(|| retired_env_operation_message(id))
+        .or_else(|| retired_process_operation_message(id))
+        .or_else(|| retired_io_operation_message(id))
+        .or_else(|| retired_time_operation_message(id))
+        .or_else(|| retired_net_operation_message(id))
 }
 
 /// Owner of the standard I/O effect, distinct from any source-defined `Io` declaration.
@@ -452,12 +587,7 @@ impl StdApiTargetAvailability {
         {
             return None;
         }
-        if matches!(
-            path,
-            "std.observability.log.event"
-                | "std.observability.log.field"
-                | "std.observability.log.error"
-        ) {
+        if matches!(path, "std.log.event" | "std.log.field" | "std.log.error") {
             return Some(Self::Pure);
         }
         if crate::stdlib::v3::is_text_float_conversion_operation(path)
@@ -504,8 +634,6 @@ impl StdApiTargetAvailability {
                 "std.io.read_text",
                 "std.io.stream.flush",
                 "std.io.stream.close",
-                "std.io.stream.open_reader",
-                "std.io.stream.open_writer",
                 "std.io.stream.read",
                 "std.io.stream.read_exact",
                 "std.io.stream.write",
@@ -550,10 +678,9 @@ impl StdApiTargetAvailability {
         {
             return Some(Self::UnsupportedInitial);
         }
-        if path.starts_with("std.interop.")
+        if path.starts_with("std.c.")
             || is_pointer_intrinsic(path)
-            || path.starts_with("std.platform.")
-            || path.starts_with("std.system.env.")
+            || path.starts_with("std.os.")
             || matches!(
                 path,
                 "std.io.watch"
@@ -585,8 +712,8 @@ impl StdApiTargetAvailability {
             "std.collections.table.",
             "std.concurrency.",
             "std.net.",
-            "std.observability.",
-            "std.testing.",
+            "std.log.",
+            "std.test.",
         ]
         .iter()
         .any(|prefix| path.starts_with(prefix))
@@ -801,10 +928,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 973);
-        assert_eq!(manifest.counts.types, 413);
-        assert_eq!(manifest.counts.constructors, 448);
-        assert_eq!(manifest.counts.total, 1_834);
+        assert_eq!(manifest.counts.values, 957);
+        assert_eq!(manifest.counts.types, 408);
+        assert_eq!(manifest.counts.constructors, 444);
+        assert_eq!(manifest.counts.total, 1_809);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -868,10 +995,10 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 493),
+                (StdApiTargetAvailability::Pure, 476),
                 (StdApiTargetAvailability::WasiP2, 52),
-                (StdApiTargetAvailability::NativeOnly, 134),
-                (StdApiTargetAvailability::UnsupportedInitial, 294),
+                (StdApiTargetAvailability::NativeOnly, 138),
+                (StdApiTargetAvailability::UnsupportedInitial, 291),
             ])
         );
     }

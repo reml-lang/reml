@@ -15,7 +15,7 @@ Parse Plugin は、プロジェクト単位で DSL のパーサー・スキー�
 | ステータス | ドラフト（再検討中／`std.parse` 拡張） |
 | プラグインID | `core.parse.plugin` |
 | 効果タグ | `effect {plugin}`, `effect {runtime}`, `effect {audit}`, `effect {security}` |
-| 依存モジュール | `std.parse`（[std.parse](../../std/parse/reference.md)）、`std.parse.embedded`（[std.parse](../../std/parse/reference.md)）、`std.system`（[std.system](../../std/system/reference.md)） |
+| 依存モジュール | `std.parse`（[std.parse](../../std/parse/reference.md)）、`std.parse.embedded`（[std.parse](../../std/parse/reference.md)）、[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 相互参照 | [Extension Plugin Runtime](../extension-plugin-runtime.md)（共通契約）、[開発用バンドルの検証](../../../docs/guides/dsl/plugin-authoring.md)（操作手順）、[std.parse §13 `std.parse.plugin`](../../std/parse/reference.md#13-stdparseplugin)（Capability 要求パターン） |
 
 このメタデータと、標準側の公開型・登録操作、個別操作の効果・権限、共通の導入判定との対応は、実行台帳F719で照合する。
@@ -81,7 +81,7 @@ pub type alias ParserPluginCapability = {
 | フィールド | 条件と扱い |
 | --- | --- |
 | `stage` | Capability Registry で検証する成熟度の要求を、`StageRequirement` で指定する。`Exact(stage)` は完全一致、`AtLeast(stage)` は下限を表す。たとえば `StageRequirement::AtLeast(Beta)` は `Beta` 以上を要求し、`verify_capability_stage` と連携する。型と検証の定義は[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)、plugin 共通の型・境界表現は[拡張プラグインの共通ランタイム契約のパッケージとの境界](../extension-plugin-runtime.md#パッケージとの境界)を参照する。 |
-| `effect_scope` | capability の登録・実行で発生する言語効果タグの集合であり、`with_capabilities` 契約と `effects.contract.stage_mismatch` 診断（[std.system](../../std/system/reference.md)）の根拠となる。parser の backtrack / cut / trace は、この集合へ `parser` 効果として追加せず、`CapabilityId` と `traits` で表現する。 |
+| `effect_scope` | capability の登録・実行で発生する言語効果タグの集合であり、`with_capabilities` 契約と `effects.contract.stage_mismatch` 診断（[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)）の根拠となる。parser の backtrack / cut / trace は、この集合へ `parser` 効果として追加せず、`CapabilityId` と `traits` で表現する。 |
 | `traits` | Capability 固有の性質を列挙する。たとえば cut 処理や、ハイライト用 semantic tokens を表す。DSL ガイドや IDE 連携での機能選択に利用する。 |
 
 公開される Capability の情報と、登録・使用時の要求、効果タグ・traits・診断への接続は、実行台帳F722で照合する。
@@ -354,7 +354,7 @@ fn with_capabilities(required: Set<CapabilityId>, parser: Parser) -> Result<Pars
 
 | 対象 | 契約 |
 | --- | --- |
-| 戻り値の再利用 | `CapabilitySet` は [std.system](../../std/system/reference.md) で定義された Capability ID の集合である。`with_capabilities` や CLI ステータス表示で再利用する。 |
+| 戻り値の再利用 | `CapabilitySet` は [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) で定義された Capability ID の集合である。`with_capabilities` や CLI ステータス表示で再利用する。 |
 | バンドル登録 | `register_bundle` は各プラグインの登録を仮置きする。名前の照合と全件の公開を同じ書き込みロックで行い、別の処理からは公開済みの登録だけが見える。 |
 | バンドル登録の失敗 | 衝突などで失敗すると仮登録を破棄し、既存の登録を保持する。`plugin.registration.rollback` に失敗したプラグイン、操作、原因と、登録が適用されなかったことを記録する。 |
 | Capability 要求集合 | 要求集合の検証は `CapabilityRegistry::verify_requirement_set` へ委譲する。不足時は `PluginError::MissingCapability` を返す。 |

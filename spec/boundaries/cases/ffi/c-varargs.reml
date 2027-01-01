@@ -1,4 +1,4 @@
-use std.interop.c.string.CStrView
+use std.c.string.CStrView
 
 extern "C" {
   fn validate_variadic(kind: i32, ...) -> i32;

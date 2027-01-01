@@ -629,7 +629,7 @@ impl Marker<i64> for i64 {}
 fn memory_and_c_abi_roles_are_distinct_nominal_identities() {
     let report = typecheck(
         r#"
-use std.interop.c.types.{size_t, ptrdiff_t}
+use std.c.types.{size_t, ptrdiff_t}
 
 fn memory_size(value: MemorySize) -> MemorySize = value
 fn memory_offset(value: MemoryOffset) -> MemoryOffset = value
@@ -651,8 +651,8 @@ fn c_ptr_diff(value: ptrdiff_t) -> ptrdiff_t = value
             "MemorySize",
             "MemoryOffset",
             "MemoryAddress",
-            "std.interop.c.types.size_t",
-            "std.interop.c.types.ptrdiff_t",
+            "std.c.types.size_t",
+            "std.c.types.ptrdiff_t",
         ])
     );
     for function in &report.mir.functions {
@@ -691,7 +691,7 @@ fn signed_byte(value: CPtrDiff) -> i8 = value
 #[test]
 fn c_fundamental_integers_keep_their_nominal_identity() {
     let source = r#"
-use std.interop.c.types.{c_char, c_int, c_long, c_longlong, c_schar}
+use std.c.types.{c_char, c_int, c_long, c_longlong, c_schar}
 fn c_long_value(value: c_long) -> c_long = value
 fn c_ll_value(value: c_longlong) -> c_longlong = value
 fn c_char_value(value: c_char) -> c_char = value
@@ -700,13 +700,10 @@ fn convert(value: i32) -> Result<c_int, NumericConversionError> = base.intrinsic
 "#;
     let report = typecheck(source);
     assert!(report.can_publish_mir(), "{:?}", report.violations);
-    assert_eq!(
-        report.mir.functions[0].return_type,
-        "std.interop.c.types.c_long"
-    );
+    assert_eq!(report.mir.functions[0].return_type, "std.c.types.c_long");
     assert_eq!(
         report.mir.functions[1].return_type,
-        "std.interop.c.types.c_longlong"
+        "std.c.types.c_longlong"
     );
     let implicit = format!(
         "{source}\nfn wrong_char(value: c_char) -> c_schar = value\nfn wrong_int(value: i32) -> c_int = value",
@@ -744,7 +741,7 @@ fn stride() -> MemorySize = type(MemoryLayout<f32>) /* keep */ .stride
 fn platform_role_conversions_require_the_checked_try_from_boundary() {
     let report = typecheck(
         r#"
-use std.interop.c.types.{size_t, ptrdiff_t}
+use std.c.types.{size_t, ptrdiff_t}
 
 fn into_size(value: int) -> Result<MemorySize, NumericConversionError> = base.intrinsics.convert.try_into(value)
 fn into_offset(value: int) -> Result<MemoryOffset, NumericConversionError> = base.intrinsics.convert.try_into(value)

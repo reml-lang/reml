@@ -1,0 +1,38 @@
+module Runtime.Smoke.StdOsEnvChanges
+
+use std.os.env as Env
+
+fn describe(error: EnvError) -> string = {
+  let kind = match error.kind with
+    | EnvErrorKind.NotFound -> "NotFound"
+    | EnvErrorKind.PermissionDenied -> "PermissionDenied"
+    | EnvErrorKind.InvalidEncoding -> "InvalidEncoding"
+    | EnvErrorKind.UnsupportedPlatform -> "UnsupportedPlatform"
+    | EnvErrorKind.IoFailure -> "IoFailure"
+  let key = match error.key with
+    | Some(key) -> key
+    | .None -> "-"
+  if error.message == "" then "no message" else "{kind} {key}"
+}
+
+fn value(name: string) -> string !{runtime} = match Env.get(name) with
+  | Ok(Some(value)) -> value
+  | Ok(.None) -> "not set"
+  | Err(error) -> describe(error)
+
+fn outcome(result: Result<(), EnvError>) -> string = match result with
+  | Ok(_) -> "changed"
+  | Err(error) -> describe(error)
+
+fn main() -> int !{runtime, io, security} {
+  if outcome(Env.set("REML_STD_OS_ENV", "値")) != "changed" then return 1
+  if value("REML_STD_OS_ENV") != "値" then return 2
+  if outcome(Env.remove("REML_STD_OS_ENV")) != "changed" then return 3
+  if value("REML_STD_OS_ENV") != "not set" then return 4
+  if outcome(Env.remove("REML_STD_OS_ENV")) != "changed" then return 5
+  if outcome(Env.set("A=B", "x")) != "IoFailure A=B" then return 6
+  if outcome(Env.remove("A=B")) != "IoFailure A=B" then return 7
+  let change = Env.set
+  if outcome(change("C=D", "x")) != "IoFailure C=D" then return 8
+  0
+}

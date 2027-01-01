@@ -345,7 +345,7 @@ fn function_pointer_hover_marks_only_converted_names() {
         "module Workspace.Main\n",
         "use package.Workspace.Tools.{twice as double}\n",
         "use package.Workspace.Tools as Tools\n",
-        "use std.interop.c.function.FnPtr\n",
+        "use std.c.function.FnPtr\n",
         "extern \"C\" fn apply(f: FnPtr<(i64,), i64>) -> i64;\n",
         "fn next(value: i64) -> i64 = value + 1\n",
         "fn named() -> i64 = unsafe apply(next)\n",

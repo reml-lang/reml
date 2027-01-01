@@ -50,7 +50,7 @@ fn same<R: Reader>(reader: R) -> R {
   return reader
 }
 
-fn open() -> Result<File, IoError> = IO.stream.open_reader(Path.from_string("letters.txt"))
+fn open() -> Result<File, IoError> = IO.open(Path.from_string("letters.txt"))
 
 fn byte(file: File) -> Result<u8, DecodeError> = Binary.read(file, Endian.Big)
 
@@ -85,7 +85,7 @@ fn run() -> Result<(), IoError> {
   println(rest(entry.file))
 
   let source = try open()
-  let target = try IO.stream.open_writer(Path.from_string("copied.txt"), { append: false, truncate: true, permissions: None })
+  let target = try IO.create(Path.from_string("copied.txt"), { append: false, truncate: true, permissions: None })
   let _ = try IO.stream.copy(source, target)
   let _ = try IO.stream.copy(try open(), target)
   let _ = try IO.sync_all(target)

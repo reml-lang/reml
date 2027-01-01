@@ -34,14 +34,16 @@ mod generated_v3_intrinsics;
 #[path = "generated/v3/io.rs"]
 mod generated_v3_io;
 #[cfg(test)]
+#[path = "generated/v3/log.rs"]
+mod generated_v3_log;
+#[cfg(test)]
 #[path = "generated/v3/math.rs"]
 mod generated_v3_math;
 #[cfg(test)]
 #[path = "generated/v3/net.rs"]
 mod generated_v3_net;
-#[cfg(test)]
-#[path = "generated/v3/observability.rs"]
-mod generated_v3_observability;
+#[path = "generated/v3/os.rs"]
+mod generated_v3_os;
 #[cfg(test)]
 #[path = "generated/v3/parse.rs"]
 mod generated_v3_parse;
@@ -49,17 +51,11 @@ mod generated_v3_parse;
 #[path = "generated/v3/path.rs"]
 mod generated_v3_path;
 #[cfg(test)]
-#[path = "generated/v3/platform.rs"]
-mod generated_v3_platform;
-#[cfg(test)]
 #[path = "generated/v3/prelude.rs"]
 mod generated_v3_prelude;
 #[cfg(test)]
 #[path = "generated/v3/random-crypto-identity.rs"]
 mod generated_v3_random_crypto_identity;
-#[cfg(test)]
-#[path = "generated/v3/system.rs"]
-mod generated_v3_system;
 #[cfg(test)]
 #[path = "generated/v3/testing-tooling.rs"]
 mod generated_v3_testing_tooling;
@@ -79,11 +75,10 @@ pub(crate) mod io;
 pub(crate) mod math;
 pub(crate) mod net;
 pub(crate) mod observability;
+pub(crate) mod os;
 pub(crate) mod parse;
 pub(crate) mod path;
-pub(crate) mod platform;
 pub(crate) mod random_crypto_identity;
-pub(crate) mod system;
 pub(crate) mod text;
 pub(crate) mod time;
 
@@ -175,7 +170,7 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
                 }),
         )
         .chain(
-            generated_v3_observability::EXPORTS
+            generated_v3_log::EXPORTS
                 .iter()
                 .map(|export| GeneratedExpectedExport {
                     canonical_path: export.canonical_path,
@@ -215,16 +210,6 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
                 }),
         )
         .chain(
-            generated_v3_platform::EXPORTS
-                .iter()
-                .map(|export| GeneratedExpectedExport {
-                    canonical_path: export.canonical_path,
-                    symbol: export.symbol,
-                    abi_kind: export.abi_kind,
-                    checked_symbol: export.checked_symbol,
-                }),
-        )
-        .chain(
             generated_v3_cli::EXPORTS
                 .iter()
                 .map(|export| GeneratedExpectedExport {
@@ -235,7 +220,7 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
                 }),
         )
         .chain(
-            generated_v3_system::EXPORTS
+            generated_v3_os::EXPORTS
                 .iter()
                 .map(|export| GeneratedExpectedExport {
                     canonical_path: export.canonical_path,
@@ -294,6 +279,7 @@ mod tests {
         }
         check!(generated_v3_builtin);
         check!(generated_v3_cli);
+        check!(generated_v3_os);
         check!(generated_v3_collections);
         check!(generated_v3_concurrency);
         check!(generated_v3_encode);
@@ -304,13 +290,11 @@ mod tests {
         check!(generated_v3_io);
         check!(generated_v3_math);
         check!(generated_v3_net);
-        check!(generated_v3_observability);
+        check!(generated_v3_log);
         check!(generated_v3_parse);
         check!(generated_v3_path);
-        check!(generated_v3_platform);
         check!(generated_v3_prelude);
         check!(generated_v3_random_crypto_identity);
-        check!(generated_v3_system);
         check!(generated_v3_testing_tooling);
         check!(generated_v3_text);
         check!(generated_v3_time);
@@ -363,11 +347,10 @@ mod tests {
                 || super::observability::abi::owns(&export)
                 || super::errors::abi::owns(&export)
                 || super::cli::abi::owns(&export)
+                || super::os::abi::owns(&export)
                 || super::path::abi::owns(&export)
                 || super::parse::owns(&export)
-                || super::platform::abi::owns(&export)
                 || super::random_crypto_identity::abi::owns(&export)
-                || super::system::abi::owns(&export)
                 || super::text::abi::owns(&export)
                 || super::time::abi::owns(&export);
             assert!(owned, "ABI owner missing for {}", export.canonical_path);

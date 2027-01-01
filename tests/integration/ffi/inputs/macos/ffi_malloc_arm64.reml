@@ -1,6 +1,6 @@
 module examples.ffi.macos.malloc_arm64
 
-use std.interop.c.types.size_t
+use std.c.types.size_t
 
 extern "C" {
   @target("arm64-apple-darwin")

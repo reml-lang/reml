@@ -1,6 +1,6 @@
-use std.interop.ffi as Ffi
-use std.interop.ffi.LibraryOptions as LibraryOptions
-use std.interop.c.dsl as Dsl
+use std.c.ffi as Ffi
+use std.c.ffi.LibraryOptions as LibraryOptions
+use std.c.dsl as Dsl
 use std.path as Path
 
 fn call_typed() -> Result<float, FfiError> !{ffi} {

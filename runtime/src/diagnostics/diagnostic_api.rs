@@ -11,7 +11,10 @@ use crate::abi::{
 use crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS;
 use crate::prelude::ensure::{DiagnosticNote, DiagnosticSeverity as Severity, GuardDiagnostic};
 pub use crate::RuntimeAbiString;
-use crate::{dec_ref, reml_box_i64, reml_is_ctor_tag, reml_record_from, reml_unbox_i64};
+use crate::{
+    dec_ref, reml_box_i64, reml_foreign_owner_new, reml_foreign_owner_payload_for,
+    reml_is_ctor_tag, reml_record_from, reml_unbox_i64,
+};
 use once_cell::sync::Lazy;
 use serde_json::{Map, Value};
 use std::collections::HashSet;
@@ -185,15 +188,36 @@ pub fn emit_runtime_warning(
 /// Minimal shim for directly linking the canonical import in the Gate 5 fixed pipeline.
 #[export_name = "reml_std_errors_diagnostic_builder"]
 pub extern "C" fn reml_runtime_diag_builder(message: RuntimeAbiString) -> *mut c_void {
-    let builder = RuntimeAbiDiagnosticBuilderState {
-        message: runtime_abi_string_to_string(message),
+    let payload = Box::into_raw(Box::new(new_builder_state(runtime_abi_string_to_string(
+        message,
+    ))));
+    unsafe { reml_foreign_owner_new(payload.cast(), drop_builder_state as *mut c_void) }
+}
+
+extern "C" fn drop_builder_state(payload: *mut c_void) {
+    drop(unsafe { Box::from_raw(payload.cast::<RuntimeAbiDiagnosticBuilderState>()) });
+}
+
+/// Returns `None` for any value other than a builder. The state lives as long as the owner does.
+unsafe fn builder_state<'a>(
+    builder: *mut c_void,
+) -> Option<&'a mut RuntimeAbiDiagnosticBuilderState> {
+    unsafe {
+        reml_foreign_owner_payload_for(builder, drop_builder_state as *mut c_void)
+            .cast::<RuntimeAbiDiagnosticBuilderState>()
+            .as_mut()
+    }
+}
+
+fn new_builder_state(message: String) -> RuntimeAbiDiagnosticBuilderState {
+    RuntimeAbiDiagnosticBuilderState {
+        message,
         code: None,
         domain: "runtime",
         severity: Severity::Error,
         span: None,
         hints: Vec::new(),
-    };
-    Box::into_raw(Box::new(builder)) as *mut c_void
+    }
 }
 
 /// Canonical versioned ABI for `std.errors.diagnostic.builder`.
@@ -207,10 +231,9 @@ pub extern "C" fn reml_runtime_diag_with_code(
     builder: *mut c_void,
     code: RuntimeAbiString,
 ) -> *mut c_void {
-    if builder.is_null() {
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
-    }
-    let state = unsafe { &mut *(builder as *mut RuntimeAbiDiagnosticBuilderState) };
+    };
     state.code = Some(runtime_abi_string_to_string(code));
     builder
 }
@@ -230,9 +253,9 @@ pub extern "C" fn reml_std_errors_diagnostic_with_domain_v1(
     builder: *mut c_void,
     domain: *mut c_void,
 ) -> *mut c_void {
-    if builder.is_null() {
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
-    }
+    };
     let labels = [
         "parser", "effect", "runtime", "time", "text", "template", "io", "path", "net", "config",
         "data", "type", "target", "bridge",
@@ -242,14 +265,9 @@ pub extern "C" fn reml_std_errors_diagnostic_with_domain_v1(
         .enumerate()
         .find_map(|(tag, label)| unsafe { reml_is_ctor_tag(domain, tag as i32) }.then_some(*label))
     else {
-        unsafe {
-            drop(Box::from_raw(
-                builder as *mut RuntimeAbiDiagnosticBuilderState,
-            ))
-        };
+        unsafe { dec_ref(builder) };
         return std::ptr::null_mut();
     };
-    let state = unsafe { &mut *(builder as *mut RuntimeAbiDiagnosticBuilderState) };
     state.domain = domain;
     builder
 }
@@ -260,9 +278,9 @@ pub extern "C" fn reml_std_errors_diagnostic_with_severity_v1(
     builder: *mut c_void,
     severity: *mut c_void,
 ) -> *mut c_void {
-    if builder.is_null() {
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
-    }
+    };
     let severity = if unsafe { reml_is_ctor_tag(severity, 0) } {
         Some(Severity::Error)
     } else if unsafe { reml_is_ctor_tag(severity, 1) } {
@@ -275,14 +293,9 @@ pub extern "C" fn reml_std_errors_diagnostic_with_severity_v1(
         None
     };
     let Some(severity) = severity else {
-        unsafe {
-            drop(Box::from_raw(
-                builder as *mut RuntimeAbiDiagnosticBuilderState,
-            ))
-        };
+        unsafe { dec_ref(builder) };
         return std::ptr::null_mut();
     };
-    let state = unsafe { &mut *(builder as *mut RuntimeAbiDiagnosticBuilderState) };
     state.severity = severity;
     builder
 }
@@ -293,18 +306,13 @@ pub extern "C" fn reml_std_errors_diagnostic_with_span_v1(
     builder: *mut c_void,
     span: *mut c_void,
 ) -> *mut c_void {
-    if builder.is_null() {
-        return std::ptr::null_mut();
-    }
-    let Some(span) = (unsafe { runtime_abi_span(span) }) else {
-        unsafe {
-            drop(Box::from_raw(
-                builder as *mut RuntimeAbiDiagnosticBuilderState,
-            ))
-        };
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
     };
-    let state = unsafe { &mut *(builder as *mut RuntimeAbiDiagnosticBuilderState) };
+    let Some(span) = (unsafe { runtime_abi_span(span) }) else {
+        unsafe { dec_ref(builder) };
+        return std::ptr::null_mut();
+    };
     state.span = Some(span);
     builder
 }
@@ -314,10 +322,9 @@ pub extern "C" fn reml_runtime_diag_add_hint(
     builder: *mut c_void,
     hint: RuntimeAbiString,
 ) -> *mut c_void {
-    if builder.is_null() {
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
-    }
-    let state = unsafe { &mut *(builder as *mut RuntimeAbiDiagnosticBuilderState) };
+    };
     state.hints.push(runtime_abi_string_to_string(hint));
     builder
 }
@@ -333,25 +340,27 @@ pub extern "C" fn reml_std_errors_diagnostic_add_hint_v1(
 
 #[export_name = "reml_std_errors_diagnostic_finish"]
 pub extern "C" fn reml_runtime_diag_finish(builder: *mut c_void) -> *mut c_void {
-    if builder.is_null() {
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
-    }
-    let state = unsafe { Box::from_raw(builder as *mut RuntimeAbiDiagnosticBuilderState) };
-    let diagnostic = build_runtime_abi_guard_diagnostic(&state);
+    };
+    let diagnostic = build_runtime_abi_guard_diagnostic(state);
     GATE5_DIAGNOSTICS.lock().unwrap().push(diagnostic.clone());
+    unsafe { dec_ref(builder) };
     Box::into_raw(Box::new(diagnostic)) as *mut c_void
 }
 
 /// Consumes the builder owner exactly once and returns the public `Diagnostic` record.
 #[no_mangle]
 pub extern "C" fn reml_std_errors_diagnostic_finish_v1(builder: *mut c_void) -> *mut c_void {
-    if builder.is_null() {
+    let Some(state) = (unsafe { builder_state(builder) }) else {
         return std::ptr::null_mut();
-    }
-    let state = unsafe { Box::from_raw(builder as *mut RuntimeAbiDiagnosticBuilderState) };
-    let diagnostic = build_runtime_abi_guard_diagnostic(&state);
+    };
+    let diagnostic = build_runtime_abi_guard_diagnostic(state);
     let record = unsafe { crate::runtime_build_guard_diagnostic_payload(&diagnostic) };
-    let Some(span) = state.span else {
+    let span = state.span;
+    // The record holds its own copies, so the builder is done here.
+    unsafe { dec_ref(builder) };
+    let Some(span) = span else {
         return record;
     };
     let span = unsafe { runtime_abi_span_value(span) };
@@ -372,13 +381,7 @@ pub extern "C" fn reml_std_errors_diagnostic_finish_v1(builder: *mut c_void) -> 
 pub extern "C" fn reml_std_errors_diagnostic_builder_release_v1(
     builder: *mut c_void,
 ) -> *mut c_void {
-    if !builder.is_null() {
-        unsafe {
-            drop(Box::from_raw(
-                builder as *mut RuntimeAbiDiagnosticBuilderState,
-            ))
-        };
-    }
+    unsafe { dec_ref(builder) };
     std::ptr::null_mut()
 }
 
@@ -390,11 +393,7 @@ pub extern "C" fn reml_runtime_diagnostics_builder_checked_v1(
     AbiResult::caught(catch_abi_unwind(|| {
         let input = AbiStrInput::new(message.data.cast(), message.length);
         let message = unsafe { input.decode_utf8()? }.to_owned();
-        let legacy = reml_runtime_diag_builder(RuntimeAbiString {
-            data: message.as_ptr().cast(),
-            length: message.len() as i64,
-        });
-        let state = unsafe { *Box::from_raw(legacy.cast::<RuntimeAbiDiagnosticBuilderState>()) };
+        let state = new_builder_state(message);
         Ok(into_abi_handle(AbiHandleKind::DiagnosticBuilder, state))
     }))
 }
@@ -513,7 +512,7 @@ mod tests {
             },
         );
         assert_eq!(updated, builder, "setterは同じ一意ownerを返す");
-        let state = unsafe { &*(updated as *const RuntimeAbiDiagnosticBuilderState) };
+        let state = unsafe { builder_state(updated) }.expect("builder owner");
         assert_eq!(state.message, message);
         assert_eq!(state.code.as_deref(), Some(code));
         assert!(reml_std_errors_diagnostic_builder_release_v1(updated).is_null());

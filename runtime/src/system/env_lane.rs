@@ -1,4 +1,4 @@
-//! Implements environment operations for `std.platform.system.env`.
+//! Implements environment operations for `std.os.env`.
 //!
 //! Wave C Patch M-2 consolidates `get_env`, `set_env`, `remove_env`, and their
 //! error and context types here. Platform information and target metadata have separate providers.

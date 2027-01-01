@@ -1,6 +1,6 @@
 module Runtime.Smoke.P50ObservabilityPortableFirstAot
 
-use std.observability.log as Log
+use std.log as Log
 
 fn make(level: LogLevel, message: string) -> Result<LogEvent, LogError> {
   Log.event(level, message)

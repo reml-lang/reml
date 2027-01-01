@@ -12,7 +12,7 @@
 
 継続教材は`session-report`です。読書セッションを表すテキストファイルを読み、題名と分数を検証し、設定に従って報告を生成します。CLIは入出力パス、検査専用モード、詳細度を受け取ります。設定ファイル、環境、コマンドラインの優先順位を解決し、タイムスタンプを記録します。出力は一時ファイルへ書いてから公開し、失敗時には途中成果物を残さず、意味のある終了値を返します。この小さなプログラムには実用CLIに必要な設計判断がほぼすべて現れます。
 
-Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
+Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.cli`、`std.os.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
 
 現行公開`reml run --engine mir`では、選定した標準操作を実行できるようになりました。ただし、型検査、操作登録、実行エンジン対応、実行時能力は別々の契約です。本巻では成功例と、パストラバーサル、未知フラグ、不明設定プロファイル、能力不足、scoped handle失効の反例を対にして示します。未選定APIや未監査engineへ保証を広げません。
 
@@ -492,7 +492,7 @@ module Book.V09.FileCopySurface
 
 use std.io as IO
 use std.path as Path
-use std.system.env as Env
+use std.os.env as Env
 
 fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io.blocking} {
   IO.with_reader(source, reader => {
@@ -995,7 +995,7 @@ V08で学んだ診断 envelope をCLIエラーにも適用します。メッセ�
 
 `std.cli.zip` はデコーダの結果を組にまとめます。二つの位置引数を組み合わせると、デコーダを書いた順に入力が対応します。サブコマンドごとに異なる値は `std.cli.map` で共通の列挙型にまとめると、解析の後で処理を分岐できます。実装例は `tests/examples/practical/std_system_flags/parse_flags/basic_ok.reml` と `tests/examples/practical/std_system_flags/validate/basic_ok.reml` です。
 
-環境変数を設定に取り込むときは、`std.system.env.get` の `Ok(Some(value))`、`Ok(None)`、`Err(error)` を区別します。既定値の適用は未設定の分岐に置き、照会の失敗は診断へ渡します。
+環境変数を設定に取り込むときは、`std.os.env.get` の `Ok(Some(value))`、`Ok(None)`、`Err(error)` を区別します。既定値の適用は未設定の分岐に置き、照会の失敗は診断へ渡します。
 
 ## 9. 設定をデータとして扱う
 
@@ -1205,7 +1205,7 @@ fn main() -> int {
 
 ### 10.1 暗黙入力としての環境
 
-環境変数はシグネチャに現れにくい実行時入力です。`std.system.env.get` は `Result<Option<string>, EnvError>` を返します。外側で必要なキーを一度取り込み、未設定と取得失敗を区別してから、型付き設定を処理の中心部へ渡します。
+環境変数はシグネチャに現れにくい実行時入力です。`std.os.env.get` は `Result<Option<string>, EnvError>` を返します。外側で必要なキーを一度取り込み、未設定と取得失敗を区別してから、型付き設定を処理の中心部へ渡します。
 
 allowlist を作ります。「接頭辞で無制限に全変数を読むと秘密値を拾う」という関係を押さえてください。未知の変数を無視するか警告にするかを決めます。大文字・小文字の区別にはプラットフォーム差があります。子プロセスへ渡す環境には、さらに別の outbound 方針を定めます。
 
@@ -1286,7 +1286,7 @@ V09-B005は公開検査が終了値0です。能力なしの負例は`capability
 ```reml
 module Book.V09.TimeEnvironmentSurface
 
-use std.system.env as Env
+use std.os.env as Env
 use std.time as Time
 
 fn main() -> int !{io, runtime, time} {

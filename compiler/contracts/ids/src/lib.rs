@@ -114,7 +114,7 @@ pub const TABLE_SHARE: &str = "std.collections.table.share";
 pub const SLOT_BORROW: &str = "base.builtin.slot.borrow";
 pub const BUFFER_BORROW_AT: &str = "base.builtin.buffer.borrow_at";
 pub const READ_VIEW_BORROW_AT: &str = "base.builtin.read_view.borrow_at";
-pub const C_STR_VIEW_TYPE: &str = "std.interop.c.string.CStrView";
+pub const C_STR_VIEW_TYPE: &str = "std.c.string.CStrView";
 
 #[cfg(test)]
 mod tests {

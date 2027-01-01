@@ -3,15 +3,15 @@
 use reml_analysis_model::fixed_integer_semantics::FixedIntegerType;
 use serde::{Deserialize, Serialize};
 
-pub const C_FUNCTION_POINTER: &str = "std.interop.c.function.FnPtr";
-pub const C_CALLBACK_HANDLE: &str = "std.interop.c.function.CallbackHandle";
-pub const C_CALLBACK_BIND: &str = "std.interop.c.function.bind_fn_ptr";
-pub const C_CALLBACK_FREE: &str = "std.interop.c.function.free_callback";
+pub const C_FUNCTION_POINTER: &str = "std.c.function.FnPtr";
+pub const C_CALLBACK_HANDLE: &str = "std.c.function.CallbackHandle";
+pub const C_CALLBACK_BIND: &str = "std.c.function.bind_fn_ptr";
+pub const C_CALLBACK_FREE: &str = "std.c.function.free_callback";
 pub const RETAINED_CALLBACK_LIFETIME: &str = "registration";
 
-pub const C_TYPES_NAMESPACE: &str = "std.interop.c.types";
-pub const C_SIZE_T: &str = "std.interop.c.types.size_t";
-pub const C_PTRDIFF_T: &str = "std.interop.c.types.ptrdiff_t";
+pub const C_TYPES_NAMESPACE: &str = "std.c.types";
+pub const C_SIZE_T: &str = "std.c.types.size_t";
+pub const C_PTRDIFF_T: &str = "std.c.types.ptrdiff_t";
 
 /// C の固定幅型名と、同一の型を表す正準 MIR トークン。
 pub const C_SCALAR_ALIASES: &[(&str, &str)] = &[
@@ -119,17 +119,17 @@ macro_rules! c_integer_types {
 }
 
 c_integer_types! {
-    Char => ("c_char", "std.interop.c.types.c_char", "char"),
-    SignedChar => ("c_schar", "std.interop.c.types.c_schar", "signed char"),
-    UnsignedChar => ("c_uchar", "std.interop.c.types.c_uchar", "unsigned char"),
-    Short => ("c_short", "std.interop.c.types.c_short", "short"),
-    UnsignedShort => ("c_ushort", "std.interop.c.types.c_ushort", "unsigned short"),
-    Int => ("c_int", "std.interop.c.types.c_int", "int"),
-    UnsignedInt => ("c_uint", "std.interop.c.types.c_uint", "unsigned int"),
-    Long => ("c_long", "std.interop.c.types.c_long", "long"),
-    UnsignedLong => ("c_ulong", "std.interop.c.types.c_ulong", "unsigned long"),
-    LongLong => ("c_longlong", "std.interop.c.types.c_longlong", "long long"),
-    UnsignedLongLong => ("c_ulonglong", "std.interop.c.types.c_ulonglong", "unsigned long long"),
+    Char => ("c_char", "std.c.types.c_char", "char"),
+    SignedChar => ("c_schar", "std.c.types.c_schar", "signed char"),
+    UnsignedChar => ("c_uchar", "std.c.types.c_uchar", "unsigned char"),
+    Short => ("c_short", "std.c.types.c_short", "short"),
+    UnsignedShort => ("c_ushort", "std.c.types.c_ushort", "unsigned short"),
+    Int => ("c_int", "std.c.types.c_int", "int"),
+    UnsignedInt => ("c_uint", "std.c.types.c_uint", "unsigned int"),
+    Long => ("c_long", "std.c.types.c_long", "long"),
+    UnsignedLong => ("c_ulong", "std.c.types.c_ulong", "unsigned long"),
+    LongLong => ("c_longlong", "std.c.types.c_longlong", "long long"),
+    UnsignedLongLong => ("c_ulonglong", "std.c.types.c_ulonglong", "unsigned long long"),
     Size => ("size_t", C_SIZE_T, "size_t"),
     PtrDiff => ("ptrdiff_t", C_PTRDIFF_T, "ptrdiff_t"),
 }
@@ -563,7 +563,7 @@ pub fn foreign_pointer_argument(token: &str) -> Option<&str> {
     let (name, argument) = token.trim().split_once('<')?;
     matches!(
         name,
-        "std.interop.c.memory.ForeignPtr" | "std::interop::c::memory::ForeignPtr"
+        "std.c.memory.ForeignPtr" | "std::c::memory::ForeignPtr"
     )
     .then_some(argument.strip_suffix('>')?)
 }
@@ -733,7 +733,7 @@ mod tests {
 
     #[test]
     fn optional_function_pointers_are_one_nullable_address() {
-        let token = "std.interop.c.function.FnPtr<Tuple<Int>, Int>";
+        let token = "std.c.function.FnPtr<Tuple<Int>, Int>";
         let signature = CFunctionPointer::from_type_token(token).unwrap();
         let optional = format!("Option<{token}>");
         assert_eq!(

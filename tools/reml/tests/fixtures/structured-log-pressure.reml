@@ -1,6 +1,6 @@
 use base.builtin.map as Map
 use std.encode.json as Json
-use std.observability.log as Log
+use std.log as Log
 use std.time as Clock
 
 fn build() -> Result<LogEvent, LogError> {

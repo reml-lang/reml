@@ -3,7 +3,7 @@ use super::super::{
     aggregate_projection_is_owned, control_flow_result_is_owned, direct_local_name, emit_block_statement_instrs,
     emit_current_scope_managed_releases, emit_defer_lifo_instrs, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_returned_parameter_retain, emit_typed_fallback_value,
-    emit_unit_value, emit_value_expr, expr_binding_requires_managed_retain,
+    emit_unit_value, emit_value_expr, expr_binding_requires_managed_retain, is_unique_binding_type,
     map_type_token_to_llvm, raw_string_identifier_is_borrowed,
     EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind, MirStmt,
 };
@@ -262,14 +262,11 @@ fn retain_returned_value(
             .map(|tail_expr| tail_expr.ty.as_str());
         // 所有者を一人に限る値は、外側の変数から移す。残すと、変数と結果の両方が解放する。
         let moved = escaped.is_some_and(|name| {
-            source_ty.is_some_and(|ty| {
-                ssa.ctor_registry.owns_sync(ty)
-                    || ssa.ctor_registry.owns_storage(ty)
-                    || ssa.ctor_registry.owns_file(ty)
-            }) && !ssa
-                .scopes
-                .last()
-                .is_some_and(|scope| scope.contains_key(name))
+            source_ty.is_some_and(|ty| is_unique_binding_type(ty, ssa))
+                && !ssa
+                    .scopes
+                    .last()
+                    .is_some_and(|scope| scope.contains_key(name))
                 && ssa.relinquish_unique_local(name, &mut tail_value.instrs)
         });
         if moved {

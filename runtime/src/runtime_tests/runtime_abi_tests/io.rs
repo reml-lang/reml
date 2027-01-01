@@ -95,6 +95,12 @@ fn io_metadata_bridge_exposes_size_and_permissions_handles_for_canonical_fixture
         "metadata providers should share the canonical record carrier"
     );
 
+    let modified =
+        unsafe { super::super::p50_errors_record_fields(metadata_payload, 4) }.unwrap()[2];
+    let modified = unsafe { crate::time::carrier::timestamp_from_record(modified) }
+        .expect("the modification time should use the Timestamp layout");
+    assert!(modified.seconds() > 0);
+
     let size_value = super::super::reml_runtime_io_metadata_size(metadata_payload);
     assert!(
         !size_value.is_null(),
@@ -178,19 +184,12 @@ fn io_metadata_bridge_preserves_not_found_error_contract() {
     assert_eq!(
         unsafe { crate::reml_get_type_tag(error) },
         super::super::REML_TAG_RECORD,
-        "metadata errors should use the canonical diagnostic record"
+        "metadata errors should use the declared IoError record"
     );
-    let error_record = unsafe { &*(error as *const super::super::RemlRecord) };
-    assert_eq!(
-        error_record.field_count,
-        crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS as i64
-    );
-    let diagnostic_code = unsafe { *error_record.values.add(7) };
-    assert_eq!(
-        unbox_string_value(diagnostic_code),
-        "io.not_found",
-        "missing metadata path should preserve the canonical not_found code"
-    );
+    let fields = unsafe { super::super::p50_errors_record_fields(error, 5) }.unwrap();
+    assert!(unsafe { super::super::reml_is_ctor_tag(fields[0], 0) });
+    assert_eq!(fields[2], path, "the error should name the path");
+    assert_eq!(unbox_string_value(fields[3]), "metadata");
     unsafe {
         crate::dec_ref(result);
         crate::dec_ref(path);

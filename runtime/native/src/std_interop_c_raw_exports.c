@@ -9,8 +9,8 @@
 #endif
 
 /*
- * `std_interop_c_raw_exports.c` is the minimal native bridge for `std.interop.c.raw`.
- * This file contains the minimal pointer/span bridge for `std.interop.c.raw`.
+ * `std_interop_c_raw_exports.c` is the minimal native bridge for `std.c.raw`.
+ * This file contains the minimal pointer/span bridge for `std.c.raw`.
  * The semantic owner remains in the Rust unsafe-operations module.
  */
 

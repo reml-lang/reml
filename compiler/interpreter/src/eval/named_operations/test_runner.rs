@@ -18,15 +18,15 @@ impl Machine<'_> {
         mut args: Vec<MirValue>,
     ) -> Result<MirValue, MirDiagnostic> {
         let value = match (name, args.as_mut_slice()) {
-            ("std.testing.test", [name, body]) => new_test_case(mir_none(), name, body),
-            ("std.testing.test_with_id", [id, name, body]) => {
+            ("std.test.test", [name, body]) => new_test_case(mir_none(), name, body),
+            ("std.test.test_with_id", [id, name, body]) => {
                 if id.as_str().is_some_and(valid_explicit_id) {
                     new_test_case(mir_some(std::mem::replace(id, MirValue::Unit)), name, body)
                 } else {
                     MirValue::Unit
                 }
             }
-            ("std.testing.run", [MirValue::Array(cases), MirValue::Record(options)]) => self
+            ("std.test.run", [MirValue::Array(cases), MirValue::Record(options)]) => self
                 .run_test_cases(
                     function,
                     expr,
@@ -35,7 +35,7 @@ impl Machine<'_> {
                     Ok(RunPolicy::default()),
                 )?,
             (
-                "std.testing.run_with",
+                "std.test.run_with",
                 [MirValue::Array(cases), MirValue::Record(options), selected_ids, retries],
             ) => self.run_test_cases(
                 function,
@@ -44,7 +44,7 @@ impl Machine<'_> {
                 options,
                 run_policy(selected_ids, retries),
             )?,
-            ("std.testing.render", [MirValue::Record(report), format]) => {
+            ("std.test.render", [MirValue::Record(report), format]) => {
                 render_test_report(report, format).unwrap_or(MirValue::Unit)
             }
             _ => {

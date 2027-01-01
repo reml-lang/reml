@@ -237,8 +237,8 @@ pub(super) fn infer_c_layout_call(
 
     let callee_name = render_qualified_access(callee)?;
     let validate = match callee_name.as_str() {
-        "std.interop.c.struct.repr_c" => false,
-        "std.interop.c.struct.validate_layout" => true,
+        "std.c.struct.repr_c" => false,
+        "std.c.struct.validate_layout" => true,
         _ => return None,
     };
     let str_type = Type::builtin(BuiltinType::Str);

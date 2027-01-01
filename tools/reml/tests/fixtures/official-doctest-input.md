@@ -10,7 +10,7 @@ fn main( {{
 ```
 
 ```reml
-use std.testing as Testing
+use std.test as Testing
 fn main() -> int {
   match Testing.assert_equal("given", "expected") with
     | Ok(_) -> 0

@@ -18,7 +18,6 @@ const WAIT_POLL_INTERVAL: Duration = Duration::from_millis(5);
 pub(crate) struct PlatformChild {
     child: Option<Child>,
     status: Option<ExitStatus>,
-    legacy_waited: bool,
     pid: u32,
     program: std::ffi::OsString,
     #[cfg(any(unix, windows))]
@@ -38,18 +37,9 @@ pub(crate) fn wait_for_exit(
     timeout: Option<Duration>,
     poll: impl FnMut() -> io::Result<Option<ExitStatus>>,
 ) -> io::Result<ExitStatus> {
-    wait_for_exit_with_interval(timeout, WAIT_POLL_INTERVAL, poll)
-}
-
-pub(crate) fn wait_for_exit_with_interval(
-    timeout: Option<Duration>,
-    interval: Duration,
-    poll: impl FnMut() -> io::Result<Option<ExitStatus>>,
-) -> io::Result<ExitStatus> {
     let start = Instant::now();
     poll_exit(
         || timeout.map(|timeout| timeout.saturating_sub(start.elapsed())),
-        interval,
         poll,
     )
 }
@@ -60,14 +50,12 @@ pub(crate) fn wait_until_exit(
 ) -> io::Result<ExitStatus> {
     poll_exit(
         || deadline.map(|deadline| deadline.saturating_duration_since(Instant::now())),
-        WAIT_POLL_INTERVAL,
         poll,
     )
 }
 
 fn poll_exit(
     remaining: impl Fn() -> Option<Duration>,
-    interval: Duration,
     mut poll: impl FnMut() -> io::Result<Option<ExitStatus>>,
 ) -> io::Result<ExitStatus> {
     loop {
@@ -77,7 +65,9 @@ fn poll_exit(
             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
             Err(error) => return Err(error),
         }
-        let delay = remaining().map_or(interval, |remaining| remaining.min(interval));
+        let delay = remaining().map_or(WAIT_POLL_INTERVAL, |remaining| {
+            remaining.min(WAIT_POLL_INTERVAL)
+        });
         if delay.is_zero() {
             return Err(io::Error::new(
                 io::ErrorKind::TimedOut,
@@ -116,7 +106,6 @@ impl PlatformChild {
             program: command.get_program().to_owned(),
             child: Some(child),
             status: None,
-            legacy_waited: false,
             #[cfg(any(unix, windows))]
             capture: None,
             #[cfg(any(unix, windows))]
@@ -164,10 +153,6 @@ impl PlatformChild {
 
     pub(crate) fn audit_identity(&self) -> (u32, &std::ffi::OsStr) {
         (self.pid, &self.program)
-    }
-
-    pub(crate) fn cached_exit_status(&self) -> Option<ExitStatus> {
-        self.status
     }
 
     pub(crate) fn try_wait(&mut self) -> io::Result<Option<ExitStatus>> {
@@ -221,15 +206,6 @@ impl PlatformChild {
             io::ErrorKind::Unsupported,
             "この子プロセスの出力は回収できません",
         ))
-    }
-
-    pub(crate) fn try_wait_posix_legacy(&mut self) -> io::Result<Option<ExitStatus>> {
-        if self.legacy_waited {
-            return Err(io::Error::new(io::ErrorKind::NotFound, "wait済みの子です"));
-        }
-        let status = self.try_wait()?;
-        self.legacy_waited = status.is_some();
-        Ok(status)
     }
 
     pub(crate) fn wait(&mut self) -> io::Result<ExitStatus> {

@@ -976,7 +976,7 @@ fn c_calls_a_function_of_a_dependency() {
         "order",
         r#"module order
 use base.intrinsics as C
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 pub fn descending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
   let x = C.load_unchecked(a)
   let y = C.load_unchecked(b)
@@ -992,7 +992,7 @@ pub fn pointer() -> FnPtr<(CPtr<i64>, CPtr<i64>), i32> = descending
         r#"module app
 use package(Order).order as Order
 use base.intrinsics as C
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 extern "C" {
   fn malloc(size: u64) -> CMutPtr<i64>;
   fn free(memory: CMutPtr<i64>);

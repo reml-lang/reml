@@ -33,7 +33,6 @@ mod response;
 struct RuntimeHttpClientHandle {
     timeout_ms: Option<u64>,
     default_headers: BTreeMap<String, String>,
-    validation_error: Option<&'static str>,
 }
 
 enum RegisteredHttpClient {
@@ -203,7 +202,7 @@ pub(super) fn valid_http_header(name: &str, value: &str) -> bool {
 type HttpResponseParts = (i64, BTreeMap<String, String>, Vec<u8>);
 type HttpResponseDecodeError = (HttpErrorKindTag, String, &'static str);
 
-fn decode_http_client(config: *mut c_void) -> RuntimeHttpClientHandle {
+fn decode_http_client(config: *mut c_void) -> Result<RuntimeHttpClientHandle, &'static str> {
     let timeout_value = unsafe { net_option_i64(net_field_ptr(config, 0)) };
     let timeout_ms = timeout_value.and_then(|value| u64::try_from(value).ok());
     let max_redirects = unsafe { net_option_i64(net_field_ptr(config, 1)).unwrap_or(0) };
@@ -229,16 +228,13 @@ fn decode_http_client(config: *mut c_void) -> RuntimeHttpClientHandle {
     } else {
         header_error
     };
-    RuntimeHttpClientHandle {
-        timeout_ms,
-        default_headers,
-        validation_error,
+    match validation_error {
+        Some(message) => Err(message),
+        None => Ok(RuntimeHttpClientHandle {
+            timeout_ms,
+            default_headers,
+        }),
     }
-}
-
-#[no_mangle]
-pub extern "C" fn Http_u002Eclient(config: *mut c_void) -> *mut c_void {
-    register_legacy_client(decode_http_client(config))
 }
 
 pub(super) fn checked_http_client_config(
@@ -246,16 +242,18 @@ pub(super) fn checked_http_client_config(
     diagnostic_key: &'static str,
     managed: bool,
 ) -> *mut c_void {
-    let config = decode_http_client(config);
-    if let Some(message) = config.validation_error {
-        return http_not_sent_error_result(
-            HttpErrorKindTag::ProtocolViolation,
-            message,
-            diagnostic_key,
-            None,
-            std::ptr::null_mut(),
-        );
-    }
+    let config = match decode_http_client(config) {
+        Ok(config) => config,
+        Err(message) => {
+            return http_not_sent_error_result(
+                HttpErrorKindTag::ProtocolViolation,
+                message,
+                diagnostic_key,
+                None,
+                std::ptr::null_mut(),
+            )
+        }
+    };
     let owner = if managed {
         register_managed_client(config)
     } else {
@@ -273,8 +271,9 @@ pub(super) fn checked_http_client_config(
     ok_result(owner)
 }
 
-#[export_name = "reml_std_net_http_try_client_v1"]
-pub extern "C" fn http_try_client(config: *mut c_void) -> *mut c_void {
+/// Checks the settings before any network I/O and returns an owned `Result<Client, HttpError>`.
+#[export_name = "reml_std_net_http_client_v1"]
+pub extern "C" fn http_client(config: *mut c_void) -> *mut c_void {
     checked_http_client_config(config, "net.http.invalid_client_config", true)
 }
 
@@ -599,25 +598,15 @@ fn check_http_capability() -> Result<(), *mut c_void> {
     Ok(())
 }
 fn checked_http_client(client: *mut c_void) -> Result<Arc<RuntimeHttpClientHandle>, *mut c_void> {
-    let Some(client) = http_client_handle_from_value(client) else {
-        return Err(http_not_sent_error_result(
+    http_client_handle_from_value(client).ok_or_else(|| {
+        http_not_sent_error_result(
             HttpErrorKindTag::ConnectionFailed,
             "http client handle is invalid",
             "net.http.invalid_client",
             None,
             std::ptr::null_mut(),
-        ));
-    };
-    if let Some(message) = client.validation_error {
-        return Err(http_not_sent_error_result(
-            HttpErrorKindTag::ProtocolViolation,
-            message,
-            "net.http.invalid_client_config",
-            None,
-            std::ptr::null_mut(),
-        ));
-    }
-    Ok(client)
+        )
+    })
 }
 fn check_http_transport_scheme(url: &RuntimeUrlHandle) -> Result<(), *mut c_void> {
     if url.scheme() == "https" {
@@ -868,6 +857,9 @@ mod http_runtime_tests {
             "response": normalize_http_response_result(payload),
         })
     }
+    fn registered_client(config: *mut c_void) -> *mut c_void {
+        decode_ok_payload(super::http_client(config))
+    }
     fn normalize_http_error(payload: *mut c_void) -> Value {
         let cause = super::net_field_ptr(payload, 0);
         serde_json::json!({
@@ -903,7 +895,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_ok_payload(result);
@@ -969,7 +961,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/submit?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record_with_method_and_headers(
             url,
             "ping",
@@ -1033,7 +1025,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_ok_payload(result);
@@ -1088,7 +1080,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url_result);
         let url_id = unsafe { super::url_id_from_boxed_value(url) }.expect("request url id");
         let config = build_client_config(Some(1500), 2);
-        let client = super::Http_u002Eclient(config);
+        let client = registered_client(config);
         unsafe { crate::dec_ref(config) };
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
@@ -1130,7 +1122,7 @@ mod http_runtime_tests {
     #[test]
     fn http_client_rejects_double_close_and_requests_after_close() {
         crate::capability::registry::reset_for_tests();
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
 
         assert!(super::reml_std_net_http_client_release(client));
         assert!(!super::reml_std_net_http_client_release(client));
@@ -1161,7 +1153,7 @@ mod http_runtime_tests {
             2,
             build_string_map(&[("X-Owner", "client-copy")]),
         );
-        let client = super::Http_u002Eclient(config);
+        let client = registered_client(config);
         unsafe { crate::dec_ref(config) };
 
         let handle = super::http_client_handle_from_value(client).expect("registered Client");
@@ -1176,7 +1168,7 @@ mod http_runtime_tests {
     #[test]
     fn checked_client_is_validated_and_released_with_its_result() {
         let invalid = build_client_config(Some(1500), -1);
-        let result = super::http_try_client(invalid);
+        let result = super::http_client(invalid);
         let error = normalize_http_error(decode_err_payload(result));
         assert_eq!(error["diagnostic_key"], "net.http.invalid_client_config");
         unsafe {
@@ -1185,7 +1177,7 @@ mod http_runtime_tests {
         }
 
         let valid = build_client_config(Some(1500), 0);
-        let result = super::http_try_client(valid);
+        let result = super::http_client(valid);
         let client = decode_ok_payload(result);
         unsafe { crate::dec_ref(valid) };
         assert!(super::http_client_handle_from_value(client).is_some());
@@ -1199,9 +1191,7 @@ mod http_runtime_tests {
             build_client_config(Some(-1), 0),
             build_client_config(Some(1000), 21),
         ] {
-            let client = super::Http_u002Eclient(config);
-            let result = super::Http_u002Erequest(client, std::ptr::null_mut());
-            let payload = decode_err_payload(result);
+            let payload = decode_err_payload(super::http_client(config));
             let normalized = normalize_http_error(payload);
             assert_eq!(
                 normalized.get("diagnostic_key").and_then(Value::as_str),
@@ -1240,7 +1230,7 @@ mod http_runtime_tests {
             length: url_text.len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_ok_payload(result);
@@ -1300,7 +1290,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config_with_headers(
+        let client = registered_client(build_client_config_with_headers(
             Some(1500),
             2,
             build_string_map(&[
@@ -1366,7 +1356,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/submit?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record_with_method_and_headers(
             url,
             "ping",
@@ -1417,7 +1407,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_ok_payload(result);
@@ -1463,7 +1453,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_err_payload(result);
@@ -1509,7 +1499,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_err_payload(result);
@@ -1555,7 +1545,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_err_payload(result);
@@ -1601,7 +1591,7 @@ mod http_runtime_tests {
             length: "http://127.0.0.1:18080/health?x=1#frag".len() as i64,
         });
         let url = decode_ok_payload(url);
-        let client = super::Http_u002Eclient(build_client_config(Some(1500), 2));
+        let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_err_payload(result);
@@ -1636,7 +1626,7 @@ mod http_runtime_tests {
         // A loopback port that has just been released fails immediately.
         // Avoid connect_timeout here because Windows may translate the same
         // refusal into TimedOut while completing the nonblocking connect.
-        let client = super::Http_u002Eclient(build_client_config(None, 2));
+        let client = registered_client(build_client_config(None, 2));
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
         let payload = decode_err_payload(result);
@@ -1680,7 +1670,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url_result);
         let original_id = unsafe { super::url_id_from_boxed_value(url) }.expect("original url id");
         let config = build_client_config(None, 2);
-        let client = super::Http_u002Eclient(config);
+        let client = registered_client(config);
         unsafe { crate::dec_ref(config) };
         let request = build_request_record(url, "");
         let result = super::Http_u002Erequest(client, request);
@@ -1737,7 +1727,7 @@ mod http_runtime_tests {
             length: endpoint.len() as i64,
         });
         let config = build_client_config(Some(1500), 0);
-        let client = super::Http_u002Eclient(config);
+        let client = registered_client(config);
         let request = build_request_record(decode_ok_payload(url_result), "");
         let result = with_http_call_audit("std.net.http", |audit| {
             let first = send_http_exchange(client, request, std::ptr::null_mut(), audit);
@@ -1945,21 +1935,16 @@ mod http_boundary_tests {
         assert_eq!(body, b"\xffraw");
     }
     #[test]
-    fn client_validation_precedes_request_and_arc_snapshot_survives_close() {
+    fn arc_snapshot_survives_close() {
         let client = register_legacy_client(RuntimeHttpClientHandle {
             timeout_ms: Some(1),
             default_headers: BTreeMap::new(),
-            validation_error: Some("invalid config"),
         });
         let snapshot = http_client_handle_from_value(client).unwrap();
-        error_key(
-            Http_u002Erequest(client, std::ptr::null_mut()),
-            "net.http.invalid_client_config",
-        );
         assert!(release_http_client_handle(client));
         assert!(!release_http_client_handle(client));
         assert!(http_client_handle_from_value(client).is_none());
-        assert_eq!(snapshot.validation_error, Some("invalid config"));
+        assert_eq!(snapshot.timeout_ms, Some(1));
         error_key(
             Http_u002Erequest(client, std::ptr::null_mut()),
             "net.http.invalid_client",

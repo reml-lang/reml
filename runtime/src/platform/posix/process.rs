@@ -1,4 +1,4 @@
-//! Minimal API for `std.platform.posix.process`.
+//! Minimal Rust-only process API; Reml programs use `std.os.process`.
 
 use std::process::Command;
 

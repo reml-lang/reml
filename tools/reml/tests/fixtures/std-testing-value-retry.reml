@@ -1,13 +1,13 @@
-use std.testing as Testing
+use std.test as Testing
 use std.time as Clock
 use base.builtin.list as List
 use std.concurrency.channel as Channel
 
-fn unexpected(_: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> = panic("unexpected test body")
+fn unexpected(_: TestContext) -> Result<Option<TestSkip>, std.test.TestFailure> = panic("unexpected test body")
 
 fn retry_case() -> TestCase {
   let (sender, receiver) = Channel.bounded(1)
-  let body = fn(context: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> {
+  let body = fn(context: TestContext) -> Result<Option<TestSkip>, std.test.TestFailure> {
     try Testing.assert(context.seed == 74, "case seed")
     match Channel.try_receive(receiver) with
       | Ok(TryReceiveState.Pending) -> {

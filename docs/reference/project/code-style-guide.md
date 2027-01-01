@@ -215,7 +215,7 @@ fn fact(n: i64) -> i64 {
 - 通常の失敗は `Result` / `Option` で表す。`try` は、対象の式と、失敗を返す先の最内の関数またはラムダについて、型の条件が合う場合に使う。エラーの変換が必要なら先に明示する。[std.errors §4](../../../libraries/std/errors/reference.md#4--伝播演算子)を参照する。
 - コード例で `panic` を使うのは、開発・検証のために例外的な中断を説明する場面に限る。発生条件と `panic` 効果を明示し、debug APIの効果と混同しない。[A](../../../spec/control/effects.md#a-原則と設計方針)と[B](../../../spec/control/effects.md#b-効果effectsの分類とタグ)を参照する。
 - `defer` を説明するときは、資源を獲得する処理と解放する処理を近くに置く。複数の後始末を予約する場合は、後に予約した処理から実行する順序（LIFO）が意図と合うことを示す。[C.6](../../../spec/values/expressions.md#c6-ブロックと変数スコープ)を参照する。
-- `unsafe` には、必要な理由、対象、境界条件を日本語コメントで記載する。個別APIの前提と検査は[std.interop](../../../libraries/std/interop/reference.md)に従う。
+- `unsafe` には、必要な理由、対象、境界条件を日本語コメントで記載する。個別APIの前提と検査は[std.c](../../../libraries/std/c/reference.md)に従う。
 
 <a name="7-コメントとドキュメンテーション"></a>
 
@@ -248,7 +248,7 @@ fn fact(n: i64) -> i64 {
 | 整形後の書式 | `reml fmt --check --profile canonical <fixture>` で正準の書式と照合する。 |
 | 構文・型 | `reml check --output json <fixture>` で診断を確認する。開発中のフロントエンドを直接調べる手順は[検査用のソース](../../../tests/conformance/documents/spec/0-3-code-style-guide/README.md)を参照する。 |
 | 実行結果 | 必要なターゲットと Capability を指定して `reml run` を実行し、期待する出力・終了値を確認する。 [公開 CLI ガイド](../../guides/tooling/reml-cli-current.md) |
-| 第一級テストと DSL 向けの検査 | [第一級 `test` 宣言](../../../spec/boundaries/tests.md#b01-第一級test宣言)と[テスト API](../../../libraries/std/testing/reference.md)を参照する。 |
+| 第一級テストと DSL 向けの検査 | [第一級 `test` 宣言](../../../spec/boundaries/tests.md#b01-第一級test宣言)と[テスト API](../../../libraries/std/test/reference.md)を参照する。 |
 | JSON 診断 | [診断の wire 形式](../../guides/tooling/diagnostic-format.md#stable-diagnostic-wire-400)と[診断 Schema](../../../compiler/frontend/schemas/diagnostic.schema.json)で照合する。 |
 
 `<fixture>` は検査するファイルのパスに置き換える。例を更新した場合は、対応するソース、使ったコマンド、実際に確認した結果を記録する。

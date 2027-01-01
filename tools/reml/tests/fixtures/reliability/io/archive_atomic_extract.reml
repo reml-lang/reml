@@ -11,7 +11,7 @@ fn limits(output: uint, paths: uint, entries: uint, iterations: uint, input: uin
 }
 
 fn open_archive(name: string, settings: ArchiveLimits) -> Option<ArchiveReader> {
-  match IO.stream.open_reader(Path.from_string(name)) with
+  match IO.open(Path.from_string(name)) with
   | Ok(source) -> { match Archive.open(ArchiveFormat.Tar, source, settings) with
     | Ok(reader) -> Some(reader)
     | Err(error) -> {
@@ -71,7 +71,7 @@ fn rejects(archive: string, settings: ArchiveLimits, code: string, limit: Option
 fn rejects_oversize_input() -> bool {
   let read: uint = 10240
   let offset: uint = 10239
-  match IO.stream.open_reader(Path.from_string("clean.tar")) with
+  match IO.open(Path.from_string("clean.tar")) with
   | Ok(source) -> {
     match Archive.open(ArchiveFormat.Tar, source, limits(128, 128, 16, 64, offset)) with
     | Err(error) ->

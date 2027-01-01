@@ -37,7 +37,7 @@ fn moved_modules_are_rejected_with_their_new_names() {
         ),
         (
             format!("use std.interop.c.{{pointer as C}}\n{main}"),
-            "base.intrinsics",
+            "std.c",
         ),
         (format!("use {OLD}.Held\n{main}"), "base.intrinsics.Held"),
         (
@@ -95,6 +95,23 @@ fn moved_modules_are_rejected_with_their_new_names() {
             "std.math.checked_clamp",
         ),
         (format!("use std.encode.csv as Csv\n{main}"), "std.io.csv"),
+        (format!("use std.system.env as Env\n{main}"), "std.os.env"),
+        (
+            format!("use std.system.terminal.{{size}}\n{main}"),
+            "std.os.terminal",
+        ),
+        (
+            format!("use std.platform.system.env as Env\n{main}"),
+            "std.os.env",
+        ),
+        (
+            "fn main() -> int = { let _ = std.platform.system.env.get_env(\"A\"); 0 }".into(),
+            "std.os.env",
+        ),
+        (
+            format!("use std.platform.system.env.{{set_env}}\n{main}"),
+            "std.os.env",
+        ),
         (
             format!("use std.path.{{exists}}\n{main}"),
             "std.io.fs.exists",
@@ -129,6 +146,59 @@ fn moved_modules_are_rejected_with_their_new_names() {
         (
             format!("use std.identity.uuid.{{v7}}\n{main}"),
             "std.random.uuid.v7",
+        ),
+        (
+            format!("use std.interop.c.string.CString\n{main}"),
+            "std.c.string.CString",
+        ),
+        (format!("use std.interop.ffi as Ffi\n{main}"), "std.c.ffi"),
+        (
+            "fn main() -> int = { let _ = std.interop.resource.is_closed(1); 0 }".into(),
+            "std.c.resource",
+        ),
+        (
+            format!("use std.platform.mac.cocoa.foundation as Foundation\n{main}"),
+            "std.sys.macos",
+        ),
+        (
+            "fn main() -> int = std.platform.mac.cocoa.foundation.nsstring_utf16_len(\"x\")".into(),
+            "std.sys.macos",
+        ),
+        (
+            format!("use std.observability.log as Log\n{main}"),
+            "std.log",
+        ),
+        (
+            format!("use std.testing.{{assert_equal}}\n{main}"),
+            "std.test",
+        ),
+        (
+            format!("use std.testing.fixture as Fixture\n{main}"),
+            "std.test.fixture",
+        ),
+        (
+            format!("use std.system.process as Process\n{main}"),
+            "std.os.process",
+        ),
+        (
+            format!("use std.platform.posix.process as Process\n{main}"),
+            "std.os.process",
+        ),
+        (
+            format!("use std.platform.system.signal as Signal\n{main}"),
+            "std.os.signal",
+        ),
+        (
+            format!("use std.platform.system.daemon as Daemon\n{main}"),
+            "std.os.daemon",
+        ),
+        (
+            format!("use std.platform.system.memory as Memory\n{main}"),
+            "std.os.memory",
+        ),
+        (
+            "fn main() -> int = { let _ = std.platform.system.process.exit_code(1); 0 }".into(),
+            "std.os.process",
         ),
     ] {
         let output = run(&["--engine", "mir", "-c", &source]);
@@ -177,6 +247,52 @@ fn a_retired_operation_names_its_replacement() {
         (diagnostic, "new_uuid()", "std.random.uuid.v4"),
         ("std.cli", "dispatch(1, 2)", "Cli.parse(command, argv())"),
         ("std.parse", "delimited(1, 2, 3)", "Parse.between"),
+        ("std.os.env", "get_temp_dir()", "Env.temp_dir"),
+        ("std.platform.system.env", "get_env(\"A\")", "Env.get "),
+        (
+            "std.platform.system.env",
+            "set_env(\"A\", \"\")",
+            "Env.set ",
+        ),
+        (
+            "std.platform.system.env",
+            "remove_env(\"A\")",
+            "Env.remove ",
+        ),
+        (
+            "std.os.process",
+            "spawn_handle(\"a\", [])",
+            "Process.spawn ",
+        ),
+        ("std.os.process", "into_child(1)", "Child "),
+        (
+            "std.os.process",
+            "wait_with_options(1, 2)",
+            "Process.wait_output",
+        ),
+        (
+            "std.os.process",
+            "collected_output(1)",
+            "Process.wait_output",
+        ),
+        ("std.io.stream", "open_reader(\"a\")", "std.io.open(path)"),
+        (
+            "std.io.stream",
+            "open_writer(\"a\", 1)",
+            "std.io.create(path, options)",
+        ),
+        (
+            "std.time",
+            "duration(1, 2)",
+            "std.time.duration.from_seconds",
+        ),
+        (
+            "std.time.duration",
+            "seconds(1)",
+            "std.time.duration.from_seconds",
+        ),
+        ("std.time", "timer(1)", "std.time.deadline.after"),
+        ("std.net.http", "try_client(1)", "std.net.http.client "),
     ] {
         let source = format!(
             "use {module} as Module\nfn main() -> int = {{ let _ = Module.{operation}; 0 }}"

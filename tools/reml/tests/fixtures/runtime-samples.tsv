@@ -82,11 +82,6 @@ std-canonical-collections-bytes-keys-smoke	42	42	succeeds with 42
 std-canonical-encode-portable-codecs-smoke	execution.mir.operation_unsupported	0
 std-canonical-log-stored-diagnostic-smoke	execution.mir.operation_unsupported	0
 std-canonical-math-lifecycle-smoke	execution.mir.operation_unsupported	0
-std-canonical-platform-mac-foundation-nsstring-smoke	execution.mir.operation_unsupported	0
-std-canonical-platform-posix-process-kill-smoke	execution.mir.operation_unsupported	0
-std-canonical-platform-posix-process-spawn-smoke	execution.mir.operation_unsupported	0
-std-canonical-platform-posix-process-wait-smoke	execution.mir.operation_unsupported	0
-std-canonical-platform-system-daemon-fail-closed-smoke	execution.mir.operation_unsupported	0
 std-canonical-text-pretty-render-smoke	execution.mir.operation_unsupported	0
 std-canonical-time-cancellable-wait	1	1	rejected without --experimental-effects
 std-concurrency-task-race-index-smoke	42	42	succeeds with 42
@@ -95,6 +90,17 @@ std-parse-run-consumption-smoke	42	42	succeeds with 42
 std-parse-stream-bytes-smoke	42	42	succeeds with 42
 std-text-checked-byte-slices	42	42	succeeds with 42
 std-text-utf8-canonical-smoke	42	42	succeeds with 42
+std-io-fs-errors-and-times-smoke	execution.mir.operation_unsupported	0
+std-net-function-value-errors-smoke	execution.mir.operation_unsupported	0
+std-opaque-values-outlive-result-smoke	execution.mir.operation_unsupported	0
+std-os-daemon-fail-closed-smoke	execution.mir.operation_unsupported	0
+std-os-env-changes-smoke	execution.mir.operation_unsupported	0
+std-os-process-kill-smoke	execution.mir.operation_unsupported	0
+std-os-process-returned-child-smoke	execution.mir.operation_unsupported	0
+std-os-process-spawn-error-smoke	execution.mir.operation_unsupported	0
+std-os-process-wait-smoke	execution.mir.operation_unsupported	0
+std-sys-macos-foundation-nsstring-smoke	execution.mir.ffi_unsupported	0
+std-time-values-outlive-result-smoke	execution.mir.operation_unsupported	0
 text-bool-conversion-smoke	execution.mir.operation_unsupported	0
 text-char-classification-smoke	execution.mir.operation_unsupported	0
 time-deadline-and-timestamp-smoke	execution.mir.operation_unsupported	0

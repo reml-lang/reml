@@ -19,8 +19,8 @@ struct Version { major: i64, minor: i64, patch: i64 }
 @link(framework: "Foundation")
 @link(library: "objc")
 extern "C" {
-  fn objc_getClass(name: std.interop.c.string.CStrView) -> Option<CPtr<u8>>;
-  fn sel_registerName(name: std.interop.c.string.CStrView) -> Option<CPtr<u8>>;
+  fn objc_getClass(name: std.c.string.CStrView) -> Option<CPtr<u8>>;
+  fn sel_registerName(name: std.c.string.CStrView) -> Option<CPtr<u8>>;
   @link_name("objc_msgSend") fn send_id(target: Option<CPtr<u8>>, selector: Option<CPtr<u8>>) -> Option<CPtr<u8>>;
   @link_name("objc_msgSend") fn send_u64(target: Option<CPtr<u8>>, selector: Option<CPtr<u8>>) -> u64;
   @link_name("objc_msgSend") fn send_f64(target: Option<CPtr<u8>>, selector: Option<CPtr<u8>>) -> f64;
@@ -120,7 +120,7 @@ fn split_builds_share_helpers_between_units() {
     std::fs::write(
         source.join("parts.reml"),
         r#"module parts
-extern "C" fn strcmp(a: CPtr<i8>, b: std.interop.c.string.CStrView) -> i32;
+extern "C" fn strcmp(a: CPtr<i8>, b: std.c.string.CStrView) -> i32;
 extern "C" fn strerror(code: i32) -> Option<CPtr<i8>>;
 pub type Action = | Run(int) | Skip
 struct Pair { a: i32, b: i32 }

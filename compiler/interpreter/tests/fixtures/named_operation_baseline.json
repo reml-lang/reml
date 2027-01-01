@@ -2471,6 +2471,35 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
+      "name": "std.time.duration.from_micros",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.time.duration.from_micros",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.time.duration.from_micros requires an Int"
+      },
+      "trace": [
+        {
+          "detail": "std.time.duration.from_micros",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
       "name": "std.time.duration.from_millis",
       "operation_count": 1,
       "operations": [
@@ -2500,12 +2529,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.time.duration.seconds",
+      "name": "std.time.duration.from_nanos",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.time.duration.seconds",
+          "operation_path": "std.time.duration.from_nanos",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2513,11 +2542,40 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.time.duration.seconds requires an Int"
+        "message": "std.time.duration.from_nanos requires an Int"
       },
       "trace": [
         {
-          "detail": "std.time.duration.seconds",
+          "detail": "std.time.duration.from_nanos",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.time.duration.from_seconds",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.time.duration.from_seconds",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.time.duration.from_seconds requires an Int"
+      },
+      "trace": [
+        {
+          "detail": "std.time.duration.from_seconds",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -2676,12 +2734,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.system.env.get",
+      "name": "std.os.env.get",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.system.env.get",
+          "operation_path": "std.os.env.get",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2689,11 +2747,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.system.env.get argument mismatch"
+        "message": "std.os.env.get argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.system.env.get",
+          "detail": "std.os.env.get",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",

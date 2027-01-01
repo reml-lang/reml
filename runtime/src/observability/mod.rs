@@ -1,5 +1,5 @@
 //! Portable observability runtime owners.
 
 pub mod logging;
-#[path = "../../../libraries/std/observability/src/logging_value.rs"]
+#[path = "../../../libraries/std/log/src/logging_value.rs"]
 mod logging_value;

@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::{Command, Output};
 use tempfile::TempDir;
 
-const PRELUDE: &str = r#"use std.interop.c.function.FnPtr
+const PRELUDE: &str = r#"use std.c.function.FnPtr
 extern "C" {
   fn apply(f: FnPtr<(i64,), i64>, value: i64) -> i64;
   fn on_threads(f: FnPtr<(i64,), i64>, threads: i64, count: i64, rounds: i64) -> i64;
@@ -328,8 +328,8 @@ fn registered_callbacks_count_their_effects() {
             "main.reml",
             &format!(
                 r#"module main
-use std.interop.c.function.{{bind_fn_ptr, free_callback}}
-use std.interop.c.dsl as Dsl
+use std.c.function.{{bind_fn_ptr, free_callback}}
+use std.c.dsl as Dsl
 fn calm(value: f64) -> f64 = value
 fn noisy(value: f64) -> f64 {{ println("n"); value }}
 fn register() -> int !{{ffi, unsafe}} {{
@@ -359,7 +359,7 @@ fn unsupported_routes_are_diagnosed() {
     let source = project.0.path().join("address.reml");
     std::fs::write(
         &source,
-        "use std.interop.c.function.FnPtr\nfn twice(value: i64) -> i64 = value * 2\nfn pointer() -> FnPtr<(i64,), i64> = twice\nfn main() -> int { let _ = pointer(); 0 }\n",
+        "use std.c.function.FnPtr\nfn twice(value: i64) -> i64 = value * 2\nfn pointer() -> FnPtr<(i64,), i64> = twice\nfn main() -> int { let _ = pointer(); 0 }\n",
     )
     .expect("ソースを書く");
     let stored = project.0.path().join("stored.reml");
@@ -376,7 +376,7 @@ fn unsupported_routes_are_diagnosed() {
     ] {
         std::fs::write(
             path,
-            format!("use std.interop.c.function.FnPtr\nextern \"C\" {{ fn labs(value: i64) -> i64; }}\nfn main() -> int {{ {body} }}\n"),
+            format!("use std.c.function.FnPtr\nextern \"C\" {{ fn labs(value: i64) -> i64; }}\nfn main() -> int {{ {body} }}\n"),
         )
         .expect("ソースを書く");
     }

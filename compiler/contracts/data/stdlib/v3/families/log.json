@@ -1,0 +1,2807 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "log",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "constructor:LogBackpressureReason::Producers",
+        "canonicalPath": "LogBackpressureReason::Producers",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogBackpressureReason",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogBackpressureReason::QueueBytes",
+        "canonicalPath": "LogBackpressureReason::QueueBytes",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogBackpressureReason",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogBackpressureReason::QueueCount",
+        "canonicalPath": "LogBackpressureReason::QueueCount",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogBackpressureReason",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::Backpressure",
+        "canonicalPath": "LogError::Backpressure",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "LogBackpressure",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::DeadlineExpired",
+        "canonicalPath": "LogError::DeadlineExpired",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "UInt",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 6
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::Internal",
+        "canonicalPath": "LogError::Internal",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 7
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::InvalidEvent",
+        "canonicalPath": "LogError::InvalidEvent",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::InvalidField",
+        "canonicalPath": "LogError::InvalidField",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::LimitExceeded",
+        "canonicalPath": "LogError::LimitExceeded",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::SerializationFailed",
+        "canonicalPath": "LogError::SerializationFailed",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogError::SinkFailed",
+        "canonicalPath": "LogError::SinkFailed",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogError",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 5
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogLevel::Debug",
+        "canonicalPath": "LogLevel::Debug",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogLevel",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogLevel::Error",
+        "canonicalPath": "LogLevel::Error",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogLevel",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogLevel::Info",
+        "canonicalPath": "LogLevel::Info",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogLevel",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "constructor:LogLevel::Warn",
+        "canonicalPath": "LogLevel::Warn",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:LogLevel",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "type:LogBackpressure",
+        "canonicalPath": "LogBackpressure",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "limit",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "reason",
+                "ty": {
+                  "kind": "named",
+                  "path": "LogBackpressureReason",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "used",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "type:LogBackpressureReason",
+        "canonicalPath": "LogBackpressureReason",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:LogBackpressureReason::QueueCount",
+              "constructor:LogBackpressureReason::QueueBytes",
+              "constructor:LogBackpressureReason::Producers"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "type:LogError",
+        "canonicalPath": "LogError",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:LogError::InvalidEvent",
+              "constructor:LogError::InvalidField",
+              "constructor:LogError::LimitExceeded",
+              "constructor:LogError::SerializationFailed",
+              "constructor:LogError::Backpressure",
+              "constructor:LogError::SinkFailed",
+              "constructor:LogError::DeadlineExpired",
+              "constructor:LogError::Internal"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "type:LogEvent",
+        "canonicalPath": "LogEvent",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "level",
+                "ty": {
+                  "kind": "named",
+                  "path": "LogLevel",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "message",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "fields",
+                "ty": {
+                  "kind": "named",
+                  "path": "Map",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Str",
+                      "arguments": []
+                    },
+                    {
+                      "kind": "named",
+                      "path": "Json",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "diagnostic",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Diagnostic",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 3
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "type:LogLevel",
+        "canonicalPath": "LogLevel",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:LogLevel::Debug",
+              "constructor:LogLevel::Info",
+              "constructor:LogLevel::Warn",
+              "constructor:LogLevel::Error"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "type:LogValue",
+        "canonicalPath": "LogValue",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "trait",
+            "associated_types": [],
+            "methods": [
+              {
+                "id": "LogValue.to_log_value",
+                "typeParameters": [],
+                "parameters": [
+                  {
+                    "name": "self",
+                    "ty": {
+                      "kind": "variable",
+                      "name": "T"
+                    }
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Json",
+                      "arguments": []
+                    },
+                    {
+                      "kind": "named",
+                      "path": "LogError",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                },
+                "ownership": {
+                  "parameters": [
+                    "borrowed"
+                  ],
+                  "result": "owned"
+                }
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.debug",
+        "canonicalPath": "std.log.debug",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.emit",
+        "canonicalPath": "std.log.emit",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.error",
+        "canonicalPath": "std.log.error",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.event",
+        "canonicalPath": "std.log.event",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.field",
+        "canonicalPath": "std.log.field",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.flush",
+        "canonicalPath": "std.log.flush",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.info",
+        "canonicalPath": "std.log.info",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      },
+      {
+        "key": "value:std.log.warn",
+        "canonicalPath": "std.log.warn",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.log",
+        "catalogFamily": "log",
+        "subfamily": "log",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/log/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "constructor:LogBackpressureReason::Producers",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogBackpressureReason::QueueBytes",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogBackpressureReason::QueueCount",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::Backpressure",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::DeadlineExpired",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::Internal",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::InvalidEvent",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::InvalidField",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::LimitExceeded",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::SerializationFailed",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogError::SinkFailed",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogLevel::Debug",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogLevel::Error",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogLevel::Info",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "constructor:LogLevel::Warn",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "type:LogBackpressure",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "type:LogBackpressureReason",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "type:LogError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "type:LogEvent",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "type:LogLevel",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "type:LogValue",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.debug",
+        "signature": {
+          "id": "std-log-debug-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "message",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "observe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.debug.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.emit",
+        "signature": {
+          "id": "std-log-emit-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "event",
+              "ty": {
+                "kind": "named",
+                "path": "LogEvent",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "observe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.emit.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.error",
+        "signature": {
+          "id": "std-log-error-v1",
+          "typeParameters": [
+            {
+              "name": "E",
+              "constraints": [
+                "IntoDiagnostic"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "event",
+              "ty": {
+                "kind": "named",
+                "path": "LogEvent",
+                "arguments": []
+              }
+            },
+            {
+              "name": "error",
+              "ty": {
+                "kind": "variable",
+                "name": "E"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "LogEvent",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.error.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.event",
+        "signature": {
+          "id": "std-log-event-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "level",
+              "ty": {
+                "kind": "named",
+                "path": "LogLevel",
+                "arguments": []
+              }
+            },
+            {
+              "name": "message",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "LogEvent",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.event.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.field",
+        "signature": {
+          "id": "std-log-field-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "LogValue"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "event",
+              "ty": {
+                "kind": "named",
+                "path": "LogEvent",
+                "arguments": []
+              }
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            },
+            {
+              "name": "value",
+              "ty": {
+                "kind": "variable",
+                "name": "T"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "LogEvent",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.field.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.flush",
+        "signature": {
+          "id": "std-log-flush-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "deadline",
+              "ty": {
+                "kind": "named",
+                "path": "Deadline",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "observe",
+              "io.async"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.flush.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.info",
+        "signature": {
+          "id": "std-log-info-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "message",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "observe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.info.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      },
+      {
+        "surfaceKey": "value:std.log.warn",
+        "signature": {
+          "id": "std-log-warn-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "message",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "LogError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "observe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std.log.warn.portable-log-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_observability"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.log.debug",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.debug"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "typed failure when no observe host is available",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.emit",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.emit"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "typed failure when no observe host is available",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.error",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.error"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "supported",
+                "reason": "guest value construction on Core Wasm and WASI Preview 2",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.event",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.event"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "supported",
+                "reason": "guest value construction on Core Wasm and WASI Preview 2",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.field",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.field"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "supported",
+                "reason": "guest value construction on Core Wasm and WASI Preview 2",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.flush",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.flush"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "typed failure when no observe host is available",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.info",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.info"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "typed failure when no observe host is available",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.log.warn",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.log.warn"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed contract projection",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "deterministic in-memory provider",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "versioned direct-native ABI",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "typed failure when no observe host is available",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "not audited",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "libraries/std/log/reference.md",
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "target固有fixtureまたはprovider契約が変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "C2 native conformance target",
+                "owner": "P50-observability-portable-std-multi-layer-gap-001",
+                "evidence": [
+                  "runtime/src/observability/logging.rs"
+                ],
+                "reopenCondition": "ABI/provider変更時"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/observability/logging.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-observability-portable-std-multi-layer-gap-001"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:value:std.log.debug",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.debug"
+        },
+        "logicalOperation": "std.log.debug",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "message",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_debug_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v2",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.emit",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.emit"
+        },
+        "logicalOperation": "std.log.emit",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "event",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_emit_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v2",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.error",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.error"
+        },
+        "logicalOperation": "std.log.error",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "event",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "error",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_error_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v1",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.event",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.event"
+        },
+        "logicalOperation": "std.log.event",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "level",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "message",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_event_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v1",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.field",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.field"
+        },
+        "logicalOperation": "std.log.field",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "event",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "value",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_field_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v1",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.flush",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.flush"
+        },
+        "logicalOperation": "std.log.flush",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "deadline",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_flush_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v1",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.info",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.info"
+        },
+        "logicalOperation": "std.log.info",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "message",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_info_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v2",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      },
+      {
+        "abiKey": "abi:value:std.log.warn",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.log.warn"
+        },
+        "logicalOperation": "std.log.warn",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "message",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "macos-arm64",
+            "featureCondition": [],
+            "symbol": "reml_std_log_warn_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-log-v2",
+            "sourceOwner": "runtime/src/observability/logging.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/observability/logging.rs",
+        "nativeOwner": "runtime/src/observability/logging.rs"
+      }
+    ]
+  }
+}

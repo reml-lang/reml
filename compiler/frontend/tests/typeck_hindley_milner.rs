@@ -427,8 +427,8 @@ fn label(p: Person) = match p with\n\
 #[test]
 fn fully_qualified_interop_resource_opaque_type_resolves_to_contract_identity() {
     let report = typecheck_source(
-        "use std.interop.resource as resource\n\
-fn exercise(owned: std.interop.resource.OwnedHandle<int>) -> int !{ffi} =\n\
+        "use std.c.resource as resource\n\
+fn exercise(owned: std.c.resource.OwnedHandle<int>) -> int !{ffi} =\n\
   match resource.borrow(owned, _borrowed => Ok(0)) with\n\
   | Err(_) -> 1\n\
   | Ok(value) -> value",

@@ -257,14 +257,13 @@ fn inline_builtin_matrix_preserves_arity_output_diagnostics_and_cleanup() {
 
 fn inline_builtin_context(kind: BuiltinCallKind) -> CodegenContext {
     use crate::target_machine::{TargetMachineBuilder, Triple};
-    let triple = match kind {
-        BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len => Triple::AppleDarwinArm64,
-        _ => Triple::LinuxGNU,
-    };
-    CodegenContext::new(TargetMachineBuilder::for_triple(triple).build(), Vec::new())
+    CodegenContext::new(
+        TargetMachineBuilder::for_triple(Triple::LinuxGNU).build(),
+        Vec::new(),
+    )
 }
 
-fn inline_builtin_kinds() -> [BuiltinCallKind; 195] {
+fn inline_builtin_kinds() -> [BuiltinCallKind; 189] {
     [
         BuiltinCallKind::MathAbs,
         BuiltinCallKind::MathCheckedAdd,
@@ -315,12 +314,6 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 195] {
         BuiltinCallKind::RawFill,
         BuiltinCallKind::FfiDslInt,
         BuiltinCallKind::FfiDslDouble,
-        BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len,
-        BuiltinCallKind::PlatformSystemDaemonDaemonize,
-        BuiltinCallKind::PlatformPosixProcessSpawn,
-        BuiltinCallKind::PlatformPosixProcessSpawnHandle,
-        BuiltinCallKind::PlatformPosixProcessWait,
-        BuiltinCallKind::PlatformPosixProcessKill,
         BuiltinCallKind::DiagnosticBuilder,
         BuiltinCallKind::DiagnosticWithCode,
         BuiltinCallKind::DiagnosticAddHint,

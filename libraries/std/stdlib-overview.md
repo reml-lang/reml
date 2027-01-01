@@ -33,9 +33,9 @@
 | 値を作り、失敗を扱う | [失敗値と伝播](errors/reference.md)、[コレクションと遅延列](collections/reference.md)。演算と時刻は[数値計算](math/reference.md)、[時刻・期間](time/reference.md)を参照する。 |
 | 文字列や入力を解析する | [文字列と Unicode](text/reference.md)で位置の単位を確認し、[パーサー](parse/reference.md)で入力、成功値、失敗と消費を確認する。 |
 | ファイルや通信を扱う | [パス](path/reference.md)で構築・検証の条件を確認し、[入出力](io/reference.md)や[ネットワーク](net/reference.md)の資源の寿命・終了条件へ進む。 |
-| 実行を構成し、状態を記録する | [引数の解析](cli/reference.md)でコマンドライン引数を、[システム](system/reference.md)で環境変数とプロセスを探す。データの外部表現は[エンコード](encode/reference.md)、利用者向け構造化ログは[観測](observability/reference.md)を参照する。 |
-| 非同期処理や開発支援を使う | [並行処理](concurrency/reference.md)でタスクの寿命と同期を、[テスト](testing/reference.md)で検査とフィクスチャを確認する。 |
-| C ABI や OS 固有機能を使う | [外部言語連携](interop/reference.md)で型・ABI・所有権を、[OS API](platform/reference.md)で対象環境と失敗の条件を確認する。 |
+| 実行を構成し、状態を記録する | [引数の解析](cli/reference.md)でコマンドライン引数を、[システム](../../runtime/reference/diagnostics-audit-capabilities.md)で環境変数とプロセスを探す。データの外部表現は[エンコード](encode/reference.md)、利用者向け構造化ログは[観測](log/reference.md)を参照する。 |
+| 非同期処理や開発支援を使う | [並行処理](concurrency/reference.md)でタスクの寿命と同期を、[テスト](test/reference.md)で検査とフィクスチャを確認する。 |
+| C ABI や OS 固有機能を使う | [外部言語連携](c/reference.md)で型・ABI・所有権を、[OS API](os/reference.md)で対象環境と失敗の条件を確認する。 |
 
 この案内は利用目的の順で並べている。[モジュール一覧](#2-章ガイド)は学ぶ順で分類する。配置を決める場合は[層ごとの収容基準](#3-層ごとの収容基準)と[選定・層構造の設計方針](stdlib-selection-and-layering.md)を参照する。
 
@@ -58,17 +58,19 @@
 - [`std.concurrency`](concurrency/reference.md): タスク、channel、同期、stream
 - [`std.encode`](encode/reference.md): JSON、CSV、バイナリなど
 - [`std.cli`](cli/reference.md): コマンドライン引数の解析
-- [`std.system`](system/reference.md): 環境変数、プロセス、端末
-- [`std.observability`](observability/reference.md): 構造化ログ
+- [`std.os`](os/reference.md): 環境変数、端末
+- [診断・監査・権限](../../runtime/reference/diagnostics-audit-capabilities.md): 子プロセス
+- [`std.log`](log/reference.md): 構造化ログ
 - [`std.crypto`、`std.identity`、`std.random`](crypto-identity/reference.md): ダイジェスト、UUID、乱数
-- [`std.testing`](testing/reference.md): 検査、フィクスチャ、決定的なテスト環境
+- [`std.test`](test/reference.md): 検査、フィクスチャ、決定的なテスト環境
 - [`official.db`](db/reference.md#13-reml-official-db-package-基盤): データベース（公式パッケージ）
 
 **境界**
 
 - [`base.intrinsics`](../base/intrinsics/reference.md): メモリ、アトミック、整数演算、数値型の変換の基本操作
-- [`std.interop`](interop/reference.md): C との連携と生ポインタ
-- [`std.platform`](platform/reference.md): OS 固有の API
+- [`std.c`](c/reference.md): C との連携と生ポインタ
+- [`std.os`](os/reference.md): OS 固有の API
+- [`std.sys`](sys/reference.md): OS のライブラリの宣言
 
 [標準ライブラリの内部実装](internal.md) は公開 API ではなく、上の機能を支える実装の説明である。
 
@@ -94,13 +96,13 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 
 | 移行元の名前 | 移行先の正準名 |
 | --- | --- |
-| `Core.Ffi` | `std.interop.c` |
-| `Core.Unsafe` | `std.interop.c.raw` |
-| `Core.System.Process` | `std.platform.system.process` |
-| `Core.System.Signal` | `std.platform.system.signal` |
-| `Core.System.Env` | `std.platform.system.env` |
-| `Platform.System.*` | `std.platform.system.*` |
-| `Interop.C.DynamicLibrary` | `std.interop.c.dylib` |
+| `Core.Ffi` | `std.c` |
+| `Core.Unsafe` | `std.c.raw` |
+| `Core.System.Process` | `std.os.process` |
+| `Core.System.Signal` | `std.os.signal` |
+| `Core.System.Env` | `std.os.env` |
+| `Platform.System.*` | `std.os.*` |
+| `Interop.C.DynamicLibrary` | `std.c.dylib` |
 
 ## 7. 移行方針
 
@@ -119,7 +121,7 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 
 以下は、2026-04-02 時点の Chapter 2 再編の記録である。
 
-1. `std.interop`、`std.platform`、`internal` は統合章として再配置済み
+1. `std.c`、`std.platform`、`internal` は統合章として再配置済み
 2. `Diagnostics / Audit` / `Runtime`、`Concurrency`、`Collections`、`Text`、`Parse`、`Config / Manifest`、`Schema / Migration`、`embedded parse / tools` は、それぞれ `std.*` の正本章へ吸収済み
 3. 当時の入口文書は `2-0-stdlib-overview.md` と `README.md` を中心に再同期済み
 
@@ -172,7 +174,7 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 | `Core.Advanced.Text.*` | `std.text.*` |
 | `Core.Advanced.Parse.*` | `std.parse.*` |
 | `Core.Advanced.Cli` | `std.cli` + `std.io.print` |
-| `Core.Advanced.Dsl` | `std.parse.embedded` + `std.testing` |
+| `Core.Advanced.Dsl` | `std.parse.embedded` + `std.test` |
 
 ## 8. 相互参照
 

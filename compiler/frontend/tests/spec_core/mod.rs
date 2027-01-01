@@ -3657,7 +3657,7 @@ fn assignment_effect_depends_on_whether_the_binding_can_be_observed_outside() {
             true,
         ),
         (
-            "@pure\nfn main() -> int { var x = 1; x = 42; let _ = unsafe { std.interop.c.raw.addr_of(x) }; x }",
+            "@pure\nfn main() -> int { var x = 1; x = 42; let _ = unsafe { std.c.raw.addr_of(x) }; x }",
             true,
             true,
         ),

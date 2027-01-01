@@ -2,10 +2,10 @@
 module main
 
 use base.intrinsics as Pointer
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 
 type Id = Option<CPtr<u8>>
-type Name = std.interop.c.string.CStrView
+type Name = std.c.string.CStrView
 
 @link(framework: "Foundation")
 @link(library: "objc")

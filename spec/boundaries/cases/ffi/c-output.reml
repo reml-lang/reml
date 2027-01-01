@@ -1,12 +1,12 @@
-use std.interop.c.memory.COutputBuffer
-use std.interop.c.memory.COutputError
-use std.interop.c.memory.with_output as bytes_output
-use std.interop.c.string.CString
-use std.interop.c.string.from_c_string
-use std.interop.c.string.with_edit
-use std.interop.c.string.with_output as string_output
-use std.interop.c.string.with_view
-use std.interop.c.types.size_t
+use std.c.memory.COutputBuffer
+use std.c.memory.COutputError
+use std.c.memory.with_output as bytes_output
+use std.c.string.CString
+use std.c.string.from_c_string
+use std.c.string.with_edit
+use std.c.string.with_output as string_output
+use std.c.string.with_view
+use std.c.types.size_t
 
 extern "C" {
   @ownership(parameter: "buffer", mode: "borrowed", length: "capacity", unit: "bytes")

@@ -6,7 +6,7 @@
 use serde_json::{Map as JsonMap, Number, Value};
 
 use crate::audit::AuditEnvelope;
-use crate::platform::process::{exit_status_value, PlatformChild};
+use crate::platform::process::PlatformChild;
 use crate::runtime::Signal;
 
 use super::process::{Command, ExitStatus, ProcessId};
@@ -34,8 +34,6 @@ pub enum ProcessAuditEvent {
     Wait,
     /// Process exit.
     Kill,
-    /// Ownership transfer between process APIs.
-    Transfer,
 }
 
 impl ProcessAuditEvent {
@@ -45,7 +43,6 @@ impl ProcessAuditEvent {
             ProcessAuditEvent::Spawn => "process.spawn",
             ProcessAuditEvent::Wait => "process.wait",
             ProcessAuditEvent::Kill => "process.kill",
-            ProcessAuditEvent::Transfer => "process.transfer",
         }
     }
 }
@@ -156,19 +153,6 @@ pub(crate) fn record_process_outcome(
         process_event(event, Some(child), exit_status, signal),
         error,
     );
-}
-
-pub(crate) fn record_process_transfer(
-    child: Option<&PlatformChild>,
-    operation: &str,
-    error: Option<&str>,
-) {
-    let exit_status = child
-        .and_then(PlatformChild::cached_exit_status)
-        .map(exit_status_value);
-    let mut envelope = process_event(ProcessAuditEvent::Transfer, child, exit_status, None);
-    envelope.insert_metadata("process.operation", Value::String(operation.into()));
-    emit_process_event(envelope, error);
 }
 
 fn process_event(

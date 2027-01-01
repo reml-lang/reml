@@ -1,0 +1,55 @@
+module Spec.Matrix.S3_18.E1.SystemEnvAlias
+
+use std.os.env as Env
+
+type Option<T> =
+  | Some(T)
+  | None
+
+type Result<T, E> =
+  | Ok(T)
+  | Err(E)
+
+type Unit =
+  | Unit
+
+type PlatformInfo = {
+  os: string,
+  arch: string,
+  family: string,
+}
+
+type EnvContext = {
+  operation_name: string,
+  platform: PlatformInfo,
+}
+
+type EnvErrorKind =
+  | NotFound
+  | PermissionDenied
+  | InvalidEncoding
+  | UnsupportedPlatform
+  | IoFailure
+
+type EnvError = {
+  kind: EnvErrorKind,
+  message: string,
+  key: Option<string>,
+  context: Option<EnvContext>,
+}
+
+fn Env.get(key: string) -> Result<Option<string>, EnvError> =
+  Ok(Some(key))
+
+fn Env.set(_key: string, _value: string) -> Result<Unit, EnvError> =
+  Ok(Unit)
+
+fn Env.remove(_key: string) -> Result<Unit, EnvError> =
+  Ok(Unit)
+
+fn main() -> int {
+  let _ = Env.get("REML_CONFIG_COMPAT")
+  let _ = Env.set("REML_SYSTEM_ENV", "1")
+  let _ = Env.remove("REML_SYSTEM_ENV")
+  0
+}

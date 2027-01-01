@@ -40,7 +40,7 @@ fn legacy_choices(url: Url) -> Result<bool, NetError> {
 }
 
 fn main() -> i64 {
-  match std.system.env.get("REML_TCP_PEER") with
+  match std.os.env.get("REML_TCP_PEER") with
   | Ok(Option.Some(peer)) ->
     match (std.net.addr.parse_socket(peer), std.net.url.parse("http://" + peer + "/")) with
     | (Ok(address), Ok(url)) -> match profile_choices(address, token(false), token(true)) with

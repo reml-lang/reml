@@ -40,9 +40,9 @@ fn interop_safe_calls_reach_native_aot_and_wasm_fails_closed() {
     let source = temp.path().join("interop-safe-calls.reml");
     let source_text = format!(
         r#"module Runtime.Smoke.InteropSafeCalls
-use std.interop.c as c_ffi
-use std.interop.c.dsl as ffi
-use std.interop.ffi as Typed
+use std.c as c_ffi
+use std.c.dsl as ffi
+use std.c.ffi as Typed
 
 fn serialized_call(fun: ForeignFunction, args: FfiArgs) -> Result<FfiValue, FfiError> !{{ffi, unsafe}} {{
   c_ffi.call_ffi(fun, args)
@@ -140,8 +140,8 @@ fn typed_ffi_function_remains_callable_after_library_close() {
     let temp = tempfile::tempdir().expect("型付きFFIの作業領域");
     let source = temp.path().join("interop-close.reml");
     let source_text = format!(
-        r#"use std.interop.ffi as Ffi
-use std.interop.ffi.LibraryOptions as LibraryOptions
+        r#"use std.c.ffi as Ffi
+use std.c.ffi.LibraryOptions as LibraryOptions
 use std.path as Path
 
 fn call_after_close() -> Result<float, FfiError> !{{ffi, unsafe}} {{

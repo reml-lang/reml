@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringInteropSecondWrapSpecAot
 
-use std.interop.c as ffi
+use std.c as ffi
 
 fn main() -> int {
   let config: FfiWrapSpec = {

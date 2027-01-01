@@ -1,5 +1,5 @@
 module StdCanonical.LogStoredDiagnostic
-use std.observability.log as Log
+use std.log as Log
 
 fn has_diagnostic(result: Result<LogEvent, LogError>) -> int = match result with
   | Ok(event) -> match event.diagnostic with

@@ -35,6 +35,7 @@ run_case() {
 }
 
 run_case register 42
+run_case outlives-result 42
 run_case borrow-ok 42
 run_case borrow-error 42
 run_case transfer 42
@@ -45,4 +46,4 @@ for case_id in borrow-panic close-panic; do
 done
 rg -q 'public resource borrower panicked' borrow-panic.stderr
 rg -q 'public resource release panicked' close-panic.stderr
-printf '%s\n' '登録、借用のOk・Err・panic、移転失敗からの復旧、解放のpanicを照合しました。'
+printf '%s\n' '登録、取り出した後の利用、借用のOk・Err・panic、移転失敗からの復旧、解放のpanicを照合しました。'

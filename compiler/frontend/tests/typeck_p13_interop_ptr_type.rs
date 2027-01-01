@@ -61,9 +61,9 @@ fn copying_ptr_tokens_is_pure_and_checked_operations_are_callable() {
 
     let accepted = check(
         r#"
-fn make(value: int) -> Ptr<int> { std.interop.c.raw.addr_of(value) }
-fn promote(value: Ptr<int>) -> Result<NonNullPtr<int>, UnsafeError> { std.interop.c.raw.require_non_null(value) }
-fn inspect(value: Ptr<int>) -> string { std.interop.c.raw.debug_repr(value) }
+fn make(value: int) -> Ptr<int> { std.c.raw.addr_of(value) }
+fn promote(value: Ptr<int>) -> Result<NonNullPtr<int>, UnsafeError> { std.c.raw.require_non_null(value) }
+fn inspect(value: Ptr<int>) -> string { std.c.raw.debug_repr(value) }
 "#,
     );
     assert!(accepted.violations.is_empty(), "{:?}", accepted.violations);

@@ -1,0 +1,149 @@
+// CSV の読み手、診断の組み立て、JSON の符号化器と復号器を、`Result` から取り出す、分岐で選ぶ、組やレコードへ入れる。
+// どの形でも、最後の持ち主が一度だけ解放する。
+
+use std.encode.json as Json
+use std.errors.diagnostic as Diagnostics
+use std.io as IO
+use std.io.csv as Csv
+use std.parse.span as Span
+
+fn open_rows() -> Reader = match IO.reader_open("rows.csv") with
+  | Ok(value) -> value
+  | Err(_) -> panic("rows")
+
+fn make_rows() -> Result<CsvReader, string> = Ok(Csv.reader(open_rows()))
+
+fn take_rows() -> CsvReader = match make_rows() with
+  | Ok(value) -> value
+  | Err(_) -> panic("csv")
+
+fn same_rows(value: CsvReader) -> CsvReader = value
+
+fn read_rows(value: CsvReader) -> bool = Result.is_ok(Csv.read_record(value))
+
+fn two_rows(value: CsvReader) -> bool = {
+  let first = match Csv.read_record(value) with
+    | Ok(Some([cell, ..])) -> cell == "a"
+    | _ -> false
+  let second = match Csv.read_record(value) with
+    | Ok(Some([cell, ..])) -> cell == "c"
+    | _ -> false
+  let end = match Csv.read_record(value) with
+    | Ok(None) -> true
+    | _ -> false
+  first && second && end
+}
+
+fn rows_ok(index: int) -> bool = {
+  let _ = take_rows()
+  let first = take_rows()
+  let second = take_rows()
+  let chosen = if index % 2 == 0 then first else second
+  let record = { inner: take_rows(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_rows(), 1)
+  var replaced = take_rows()
+  replaced = take_rows()
+  two_rows(chosen) && two_rows(inner) && two_rows(element) && two_rows(replaced) &&
+    two_rows(take_rows()) && read_rows(same_rows(take_rows())) && record.count == 1 &&
+    Result.is_ok(Csv.read_record((if index % 2 == 0 then take_rows() else take_rows())))
+}
+
+fn make_builder() -> Result<DiagnosticBuilder, string> = Ok(Diagnostics.builder("me" + "ssage"))
+
+fn take_builder() -> DiagnosticBuilder = match make_builder() with
+  | Ok(value) -> value
+  | Err(_) -> panic("builder")
+
+fn same_builder(value: DiagnosticBuilder) -> DiagnosticBuilder = value
+
+fn finished(value: DiagnosticBuilder) -> bool = Diagnostics.finish(value).message == "message"
+
+fn described(value: DiagnosticBuilder, severity: Severity) -> bool = {
+  let span = Span.empty()
+  let located = Diagnostics.with_span(Diagnostics.with_severity(value, severity), span)
+  let classified = Diagnostics.with_domain(located, DiagnosticDomain.Io)
+  let coded = Diagnostics.with_code(Diagnostics.add_hint(classified, "hi" + "nt"), "co" + "de")
+  let result = Diagnostics.finish(coded)
+  result.message == "message" && Option.is_some(result.code)
+}
+
+fn builder_ok(index: int) -> bool = {
+  let _ = take_builder()
+  let _ = Diagnostics.with_severity(take_builder(), Severity.Hint)
+  let first = take_builder()
+  let second = take_builder()
+  let chosen = if index % 2 == 0 then first else second
+  let record = { inner: take_builder(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_builder(), 1)
+  var replaced = take_builder()
+  replaced = take_builder()
+  let severity = Severity.Warning
+  finished(chosen) && finished(inner) && finished(element) && finished(replaced) &&
+    finished(take_builder()) && finished(same_builder(take_builder())) && record.count == 1 &&
+    described(take_builder(), severity) && described(take_builder(), severity) &&
+    finished((if index % 2 == 0 then take_builder() else take_builder()))
+}
+
+fn make_encoder() -> Result<JsonEncoder<Json>, string> =
+  Ok(Json.encoder({ pretty: false, sort_keys: true, max_output_bytes: 4096 }))
+
+fn take_encoder() -> JsonEncoder<Json> = match make_encoder() with
+  | Ok(value) -> value
+  | Err(_) -> panic("encoder")
+
+fn same_encoder(value: JsonEncoder<Json>) -> JsonEncoder<Json> = value
+
+fn use_encoder(_value: JsonEncoder<Json>) -> bool = true
+
+fn encoder_ok(index: int) -> bool = {
+  let _ = take_encoder()
+  let first = take_encoder()
+  let second = take_encoder()
+  let chosen = if index % 2 == 0 then first else second
+  let record = { inner: take_encoder(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_encoder(), 1)
+  var replaced = take_encoder()
+  replaced = take_encoder()
+  use_encoder(chosen) && use_encoder(inner) && use_encoder(element) && use_encoder(replaced) &&
+    use_encoder(same_encoder(take_encoder())) && record.count == 1 &&
+    use_encoder((if index % 2 == 0 then take_encoder() else take_encoder()))
+}
+
+fn make_decoder() -> Result<JsonDecoder<Json>, string> =
+  Ok(Json.decoder({ max_input_bytes: 4096, max_depth: 8, reject_duplicate_keys: true }))
+
+fn take_decoder() -> JsonDecoder<Json> = match make_decoder() with
+  | Ok(value) -> value
+  | Err(_) -> panic("decoder")
+
+fn same_decoder(value: JsonDecoder<Json>) -> JsonDecoder<Json> = value
+
+fn use_decoder(_value: JsonDecoder<Json>) -> bool = true
+
+fn decoder_ok(index: int) -> bool = {
+  let _ = take_decoder()
+  let first = take_decoder()
+  let second = take_decoder()
+  let chosen = if index % 2 == 0 then first else second
+  let record = { inner: take_decoder(), count: 1 }
+  let inner = record.inner
+  let (element, _) = (take_decoder(), 1)
+  var replaced = take_decoder()
+  replaced = take_decoder()
+  use_decoder(chosen) && use_decoder(inner) && use_decoder(element) && use_decoder(replaced) &&
+    use_decoder(same_decoder(take_decoder())) && record.count == 1 &&
+    use_decoder((if index % 2 == 0 then take_decoder() else take_decoder()))
+}
+
+fn run(index: int) -> int =
+  if index == 8 then 0
+  else if !rows_ok(index) then 1
+  else if !builder_ok(index) then 2
+  else if !encoder_ok(index) then 3
+  else if !decoder_ok(index) then 4
+  else run(index + 1)
+
+fn main() -> int = run(0)

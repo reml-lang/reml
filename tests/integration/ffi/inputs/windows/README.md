@@ -153,7 +153,7 @@ grep -E "(inc_ref|dec_ref)" ownership_transfer.ll  # 参照カウント確認
 
 ## 参照資料
 
-- [std.interop仕様](../../../../../libraries/std/interop/reference.md)
+- [std.c仕様](../../../../../libraries/std/c/reference.md)
 - [Reml FFI handbook](../../../../../docs/guides/ffi/reml-ffi-handbook.md)
 - [FFI build integration guide](../../../../../docs/guides/ffi/ffi-build-integration-guide.md)
 

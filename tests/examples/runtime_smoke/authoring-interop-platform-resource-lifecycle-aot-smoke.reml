@@ -1,12 +1,12 @@
 module examples.runtime_smoke.authoring_interop_platform_resource_lifecycle_aot_smoke
 
-use std.interop.resource as resource
-use std.interop.resource.OwnershipTarget as OwnershipTarget
+use std.c.resource as resource
+use std.c.resource.OwnershipTarget as OwnershipTarget
 
 fn inspect_and_limit(
-  owned: std.interop.resource.OwnedHandle<int>
+  owned: std.c.resource.OwnedHandle<int>
 ) -> bool {
-  let policy: std.interop.resource.ResourceLimit = {
+  let policy: std.c.resource.ResourceLimit = {
     max_active_borrows : 1 as uint,
     allow_transfer : true,
   }
@@ -15,7 +15,7 @@ fn inspect_and_limit(
 }
 
 fn close_owned(
-  owned: std.interop.resource.OwnedHandle<int>
+  owned: std.c.resource.OwnedHandle<int>
 ) -> int !{ffi} {
   match resource.close(owned) with
   | Ok(_) -> 0
@@ -23,7 +23,7 @@ fn close_owned(
 }
 
 fn transfer_owned(
-  owned: std.interop.resource.OwnedHandle<int>
+  owned: std.c.resource.OwnedHandle<int>
 ) -> int !{ffi} {
   match resource.transfer(owned, OwnershipTarget.NativeHost) with
   | Ok(_) -> 0
@@ -31,8 +31,8 @@ fn transfer_owned(
 }
 
 fn register_owned(
-  raw: std.interop.c.memory.ForeignPtr<int>,
-  release_fn: (std.interop.c.memory.ForeignPtr<int>) -> ()
+  raw: std.c.memory.ForeignPtr<int>,
+  release_fn: (std.c.memory.ForeignPtr<int>) -> ()
 ) -> int {
   match resource.owned(raw, release_fn) with
   | Ok(_) -> 0

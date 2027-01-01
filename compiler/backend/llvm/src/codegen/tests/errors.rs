@@ -20,7 +20,7 @@ fn decode_options_use_structural_layout_and_borrow_at_native_boundaries() {
         Some(3)
     );
     assert_eq!(
-        builder.record_field_index("std.testing.TestFailure", "diagnostic"),
+        builder.record_field_index("std.test.TestFailure", "diagnostic"),
         Some(1)
     );
     for to_native in [false, true] {
@@ -128,7 +128,7 @@ fn qualified_library_options_constructors_lower_to_explicit_contract_tags() {
         Some(0)
     );
     assert_eq!(
-        super::super::standard_enum_ctor_tag("std.interop.ffi.LibraryOptions", "Local"),
+        super::super::standard_enum_ctor_tag("std.c.ffi.LibraryOptions", "Local"),
         Some(0)
     );
 }

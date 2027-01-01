@@ -5707,7 +5707,7 @@ impl<'a> Machine<'a> {
                 if let Some(value) = environment.get(key) {
                     return Ok(Some(value.clone()));
                 }
-                self.record_external_effect("std.system.env.get", Some(key));
+                self.record_external_effect("std.os.env.get", Some(key));
                 match std::env::var(key) {
                     Ok(value) => Ok(Some(value)),
                     Err(std::env::VarError::NotPresent) => Ok(None),

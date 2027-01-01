@@ -23,11 +23,11 @@ fn returning_body(_child: Child) -> Result<i64, string> {
 }
 
 fn managed(spin: bool) -> Result<i64, ChildScopeError<string>> {
-  let command = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "15")
+  let command = std.os.process.arg(std.os.process.command(std.path.from_string("/bin/sleep")), "15")
   if spin {
-    std.system.process.with_child(command, Duration.from_millis(10000), Duration.from_millis(2000), spinning_body)
+    std.os.process.with_child(command, Duration.from_millis(10000), Duration.from_millis(2000), spinning_body)
   } else {
-    std.system.process.with_child(command, Duration.from_millis(10000), Duration.from_millis(2000), returning_body)
+    std.os.process.with_child(command, Duration.from_millis(10000), Duration.from_millis(2000), returning_body)
   }
 }
 
@@ -35,9 +35,9 @@ fn check_cancellation(spin: bool, ready: string) -> bool {
   let result = scope {
   let task = spawn managed(spin)
   while !marked(ready) { () }
-  let observer = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "0.02")
-  match std.system.process.spawn(observer) with
-  | Ok(child) -> { let _ = std.system.process.wait(child, None); () }
+  let observer = std.os.process.arg(std.os.process.command(std.path.from_string("/bin/sleep")), "0.02")
+  match std.os.process.spawn(observer) with
+  | Ok(child) -> { let _ = std.os.process.wait(child, None); () }
   | Err(_) -> ()
   Task.cancel(task, Some("子プロセス管理を取消し"))
   Task.result(task)

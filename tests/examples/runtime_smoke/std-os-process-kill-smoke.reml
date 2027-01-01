@@ -1,0 +1,14 @@
+module Runtime.Smoke.StdOsProcessKill
+
+use std.os.process as Process
+
+fn main() -> int {
+  let sleep = Process.arg(Process.command(std.path.from_string("/bin/sleep")), "5")
+  match Process.spawn(sleep) with
+    | Err(_) -> 1
+    | Ok(child) -> match Process.kill(child, 15) with
+      | Err(_) -> 2
+      | Ok(_) -> match Process.wait(child, None) with
+        | Err(_) -> 3
+        | Ok(status) -> if Process.exit_signal(status) == Some(15) then 0 else 4
+}

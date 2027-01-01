@@ -710,7 +710,7 @@ fn collect_extern_signature(
             .and_then(|ty| ty.strip_suffix('>'))
             .and_then(|ty| ty.rsplit_once(','))
             .is_some_and(|(ok, err)| {
-                matches!(err.trim(), "FfiError" | "std.interop.c.FfiError")
+                matches!(err.trim(), "FfiError" | "std.c.FfiError")
                     && mir_type_tokens_match(expected_return, ok)
             })
     } else {

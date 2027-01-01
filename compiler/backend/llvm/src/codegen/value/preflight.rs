@@ -63,15 +63,9 @@ const RULES: &[Rule] = &[
         recovery: Recovery::TypedDefault,
     },
     Rule {
-        lookup: builtin_api_routes::unsupported_platform_api,
-        code: "backend.lowering.unsupported_std_platform_api",
-        label: "platform",
-        recovery: Recovery::TypedDefault,
-    },
-    Rule {
-        lookup: builtin_api_routes::unsupported_system_api,
-        code: "backend.lowering.unsupported_std_system_api",
-        label: "system",
+        lookup: builtin_api_routes::unsupported_os_api,
+        code: "backend.lowering.unsupported_std_os_api",
+        label: "os",
         recovery: Recovery::TypedDefault,
     },
 ];

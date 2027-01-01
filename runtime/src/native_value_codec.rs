@@ -237,7 +237,7 @@ unsafe fn allocate_registered_bytes(bytes: &[u8]) -> *mut u8 {
     data
 }
 
-unsafe fn box_owned_bytes(bytes: &[u8]) -> *mut c_void {
+pub(crate) unsafe fn box_owned_bytes(bytes: &[u8]) -> *mut c_void {
     if bytes.is_empty() {
         return unsafe {
             reml_box_string(crate::parse::ffi::reml_string_t {

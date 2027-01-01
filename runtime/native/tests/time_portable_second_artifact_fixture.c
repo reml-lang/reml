@@ -24,7 +24,6 @@ extern reml_value reml_std_time_sleep_v1(reml_value, reml_value);
 extern reml_value reml_std_time_sleep_until_v1(reml_value, reml_value);
 extern reml_value reml_std_time_testing_advance_v1(reml_value, reml_value);
 extern reml_value reml_std_time_testing_fake_clock_v1(reml_value);
-extern reml_value reml_std_time_timer_v1(reml_value);
 extern reml_value reml_std_time_now(void);
 
 static void require(bool condition, const char *message) {
@@ -72,11 +71,7 @@ int main(void) {
   reml_value advanced = reml_std_time_testing_advance_v1(fake, one);
   require(reml_is_ctor_tag(advanced, 0), "fake clock advance");
 
-  reml_value timer = reml_std_time_timer_v1(one);
-  require(reml_is_ctor_tag(timer, 0), "positive timer interval");
   reml_value zero = record2(0, 0);
-  reml_value rejected_timer = reml_std_time_timer_v1(zero);
-  require(reml_is_ctor_tag(rejected_timer, 1), "zero timer rejected");
 
   reml_value invalid_sleep = reml_std_time_sleep_v1(zero, NULL);
   require(reml_is_ctor_tag(invalid_sleep, 1), "missing cancellation rejected");
@@ -89,9 +84,7 @@ int main(void) {
   dec_ref(invalid_sleep_until);
   dec_ref(deadline_result);
   dec_ref(invalid_sleep);
-  dec_ref(rejected_timer);
   dec_ref(zero);
-  dec_ref(timer);
   dec_ref(advanced);
   dec_ref(one);
   dec_ref(fake_result);

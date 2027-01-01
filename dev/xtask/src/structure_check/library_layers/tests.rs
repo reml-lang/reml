@@ -9,6 +9,7 @@ builtin_names = ["Int"]
 "std.list.deep" = "std.value"
 "std.text" = "std.value"
 "std.io" = "std.os"
+"std.sys" = "std.os"
 "vendor.skia" = "vendor"
 [types]
 Early = "base"
@@ -142,7 +143,13 @@ fn 例外は1件ずつ照合し不要になったものと重複を拒否する(
 #[test]
 fn 使わない割り当ての行を拒否する() {
     let catalog = catalog(&[("std.list.map", "std.list", &["Int"])]);
-    let sources = ["base.core", "std.list.deep.a", "vendor.skia"].map(str::to_owned);
+    let sources = [
+        "base.core",
+        "std.list.deep.a",
+        "std.sys.macos",
+        "vendor.skia",
+    ]
+    .map(str::to_owned);
     assert!(unused(&layers(""), &catalog, &sources).is_empty());
     let layers: Layers = toml::from_str(
         "builtin_names = [\"Int\", \"Old\", \"Text\"]\n[modules]\n\"std.list\" = \"base\"\n\
@@ -226,27 +233,38 @@ fn リンクの指定は層とosで許可を決める() {
             false,
         ),
         (
-            "std.io",
+            "std.sys.macos",
             "@cfg(target_os: \"macos\")\n@link(library: \"objc\")",
             true,
         ),
         (
-            "std.io",
+            "std.sys.macos",
             "@link(framework: \"Metal\")\n@cfg(target_os: \"macos\")",
             true,
         ),
         (
-            "std.io",
+            "std.sys.macos",
             "@cfg(target_os: \"linux\")\n@link(library: \"objc\")",
             false,
         ),
-        ("std.io", "@link(library: \"objc\")", false),
+        ("std.sys.macos", "@link(library: \"objc\")", false),
         (
-            "std.io",
+            "std.sys.macos",
             "@cfg(target_os: \"macos\")\n@link(framework: \"Other\")",
             false,
         ),
-        ("std.io", "@link(library: \"skia\")", false),
+        ("std.sys.macos", "@link(library: \"skia\")", false),
+        (
+            "std.io",
+            "@cfg(target_os: \"macos\")\n@link(library: \"objc\")",
+            false,
+        ),
+        (
+            "std.io",
+            "@cfg(target_os: \"macos\")\n@link(framework: \"Foundation\")",
+            false,
+        ),
+        ("std.io", "@link(library: \"c\")", true),
         ("vendor.skia", "@link(library: \"skia\")", true),
         ("vendor.skia", "@link(library: \"other\")", false),
     ] {

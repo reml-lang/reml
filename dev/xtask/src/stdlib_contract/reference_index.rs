@@ -44,7 +44,7 @@ const SEARCH_TERMS: &[(&str, &[&str])] = &[
         &["公式 HTTP", "HTTP 送信", "HTTP 取消し"],
     ),
     ("official.net.http.get", &["公式 HTTP", "HTTP GET"]),
-    ("std.testing.test", &["テスト", "基本のテスト"]),
+    ("std.test.test", &["テスト", "基本のテスト"]),
     (
         "official.testing.snapshot.assert_snapshot",
         &["テスト スナップショット", "スナップショット", "snapshot"],
@@ -64,7 +64,7 @@ const RELATED: &[(&str, &[&str])] = &[
         &["official.net.http.send", "official.net.http.get"],
     ),
     (
-        "std.testing.test",
+        "std.test.test",
         &["official.testing.snapshot.assert_snapshot"],
     ),
 ];

@@ -6,7 +6,7 @@ use base.builtin.list as List
 fn decode_path(value: string) -> Result<string, CliError> = Ok(value)
 
 fn main() -> int {
-  match std.system.env.get("REML_P05_E10_EXPECTED_MISSING") with
+  match std.os.env.get("REML_P05_E10_EXPECTED_MISSING") with
   | Ok(Some(_)) -> 1
   | Ok(Option.None) -> {
     let command = Cli.command("example", "read input", Cli.positional("input", "input file", decode_path))

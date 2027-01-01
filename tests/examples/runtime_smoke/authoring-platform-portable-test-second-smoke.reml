@@ -1,21 +1,21 @@
 module Runtime.Smoke.AuthoringPlatformPortableTestSecond
 
-use base.builtin.list as List
 use std.collections.set as Set
-use std.platform.posix.process as PosixProcess
-use std.platform.system.env as Env
-use std.platform.system.process as Process
-use std.platform.system.signal as SignalOps
+use std.os.env as Env
+use std.os.process as Process
+use std.os.signal as SignalOps
+use std.path as Path
 
 fn main() -> int !{io, security, audit, process, signal, io.blocking} {
-  match Env.set_env("REML_P50_PLATFORM_SECOND_AOT", "ok") with
+  match Env.set("REML_P50_PLATFORM_SECOND_AOT", "ok") with
   | Err(_) -> 1
   | Ok(_) -> {
       let info: SignalInfo = { signal : 15, sender : None }
       let detail = SignalOps.from_runtime_info(info)
       if detail.info.signal != 15 then return 2
 
-      match PosixProcess.spawn_handle("/bin/sleep", List.push_back(List.empty(), "5")) with
+      let sleep = Process.arg(Process.command(Path.from_string("/bin/sleep")), "5")
+      match Process.spawn(sleep) with
       | Err(_) -> 3
       | Ok(child) -> match Process.kill(child, 15) with
         | Err(_) -> 4

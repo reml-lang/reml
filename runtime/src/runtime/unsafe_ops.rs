@@ -1,4 +1,4 @@
-//! Phase A public API for `std.interop.c.raw`.
+//! Phase A public API for `std.c.raw`.
 //!
 //! Provides the initial bounds checking, diagnostic, and audit contracts for raw pointer operations.
 
@@ -99,7 +99,7 @@ pub struct RawTypeLayoutV2 {
     pub reserved: [u8; 6],
 }
 
-/// Error kinds for the initial `std.interop.c.raw` API.
+/// Error kinds for the initial `std.c.raw` API.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnsafeErrorKind {
     /// Null pointer.
@@ -127,7 +127,7 @@ pub struct CodeLocation {
     pub column: Option<u32>,
 }
 
-/// Public error for the initial `std.interop.c.raw` API.
+/// Public error for the initial `std.c.raw` API.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnsafeError {
     /// Error kind.
@@ -2413,7 +2413,7 @@ fn operation_label(op: &UnsafeOperation) -> String {
     }
 }
 
-/// Drains the `std.interop.c.Raw` audit events.
+/// Drains the `std.c.Raw` audit events.
 pub fn take_unsafe_audit_events() -> Vec<AuditEvent> {
     CORE_UNSAFE_AUDIT_EVENTS
         .lock()

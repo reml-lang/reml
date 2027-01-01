@@ -4,6 +4,60 @@
 
 ## 未リリース
 
+- **互換性のない変更:** `std.time` の期間を作る操作を `std.time.duration` の4つにまとめました。使うと、型検査が代わりの操作を案内します。[置き換え先](libraries/std/time/reference.md#62-外した名前と置き換え先)
+  - `Time.duration(5, TimeUnit.Seconds)` は `Time.duration.from_seconds(5)` と書きます。結果は `Result` ではなく `Duration` です。`from_millis`、`from_micros`、`from_nanos` も使えます。型 `TimeUnit` はなくしました。
+  - `Time.duration.seconds` は `Time.duration.from_seconds` になりました。
+  - `Time.timer` と型 `Timer` をなくしました。作った値で待つ操作がなかったためです。`Time.deadline.after` と `Time.sleep_until` を使います。
+- **互換性のない変更:** `std.net.http.client` は設定を調べ、`Result<Client, HttpError>` を返すようにしました。以前は設定が誤っていても `Client` を返し、送信で失敗しました。同じ働きの `try_client` はなくしました。
+- AOT で、`match` を使って `Result` から取り出した `Instant`、`Deadline`、`FakeClock`、`Cancellation` が、使う前に解放されることがある不具合を直しました。
+- AOT で、`match` や `?`、リストの分解で取り出した次の型の値が、使う前に解放されることがある不具合を直しました。
+  - 入出力と OS: `DirectoryRoot`、`ExitStatus`、`ProcessOutput`、`StandardStream`、`TerminalError`
+  - 並行処理: `Semaphore`、`StreamBatch`、`RestartStrategy`
+  - 文字列と構文解析: `Regex`、`LexerSpec`、`IdentifierProfile`、`ParseError`
+  - C の資源: `std.c.resource` の `OwnedHandle`、`TransferredHandle`
+- AOT で、`Mutex`、`RwLock`、`Barrier`、`Once`、`Atomic`、`AsyncStream`、`Utf8Decoder`、`TemplateFilterRegistry`、`ParserId` などを使い終わっても、メモリが解放されずに残る不具合を直しました。
+- AOT で、`Process.wait(take_child(), None)` のように、`Child`、`File`、`Rng`、`Hasher`、`TextBuilder` を変数に入れずに渡すと、解放されずに残る不具合を直しました。`let _ =` で捨てたとき、`var` へ入れ直したとき、組やレコードへ入れたときも解放します。
+- AOT で、`CsvReader`、`DiagnosticBuilder`、`JsonEncoder`、`JsonDecoder` を `Result` に入れて取り出すと、異常終了したりメモリを壊したりする不具合を直しました。分岐で選ぶ、組やレコードへ入れる、`var` へ入れ直す形も同じです。
+- AOT で、`Diagnostics.with_domain`、`with_severity`、`with_span` に渡した値が解放されずに残る不具合を直しました。
+- AOT で、`let child = if c then first else second` のように `Child` を分岐で選ぶと、二重に解放する不具合を直しました。`Rng`、`Hasher`、`TextBuilder` も同じ処理にしました。
+- AOT で、`let sync = IO.sync_all` のように関数を変数に入れてから同じ `File` を2回渡すと、2回目が失敗する不具合を直しました。
+- AOT で、`Hasher` と `TextBuilder` が、`finish` を呼んだ後も解放されずに残る不具合を直しました。
+- AOT で、`ExitStatus`、`ProcessId`、`ParserId`、`IdentifierProfile` の `==` が、中身が同じでも `false` になることがある不具合を直しました。
+- AOT で、`std.os.signal.send` と `std.os.daemon.write_pid_file` が、渡した `ProcessId` と違う番号を使う不具合を直しました。
+- AOT で、ファイルの操作が失敗するたびに、`IoError` の文字列が解放されずに残る不具合を直しました。
+- AOT で、総称関数の中で `let items = [value]` のように一覧を変数に入れると、解放されずに残る不具合を直しました。
+- AOT で、`Http.client` を関数の値として呼ぶと、プログラムが止まる不具合を直しました。
+- AOT で、`Tcp.connect` や `Http.request` などを関数の値として呼ぶと、失敗の `kind` を正しく比べられない不具合を直しました。
+- **互換性のない変更:** `std.net.socket.tcp`、`std.net.socket.udp` の操作と `Http.request` に、参照資料どおり効果 `net` を付けました。効果を書いた関数で使うときは `!{net}` が必要です。以前は検査から漏れていました。
+- **互換性のない変更:** `std.io.stream.open_reader` と `std.io.stream.open_writer` をなくしました。同じ働きの `std.io.open` と `std.io.create` を使います。引数は変わりません。使うと、型検査が代わりの操作を案内します。
+- **互換性のない変更:** `std.io.fs.create_dir` は、同じ名前のものがあるときに `IoErrorKind.AlreadyExists` を返すようにしました。以前は `InvalidInput` でした。
+- AOT で、`std.io.fs.metadata` の失敗の `message` などを読むと、プログラムが止まる不具合を直しました。
+- AOT で、`std.io.fs.metadata` が返す `created` と `modified` が、いつも `None` になる不具合を直しました。
+- `std.io.fs` の `metadata`、`create_dir`、`read_dir`、`remove`、`walk` の失敗に、操作の名前とパスを入れました。`IO.format_error(error)` は `remove a.txt: …` のように表示します。`temp_dir` の失敗には操作の名前が入ります。
+- **互換性のない変更:** 子プロセス、シグナル、デーモン、メモリの割り当ての操作を [`std.os`](libraries/std/os/reference.md) にまとめました。古い名前は `language.module.moved` で拒否し、移動先を案内します。[書き換え方](libraries/std/os/reference.md#8-以前の名前からの移行)
+  - `std.system.process`、`std.platform.system.process`、`std.platform.posix.process` は `std.os.process` になりました。`std.platform.system` の `signal`、`daemon`、`memory` は、`std.os` の同じ名前のモジュールになりました。
+  - 子プロセスの型は `Child` だけになりました。`ProcessHandle`、`SpawnOptions`、`WaitOptions` と、`spawn_handle`、`into_child`、`from_child`、`wait_with_options`、`collected_output` をなくしました。
+  - `Command` に `detach: bool` の項目が加わりました。レコードを直接書いているときは足してください。
+  - 監査の記録から `process.transfer` がなくなりました。`Child` の起動、待機、停止も記録するようになりました。
+- `Process.kill(child, signal)` で、`Child` にシグナルを送れるようにしました。
+- `Process.detach(command)` で、子プロセスを親の端末から切り離して起動できるようにしました。以前の `SpawnOptions.detach` は、`true` にすると必ず失敗しました。
+- `Process.spawn_piped` と `Process.wait_output` で、時間切れの後も同じ `Child` から出力の回収を続けられるようにしました。[出力の回収](libraries/std/os/reference.md#33-出力の回収)
+- AOT で、`Process.spawn` の失敗の `kind` や `message` を読むと、プログラムが止まることがある不具合を直しました。
+- AOT で、`{ let n = 1; child }` のように `Child` などをブロックの最後に書いて返すと、返した値を使えなくなる不具合を直しました。
+- AOT で、`Process.exit_signal(status) == Some(15)` がいつも `false` になる不具合を直しました。
+- AOT で、`Process.env` に空の名前や `=` を含む名前を渡すと、プログラムが止まる不具合を直しました。`spawn` などで起動したときに `SpawnFailed` を返します。
+- AOT で、`Daemon.daemonize` の失敗の `kind` や `message` を読むとプログラムが止まる不具合と、関数の値として渡すと呼び出せない不具合を直しました。デーモン化そのものには、まだ対応していません。
+- **互換性のない変更:** 環境変数と端末の操作を [`std.os`](libraries/std/os/reference.md) にまとめました。古い名前は `language.module.moved` で拒否し、移動先を案内します。
+  - `std.system.env` は `std.os.env`、`std.system.terminal` は `std.os.terminal` になりました。操作の名前は変わりません。
+  - `std.platform.system.env` をなくしました。`get_env` は `std.os.env.get`、`set_env` は `set`、`remove_env` は `remove`、`get_temp_dir` は `temp_dir` を使います。[対応表](libraries/std/os/reference.md#8-以前の名前からの移行)
+  - 監査の記録に残る操作の名前も、`std.os.env.set` と `std.os.env.remove` に変わります。
+- 環境変数の変更に失敗したとき、`EnvError` の `kind`、`message`、`key` を読むとプログラムが止まる不具合を直しました。
+- OS のライブラリの宣言を置く `std.sys` を加えました。`std.sys.macos` には、Objective-C のランタイムと Foundation の関数があります。`@link` を書かずに呼べます。LLVM の AOT で動きます。[参照資料](libraries/std/sys/reference.md)
+  - **互換性のない変更:** `std.platform.mac.cocoa.foundation.nsstring_utf16_len` をなくしました。`std.sys.macos` の宣言で `NSString` の `length` を呼びます。[書き方の例](libraries/std/sys/reference.md#1-使い方)
+- **互換性のない変更:** 標準モジュールの名前を短くしました。操作の名前と働きは変わりません。古い名前は `language.module.moved` で拒否し、移動先を案内します。
+  - `std.interop.c` は [`std.c`](libraries/std/c/reference.md)、`std.interop.ffi` は `std.c.ffi`、`std.interop.resource` は `std.c.resource` になりました。
+  - `std.observability.log` は [`std.log`](libraries/std/log/reference.md) になりました。
+  - `std.testing` は [`std.test`](libraries/std/test/reference.md) になりました。`std.time.testing` は変わりません。
 - **互換性のない変更:** UUID を作る `v4` と `v7` を、`std.identity.uuid` から `std.random.uuid` に移しました。乱数と時刻を使うためです。古い名前は `language.module.moved` で拒否し、移動先を案内します。解析、変換、表示は `std.identity.uuid` のままです。[参照資料](libraries/std/crypto-identity/reference.md#5-uuid変換生成-api)
 - **互換性のない変更:** `std.system.cli` を `std.cli` に移しました。`use std.cli as Cli` と書きます。古い名前は `language.module.moved` で拒否し、移動先を案内します。[引数の解析](libraries/std/cli/reference.md)
   - `Cli.parse` の引数列を省略できなくしました。プログラムに渡された引数は `Cli.parse(command, argv())` と書いて渡します。
@@ -126,7 +180,7 @@
 - `extern` の前に `@link(framework: "AudioToolbox")` や `@link(library: "objc")` と書いて、OS のライブラリをリンクできるようにしました。`reml.toml` は要りません。別のモジュールやパッケージに書いた指定も、使う側の設定なしで効きます。AOT で使え、`framework` は macOS だけです。
 - 1つの C 関数を、`@link_name` で名前を分けて違う型で何度でも宣言できるようにしました。`objc_msgSend` のように、呼び方によって引数や戻り値の型が変わる関数を使えます。以前は AOT のビルドが LLVM の二重定義で失敗していました。LLVM AOT で使えます。[外部関数の宣言](spec/boundaries/native-interop.md#外部関数の宣言extern)
 - 呼び出す C 関数と同じ名前の Reml 関数がある場合などに、`backend.mir.extern.symbol_conflict` で原因の名前を示すようにしました。値で `struct` を渡す C 関数では、誤って Reml 関数が呼ばれることがありました。
-- `CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型を、変数、関数の引数と戻り値でアドレスのまま扱うようにしました。以前は値ごとに箱を確保していました。`offset` で移動したポインタを変数に入れて使うループ、ポインタを使う自作の配列、`while let Some(node) = current` で C の連結リストをたどる処理が速くなります。`List` やレコードなどに入れるときは、これまでどおり箱を使います。[C ポインタの操作](libraries/std/interop/reference.md)
+- `CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型を、変数、関数の引数と戻り値でアドレスのまま扱うようにしました。以前は値ごとに箱を確保していました。`offset` で移動したポインタを変数に入れて使うループ、ポインタを使う自作の配列、`while let Some(node) = current` で C の連結リストをたどる処理が速くなります。`List` やレコードなどに入れるときは、これまでどおり箱を使います。[C ポインタの操作](libraries/std/c/reference.md)
 - AOT で `Result.from_option` を使うとリンクに失敗するのを直しました。`i32`、`u32`、`char` を返す関数の本体が `panic(...)` だけのとき、ビルドが `backend.lowering.unsupported_call_argument` で失敗するのも直しました。
 - AOT で、`if`、`match`、ブロックが選んだクロージャ、`Iter`、`Table` を使うと、二重に解放して異常終了することがあるのを直しました。例: `let h = if c { f } else { keep(k) }`。
 - AOT で `Result` の `map` や `map_err` に渡したクロージャが `None` や `()` を返すと、誤った値になるのを直しました。
@@ -138,7 +192,7 @@
 - AOT で `Option` の `ok_or` と `tap_some`、`Result` の `tap_ok`、`tap_err`、`map` を呼ぶと、元の値を二重に解放し、後で壊れた値を読んだり異常終了したりすることがあるのを直しました。
 - C ポインタの `==` と `!=` が、同じ番地でも等しくないと判定することがあるのを直しました。`Option`、`List`、レコードなどの中のポインタも番地で比べます。
 - 欄が2つ以上ある総称の型のメソッドから C ポインタの先を読み書きすると、AOT のビルドが `backend.c_pointer.generic_access_unsupported` で失敗するのを直しました。
-- C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `base.intrinsics` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/interop/reference.md)
+- C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `base.intrinsics` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/c/reference.md)
 - `C.as_const` を関数値として渡すと、AOT の実行ファイルが異常終了していました。`type.c_pointer.operation_requires_direct_call` でビルド前に拒否します。`p => C.as_const(p)` と書けば動きます。
 - AOT で、総称関数、クロージャ、トレイトのメソッド、`Map` などを通した `i32` と `u32` が、負の値や 1,114,111 を超える値で `char scalar value out of range` になり停止するのを直しました。`char` と同じ形で受け渡していたのが原因です。
 - 総称関数の中で `load_unchecked` と `store_unchecked` を使えるようにしました。型引数には、C ポインタの先に置ける値を表す新しい組み込み制約 `CValue` を付けます（例: `unsafe fn read<T: CValue>(p: CPtr<T>) -> T`）。`CValue` という名前のトレイトは宣言できなくなります。[C ポインタの先の値](spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)

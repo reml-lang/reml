@@ -1923,7 +1923,7 @@ fn fixed_integer_runtime_matches_the_logical_core_at_all_widths_for_verified_ope
 
 #[test]
 fn deterministic_host_operations_are_reproducible_and_omit_payloads_from_traces() {
-    let path = "std.system.env.get";
+    let path = "std.os.env.get";
     let api_id = StdApiId::from_canonical_path(path).0;
     let program = program(serde_json::json!({"body":2,"exprs":[
         {"id":0,"ty":"(String)->Result<Option<String>,EnvError>","std_api_id":api_id,"kind":{"kind":"identifier","ident":{"name":path}}},

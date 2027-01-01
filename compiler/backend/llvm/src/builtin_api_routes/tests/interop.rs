@@ -343,9 +343,9 @@ fn official_testing_resolves_to_seven_versioned_symbols() {
     }
     for ty in [
         "TestReport",
-        "std.testing.TestReport",
+        "std.test.TestReport",
         "official.testing.TestReport",
-        "Result<Unit, std.testing.TestFailure>",
+        "Result<Unit, std.test.TestFailure>",
         "Result<Unit, official.testing.TestFailure>",
     ] {
         assert_ne!(
@@ -512,21 +512,21 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
         2
     );
     assert_eq!(
-        unsupported_interop_api(StdApiId::from_canonical_path("std.interop.c.raw.addr_of")),
+        unsupported_interop_api(StdApiId::from_canonical_path("std.c.raw.addr_of")),
         None
     );
     for path in [
-        "std.interop.c.raw.debug_repr",
-        "std.interop.c.raw.check_alignment",
-        "std.interop.c.raw.bounds_check",
-        "std.interop.c.raw.read",
-        "std.interop.c.raw.copy_to",
-        "std.interop.c.raw.copy_nonoverlapping",
-        "std.interop.c.raw.fill",
-        "std.interop.c.raw.read_unaligned",
-        "std.interop.c.raw.require_non_null",
-        "std.interop.c.raw.write",
-        "std.interop.c.raw.write_unaligned",
+        "std.c.raw.debug_repr",
+        "std.c.raw.check_alignment",
+        "std.c.raw.bounds_check",
+        "std.c.raw.read",
+        "std.c.raw.copy_to",
+        "std.c.raw.copy_nonoverlapping",
+        "std.c.raw.fill",
+        "std.c.raw.read_unaligned",
+        "std.c.raw.require_non_null",
+        "std.c.raw.write",
+        "std.c.raw.write_unaligned",
     ] {
         assert_eq!(
             unsupported_interop_api(StdApiId::from_canonical_path(path)),
@@ -585,21 +585,21 @@ fn every_intrinsic_has_its_own_lowering() {
 fn interop_platform_routes_are_direct() {
     for route in generated_v3_interop_platform::ROUTES {
         let expected_symbol = match route.canonical_path {
-            "std.interop.ffi.arena" => Some("reml_std_interop_ffi_arena_v1"),
-            "std.interop.ffi.bind_verified" => Some("reml_std_interop_ffi_bind_verified_v1"),
-            "std.interop.ffi.call_verified" => Some("reml_std_interop_ffi_call_verified_v1"),
-            "std.interop.ffi.call" => Some("reml_std_interop_ffi_call_v2"),
-            "std.interop.ffi.load" => Some("reml_std_interop_ffi_load_v2"),
-            "std.interop.ffi.close" => Some("reml_std_interop_ffi_close_v2"),
-            "std.interop.ffi.symbol" => Some("reml_std_interop_ffi_symbol_v2"),
-            "std.interop.ffi.marshal" => Some("reml_std_interop_ffi_marshal_v1"),
-            "std.interop.ffi.unmarshal" => Some("reml_std_interop_ffi_unmarshal_v1"),
-            "std.interop.resource.borrow" => Some("reml_std_interop_resource_borrow_v1"),
-            "std.interop.resource.close" => Some("reml_std_interop_resource_close_v1"),
-            "std.interop.resource.is_closed" => Some("reml_std_interop_resource_is_closed_v1"),
-            "std.interop.resource.limit" => Some("reml_std_interop_resource_limit_v1"),
-            "std.interop.resource.owned" => Some("reml_std_interop_resource_owned_v1"),
-            "std.interop.resource.transfer" => Some("reml_std_interop_resource_transfer_v1"),
+            "std.c.ffi.arena" => Some("reml_std_interop_ffi_arena_v1"),
+            "std.c.ffi.bind_verified" => Some("reml_std_interop_ffi_bind_verified_v1"),
+            "std.c.ffi.call_verified" => Some("reml_std_interop_ffi_call_verified_v1"),
+            "std.c.ffi.call" => Some("reml_std_interop_ffi_call_v2"),
+            "std.c.ffi.load" => Some("reml_std_interop_ffi_load_v2"),
+            "std.c.ffi.close" => Some("reml_std_interop_ffi_close_v2"),
+            "std.c.ffi.symbol" => Some("reml_std_interop_ffi_symbol_v2"),
+            "std.c.ffi.marshal" => Some("reml_std_interop_ffi_marshal_v1"),
+            "std.c.ffi.unmarshal" => Some("reml_std_interop_ffi_unmarshal_v1"),
+            "std.c.resource.borrow" => Some("reml_std_interop_resource_borrow_v1"),
+            "std.c.resource.close" => Some("reml_std_interop_resource_close_v1"),
+            "std.c.resource.is_closed" => Some("reml_std_interop_resource_is_closed_v1"),
+            "std.c.resource.limit" => Some("reml_std_interop_resource_limit_v1"),
+            "std.c.resource.owned" => Some("reml_std_interop_resource_owned_v1"),
+            "std.c.resource.transfer" => Some("reml_std_interop_resource_transfer_v1"),
             _ => None,
         };
         if let Some(expected_symbol) = expected_symbol {

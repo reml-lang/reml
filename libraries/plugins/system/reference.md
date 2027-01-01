@@ -2,7 +2,7 @@
 
 <a name="system-capability-プラグイン--syscall-interface--platform-bindings"></a>
 
-OS 固有のシステムコールと、型付きラッパー、監査付き呼び出しを実装するためのドラフトである。生の呼び出しは `unsafe` と `syscall` の効果を持つ。登録時は対象 OS、権限、監査設定を照合する。 [利用者向けのプラットフォーム API](../../std/platform/reference.md) [導入と実行の共通契約](../extension-plugin-runtime.md)
+OS 固有のシステムコールと、型付きラッパー、監査付き呼び出しを実装するためのドラフトである。生の呼び出しは `unsafe` と `syscall` の効果を持つ。登録時は対象 OS、権限、監査設定を照合する。 [利用者向けのプラットフォーム API](../../std/os/reference.md) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -13,8 +13,8 @@ OS 固有のシステムコールと、型付きラッパー、監査付き呼�
 | ステータス | ドラフト（再検討中） |
 | プラグインID | `core.system` |
 | 効果タグ | `effect {syscall}`, `effect {unsafe}`, `effect {audit}`, `effect {security}`, `effect {memory}` |
-| 依存モジュール | `std.system`, `std.io`, `std.path`, [Memory Capability プラグイン](../memory/reference.md) |
-| 相互参照 | [std.platform](../../std/platform/reference.md), [std.system](../../std/system/reference.md), [std.io](../../std/io/reference.md), [std.path](../../std/path/reference.md), [Signal Capability プラグイン](../signal/reference.md) |
+| 依存モジュール | `std.io`, `std.path`, [Memory Capability プラグイン](../memory/reference.md) |
+| 相互参照 | [std.os](../../std/os/reference.md), [std.io](../../std/io/reference.md), [std.path](../../std/path/reference.md), [Signal Capability プラグイン](../signal/reference.md) |
 
 「ドラフト（再検討中）」は文書の成熟度を表す。本章の規則、構成案、個々のAPIやtargetの実装・検証状況を区別して確認する。登録対象・依存モジュールと共通契約の対応は実行台帳F666で照合する。
 
@@ -22,14 +22,14 @@ OS 固有のシステムコールと、型付きラッパー、監査付き呼�
 
 ## 標準ライブラリとの境界
 
-公開APIと低レベル実装の役割を、次のように分ける。[`std.platform`](../../std/platform/reference.md)の公開境界と、[`internal`](../../std/internal.md)の内部責務を読み合わせる。
+公開APIと低レベル実装の役割を、次のように分ける。[`std.os`](../../std/os/reference.md)の公開境界と、[`internal`](../../std/internal.md)の内部責務を読み合わせる。
 
 | 対象 | 境界の規則 |
 | --- | --- |
 | `SyscallCapability` | `Runtime.Capability.*` 層の実装契約として扱い、エンドユーザー向けAPIとしては公開しない |
-| `std.platform.*` と `std.platform.system.*` | `std.platform.*` は本章の低レベル契約の薄いラッパを提供する。`std.platform.system.*` は `std.platform.*` を経由して機能を利用する |
-| 直接再エクスポート | `std.platform.system.*` から `SyscallCapability` 型や `raw_syscall` 相当APIを直接再エクスポートすることは禁止する |
-| 依存方向 | `std.platform.system.* -> std.platform.* -> capability implementation` を基本とし、capability実装から公開 `std.*` APIへ逆参照しない |
+| `std.os` | OS の機能を安全な操作として公開し、ランタイムの内部で本章の低レベル契約を利用する |
+| 直接再エクスポート | `std.os` から `SyscallCapability` 型や `raw_syscall` 相当APIを直接再エクスポートすることは禁止する |
+| 依存方向 | `std.os -> capability implementation` を基本とし、capability実装から公開 `std.*` APIへ逆参照しない |
 
 `Runtime.Capability.*` という層名と現在の内部系列との対応、公開APIと内部実装の接続は実行台帳F667で照合する。
 
@@ -63,7 +63,7 @@ pub type SyscallCapability = {
 | --- | --- |
 | `raw_syscall` | OS固有の番号と最大6引数を用いる最下層API。呼び出しは `unsafe` かつ `effect {syscall}` を伴う |
 | `platform_syscalls` | 型安全なラッパ群を提供し、プラットフォームごとの命名・引数の取り扱いを抽象化する |
-| `audited_syscall` | [std.system](../../std/system/reference.md)の `AuditContext` と統合し、必ず監査ログを発行する |
+| `audited_syscall` | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)の `AuditContext` と統合し、必ず監査ログを発行する |
 | `supports` | 特定システムコールの有効性を判定し、`@cfg` 条件分岐の静的検査支援に利用する |
 
 低レベル宣言の `SyscallArgs` は6要素固定の `[i64; 6]` である。論理的な引数数と、使わないスロットの扱いは OS ごとの提供元で確認する。公開される不透明な `SyscallCapability` の同一性と構築制限は [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle)で確認する。低レベルの配列、公開型、効果・所有権、`supports` の照会条件の対応は実行台帳F668に残す。
@@ -75,7 +75,7 @@ pub type SyscallCapability = {
 OSごとのラッパを `PlatformSyscalls` にまとめる構造を次に示す。
 
 ```reml
-use std.interop.c.types.size_t
+use std.c.types.size_t
 
 pub type Ptr<T>
 pub type MutPtr<T>
@@ -106,7 +106,7 @@ pub type PlatformSyscalls = {
 | 対象 | 提供・利用の条件 |
 | --- | --- |
 | OS別の提供 | `PlatformSyscalls` はOSごとに `Option` で提供し、Capability登録時に該当プラットフォームのみ有効化する |
-| ポインタの表現 | ラッパ関数は `Ptr<T>`、`MutPtr<T>` を用い、[`std.interop`](../../std/interop/reference.md)の低レベルポインタ表現と整合する |
+| ポインタの表現 | ラッパ関数は `Ptr<T>`、`MutPtr<T>` を用い、[`std.c`](../../std/c/reference.md)の低レベルポインタ表現と整合する |
 | 将来の再利用 | 将来的に `LinuxSyscalls::sys_mmap` は[Memory Capability プラグイン](../memory/reference.md)から再利用される |
 
 OSごとの有効化、ポインタと長さ・所有権、公開型と実装の対応は実行台帳F669で確認する。
@@ -246,7 +246,7 @@ pub enum SyscallErrorKind = AccessDenied | InvalidArgument | Interrupted | Would
 | 対象 | 改訂案の内容 |
 | --- | --- |
 | 低レベルsyscallの維持 | `raw_syscall` はCapability側に残し、標準ライブラリは安全なラッパAPIのみを公開する |
-| `std.platform.system.*` への橋渡し | [std.platform](../../std/platform/reference.md)の `std.platform.system.process` / `std.platform.system.env` / `std.platform.system.signal` から、本capabilityを間接利用する構成を想定する |
+| `std.os` への橋渡し | [`std.os`](../../std/os/reference.md) の操作から、本capabilityを間接利用する構成を想定する |
 | 公開APIの制限 | 標準ライブラリから直接 `SyscallCapability` を露出しない方針を明文化する |
 
 想定する構成と、公開契約・実装との対応は実行台帳F667に残す。

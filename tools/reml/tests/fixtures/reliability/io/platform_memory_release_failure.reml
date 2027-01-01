@@ -1,4 +1,4 @@
-use std.platform.system.memory as Memory
+use std.os.memory as Memory
 
 fn wait_for_cleanup() -> bool {
   var attempts = 0

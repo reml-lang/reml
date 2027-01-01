@@ -35,7 +35,7 @@ macOS のフレームワークには `framework`、`-l` で指定するライブ
 
 ```reml
 use base.intrinsics as Pointer
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 
 extern "C" fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>);
 
@@ -68,7 +68,7 @@ unsafe fn sort(values: CMutPtr<i64>, count: u64) -> () = unsafe {
 
 ```reml
 use base.intrinsics as C
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 
 type Work = fn() -> ()
 type State = CMutPtr<C.Held<Work>>

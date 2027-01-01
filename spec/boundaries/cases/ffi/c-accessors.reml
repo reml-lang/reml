@@ -1,7 +1,7 @@
-use std.interop.c.memory.COutputBuffer
-use std.interop.c.memory.COutputError
-use std.interop.c.memory.ForeignPtr
-use std.interop.c.types.size_t
+use std.c.memory.COutputBuffer
+use std.c.memory.COutputError
+use std.c.memory.ForeignPtr
+use std.c.types.size_t
 
 pub type TaggedNumber
 pub type BitSettings
@@ -38,7 +38,7 @@ extern "C" {
 }
 
 unsafe fn payload(packet: ForeignPtr<Packet>, capacity: size_t) -> Result<bytes, COutputError> {
-  unsafe { std.interop.c.memory.with_output(capacity, (out, available) => unsafe {
+  unsafe { std.c.memory.with_output(capacity, (out, available) => unsafe {
     let written = copy_packet(packet, out, available);
     let within_signed_range: Result<i64, NumericConversionError> = base.intrinsics.convert.try_into(written);
     match within_signed_range { | Ok(_) -> Ok(written) | Err(_) -> Err(COutputError.CallFailed) }

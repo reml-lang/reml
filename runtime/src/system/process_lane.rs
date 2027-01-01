@@ -1,4 +1,4 @@
-//! Implements operations for the `std.platform.system.process` facade.
+//! Implements operations for the `std.os.process` facade.
 //!
 //! 所有ハンドルとプラットフォームの子プロセスを接続する。
 
@@ -150,7 +150,7 @@ pub fn kill(handle: impl Borrow<ProcessHandle>, signal: Signal) -> ProcessResult
 }
 
 pub(crate) fn request_process_stop(child: &mut PlatformChild, signal: Signal) -> ProcessResult<()> {
-    const CONTEXT: &str = "std.platform.system.process.kill";
+    const CONTEXT: &str = "std.os.process.kill";
     if child
         .try_wait()
         .map_err(|error| process_io_error(error, CONTEXT))?

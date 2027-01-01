@@ -1,5 +1,5 @@
 // Reml の関数を、比較関数として C の `qsort` に渡す。
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 extern "C" {

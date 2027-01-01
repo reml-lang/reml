@@ -106,7 +106,7 @@ fn render_field(tag: &str, name: &str, field: &Bitfield, reml: &mut String, c: &
     } else {
         ("uint64_t", "u64")
     };
-    let pointer = format!("std.interop.c.memory.ForeignPtr<{name}>");
+    let pointer = format!("std.c.memory.ForeignPtr<{name}>");
     write!(reml, "  @ownership(parameter: \"record\", mode: \"borrowed\")\n  pub fn {getter}(record: {pointer}) -> {reml_ty};\n")
         .expect("String への書き込み");
     write!(reml, "  @ownership(parameter: \"record\", mode: \"borrowed\", mutability: \"mut\")\n  pub fn {setter}(record: {pointer}, value: {reml_ty}) -> bool;\n").expect("String への書き込み");

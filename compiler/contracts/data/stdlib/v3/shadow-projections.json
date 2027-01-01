@@ -93,7 +93,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/intrinsics.mk"
     },
     "io": {
-      "surfaceCount": 137,
+      "surfaceCount": 135,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/io.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/io.rs",
@@ -101,6 +101,16 @@
       "nativeHeader": "runtime/native/include/reml/stdlib/v3/io.h",
       "nativeSources": "runtime/native/generated/v3/io.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/io.mk"
+    },
+    "log": {
+      "surfaceCount": 29,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/log.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/log.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/log.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/log.h",
+      "nativeSources": "runtime/native/generated/v3/log.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/log.mk"
     },
     "math": {
       "surfaceCount": 73,
@@ -113,7 +123,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/math.mk"
     },
     "net": {
-      "surfaceCount": 92,
+      "surfaceCount": 91,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/net.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",
@@ -122,15 +132,15 @@
       "nativeSources": "runtime/native/generated/v3/net.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/net.mk"
     },
-    "observability": {
-      "surfaceCount": 29,
+    "os": {
+      "surfaceCount": 116,
       "migrationStage": "full_plane",
-      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/observability.rs",
-      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/observability.rs",
-      "runtime": "runtime/src/stdlib/generated/v3/observability.rs",
-      "nativeHeader": "runtime/native/include/reml/stdlib/v3/observability.h",
-      "nativeSources": "runtime/native/generated/v3/observability.cmake",
-      "nativeMakeSources": "runtime/native/generated/v3/observability.mk"
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/os.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/os.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/os.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/os.h",
+      "nativeSources": "runtime/native/generated/v3/os.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/os.mk"
     },
     "parse": {
       "surfaceCount": 240,
@@ -152,16 +162,6 @@
       "nativeSources": "runtime/native/generated/v3/path.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/path.mk"
     },
-    "platform": {
-      "surfaceCount": 94,
-      "migrationStage": "full_plane",
-      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/platform.rs",
-      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/platform.rs",
-      "runtime": "runtime/src/stdlib/generated/v3/platform.rs",
-      "nativeHeader": "runtime/native/include/reml/stdlib/v3/platform.h",
-      "nativeSources": "runtime/native/generated/v3/platform.cmake",
-      "nativeMakeSources": "runtime/native/generated/v3/platform.mk"
-    },
     "prelude": {
       "surfaceCount": 12,
       "migrationStage": "full_plane",
@@ -181,16 +181,6 @@
       "nativeHeader": "runtime/native/include/reml/stdlib/v3/random-crypto-identity.h",
       "nativeSources": "runtime/native/generated/v3/random-crypto-identity.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/random-crypto-identity.mk"
-    },
-    "system": {
-      "surfaceCount": 38,
-      "migrationStage": "full_plane",
-      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/system.rs",
-      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/system.rs",
-      "runtime": "runtime/src/stdlib/generated/v3/system.rs",
-      "nativeHeader": "runtime/native/include/reml/stdlib/v3/system.h",
-      "nativeSources": "runtime/native/generated/v3/system.cmake",
-      "nativeMakeSources": "runtime/native/generated/v3/system.mk"
     },
     "testing-tooling": {
       "surfaceCount": 42,
@@ -213,7 +203,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/text.mk"
     },
     "time": {
-      "surfaceCount": 42,
+      "surfaceCount": 36,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/time.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/time.rs",

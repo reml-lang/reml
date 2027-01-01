@@ -985,12 +985,12 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         span,
-        &catalog_ref(v3::system_flags_catalog_contract),
+        &catalog_ref(v3::cli_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &catalog_ref(v3::cli_catalog_contract),
+        &catalog_ref(v3::os_catalog_contract),
     );
     apply_contract_types(
         env,
@@ -1018,11 +1018,6 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         &catalog_ref(v3::observability_catalog_contract),
     );
 
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::platform_declarations_catalog_contract),
-    );
     apply_contract_types(
         env,
         span,
@@ -1209,7 +1204,7 @@ mod tests {
             .filter(|surface| surface.category == reml_contracts::stdlib::StdlibCategory::Type)
             .all(|surface| env.lookup_type_decl(&surface.canonical_path).is_some()));
         assert_eq!(
-            env.lookup_type_decl("std.interop.ffi.ForeignFunction")
+            env.lookup_type_decl("std.c.ffi.ForeignFunction")
                 .expect("high-level ForeignFunction")
                 .generics,
             ["Args", "Ret"]

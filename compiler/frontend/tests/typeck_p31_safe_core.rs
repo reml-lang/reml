@@ -24,15 +24,15 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn safe_core_canonical_signatures_preserve_the_ffi_boundary() {
     let report = check(
         r#"
-fn open(name: string) -> Result<LibraryHandle, FfiError> !{ffi, unsafe} { std.interop.c.bind_library(name) }
+fn open(name: string) -> Result<LibraryHandle, FfiError> !{ffi, unsafe} { std.c.bind_library(name) }
 fn resolve(lib: LibraryHandle, name: string, sig: FfiFnSig) -> Result<ForeignFunction, FfiError> !{ffi, unsafe} {
-  std.interop.c.get_function(lib, name, sig)
+  std.c.get_function(lib, name, sig)
 }
 fn call(fun: ForeignFunction, args: FfiArgs) -> Result<FfiValue, FfiError> !{ffi, unsafe} {
-  std.interop.c.call_ffi(fun, args)
+  std.c.call_ffi(fun, args)
 }
 fn guarded(cap: FfiCapability, fun: ForeignFunction, args: FfiArgs) -> Result<FfiValue, FfiError> !{ffi, unsafe, security, audit} {
-  std.interop.c.call_with_capability(cap, fun, args)
+  std.c.call_with_capability(cap, fun, args)
 }
 "#,
     );
@@ -42,7 +42,7 @@ fn guarded(cap: FfiCapability, fun: ForeignFunction, args: FfiArgs) -> Result<Ff
 #[test]
 fn get_function_requires_a_signature() {
     let report = check(
-        "fn bad(lib: LibraryHandle, name: string) !{ffi, unsafe} { std.interop.c.get_function(lib, name) }",
+        "fn bad(lib: LibraryHandle, name: string) !{ffi, unsafe} { std.c.get_function(lib, name) }",
     );
     assert!(
         codes(&report).contains(&"type.mismatch"),
@@ -54,7 +54,7 @@ fn get_function_requires_a_signature() {
 #[test]
 fn call_with_capability_requires_a_foreign_function() {
     let report = check(
-        "fn bad(cap: FfiCapability, value: int, args: FfiArgs) !{ffi, unsafe, security, audit} { std.interop.c.call_with_capability(cap, value, args) }",
+        "fn bad(cap: FfiCapability, value: int, args: FfiArgs) !{ffi, unsafe, security, audit} { std.c.call_with_capability(cap, value, args) }",
     );
     assert!(
         codes(&report).contains(&"type.mismatch"),

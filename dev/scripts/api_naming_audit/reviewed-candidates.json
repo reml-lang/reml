@@ -139,7 +139,7 @@
       "id": "c-char",
       "match": {
         "surface": "spec",
-        "file": "libraries/std/interop/reference.md",
+        "file": "libraries/std/c/reference.md",
         "kind": "constant",
         "observedName": [
           "char"
@@ -147,7 +147,7 @@
       },
       "disposition": "excluded-context",
       "reason": "C のポインタ型 const char * の記述。",
-      "owner": "libraries/std/interop/reference.md"
+      "owner": "libraries/std/c/reference.md"
     },
     {
       "id": "package-root",
@@ -214,7 +214,7 @@
       "id": "type-alias-interop",
       "match": {
         "surface": "spec",
-        "file": "libraries/std/interop/reference.md",
+        "file": "libraries/std/c/reference.md",
         "kind": "type",
         "observedName": [
           "alias"
@@ -222,7 +222,7 @@
       },
       "disposition": "excluded-context",
       "reason": "type alias 宣言で型名の前に置くキーワード。",
-      "owner": "libraries/std/interop/reference.md"
+      "owner": "libraries/std/c/reference.md"
     },
     {
       "id": "type-alias-cli",
@@ -305,7 +305,7 @@
       },
       "disposition": "violation",
       "reason": "active plugin契約が標準境界型をInterop.C.Rawの旧名で参照している。",
-      "owner": "libraries/plugins/memory/reference.md + libraries/std/interop/reference.md",
+      "owner": "libraries/plugins/memory/reference.md + libraries/std/c/reference.md",
       "findingId": "API-NAMING-0001"
     },
     {
@@ -328,7 +328,7 @@
       },
       "disposition": "justified-exception",
       "reason": "非公開internal実装名として直接公開しないことを説明するnegative boundaryである。",
-      "owner": "libraries/std/system/reference.md"
+      "owner": "runtime/reference/diagnostics-audit-capabilities.md"
     },
     {
       "id": "spec-explicit-compat-context",

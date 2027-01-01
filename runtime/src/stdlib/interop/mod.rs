@@ -1,4 +1,4 @@
-//! Native ABI for `std.interop`.
+//! Native ABI for `std.c`.
 
 #[cfg(test)]
 pub(crate) mod abi;

@@ -13,7 +13,7 @@ pub(in crate::typeck::driver) fn trait_witness_for_call(
         identity.definition_package.as_str(),
         identity.declaration_id.as_str(),
     ) {
-        ("stdlib", "std.observability::LogValue") => Some("to_log_value"),
+        ("stdlib", "std.log::LogValue") => Some("to_log_value"),
         ("stdlib", "std.errors::IntoDiagnostic") => Some("into_diagnostic"),
         _ => None,
     }

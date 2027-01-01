@@ -1,8 +1,9 @@
-//! Static identifier profiles and parser ownership and borrowed views of LexProfile.
+//! Identifier profiles and parser ownership and borrowed views of LexProfile.
 use super::registered_handles::{
     registered_arc_into_ptr, registered_arc_release, registered_arc_retain,
 };
 use super::{parser_from_ptr, reml_parse_parser_t, FfiParser};
+use crate::{reml_box_i64_shared, reml_get_type_tag, reml_unbox_i64, REML_TAG_INT};
 use std::{
     collections::HashSet,
     ffi::c_void,
@@ -15,11 +16,6 @@ enum IdentifierProfileHandle {
     AsciiCompat,
 }
 
-static IDENTIFIER_PROFILE_UNICODE: IdentifierProfileHandle = IdentifierProfileHandle::Unicode;
-
-static IDENTIFIER_PROFILE_ASCII_COMPAT: IdentifierProfileHandle =
-    IdentifierProfileHandle::AsciiCompat;
-
 struct LexProfileHandle {
     whitespace: FfiParser,
     identifier: IdentifierProfileHandle,
@@ -27,17 +23,20 @@ struct LexProfileHandle {
 
 static LEX_PROFILE_HANDLES: OnceLock<Mutex<HashSet<usize>>> = OnceLock::new();
 
-unsafe fn identifier_profile_from_ptr(ptr: *const c_void) -> Option<IdentifierProfileHandle> {
-    if std::ptr::eq(ptr, std::ptr::addr_of!(IDENTIFIER_PROFILE_UNICODE).cast()) {
-        return Some(IdentifierProfileHandle::Unicode);
+// A profile is a boxed integer, so Reml code can hold, share, and release it like any other value.
+unsafe fn identifier_profile_from_ptr(ptr: *mut c_void) -> Option<IdentifierProfileHandle> {
+    if ptr.is_null() || unsafe { reml_get_type_tag(ptr) } != REML_TAG_INT {
+        return None;
     }
-    if std::ptr::eq(
-        ptr,
-        std::ptr::addr_of!(IDENTIFIER_PROFILE_ASCII_COMPAT).cast(),
-    ) {
-        return Some(IdentifierProfileHandle::AsciiCompat);
+    match unsafe { reml_unbox_i64(ptr) } {
+        value if value == IdentifierProfileHandle::Unicode as i64 => {
+            Some(IdentifierProfileHandle::Unicode)
+        }
+        value if value == IdentifierProfileHandle::AsciiCompat as i64 => {
+            Some(IdentifierProfileHandle::AsciiCompat)
+        }
+        _ => None,
     }
-    None
 }
 
 pub(super) unsafe fn lex_profile_arc_from_ptr(ptr: *const c_void) -> Option<BorrowedLexProfile> {
@@ -60,22 +59,18 @@ pub(super) unsafe fn lex_profile_arc_from_ptr(ptr: *const c_void) -> Option<Borr
 
 #[export_name = "reml_std_parse_identifier_profile_unicode"]
 pub extern "C" fn reml_parse_identifier_profile_unicode() -> *mut c_void {
-    std::ptr::addr_of!(IDENTIFIER_PROFILE_UNICODE)
-        .cast_mut()
-        .cast()
+    unsafe { reml_box_i64_shared(IdentifierProfileHandle::Unicode as i64) }
 }
 
 #[export_name = "reml_std_parse_identifier_profile_ascii_compat"]
 pub extern "C" fn reml_parse_identifier_profile_ascii_compat() -> *mut c_void {
-    std::ptr::addr_of!(IDENTIFIER_PROFILE_ASCII_COMPAT)
-        .cast_mut()
-        .cast()
+    unsafe { reml_box_i64_shared(IdentifierProfileHandle::AsciiCompat as i64) }
 }
 
 #[export_name = "reml_std_parse_lex_profile_new"]
 pub extern "C" fn reml_parse_lex_profile_new(
     whitespace: *mut reml_parse_parser_t,
-    identifier: *const c_void,
+    identifier: *mut c_void,
 ) -> *mut c_void {
     let Some(whitespace) = parser_from_ptr(whitespace) else {
         return std::ptr::null_mut();

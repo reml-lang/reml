@@ -1,6 +1,6 @@
 module Main
 use package.Data as C
-use std.interop.c.memory.ForeignPtr
+use std.c.memory.ForeignPtr
 
 extern "C" {
   @ownership(result: true, mode: "owned", allocator: "libc", destructor: "free", mutability: "mut")

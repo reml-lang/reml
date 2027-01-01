@@ -24,20 +24,20 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn raw_guards_accept_canonical_generic_signatures() {
     let report = check(
         r#"
-fn address<T>(value: T) -> Ptr<T> { std.interop.c.raw.addr_of(value) }
+fn address<T>(value: T) -> Ptr<T> { std.c.raw.addr_of(value) }
 fn promote<T>(ptr: Ptr<T>) -> Result<NonNullPtr<T>, UnsafeError> {
-  std.interop.c.raw.require_non_null(ptr)
+  std.c.raw.require_non_null(ptr)
 }
 unsafe fn make_span<T>(ptr: Ptr<T>, len: uint) -> Result<Span<T>, UnsafeError> {
-  unsafe std.interop.c.raw.span_from_raw_parts(ptr, len)
+  unsafe std.c.raw.span_from_raw_parts(ptr, len)
 }
 fn split<T>(span: Span<T>, index: uint) -> Result<(Span<T>, Span<T>), UnsafeError> {
-  std.interop.c.raw.span_split_at(span, index)
+  std.c.raw.span_split_at(span, index)
 }
-fn aligned<T>(ptr: Ptr<T>) -> bool { std.interop.c.raw.check_alignment(ptr) }
-fn describe<T>(ptr: Ptr<T>) -> string { std.interop.c.raw.debug_repr(ptr) }
+fn aligned<T>(ptr: Ptr<T>) -> bool { std.c.raw.check_alignment(ptr) }
+fn describe<T>(ptr: Ptr<T>) -> string { std.c.raw.debug_repr(ptr) }
 fn within(ptr: Ptr<uint>, offset: int, bounds: (uint, uint)) -> Result<(), UnsafeError> {
-  std.interop.c.raw.bounds_check(ptr, offset, bounds)
+  std.c.raw.bounds_check(ptr, offset, bounds)
 }
 "#,
     );
@@ -55,7 +55,7 @@ fn within(ptr: Ptr<uint>, offset: int, bounds: (uint, uint)) -> Result<(), Unsaf
 #[test]
 fn building_a_span_from_a_pointer_and_length_requires_an_unsafe_context() {
     let report = check(
-        "unsafe fn bad(ptr: Ptr<int>, len: uint) -> Result<Span<int>, UnsafeError> = std.interop.c.raw.span_from_raw_parts(ptr, len)",
+        "unsafe fn bad(ptr: Ptr<int>, len: uint) -> Result<Span<int>, UnsafeError> = std.c.raw.span_from_raw_parts(ptr, len)",
     );
     assert!(
         codes(&report).contains(&"effects.unsafe.call_required"),
@@ -66,8 +66,7 @@ fn building_a_span_from_a_pointer_and_length_requires_an_unsafe_context() {
 
 #[test]
 fn bounds_check_accepts_only_tuple_bounds() {
-    let report =
-        check("unsafe fn bad(ptr: Ptr<uint>) { std.interop.c.raw.bounds_check(ptr, 0, 0, 4) }");
+    let report = check("unsafe fn bad(ptr: Ptr<uint>) { std.c.raw.bounds_check(ptr, 0, 0, 4) }");
     assert!(
         codes(&report).contains(&"type.mismatch"),
         "{:?}",
@@ -78,7 +77,7 @@ fn bounds_check_accepts_only_tuple_bounds() {
 #[test]
 fn span_split_at_preserves_the_element_type() {
     let report = check(
-        "unsafe fn bad(span: Span<int>, index: uint) -> Result<(Span<string>, Span<string>), UnsafeError> { std.interop.c.raw.span_split_at(span, index) }",
+        "unsafe fn bad(span: Span<int>, index: uint) -> Result<(Span<string>, Span<string>), UnsafeError> { std.c.raw.span_split_at(span, index) }",
     );
     assert!(
         codes(&report).contains(&"type.mismatch"),

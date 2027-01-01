@@ -1,6 +1,6 @@
 // 預けたクロージャを別のスレッドで呼び、1つのクロージャを8本のスレッドから同時に呼ぶ。
 use base.intrinsics.atomic.MemoryOrder
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 type Work = fn() -> ()

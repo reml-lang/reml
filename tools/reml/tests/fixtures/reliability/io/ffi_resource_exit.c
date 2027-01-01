@@ -11,6 +11,7 @@ extern int64_t resource_recover_transfer(void* owner);
 extern int64_t resource_borrow_panic(void* owner);
 extern int64_t resource_close_panic(void* owner);
 extern int64_t resource_register_and_close(void* raw, void* release);
+extern int64_t resource_outlives_result(void* raw, void* release);
 
 static FILE* file;
 static unsigned releases;
@@ -50,11 +51,13 @@ int main(int argc, char** argv) {
     assert(argc == 2);
     char stack_base;
     reml_effect_stack_set_stack_base(&stack_base);
-    if (strcmp(argv[1], "register") == 0) {
+    bool outlives = strcmp(argv[1], "outlives-result") == 0;
+    if (outlives || strcmp(argv[1], "register") == 0) {
         void* raw = file_descriptor();
         void* release = reml_closure_new(reml_field_access(raw, "0"), (void*)release_file);
-        inc_ref(raw);
-        assert(resource_register_and_close(raw, release) == 42);
+        int64_t result = outlives ? resource_outlives_result(raw, release)
+                                  : resource_register_and_close(raw, release);
+        assert(result == 42);
         assert(releases == 1 && file == NULL);
         dec_ref(raw);
         dec_ref(release);

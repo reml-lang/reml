@@ -102,7 +102,7 @@ fn run(engine: &str, sample: &Path) -> (String, String) {
         command.args(["--capability", capability]);
     }
     if engine == "aot" {
-        command.args(["--capability", "c-ffi"]);
+        command.args(["--capability", "c-ffi", "--capability", "ffi"]);
     }
     let output = command.arg(sample).output().unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();

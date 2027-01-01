@@ -1,5 +1,5 @@
 module main
-use std.interop.c.function.FnPtr
+use std.c.function.FnPtr
 use base.intrinsics as C
 
 type Unary = FnPtr<(i64,), i64>

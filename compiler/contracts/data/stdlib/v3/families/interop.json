@@ -9,7 +9,7 @@
         "canonicalPath": "FfiErrorKind::CallFailed",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -20,14 +20,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 7
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::InvalidArgument",
         "canonicalPath": "FfiErrorKind::InvalidArgument",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -38,14 +38,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 3
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::InvalidSignature",
         "canonicalPath": "FfiErrorKind::InvalidSignature",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -56,14 +56,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 2
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::LibraryNotFound",
         "canonicalPath": "FfiErrorKind::LibraryNotFound",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -74,14 +74,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 0
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::NullReturn",
         "canonicalPath": "FfiErrorKind::NullReturn",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -92,14 +92,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 4
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::OwnershipViolation",
         "canonicalPath": "FfiErrorKind::OwnershipViolation",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -110,14 +110,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 5
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::PermissionDenied",
         "canonicalPath": "FfiErrorKind::PermissionDenied",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -128,14 +128,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 8
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::SymbolNotFound",
         "canonicalPath": "FfiErrorKind::SymbolNotFound",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -146,14 +146,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 1
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:FfiErrorKind::UnsupportedPlatform",
         "canonicalPath": "FfiErrorKind::UnsupportedPlatform",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -164,14 +164,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 6
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:Ownership::Borrowed",
         "canonicalPath": "Ownership::Borrowed",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -182,14 +182,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 0
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:Ownership::Owned",
         "canonicalPath": "Ownership::Owned",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -200,14 +200,14 @@
           "tagPolicy": "explicit",
           "explicitTag": 1
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "constructor:Ownership::Transferred",
         "canonicalPath": "Ownership::Transferred",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -218,212 +218,212 @@
           "tagPolicy": "explicit",
           "explicitTag": 2
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.memory.COutputError::CallFailed",
-        "canonicalPath": "std.interop.c.memory.COutputError::CallFailed",
+        "key": "constructor:std.c.memory.COutputError::CallFailed",
+        "canonicalPath": "std.c.memory.COutputError::CallFailed",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.memory.COutputError",
+          "ownerType": "type:std.c.memory.COutputError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 2
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.memory.COutputError::Capacity",
-        "canonicalPath": "std.interop.c.memory.COutputError::Capacity",
+        "key": "constructor:std.c.memory.COutputError::Capacity",
+        "canonicalPath": "std.c.memory.COutputError::Capacity",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.memory.COutputError",
+          "ownerType": "type:std.c.memory.COutputError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 0
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.memory.COutputError::InvalidLength",
-        "canonicalPath": "std.interop.c.memory.COutputError::InvalidLength",
+        "key": "constructor:std.c.memory.COutputError::InvalidLength",
+        "canonicalPath": "std.c.memory.COutputError::InvalidLength",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.memory.COutputError",
+          "ownerType": "type:std.c.memory.COutputError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 1
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.memory.COutputError::InvalidTerminator",
-        "canonicalPath": "std.interop.c.memory.COutputError::InvalidTerminator",
+        "key": "constructor:std.c.memory.COutputError::InvalidTerminator",
+        "canonicalPath": "std.c.memory.COutputError::InvalidTerminator",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.memory.COutputError",
+          "ownerType": "type:std.c.memory.COutputError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 3
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.memory.COutputError::InvalidUtf8",
-        "canonicalPath": "std.interop.c.memory.COutputError::InvalidUtf8",
+        "key": "constructor:std.c.memory.COutputError::InvalidUtf8",
+        "canonicalPath": "std.c.memory.COutputError::InvalidUtf8",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.memory.COutputError",
+          "ownerType": "type:std.c.memory.COutputError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 4
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.string.CStringError::Capacity",
-        "canonicalPath": "std.interop.c.string.CStringError::Capacity",
+        "key": "constructor:std.c.string.CStringError::Capacity",
+        "canonicalPath": "std.c.string.CStringError::Capacity",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.string.CStringError",
+          "ownerType": "type:std.c.string.CStringError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 4
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.string.CStringError::ExpiredView",
-        "canonicalPath": "std.interop.c.string.CStringError::ExpiredView",
+        "key": "constructor:std.c.string.CStringError::ExpiredView",
+        "canonicalPath": "std.c.string.CStringError::ExpiredView",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.string.CStringError",
+          "ownerType": "type:std.c.string.CStringError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 3
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.string.CStringError::InteriorNul",
-        "canonicalPath": "std.interop.c.string.CStringError::InteriorNul",
+        "key": "constructor:std.c.string.CStringError::InteriorNul",
+        "canonicalPath": "std.c.string.CStringError::InteriorNul",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.string.CStringError",
+          "ownerType": "type:std.c.string.CStringError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 0
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.string.CStringError::InvalidRange",
-        "canonicalPath": "std.interop.c.string.CStringError::InvalidRange",
+        "key": "constructor:std.c.string.CStringError::InvalidRange",
+        "canonicalPath": "std.c.string.CStringError::InvalidRange",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.string.CStringError",
+          "ownerType": "type:std.c.string.CStringError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 5
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.string.CStringError::InvalidUtf8",
-        "canonicalPath": "std.interop.c.string.CStringError::InvalidUtf8",
+        "key": "constructor:std.c.string.CStringError::InvalidUtf8",
+        "canonicalPath": "std.c.string.CStringError::InvalidUtf8",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.string.CStringError",
+          "ownerType": "type:std.c.string.CStringError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 1
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "constructor:std.interop.c.string.CStringError::MissingTerminator",
-        "canonicalPath": "std.interop.c.string.CStringError::MissingTerminator",
+        "key": "constructor:std.c.string.CStringError::MissingTerminator",
+        "canonicalPath": "std.c.string.CStringError::MissingTerminator",
         "category": "constructor",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:std.interop.c.string.CStringError",
+          "ownerType": "type:std.c.string.CStringError",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 2
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:ConstPtr",
         "canonicalPath": "ConstPtr",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
@@ -440,14 +440,14 @@
             "layout_owner": "runtime/src/runtime/unsafe_ops.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiArgs",
         "canonicalPath": "FfiArgs",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -469,14 +469,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiCapability",
         "canonicalPath": "FfiCapability",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -488,14 +488,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiError",
         "canonicalPath": "FfiError",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -556,14 +556,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiErrorKind",
         "canonicalPath": "FfiErrorKind",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -585,14 +585,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiFnSig",
         "canonicalPath": "FfiFnSig",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -604,14 +604,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiLibrary",
         "canonicalPath": "FfiLibrary",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -623,14 +623,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiRawFn",
         "canonicalPath": "FfiRawFn",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -642,14 +642,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiType",
         "canonicalPath": "FfiType",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -661,14 +661,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiValue",
         "canonicalPath": "FfiValue",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -690,14 +690,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiWrapSpec",
         "canonicalPath": "FfiWrapSpec",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -758,14 +758,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:FfiWrappedFn",
         "canonicalPath": "FfiWrappedFn",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -777,14 +777,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:ForeignFunction",
         "canonicalPath": "ForeignFunction",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -796,14 +796,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:LibraryHandle",
         "canonicalPath": "LibraryHandle",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
@@ -815,14 +815,14 @@
             "layout_owner": "runtime/src/ffi"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:MutPtr",
         "canonicalPath": "MutPtr",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
@@ -839,14 +839,14 @@
             "layout_owner": "runtime/src/runtime/unsafe_ops.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:NonNullPtr",
         "canonicalPath": "NonNullPtr",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
@@ -863,14 +863,14 @@
             "layout_owner": "runtime/src/runtime/unsafe_ops.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:Ownership",
         "canonicalPath": "Ownership",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
@@ -886,14 +886,14 @@
             ]
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
         "key": "type:Ptr",
         "canonicalPath": "Ptr",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
@@ -910,14 +910,14 @@
             "layout_owner": "runtime/src/runtime/unsafe_ops.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.memory.COutputBuffer",
-        "canonicalPath": "std.interop.c.memory.COutputBuffer",
+        "key": "type:std.c.memory.COutputBuffer",
+        "canonicalPath": "std.c.memory.COutputBuffer",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
@@ -929,14 +929,14 @@
             "layout_owner": "runtime/src/stdlib/interop/c_output.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.memory.COutputError",
-        "canonicalPath": "std.interop.c.memory.COutputError",
+        "key": "type:std.c.memory.COutputError",
+        "canonicalPath": "std.c.memory.COutputError",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
@@ -946,22 +946,22 @@
           "declaration": {
             "kind": "sum",
             "constructors": [
-              "constructor:std.interop.c.memory.COutputError::Capacity",
-              "constructor:std.interop.c.memory.COutputError::InvalidLength",
-              "constructor:std.interop.c.memory.COutputError::CallFailed",
-              "constructor:std.interop.c.memory.COutputError::InvalidTerminator",
-              "constructor:std.interop.c.memory.COutputError::InvalidUtf8"
+              "constructor:std.c.memory.COutputError::Capacity",
+              "constructor:std.c.memory.COutputError::InvalidLength",
+              "constructor:std.c.memory.COutputError::CallFailed",
+              "constructor:std.c.memory.COutputError::InvalidTerminator",
+              "constructor:std.c.memory.COutputError::InvalidUtf8"
             ]
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.string.CStrView",
-        "canonicalPath": "std.interop.c.string.CStrView",
+        "key": "type:std.c.string.CStrView",
+        "canonicalPath": "std.c.string.CStrView",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
@@ -973,14 +973,14 @@
             "layout_owner": "runtime/src/stdlib/interop/c_string.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.string.CString",
-        "canonicalPath": "std.interop.c.string.CString",
+        "key": "type:std.c.string.CString",
+        "canonicalPath": "std.c.string.CString",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
@@ -992,14 +992,14 @@
             "layout_owner": "runtime/src/stdlib/interop/c_string.rs"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.string.CStringError",
-        "canonicalPath": "std.interop.c.string.CStringError",
+        "key": "type:std.c.string.CStringError",
+        "canonicalPath": "std.c.string.CStringError",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
@@ -1009,23 +1009,23 @@
           "declaration": {
             "kind": "sum",
             "constructors": [
-              "constructor:std.interop.c.string.CStringError::InteriorNul",
-              "constructor:std.interop.c.string.CStringError::InvalidUtf8",
-              "constructor:std.interop.c.string.CStringError::MissingTerminator",
-              "constructor:std.interop.c.string.CStringError::ExpiredView",
-              "constructor:std.interop.c.string.CStringError::Capacity",
-              "constructor:std.interop.c.string.CStringError::InvalidRange"
+              "constructor:std.c.string.CStringError::InteriorNul",
+              "constructor:std.c.string.CStringError::InvalidUtf8",
+              "constructor:std.c.string.CStringError::MissingTerminator",
+              "constructor:std.c.string.CStringError::ExpiredView",
+              "constructor:std.c.string.CStringError::Capacity",
+              "constructor:std.c.string.CStringError::InvalidRange"
             ]
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_char",
-        "canonicalPath": "std.interop.c.types.c_char",
+        "key": "type:std.c.types.c_char",
+        "canonicalPath": "std.c.types.c_char",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1034,17 +1034,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_char"
+            "runtime_layout": "std.c.types.c_char"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_double",
-        "canonicalPath": "std.interop.c.types.c_double",
+        "key": "type:std.c.types.c_double",
+        "canonicalPath": "std.c.types.c_double",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1060,14 +1060,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_float",
-        "canonicalPath": "std.interop.c.types.c_float",
+        "key": "type:std.c.types.c_float",
+        "canonicalPath": "std.c.types.c_float",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1083,14 +1083,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_int",
-        "canonicalPath": "std.interop.c.types.c_int",
+        "key": "type:std.c.types.c_int",
+        "canonicalPath": "std.c.types.c_int",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1099,17 +1099,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_int"
+            "runtime_layout": "std.c.types.c_int"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_long",
-        "canonicalPath": "std.interop.c.types.c_long",
+        "key": "type:std.c.types.c_long",
+        "canonicalPath": "std.c.types.c_long",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1118,17 +1118,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_long"
+            "runtime_layout": "std.c.types.c_long"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_longlong",
-        "canonicalPath": "std.interop.c.types.c_longlong",
+        "key": "type:std.c.types.c_longlong",
+        "canonicalPath": "std.c.types.c_longlong",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1137,17 +1137,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_longlong"
+            "runtime_layout": "std.c.types.c_longlong"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_schar",
-        "canonicalPath": "std.interop.c.types.c_schar",
+        "key": "type:std.c.types.c_schar",
+        "canonicalPath": "std.c.types.c_schar",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1156,17 +1156,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_schar"
+            "runtime_layout": "std.c.types.c_schar"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_short",
-        "canonicalPath": "std.interop.c.types.c_short",
+        "key": "type:std.c.types.c_short",
+        "canonicalPath": "std.c.types.c_short",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1175,17 +1175,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_short"
+            "runtime_layout": "std.c.types.c_short"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_uchar",
-        "canonicalPath": "std.interop.c.types.c_uchar",
+        "key": "type:std.c.types.c_uchar",
+        "canonicalPath": "std.c.types.c_uchar",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1194,17 +1194,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_uchar"
+            "runtime_layout": "std.c.types.c_uchar"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_uint",
-        "canonicalPath": "std.interop.c.types.c_uint",
+        "key": "type:std.c.types.c_uint",
+        "canonicalPath": "std.c.types.c_uint",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1213,17 +1213,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_uint"
+            "runtime_layout": "std.c.types.c_uint"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_ulong",
-        "canonicalPath": "std.interop.c.types.c_ulong",
+        "key": "type:std.c.types.c_ulong",
+        "canonicalPath": "std.c.types.c_ulong",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1232,17 +1232,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_ulong"
+            "runtime_layout": "std.c.types.c_ulong"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_ulonglong",
-        "canonicalPath": "std.interop.c.types.c_ulonglong",
+        "key": "type:std.c.types.c_ulonglong",
+        "canonicalPath": "std.c.types.c_ulonglong",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1251,17 +1251,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_ulonglong"
+            "runtime_layout": "std.c.types.c_ulonglong"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.c_ushort",
-        "canonicalPath": "std.interop.c.types.c_ushort",
+        "key": "type:std.c.types.c_ushort",
+        "canonicalPath": "std.c.types.c_ushort",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1270,17 +1270,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.c_ushort"
+            "runtime_layout": "std.c.types.c_ushort"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.int16_t",
-        "canonicalPath": "std.interop.c.types.int16_t",
+        "key": "type:std.c.types.int16_t",
+        "canonicalPath": "std.c.types.int16_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1296,14 +1296,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.int32_t",
-        "canonicalPath": "std.interop.c.types.int32_t",
+        "key": "type:std.c.types.int32_t",
+        "canonicalPath": "std.c.types.int32_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1319,14 +1319,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.int64_t",
-        "canonicalPath": "std.interop.c.types.int64_t",
+        "key": "type:std.c.types.int64_t",
+        "canonicalPath": "std.c.types.int64_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1342,14 +1342,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.int8_t",
-        "canonicalPath": "std.interop.c.types.int8_t",
+        "key": "type:std.c.types.int8_t",
+        "canonicalPath": "std.c.types.int8_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1365,14 +1365,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.ptrdiff_t",
-        "canonicalPath": "std.interop.c.types.ptrdiff_t",
+        "key": "type:std.c.types.ptrdiff_t",
+        "canonicalPath": "std.c.types.ptrdiff_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1381,17 +1381,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.ptrdiff_t"
+            "runtime_layout": "std.c.types.ptrdiff_t"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.size_t",
-        "canonicalPath": "std.interop.c.types.size_t",
+        "key": "type:std.c.types.size_t",
+        "canonicalPath": "std.c.types.size_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1400,17 +1400,17 @@
           "typeParameters": [],
           "declaration": {
             "kind": "builtin",
-            "runtime_layout": "std.interop.c.types.size_t"
+            "runtime_layout": "std.c.types.size_t"
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.uint16_t",
-        "canonicalPath": "std.interop.c.types.uint16_t",
+        "key": "type:std.c.types.uint16_t",
+        "canonicalPath": "std.c.types.uint16_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1426,14 +1426,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.uint32_t",
-        "canonicalPath": "std.interop.c.types.uint32_t",
+        "key": "type:std.c.types.uint32_t",
+        "canonicalPath": "std.c.types.uint32_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1449,14 +1449,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.uint64_t",
-        "canonicalPath": "std.interop.c.types.uint64_t",
+        "key": "type:std.c.types.uint64_t",
+        "canonicalPath": "std.c.types.uint64_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1472,14 +1472,14 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "type:std.interop.c.types.uint8_t",
-        "canonicalPath": "std.interop.c.types.uint8_t",
+        "key": "type:std.c.types.uint8_t",
+        "canonicalPath": "std.c.types.uint8_t",
         "category": "type",
         "stability": "stable",
-        "namespace": "std.interop.c.types",
+        "namespace": "std.c.types",
         "catalogFamily": "interop",
         "subfamily": "types",
         "aliases": [],
@@ -1495,553 +1495,553 @@
             }
           }
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.bind_library",
-        "canonicalPath": "std.interop.c.bind_library",
+        "key": "value:std.c.bind_library",
+        "canonicalPath": "std.c.bind_library",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.call_ffi",
-        "canonicalPath": "std.interop.c.call_ffi",
+        "key": "value:std.c.call_ffi",
+        "canonicalPath": "std.c.call_ffi",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.call_with_capability",
-        "canonicalPath": "std.interop.c.call_with_capability",
+        "key": "value:std.c.call_with_capability",
+        "canonicalPath": "std.c.call_with_capability",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.bind_library",
-        "canonicalPath": "std.interop.c.dsl.bind_library",
+        "key": "value:std.c.dsl.bind_library",
+        "canonicalPath": "std.c.dsl.bind_library",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.bind_verified",
-        "canonicalPath": "std.interop.c.dsl.bind_verified",
+        "key": "value:std.c.dsl.bind_verified",
+        "canonicalPath": "std.c.dsl.bind_verified",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.const_ptr",
-        "canonicalPath": "std.interop.c.dsl.const_ptr",
+        "key": "value:std.c.dsl.const_ptr",
+        "canonicalPath": "std.c.dsl.const_ptr",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.double",
-        "canonicalPath": "std.interop.c.dsl.double",
+        "key": "value:std.c.dsl.double",
+        "canonicalPath": "std.c.dsl.double",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.ffi_library.bind_fn",
-        "canonicalPath": "std.interop.c.dsl.ffi_library.bind_fn",
+        "key": "value:std.c.dsl.ffi_library.bind_fn",
+        "canonicalPath": "std.c.dsl.ffi_library.bind_fn",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl.ffi_library",
+        "namespace": "std.c.dsl.ffi_library",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.fn_sig",
-        "canonicalPath": "std.interop.c.dsl.fn_sig",
+        "key": "value:std.c.dsl.fn_sig",
+        "canonicalPath": "std.c.dsl.fn_sig",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.int",
-        "canonicalPath": "std.interop.c.dsl.int",
+        "key": "value:std.c.dsl.int",
+        "canonicalPath": "std.c.dsl.int",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.ptr",
-        "canonicalPath": "std.interop.c.dsl.ptr",
+        "key": "value:std.c.dsl.ptr",
+        "canonicalPath": "std.c.dsl.ptr",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.void",
-        "canonicalPath": "std.interop.c.dsl.void",
+        "key": "value:std.c.dsl.void",
+        "canonicalPath": "std.c.dsl.void",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.dsl.wrap",
-        "canonicalPath": "std.interop.c.dsl.wrap",
+        "key": "value:std.c.dsl.wrap",
+        "canonicalPath": "std.c.dsl.wrap",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.dsl",
+        "namespace": "std.c.dsl",
         "catalogFamily": "interop",
         "subfamily": "dsl",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.get_function",
-        "canonicalPath": "std.interop.c.get_function",
+        "key": "value:std.c.get_function",
+        "canonicalPath": "std.c.get_function",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c",
+        "namespace": "std.c",
         "catalogFamily": "interop",
         "subfamily": "safe_facade",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.memory.with_output",
-        "canonicalPath": "std.interop.c.memory.with_output",
+        "key": "value:std.c.memory.with_output",
+        "canonicalPath": "std.c.memory.with_output",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.memory",
+        "namespace": "std.c.memory",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.addr_of",
-        "canonicalPath": "std.interop.c.raw.addr_of",
+        "key": "value:std.c.raw.addr_of",
+        "canonicalPath": "std.c.raw.addr_of",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.bounds_check",
-        "canonicalPath": "std.interop.c.raw.bounds_check",
+        "key": "value:std.c.raw.bounds_check",
+        "canonicalPath": "std.c.raw.bounds_check",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.check_alignment",
-        "canonicalPath": "std.interop.c.raw.check_alignment",
+        "key": "value:std.c.raw.check_alignment",
+        "canonicalPath": "std.c.raw.check_alignment",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.copy_nonoverlapping",
-        "canonicalPath": "std.interop.c.raw.copy_nonoverlapping",
+        "key": "value:std.c.raw.copy_nonoverlapping",
+        "canonicalPath": "std.c.raw.copy_nonoverlapping",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.copy_to",
-        "canonicalPath": "std.interop.c.raw.copy_to",
+        "key": "value:std.c.raw.copy_to",
+        "canonicalPath": "std.c.raw.copy_to",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.debug_repr",
-        "canonicalPath": "std.interop.c.raw.debug_repr",
+        "key": "value:std.c.raw.debug_repr",
+        "canonicalPath": "std.c.raw.debug_repr",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.fill",
-        "canonicalPath": "std.interop.c.raw.fill",
+        "key": "value:std.c.raw.fill",
+        "canonicalPath": "std.c.raw.fill",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.read",
-        "canonicalPath": "std.interop.c.raw.read",
+        "key": "value:std.c.raw.read",
+        "canonicalPath": "std.c.raw.read",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.read_unaligned",
-        "canonicalPath": "std.interop.c.raw.read_unaligned",
+        "key": "value:std.c.raw.read_unaligned",
+        "canonicalPath": "std.c.raw.read_unaligned",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.require_non_null",
-        "canonicalPath": "std.interop.c.raw.require_non_null",
+        "key": "value:std.c.raw.require_non_null",
+        "canonicalPath": "std.c.raw.require_non_null",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.span_from_raw_parts",
-        "canonicalPath": "std.interop.c.raw.span_from_raw_parts",
+        "key": "value:std.c.raw.span_from_raw_parts",
+        "canonicalPath": "std.c.raw.span_from_raw_parts",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.span_split_at",
-        "canonicalPath": "std.interop.c.raw.span_split_at",
+        "key": "value:std.c.raw.span_split_at",
+        "canonicalPath": "std.c.raw.span_split_at",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.write",
-        "canonicalPath": "std.interop.c.raw.write",
+        "key": "value:std.c.raw.write",
+        "canonicalPath": "std.c.raw.write",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.raw.write_unaligned",
-        "canonicalPath": "std.interop.c.raw.write_unaligned",
+        "key": "value:std.c.raw.write_unaligned",
+        "canonicalPath": "std.c.raw.write_unaligned",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.raw",
+        "namespace": "std.c.raw",
         "catalogFamily": "interop",
         "subfamily": "raw",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.append",
-        "canonicalPath": "std.interop.c.string.append",
+        "key": "value:std.c.string.append",
+        "canonicalPath": "std.c.string.append",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.from_c_string",
-        "canonicalPath": "std.interop.c.string.from_c_string",
+        "key": "value:std.c.string.from_c_string",
+        "canonicalPath": "std.c.string.from_c_string",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.to_c_string",
-        "canonicalPath": "std.interop.c.string.to_c_string",
+        "key": "value:std.c.string.to_c_string",
+        "canonicalPath": "std.c.string.to_c_string",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.validate_nul_terminated",
-        "canonicalPath": "std.interop.c.string.validate_nul_terminated",
+        "key": "value:std.c.string.validate_nul_terminated",
+        "canonicalPath": "std.c.string.validate_nul_terminated",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.with_c_string",
-        "canonicalPath": "std.interop.c.string.with_c_string",
+        "key": "value:std.c.string.with_c_string",
+        "canonicalPath": "std.c.string.with_c_string",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.with_chars",
-        "canonicalPath": "std.interop.c.string.with_chars",
+        "key": "value:std.c.string.with_chars",
+        "canonicalPath": "std.c.string.with_chars",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.with_edit",
-        "canonicalPath": "std.interop.c.string.with_edit",
+        "key": "value:std.c.string.with_edit",
+        "canonicalPath": "std.c.string.with_edit",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.with_output",
-        "canonicalPath": "std.interop.c.string.with_output",
+        "key": "value:std.c.string.with_output",
+        "canonicalPath": "std.c.string.with_output",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "output",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.with_raw_view",
-        "canonicalPath": "std.interop.c.string.with_raw_view",
+        "key": "value:std.c.string.with_raw_view",
+        "canonicalPath": "std.c.string.with_raw_view",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       },
       {
-        "key": "value:std.interop.c.string.with_view",
-        "canonicalPath": "std.interop.c.string.with_view",
+        "key": "value:std.c.string.with_view",
+        "canonicalPath": "std.c.string.with_view",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.interop.c.string",
+        "namespace": "std.c.string",
         "catalogFamily": "interop",
         "subfamily": "string",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
         },
-        "specificationOwner": "libraries/std/interop/reference.md"
+        "specificationOwner": "libraries/std/c/reference.md"
       }
     ],
     "frontend": [
@@ -2202,7 +2202,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.memory.COutputError::CallFailed",
+        "surfaceKey": "constructor:std.c.memory.COutputError::CallFailed",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2215,7 +2215,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.memory.COutputError::Capacity",
+        "surfaceKey": "constructor:std.c.memory.COutputError::Capacity",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2228,7 +2228,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.memory.COutputError::InvalidLength",
+        "surfaceKey": "constructor:std.c.memory.COutputError::InvalidLength",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2241,7 +2241,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.memory.COutputError::InvalidTerminator",
+        "surfaceKey": "constructor:std.c.memory.COutputError::InvalidTerminator",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2254,7 +2254,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.memory.COutputError::InvalidUtf8",
+        "surfaceKey": "constructor:std.c.memory.COutputError::InvalidUtf8",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2267,7 +2267,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.string.CStringError::Capacity",
+        "surfaceKey": "constructor:std.c.string.CStringError::Capacity",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2280,7 +2280,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.string.CStringError::ExpiredView",
+        "surfaceKey": "constructor:std.c.string.CStringError::ExpiredView",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2293,7 +2293,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.string.CStringError::InteriorNul",
+        "surfaceKey": "constructor:std.c.string.CStringError::InteriorNul",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2306,7 +2306,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.string.CStringError::InvalidRange",
+        "surfaceKey": "constructor:std.c.string.CStringError::InvalidRange",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2319,7 +2319,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.string.CStringError::InvalidUtf8",
+        "surfaceKey": "constructor:std.c.string.CStringError::InvalidUtf8",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2332,7 +2332,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:std.interop.c.string.CStringError::MissingTerminator",
+        "surfaceKey": "constructor:std.c.string.CStringError::MissingTerminator",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2579,7 +2579,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.memory.COutputBuffer",
+        "surfaceKey": "type:std.c.memory.COutputBuffer",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2592,7 +2592,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.memory.COutputError",
+        "surfaceKey": "type:std.c.memory.COutputError",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2605,7 +2605,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.string.CStrView",
+        "surfaceKey": "type:std.c.string.CStrView",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2618,7 +2618,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.string.CString",
+        "surfaceKey": "type:std.c.string.CString",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2631,7 +2631,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.string.CStringError",
+        "surfaceKey": "type:std.c.string.CStringError",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2644,7 +2644,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_char",
+        "surfaceKey": "type:std.c.types.c_char",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2657,7 +2657,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_double",
+        "surfaceKey": "type:std.c.types.c_double",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2670,7 +2670,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_float",
+        "surfaceKey": "type:std.c.types.c_float",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2683,7 +2683,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_int",
+        "surfaceKey": "type:std.c.types.c_int",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2696,7 +2696,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_long",
+        "surfaceKey": "type:std.c.types.c_long",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2709,7 +2709,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_longlong",
+        "surfaceKey": "type:std.c.types.c_longlong",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2722,7 +2722,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_schar",
+        "surfaceKey": "type:std.c.types.c_schar",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2735,7 +2735,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_short",
+        "surfaceKey": "type:std.c.types.c_short",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2748,7 +2748,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_uchar",
+        "surfaceKey": "type:std.c.types.c_uchar",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2761,7 +2761,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_uint",
+        "surfaceKey": "type:std.c.types.c_uint",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2774,7 +2774,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_ulong",
+        "surfaceKey": "type:std.c.types.c_ulong",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2787,7 +2787,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_ulonglong",
+        "surfaceKey": "type:std.c.types.c_ulonglong",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2800,7 +2800,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.c_ushort",
+        "surfaceKey": "type:std.c.types.c_ushort",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2813,7 +2813,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.int16_t",
+        "surfaceKey": "type:std.c.types.int16_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2826,7 +2826,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.int32_t",
+        "surfaceKey": "type:std.c.types.int32_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2839,7 +2839,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.int64_t",
+        "surfaceKey": "type:std.c.types.int64_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2852,7 +2852,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.int8_t",
+        "surfaceKey": "type:std.c.types.int8_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2865,7 +2865,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.ptrdiff_t",
+        "surfaceKey": "type:std.c.types.ptrdiff_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2878,7 +2878,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.size_t",
+        "surfaceKey": "type:std.c.types.size_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2891,7 +2891,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.uint16_t",
+        "surfaceKey": "type:std.c.types.uint16_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2904,7 +2904,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.uint32_t",
+        "surfaceKey": "type:std.c.types.uint32_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2917,7 +2917,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.uint64_t",
+        "surfaceKey": "type:std.c.types.uint64_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2930,7 +2930,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:std.interop.c.types.uint8_t",
+        "surfaceKey": "type:std.c.types.uint8_t",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2943,9 +2943,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "value:std.interop.c.bind_library",
+        "surfaceKey": "value:std.c.bind_library",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.bind_library",
+          "id": "p31-ffi-boundary-v1:std.c.bind_library",
           "typeParameters": [],
           "parameters": [
             {
@@ -2989,7 +2989,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.bind_library"
+          "id": "std.c.family-schemes-v1:std.c.bind_library"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -2999,9 +2999,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.call_ffi",
+        "surfaceKey": "value:std.c.call_ffi",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.call_ffi",
+          "id": "p31-ffi-boundary-v1:std.c.call_ffi",
           "typeParameters": [],
           "parameters": [
             {
@@ -3054,7 +3054,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.call_ffi"
+          "id": "std.c.family-schemes-v1:std.c.call_ffi"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3064,9 +3064,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.call_with_capability",
+        "surfaceKey": "value:std.c.call_with_capability",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.call_with_capability",
+          "id": "p31-ffi-boundary-v1:std.c.call_with_capability",
           "typeParameters": [],
           "parameters": [
             {
@@ -3129,7 +3129,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.call_with_capability"
+          "id": "std.c.family-schemes-v1:std.c.call_with_capability"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3139,9 +3139,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.bind_library",
+        "surfaceKey": "value:std.c.dsl.bind_library",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.bind_library",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.bind_library",
           "typeParameters": [],
           "parameters": [
             {
@@ -3185,7 +3185,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.bind_library"
+          "id": "std.c.family-schemes-v1:std.c.dsl.bind_library"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3195,9 +3195,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.bind_verified",
+        "surfaceKey": "value:std.c.dsl.bind_verified",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.bind_verified",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.bind_verified",
           "typeParameters": [],
           "parameters": [
             {
@@ -3223,7 +3223,7 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.ffi.VerifiedForeignFunction",
+                "path": "std.c.ffi.VerifiedForeignFunction",
                 "arguments": [
                   {
                     "kind": "primitive",
@@ -3258,7 +3258,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.bind_verified"
+          "id": "std.c.family-schemes-v1:std.c.dsl.bind_verified"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3268,9 +3268,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.const_ptr",
+        "surfaceKey": "value:std.c.dsl.const_ptr",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.const_ptr",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.const_ptr",
           "typeParameters": [],
           "parameters": [
             {
@@ -3300,7 +3300,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.const_ptr"
+          "id": "std.c.family-schemes-v1:std.c.dsl.const_ptr"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3310,9 +3310,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.double",
+        "surfaceKey": "value:std.c.dsl.double",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.double",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.double",
           "typeParameters": [],
           "parameters": [],
           "result": {
@@ -3331,7 +3331,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.double"
+          "id": "std.c.family-schemes-v1:std.c.dsl.double"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3341,9 +3341,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.ffi_library.bind_fn",
+        "surfaceKey": "value:std.c.dsl.ffi_library.bind_fn",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.ffi_library.bind_fn",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.ffi_library.bind_fn",
           "typeParameters": [],
           "parameters": [
             {
@@ -3377,7 +3377,7 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.ffi.ForeignFunction",
+                "path": "std.c.ffi.ForeignFunction",
                 "arguments": [
                   {
                     "kind": "primitive",
@@ -3414,7 +3414,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.ffi_library.bind_fn"
+          "id": "std.c.family-schemes-v1:std.c.dsl.ffi_library.bind_fn"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3424,9 +3424,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.fn_sig",
+        "surfaceKey": "value:std.c.dsl.fn_sig",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.fn_sig",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.fn_sig",
           "typeParameters": [],
           "parameters": [
             {
@@ -3479,7 +3479,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.fn_sig"
+          "id": "std.c.family-schemes-v1:std.c.dsl.fn_sig"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3489,11 +3489,11 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.int",
+        "surfaceKey": "value:std.c.dsl.int",
         "signature": null,
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.int"
+          "id": "std.c.family-schemes-v1:std.c.dsl.int"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3503,9 +3503,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.ptr",
+        "surfaceKey": "value:std.c.dsl.ptr",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.ptr",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.ptr",
           "typeParameters": [],
           "parameters": [
             {
@@ -3535,7 +3535,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.ptr"
+          "id": "std.c.family-schemes-v1:std.c.dsl.ptr"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3545,9 +3545,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.void",
+        "surfaceKey": "value:std.c.dsl.void",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.void",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.void",
           "typeParameters": [],
           "parameters": [],
           "result": {
@@ -3566,7 +3566,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.void"
+          "id": "std.c.family-schemes-v1:std.c.dsl.void"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3576,16 +3576,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.wrap",
+        "surfaceKey": "value:std.c.dsl.wrap",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.dsl.wrap",
+          "id": "p31-ffi-boundary-v1:std.c.dsl.wrap",
           "typeParameters": [],
           "parameters": [
             {
               "name": "raw",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.ffi.ForeignFunction",
+                "path": "std.c.ffi.ForeignFunction",
                 "arguments": [
                   {
                     "kind": "primitive",
@@ -3613,7 +3613,7 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.ffi.ForeignFunction",
+                "path": "std.c.ffi.ForeignFunction",
                 "arguments": [
                   {
                     "kind": "primitive",
@@ -3649,7 +3649,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.dsl.wrap"
+          "id": "std.c.family-schemes-v1:std.c.dsl.wrap"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3659,9 +3659,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.get_function",
+        "surfaceKey": "value:std.c.get_function",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.get_function",
+          "id": "p31-ffi-boundary-v1:std.c.get_function",
           "typeParameters": [],
           "parameters": [
             {
@@ -3723,7 +3723,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.get_function"
+          "id": "std.c.family-schemes-v1:std.c.get_function"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3733,16 +3733,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.memory.with_output",
+        "surfaceKey": "value:std.c.memory.with_output",
         "signature": {
-          "id": "c-output-v1:std.interop.c.memory.with_output",
+          "id": "c-output-v1:std.c.memory.with_output",
           "typeParameters": [],
           "parameters": [
             {
               "name": "capacity",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.types.size_t",
+                "path": "std.c.types.size_t",
                 "arguments": []
               }
             },
@@ -3753,12 +3753,12 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.memory.COutputBuffer",
+                    "path": "std.c.memory.COutputBuffer",
                     "arguments": []
                   },
                   {
                     "kind": "named",
-                    "path": "std.interop.c.types.size_t",
+                    "path": "std.c.types.size_t",
                     "arguments": []
                   }
                 ],
@@ -3768,12 +3768,12 @@
                   "arguments": [
                     {
                       "kind": "named",
-                      "path": "std.interop.c.types.size_t",
+                      "path": "std.c.types.size_t",
                       "arguments": []
                     },
                     {
                       "kind": "named",
-                      "path": "std.interop.c.memory.COutputError",
+                      "path": "std.c.memory.COutputError",
                       "arguments": []
                     }
                   ]
@@ -3795,7 +3795,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.memory.COutputError",
+                "path": "std.c.memory.COutputError",
                 "arguments": []
               }
             ]
@@ -3825,9 +3825,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.addr_of",
+        "surfaceKey": "value:std.c.raw.addr_of",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.addr_of",
+          "id": "p31-ffi-boundary-v1:std.c.raw.addr_of",
           "typeParameters": [
             {
               "name": "T",
@@ -3868,7 +3868,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.addr_of"
+          "id": "std.c.family-schemes-v1:std.c.raw.addr_of"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3878,9 +3878,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.bounds_check",
+        "surfaceKey": "value:std.c.raw.bounds_check",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.bounds_check",
+          "id": "p31-ffi-boundary-v1:std.c.raw.bounds_check",
           "typeParameters": [],
           "parameters": [
             {
@@ -3956,7 +3956,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.bounds_check"
+          "id": "std.c.family-schemes-v1:std.c.raw.bounds_check"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -3966,9 +3966,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.check_alignment",
+        "surfaceKey": "value:std.c.raw.check_alignment",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.check_alignment",
+          "id": "p31-ffi-boundary-v1:std.c.raw.check_alignment",
           "typeParameters": [
             {
               "name": "T",
@@ -4009,7 +4009,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.check_alignment"
+          "id": "std.c.family-schemes-v1:std.c.raw.check_alignment"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4019,9 +4019,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.copy_nonoverlapping",
+        "surfaceKey": "value:std.c.raw.copy_nonoverlapping",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.copy_nonoverlapping",
+          "id": "p31-ffi-boundary-v1:std.c.raw.copy_nonoverlapping",
           "typeParameters": [
             {
               "name": "T",
@@ -4098,7 +4098,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.copy_nonoverlapping"
+          "id": "std.c.family-schemes-v1:std.c.raw.copy_nonoverlapping"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4108,9 +4108,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.copy_to",
+        "surfaceKey": "value:std.c.raw.copy_to",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.copy_to",
+          "id": "p31-ffi-boundary-v1:std.c.raw.copy_to",
           "typeParameters": [
             {
               "name": "T",
@@ -4187,7 +4187,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.copy_to"
+          "id": "std.c.family-schemes-v1:std.c.raw.copy_to"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4197,9 +4197,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.debug_repr",
+        "surfaceKey": "value:std.c.raw.debug_repr",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.debug_repr",
+          "id": "p31-ffi-boundary-v1:std.c.raw.debug_repr",
           "typeParameters": [
             {
               "name": "T",
@@ -4241,7 +4241,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.debug_repr"
+          "id": "std.c.family-schemes-v1:std.c.raw.debug_repr"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4251,9 +4251,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.fill",
+        "surfaceKey": "value:std.c.raw.fill",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.fill",
+          "id": "p31-ffi-boundary-v1:std.c.raw.fill",
           "typeParameters": [
             {
               "name": "T",
@@ -4324,7 +4324,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.fill"
+          "id": "std.c.family-schemes-v1:std.c.raw.fill"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4334,9 +4334,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.read",
+        "surfaceKey": "value:std.c.raw.read",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.read",
+          "id": "p31-ffi-boundary-v1:std.c.raw.read",
           "typeParameters": [
             {
               "name": "T",
@@ -4390,7 +4390,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.read"
+          "id": "std.c.family-schemes-v1:std.c.raw.read"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4400,9 +4400,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.read_unaligned",
+        "surfaceKey": "value:std.c.raw.read_unaligned",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.read_unaligned",
+          "id": "p31-ffi-boundary-v1:std.c.raw.read_unaligned",
           "typeParameters": [
             {
               "name": "T",
@@ -4456,7 +4456,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.read_unaligned"
+          "id": "std.c.family-schemes-v1:std.c.raw.read_unaligned"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4466,9 +4466,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.require_non_null",
+        "surfaceKey": "value:std.c.raw.require_non_null",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.require_non_null",
+          "id": "p31-ffi-boundary-v1:std.c.raw.require_non_null",
           "typeParameters": [
             {
               "name": "T",
@@ -4526,7 +4526,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.require_non_null"
+          "id": "std.c.family-schemes-v1:std.c.raw.require_non_null"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4536,9 +4536,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.span_from_raw_parts",
+        "surfaceKey": "value:std.c.raw.span_from_raw_parts",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.span_from_raw_parts",
+          "id": "p31-ffi-boundary-v1:std.c.raw.span_from_raw_parts",
           "typeParameters": [
             {
               "name": "T",
@@ -4605,7 +4605,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.span_from_raw_parts"
+          "id": "std.c.family-schemes-v1:std.c.raw.span_from_raw_parts"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4615,9 +4615,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.span_split_at",
+        "surfaceKey": "value:std.c.raw.span_split_at",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.span_split_at",
+          "id": "p31-ffi-boundary-v1:std.c.raw.span_split_at",
           "typeParameters": [
             {
               "name": "T",
@@ -4699,7 +4699,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.span_split_at"
+          "id": "std.c.family-schemes-v1:std.c.raw.span_split_at"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4709,9 +4709,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.write",
+        "surfaceKey": "value:std.c.raw.write",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.write",
+          "id": "p31-ffi-boundary-v1:std.c.raw.write",
           "typeParameters": [
             {
               "name": "T",
@@ -4773,7 +4773,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.write"
+          "id": "std.c.family-schemes-v1:std.c.raw.write"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4783,9 +4783,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.write_unaligned",
+        "surfaceKey": "value:std.c.raw.write_unaligned",
         "signature": {
-          "id": "p31-ffi-boundary-v1:std.interop.c.raw.write_unaligned",
+          "id": "p31-ffi-boundary-v1:std.c.raw.write_unaligned",
           "typeParameters": [
             {
               "name": "T",
@@ -4847,7 +4847,7 @@
         },
         "binding": {
           "kind": "custom",
-          "id": "std.interop.family-schemes-v1:std.interop.c.raw.write_unaligned"
+          "id": "std.c.family-schemes-v1:std.c.raw.write_unaligned"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4857,16 +4857,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.append",
+        "surfaceKey": "value:std.c.string.append",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.append",
+          "id": "c-string-v1:std.c.string.append",
           "typeParameters": [],
           "parameters": [
             {
               "name": "value",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               }
             },
@@ -4884,12 +4884,12 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -4917,16 +4917,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.from_c_string",
+        "surfaceKey": "value:std.c.string.from_c_string",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.from_c_string",
+          "id": "c-string-v1:std.c.string.from_c_string",
           "typeParameters": [],
           "parameters": [
             {
               "name": "value",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.string.CStrView",
+                "path": "std.c.string.CStrView",
                 "arguments": []
               }
             }
@@ -4941,7 +4941,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -4968,9 +4968,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.to_c_string",
+        "surfaceKey": "value:std.c.string.to_c_string",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.to_c_string",
+          "id": "c-string-v1:std.c.string.to_c_string",
           "typeParameters": [],
           "parameters": [
             {
@@ -4987,12 +4987,12 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -5019,16 +5019,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.validate_nul_terminated",
+        "surfaceKey": "value:std.c.string.validate_nul_terminated",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.validate_nul_terminated",
+          "id": "c-string-v1:std.c.string.validate_nul_terminated",
           "typeParameters": [],
           "parameters": [
             {
               "name": "value",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.string.CStrView",
+                "path": "std.c.string.CStrView",
                 "arguments": []
               }
             }
@@ -5043,7 +5043,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -5070,9 +5070,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_c_string",
+        "surfaceKey": "value:std.c.string.with_c_string",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.with_c_string",
+          "id": "c-string-v1:std.c.string.with_c_string",
           "typeParameters": [
             {
               "name": "T",
@@ -5094,7 +5094,7 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.string.CStrView",
+                    "path": "std.c.string.CStrView",
                     "arguments": []
                   }
                 ],
@@ -5119,7 +5119,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -5147,9 +5147,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_chars",
+        "surfaceKey": "value:std.c.string.with_chars",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.with_chars",
+          "id": "c-string-v1:std.c.string.with_chars",
           "typeParameters": [
             {
               "name": "T",
@@ -5165,7 +5165,7 @@
                 "arguments": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.types.c_char",
+                    "path": "std.c.types.c_char",
                     "arguments": []
                   }
                 ]
@@ -5175,7 +5175,7 @@
               "name": "initialized",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.types.size_t",
+                "path": "std.c.types.size_t",
                 "arguments": []
               }
             },
@@ -5186,7 +5186,7 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.string.CStrView",
+                    "path": "std.c.string.CStrView",
                     "arguments": []
                   }
                 ],
@@ -5211,7 +5211,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -5240,16 +5240,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_edit",
+        "surfaceKey": "value:std.c.string.with_edit",
         "signature": {
-          "id": "c-output-v1:std.interop.c.string.with_edit",
+          "id": "c-output-v1:std.c.string.with_edit",
           "typeParameters": [],
           "parameters": [
             {
               "name": "value",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               }
             },
@@ -5257,7 +5257,7 @@
               "name": "capacity",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.types.size_t",
+                "path": "std.c.types.size_t",
                 "arguments": []
               }
             },
@@ -5268,12 +5268,12 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.memory.COutputBuffer",
+                    "path": "std.c.memory.COutputBuffer",
                     "arguments": []
                   },
                   {
                     "kind": "named",
-                    "path": "std.interop.c.types.size_t",
+                    "path": "std.c.types.size_t",
                     "arguments": []
                   }
                 ],
@@ -5283,12 +5283,12 @@
                   "arguments": [
                     {
                       "kind": "named",
-                      "path": "std.interop.c.types.size_t",
+                      "path": "std.c.types.size_t",
                       "arguments": []
                     },
                     {
                       "kind": "named",
-                      "path": "std.interop.c.memory.COutputError",
+                      "path": "std.c.memory.COutputError",
                       "arguments": []
                     }
                   ]
@@ -5306,12 +5306,12 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.memory.COutputError",
+                "path": "std.c.memory.COutputError",
                 "arguments": []
               }
             ]
@@ -5342,16 +5342,16 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_output",
+        "surfaceKey": "value:std.c.string.with_output",
         "signature": {
-          "id": "c-output-v1:std.interop.c.string.with_output",
+          "id": "c-output-v1:std.c.string.with_output",
           "typeParameters": [],
           "parameters": [
             {
               "name": "capacity",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.types.size_t",
+                "path": "std.c.types.size_t",
                 "arguments": []
               }
             },
@@ -5362,12 +5362,12 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.memory.COutputBuffer",
+                    "path": "std.c.memory.COutputBuffer",
                     "arguments": []
                   },
                   {
                     "kind": "named",
-                    "path": "std.interop.c.types.size_t",
+                    "path": "std.c.types.size_t",
                     "arguments": []
                   }
                 ],
@@ -5377,12 +5377,12 @@
                   "arguments": [
                     {
                       "kind": "named",
-                      "path": "std.interop.c.types.size_t",
+                      "path": "std.c.types.size_t",
                       "arguments": []
                     },
                     {
                       "kind": "named",
-                      "path": "std.interop.c.memory.COutputError",
+                      "path": "std.c.memory.COutputError",
                       "arguments": []
                     }
                   ]
@@ -5400,12 +5400,12 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.memory.COutputError",
+                "path": "std.c.memory.COutputError",
                 "arguments": []
               }
             ]
@@ -5435,9 +5435,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_raw_view",
+        "surfaceKey": "value:std.c.string.with_raw_view",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.with_raw_view",
+          "id": "c-string-v1:std.c.string.with_raw_view",
           "typeParameters": [
             {
               "name": "T",
@@ -5463,7 +5463,7 @@
               "name": "initialized",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.types.size_t",
+                "path": "std.c.types.size_t",
                 "arguments": []
               }
             },
@@ -5474,7 +5474,7 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.string.CStrView",
+                    "path": "std.c.string.CStrView",
                     "arguments": []
                   }
                 ],
@@ -5499,7 +5499,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -5530,9 +5530,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_view",
+        "surfaceKey": "value:std.c.string.with_view",
         "signature": {
-          "id": "c-string-v1:std.interop.c.string.with_view",
+          "id": "c-string-v1:std.c.string.with_view",
           "typeParameters": [
             {
               "name": "T",
@@ -5544,7 +5544,7 @@
               "name": "value",
               "ty": {
                 "kind": "named",
-                "path": "std.interop.c.string.CString",
+                "path": "std.c.string.CString",
                 "arguments": []
               }
             },
@@ -5555,7 +5555,7 @@
                 "parameters": [
                   {
                     "kind": "named",
-                    "path": "std.interop.c.string.CStrView",
+                    "path": "std.c.string.CStrView",
                     "arguments": []
                   }
                 ],
@@ -5580,7 +5580,7 @@
               },
               {
                 "kind": "named",
-                "path": "std.interop.c.string.CStringError",
+                "path": "std.c.string.CStringError",
                 "arguments": []
               }
             ]
@@ -5610,10 +5610,10 @@
     ],
     "execution": [
       {
-        "surfaceKey": "value:std.interop.c.bind_library",
+        "surfaceKey": "value:std.c.bind_library",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.bind_library"
+          "abi_key": "abi:value:std.c.bind_library"
         },
         "availability": {
           "engines": [
@@ -5685,10 +5685,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.call_ffi",
+        "surfaceKey": "value:std.c.call_ffi",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.call_ffi"
+          "abi_key": "abi:value:std.c.call_ffi"
         },
         "availability": {
           "engines": [
@@ -5760,10 +5760,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.call_with_capability",
+        "surfaceKey": "value:std.c.call_with_capability",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.call_with_capability"
+          "abi_key": "abi:value:std.c.call_with_capability"
         },
         "availability": {
           "engines": [
@@ -5835,10 +5835,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.bind_library",
+        "surfaceKey": "value:std.c.dsl.bind_library",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.bind_library"
+          "abi_key": "abi:value:std.c.dsl.bind_library"
         },
         "availability": {
           "engines": [
@@ -5910,10 +5910,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.bind_verified",
+        "surfaceKey": "value:std.c.dsl.bind_verified",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.bind_verified"
+          "abi_key": "abi:value:std.c.dsl.bind_verified"
         },
         "availability": {
           "engines": [
@@ -5985,10 +5985,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.const_ptr",
+        "surfaceKey": "value:std.c.dsl.const_ptr",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.const_ptr"
+          "abi_key": "abi:value:std.c.dsl.const_ptr"
         },
         "availability": {
           "engines": [
@@ -6060,12 +6060,12 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.double",
+        "surfaceKey": "value:std.c.dsl.double",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-dsl-double.lowering-v1",
           "abi_keys": [
-            "abi:value:std.interop.c.dsl.double"
+            "abi:value:std.c.dsl.double"
           ]
         },
         "availability": {
@@ -6138,10 +6138,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.ffi_library.bind_fn",
+        "surfaceKey": "value:std.c.dsl.ffi_library.bind_fn",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.ffi_library.bind_fn"
+          "abi_key": "abi:value:std.c.dsl.ffi_library.bind_fn"
         },
         "availability": {
           "engines": [
@@ -6213,10 +6213,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.fn_sig",
+        "surfaceKey": "value:std.c.dsl.fn_sig",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.fn_sig"
+          "abi_key": "abi:value:std.c.dsl.fn_sig"
         },
         "availability": {
           "engines": [
@@ -6288,12 +6288,12 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.int",
+        "surfaceKey": "value:std.c.dsl.int",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-dsl-int.lowering-v1",
           "abi_keys": [
-            "abi:value:std.interop.c.dsl.int"
+            "abi:value:std.c.dsl.int"
           ]
         },
         "availability": {
@@ -6366,10 +6366,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.ptr",
+        "surfaceKey": "value:std.c.dsl.ptr",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.ptr"
+          "abi_key": "abi:value:std.c.dsl.ptr"
         },
         "availability": {
           "engines": [
@@ -6441,10 +6441,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.void",
+        "surfaceKey": "value:std.c.dsl.void",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.void"
+          "abi_key": "abi:value:std.c.dsl.void"
         },
         "availability": {
           "engines": [
@@ -6516,10 +6516,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.dsl.wrap",
+        "surfaceKey": "value:std.c.dsl.wrap",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.dsl.wrap"
+          "abi_key": "abi:value:std.c.dsl.wrap"
         },
         "availability": {
           "engines": [
@@ -6591,10 +6591,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.get_function",
+        "surfaceKey": "value:std.c.get_function",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.get_function"
+          "abi_key": "abi:value:std.c.get_function"
         },
         "availability": {
           "engines": [
@@ -6666,10 +6666,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.memory.with_output",
+        "surfaceKey": "value:std.c.memory.with_output",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.memory.with_output"
+          "abi_key": "abi:value:std.c.memory.with_output"
         },
         "availability": {
           "engines": [
@@ -6737,7 +6737,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.addr_of",
+        "surfaceKey": "value:std.c.raw.addr_of",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-addr-of.lowering-v2",
@@ -6815,7 +6815,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.bounds_check",
+        "surfaceKey": "value:std.c.raw.bounds_check",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-bounds-check.lowering-v2",
@@ -6893,7 +6893,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.check_alignment",
+        "surfaceKey": "value:std.c.raw.check_alignment",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-check-alignment.lowering-v2",
@@ -6971,7 +6971,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.copy_nonoverlapping",
+        "surfaceKey": "value:std.c.raw.copy_nonoverlapping",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-copy-nonoverlapping.lowering-v2",
@@ -7049,7 +7049,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.copy_to",
+        "surfaceKey": "value:std.c.raw.copy_to",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-copy-to.lowering-v2",
@@ -7127,7 +7127,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.debug_repr",
+        "surfaceKey": "value:std.c.raw.debug_repr",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-debug-repr.lowering-v2",
@@ -7205,7 +7205,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.fill",
+        "surfaceKey": "value:std.c.raw.fill",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-fill.lowering-v2",
@@ -7283,7 +7283,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.read",
+        "surfaceKey": "value:std.c.raw.read",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-read.lowering-v2",
@@ -7361,7 +7361,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.read_unaligned",
+        "surfaceKey": "value:std.c.raw.read_unaligned",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-read-unaligned.lowering-v2",
@@ -7439,7 +7439,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.require_non_null",
+        "surfaceKey": "value:std.c.raw.require_non_null",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-require-non-null.lowering-v2",
@@ -7517,7 +7517,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.span_from_raw_parts",
+        "surfaceKey": "value:std.c.raw.span_from_raw_parts",
         "route": {
           "kind": "unsupported",
           "reason": "canonical execution providerがない",
@@ -7586,7 +7586,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.span_split_at",
+        "surfaceKey": "value:std.c.raw.span_split_at",
         "route": {
           "kind": "unsupported",
           "reason": "canonical execution providerがない",
@@ -7655,7 +7655,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.write",
+        "surfaceKey": "value:std.c.raw.write",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-write.lowering-v2",
@@ -7733,7 +7733,7 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.raw.write_unaligned",
+        "surfaceKey": "value:std.c.raw.write_unaligned",
         "route": {
           "kind": "custom_llvm",
           "id": "std-interop-c-raw-write-unaligned.lowering-v2",
@@ -7811,10 +7811,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.append",
+        "surfaceKey": "value:std.c.string.append",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.append"
+          "abi_key": "abi:value:std.c.string.append"
         },
         "availability": {
           "engines": [
@@ -7882,10 +7882,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.from_c_string",
+        "surfaceKey": "value:std.c.string.from_c_string",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.from_c_string"
+          "abi_key": "abi:value:std.c.string.from_c_string"
         },
         "availability": {
           "engines": [
@@ -7953,10 +7953,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.to_c_string",
+        "surfaceKey": "value:std.c.string.to_c_string",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.to_c_string"
+          "abi_key": "abi:value:std.c.string.to_c_string"
         },
         "availability": {
           "engines": [
@@ -8024,10 +8024,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.validate_nul_terminated",
+        "surfaceKey": "value:std.c.string.validate_nul_terminated",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.validate_nul_terminated"
+          "abi_key": "abi:value:std.c.string.validate_nul_terminated"
         },
         "availability": {
           "engines": [
@@ -8095,10 +8095,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_c_string",
+        "surfaceKey": "value:std.c.string.with_c_string",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.with_c_string"
+          "abi_key": "abi:value:std.c.string.with_c_string"
         },
         "availability": {
           "engines": [
@@ -8166,10 +8166,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_chars",
+        "surfaceKey": "value:std.c.string.with_chars",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.with_chars"
+          "abi_key": "abi:value:std.c.string.with_chars"
         },
         "availability": {
           "engines": [
@@ -8237,10 +8237,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_edit",
+        "surfaceKey": "value:std.c.string.with_edit",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.with_edit"
+          "abi_key": "abi:value:std.c.string.with_edit"
         },
         "availability": {
           "engines": [
@@ -8308,10 +8308,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_output",
+        "surfaceKey": "value:std.c.string.with_output",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.with_output"
+          "abi_key": "abi:value:std.c.string.with_output"
         },
         "availability": {
           "engines": [
@@ -8379,10 +8379,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_raw_view",
+        "surfaceKey": "value:std.c.string.with_raw_view",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.with_raw_view"
+          "abi_key": "abi:value:std.c.string.with_raw_view"
         },
         "availability": {
           "engines": [
@@ -8450,10 +8450,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.interop.c.string.with_view",
+        "surfaceKey": "value:std.c.string.with_view",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.interop.c.string.with_view"
+          "abi_key": "abi:value:std.c.string.with_view"
         },
         "availability": {
           "engines": [
@@ -8528,7 +8528,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.addr_of"
         },
-        "logicalOperation": "std.interop.raw.compat.addr_of",
+        "logicalOperation": "std.c.raw.compat.addr_of",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8574,7 +8574,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.bounds_check"
         },
-        "logicalOperation": "std.interop.raw.compat.bounds_check",
+        "logicalOperation": "std.c.raw.compat.bounds_check",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8645,7 +8645,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.require_non_null"
         },
-        "logicalOperation": "std.interop.raw.compat.require_non_null",
+        "logicalOperation": "std.c.raw.compat.require_non_null",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8692,7 +8692,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.span_from_raw_parts"
         },
-        "logicalOperation": "std.interop.raw.compat.span_from_raw_parts",
+        "logicalOperation": "std.c.raw.compat.span_from_raw_parts",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8747,7 +8747,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.span_split_at"
         },
-        "logicalOperation": "std.interop.raw.compat.span_split_at",
+        "logicalOperation": "std.c.raw.compat.span_split_at",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8797,12 +8797,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_raw_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.bind_library",
+        "abiKey": "abi:value:std.c.bind_library",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.bind_library"
+          "key": "value:std.c.bind_library"
         },
-        "logicalOperation": "std.interop.c.bind_library",
+        "logicalOperation": "std.c.bind_library",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8853,12 +8853,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.call_ffi",
+        "abiKey": "abi:value:std.c.call_ffi",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.call_ffi"
+          "key": "value:std.c.call_ffi"
         },
-        "logicalOperation": "std.interop.c.call_ffi",
+        "logicalOperation": "std.c.call_ffi",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8919,12 +8919,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.call_with_capability",
+        "abiKey": "abi:value:std.c.call_with_capability",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.call_with_capability"
+          "key": "value:std.c.call_with_capability"
         },
-        "logicalOperation": "std.interop.c.call_with_capability",
+        "logicalOperation": "std.c.call_with_capability",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8994,12 +8994,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.bind_library",
+        "abiKey": "abi:value:std.c.dsl.bind_library",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.bind_library"
+          "key": "value:std.c.dsl.bind_library"
         },
-        "logicalOperation": "std.interop.c.dsl.bind_library",
+        "logicalOperation": "std.c.dsl.bind_library",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9050,12 +9050,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.bind_verified",
+        "abiKey": "abi:value:std.c.dsl.bind_verified",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.bind_verified"
+          "key": "value:std.c.dsl.bind_verified"
         },
-        "logicalOperation": "std.interop.c.dsl.bind_verified",
+        "logicalOperation": "std.c.dsl.bind_verified",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9116,12 +9116,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.const_ptr",
+        "abiKey": "abi:value:std.c.dsl.const_ptr",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.const_ptr"
+          "key": "value:std.c.dsl.const_ptr"
         },
-        "logicalOperation": "std.interop.c.dsl.const_ptr",
+        "logicalOperation": "std.c.dsl.const_ptr",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9165,12 +9165,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.double",
+        "abiKey": "abi:value:std.c.dsl.double",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.double"
+          "key": "value:std.c.dsl.double"
         },
-        "logicalOperation": "std.interop.c.dsl.double",
+        "logicalOperation": "std.c.dsl.double",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9204,12 +9204,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.ffi_library.bind_fn",
+        "abiKey": "abi:value:std.c.dsl.ffi_library.bind_fn",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.ffi_library.bind_fn"
+          "key": "value:std.c.dsl.ffi_library.bind_fn"
         },
-        "logicalOperation": "std.interop.c.dsl.ffi_library.bind_fn",
+        "logicalOperation": "std.c.dsl.ffi_library.bind_fn",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9279,12 +9279,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.fn_sig",
+        "abiKey": "abi:value:std.c.dsl.fn_sig",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.fn_sig"
+          "key": "value:std.c.dsl.fn_sig"
         },
-        "logicalOperation": "std.interop.c.dsl.fn_sig",
+        "logicalOperation": "std.c.dsl.fn_sig",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9345,12 +9345,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.int",
+        "abiKey": "abi:value:std.c.dsl.int",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.int"
+          "key": "value:std.c.dsl.int"
         },
-        "logicalOperation": "std.interop.c.dsl.int",
+        "logicalOperation": "std.c.dsl.int",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9384,12 +9384,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.ptr",
+        "abiKey": "abi:value:std.c.dsl.ptr",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.ptr"
+          "key": "value:std.c.dsl.ptr"
         },
-        "logicalOperation": "std.interop.c.dsl.ptr",
+        "logicalOperation": "std.c.dsl.ptr",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9433,12 +9433,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.void",
+        "abiKey": "abi:value:std.c.dsl.void",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.void"
+          "key": "value:std.c.dsl.void"
         },
-        "logicalOperation": "std.interop.c.dsl.void",
+        "logicalOperation": "std.c.dsl.void",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9472,12 +9472,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.dsl.wrap",
+        "abiKey": "abi:value:std.c.dsl.wrap",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.dsl.wrap"
+          "key": "value:std.c.dsl.wrap"
         },
-        "logicalOperation": "std.interop.c.dsl.wrap",
+        "logicalOperation": "std.c.dsl.wrap",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9538,12 +9538,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.get_function",
+        "abiKey": "abi:value:std.c.get_function",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.get_function"
+          "key": "value:std.c.get_function"
         },
-        "logicalOperation": "std.interop.c.get_function",
+        "logicalOperation": "std.c.get_function",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9612,12 +9612,12 @@
         "nativeOwner": "runtime/native/src/std_interop_c_dsl_exports.c"
       },
       {
-        "abiKey": "abi:value:std.interop.c.memory.with_output",
+        "abiKey": "abi:value:std.c.memory.with_output",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.memory.with_output"
+          "key": "value:std.c.memory.with_output"
         },
-        "logicalOperation": "std.interop.c.memory.with_output",
+        "logicalOperation": "std.c.memory.with_output",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9667,12 +9667,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_output.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.append",
+        "abiKey": "abi:value:std.c.string.append",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.append"
+          "key": "value:std.c.string.append"
         },
-        "logicalOperation": "std.interop.c.string.append",
+        "logicalOperation": "std.c.string.append",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9722,12 +9722,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.from_c_string",
+        "abiKey": "abi:value:std.c.string.from_c_string",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.from_c_string"
+          "key": "value:std.c.string.from_c_string"
         },
-        "logicalOperation": "std.interop.c.string.from_c_string",
+        "logicalOperation": "std.c.string.from_c_string",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9769,12 +9769,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.to_c_string",
+        "abiKey": "abi:value:std.c.string.to_c_string",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.to_c_string"
+          "key": "value:std.c.string.to_c_string"
         },
-        "logicalOperation": "std.interop.c.string.to_c_string",
+        "logicalOperation": "std.c.string.to_c_string",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9815,12 +9815,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.validate_nul_terminated",
+        "abiKey": "abi:value:std.c.string.validate_nul_terminated",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.validate_nul_terminated"
+          "key": "value:std.c.string.validate_nul_terminated"
         },
-        "logicalOperation": "std.interop.c.string.validate_nul_terminated",
+        "logicalOperation": "std.c.string.validate_nul_terminated",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9862,12 +9862,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.with_c_string",
+        "abiKey": "abi:value:std.c.string.with_c_string",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.with_c_string"
+          "key": "value:std.c.string.with_c_string"
         },
-        "logicalOperation": "std.interop.c.string.with_c_string",
+        "logicalOperation": "std.c.string.with_c_string",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9917,12 +9917,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.with_chars",
+        "abiKey": "abi:value:std.c.string.with_chars",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.with_chars"
+          "key": "value:std.c.string.with_chars"
         },
-        "logicalOperation": "std.interop.c.string.with_chars",
+        "logicalOperation": "std.c.string.with_chars",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -9981,12 +9981,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.with_edit",
+        "abiKey": "abi:value:std.c.string.with_edit",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.with_edit"
+          "key": "value:std.c.string.with_edit"
         },
-        "logicalOperation": "std.interop.c.string.with_edit",
+        "logicalOperation": "std.c.string.with_edit",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -10045,12 +10045,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_output.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.with_output",
+        "abiKey": "abi:value:std.c.string.with_output",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.with_output"
+          "key": "value:std.c.string.with_output"
         },
-        "logicalOperation": "std.interop.c.string.with_output",
+        "logicalOperation": "std.c.string.with_output",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -10100,12 +10100,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_output.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.with_raw_view",
+        "abiKey": "abi:value:std.c.string.with_raw_view",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.with_raw_view"
+          "key": "value:std.c.string.with_raw_view"
         },
-        "logicalOperation": "std.interop.c.string.with_raw_view",
+        "logicalOperation": "std.c.string.with_raw_view",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -10164,12 +10164,12 @@
         "nativeOwner": "runtime/src/stdlib/interop/c_string.rs"
       },
       {
-        "abiKey": "abi:value:std.interop.c.string.with_view",
+        "abiKey": "abi:value:std.c.string.with_view",
         "owner": {
           "kind": "surface",
-          "key": "value:std.interop.c.string.with_view"
+          "key": "value:std.c.string.with_view"
         },
-        "logicalOperation": "std.interop.c.string.with_view",
+        "logicalOperation": "std.c.string.with_view",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",

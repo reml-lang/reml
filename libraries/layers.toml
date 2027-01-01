@@ -43,16 +43,15 @@ builtin_names = [
 "profile.net" = "std.os"
 "profile.system" = "std.os"
 "std.concurrency" = "std.os"
-"std.interop" = "std.os"
+"std.c" = "std.os"
 "std.io" = "std.os"
 "std.net" = "std.os"
-"std.observability" = "std.os"
+"std.os" = "std.os"
+"std.log" = "std.os"
 "std.platform" = "std.os"
 "std.random" = "std.os"
-"std.system.env" = "std.os"
-"std.system.process" = "std.os"
-"std.system.terminal" = "std.os"
-"std.testing" = "std.os"
+"std.sys" = "std.os"
+"std.test" = "std.os"
 "std.time" = "std.os"
 
 "profile" = "std.app"
@@ -133,6 +132,7 @@ libc = [
   "runtime/src/stdlib/interop/native_ffi.rs",
   "runtime/src/stdlib/io/file_changes.rs",
   "runtime/src/system_process_abi.rs",
+  "runtime/src/system_process_abi/control.rs",
   "runtime/src/system_terminal_abi.rs",
   "runtime/src/testing.rs",
 ]
@@ -181,6 +181,7 @@ tempfile = [
   "runtime/src/runtime",
   "runtime/src/system_daemon_abi.rs",
   "runtime/src/system_process_abi.rs",
+  "runtime/src/system_process_abi/control.rs",
   "runtime/src/system_terminal_abi.rs",
 ]
 thiserror = ["*"]

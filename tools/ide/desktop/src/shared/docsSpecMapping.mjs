@@ -2,8 +2,8 @@ const cryptoModules = ["crypto", "identity", "random"];
 const baseModules = ["builtin", "intrinsics", "runtime"];
 const stdlibModules = [
   "errors", "collections", "text", "math", "time", "parse", "io", "path", "net",
-  "cli", "system", "concurrency", "encode", "db", "interop", "platform",
-  "observability", "testing", ...cryptoModules,
+  "cli", "os", "concurrency", "encode", "db", "c", "sys", "platform",
+  "log", "test", ...cryptoModules,
 ];
 
 export function stdlibSpecTarget(qualifiedName) {

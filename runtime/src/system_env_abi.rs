@@ -23,8 +23,13 @@ fn env_error_kind_tag(kind: crate::system::env::EnvErrorKind) -> i32 {
     }
 }
 
+/// The field order of a boxed `EnvError`.
+#[derive(Clone, Copy)]
+#[cfg_attr(target_family = "wasm", allow(dead_code))]
 enum EnvErrorLayout {
+    /// Declaration order. Generated code reorders the fields after a direct call.
     Native,
+    /// Label order. Generated code reads the result of a function value without reordering it.
     Structural,
 }
 
@@ -208,7 +213,7 @@ pub unsafe extern "C" fn reml_platform_env_remove_callable(
     let Some([key]) = (unsafe { env_callable_arguments(argc, argv) }) else {
         return std::ptr::null_mut();
     };
-    reml_platform_system_env_remove_env(key)
+    remove_env(key, EnvErrorLayout::Structural)
 }
 
 /// # Safety
@@ -223,7 +228,7 @@ pub unsafe extern "C" fn reml_platform_env_set_callable(
     let Some([key, value]) = (unsafe { env_callable_arguments(argc, argv) }) else {
         return std::ptr::null_mut();
     };
-    reml_platform_system_env_set_env_v1(key, value)
+    set_env(key, value, EnvErrorLayout::Structural)
 }
 
 fn record_platform_env_mutation_audit(
@@ -247,21 +252,18 @@ fn record_platform_env_mutation_audit(
 pub extern "C" fn reml_platform_system_env_remove_env(
     key: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
+    remove_env(key, EnvErrorLayout::Native)
+}
+
+fn remove_env(key: crate::parse::ffi::reml_string_t, layout: EnvErrorLayout) -> *mut c_void {
     let callsite = ENV_MUTATION_CALLSITE.with(|staged| staged.take());
     let key = unsafe { runtime_string_from_abi(key) };
     match crate::system::env::remove_env(&key) {
         Ok(()) => {
-            record_platform_env_mutation_audit(
-                "remove",
-                &key,
-                "std.platform.system.env.remove_env",
-                callsite,
-            );
+            record_platform_env_mutation_audit("remove", &key, "std.os.env.remove", callsite);
             unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
         }
-        Err(error) => unsafe {
-            reml_result_err_payload(runtime_box_env_error(&error, EnvErrorLayout::Structural))
-        },
+        Err(error) => unsafe { reml_result_err_payload(runtime_box_env_error(&error, layout)) },
     }
 }
 
@@ -270,22 +272,23 @@ pub extern "C" fn reml_platform_system_env_set_env_v1(
     key: crate::parse::ffi::reml_string_t,
     value: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
+    set_env(key, value, EnvErrorLayout::Native)
+}
+
+fn set_env(
+    key: crate::parse::ffi::reml_string_t,
+    value: crate::parse::ffi::reml_string_t,
+    layout: EnvErrorLayout,
+) -> *mut c_void {
     let callsite = ENV_MUTATION_CALLSITE.with(|staged| staged.take());
     let key = unsafe { runtime_string_from_abi(key) };
     let value = unsafe { runtime_string_from_abi(value) };
     match crate::system::env::set_env(&key, &value) {
         Ok(()) => {
-            record_platform_env_mutation_audit(
-                "set",
-                &key,
-                "std.platform.system.env.set_env",
-                callsite,
-            );
+            record_platform_env_mutation_audit("set", &key, "std.os.env.set", callsite);
             unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
         }
-        Err(error) => unsafe {
-            reml_result_err_payload(runtime_box_env_error(&error, EnvErrorLayout::Structural))
-        },
+        Err(error) => unsafe { reml_result_err_payload(runtime_box_env_error(&error, layout)) },
     }
 }
 
@@ -407,10 +410,7 @@ mod platform_env_runtime_tests {
         let metadata = &event.envelope.metadata;
         assert_eq!(metadata["env.operation"], "remove");
         assert_eq!(metadata["env.scope"], "process");
-        assert_eq!(
-            metadata["platform.api"],
-            "std.platform.system.env.remove_env"
-        );
+        assert_eq!(metadata["platform.api"], "std.os.env.remove");
         assert_eq!(metadata["platform.api"], metadata["requested_by"]);
         assert_eq!(metadata["platform.code"], Value::Null);
         let target = crate::platform::current_target();
@@ -488,7 +488,7 @@ mod env_boundary_tests {
         }
     }
     #[test]
-    fn env_error_preserves_tags_in_native_and_callable_layouts() {
+    fn env_error_keeps_its_tags_in_both_layouts() {
         use crate::system::env::{EnvError, EnvErrorKind};
         for (index, kind) in [
             EnvErrorKind::NotFound,

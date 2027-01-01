@@ -219,7 +219,7 @@ artifactの版とconsumerの検査は[実行モード](execution-modes.md)、型
 
 **型行モードの役割。** `type_row_mode` の既定は統合モードです。次の `ty-` 付き名称は本章で使うモード名・監査ラベルです。
 
-CLI の入力値と debug JSON の表記は [`TypecheckConfig` と `typeck-debug` ログ](#c9-typecheckconfig-と-typeck-debug-ログ)を参照してください。個々の API の効果は [`std.platform` 直アクセス API の既定効果](../../../libraries/std/language-api-context.md#b4-stdplatform-直アクセス-api-の既定効果)に記載しています。
+CLI の入力値と debug JSON の表記は [`TypecheckConfig` と `typeck-debug` ログ](#c9-typecheckconfig-と-typeck-debug-ログ)を参照してください。個々の API の効果は [OS 直アクセス API の既定効果](../../../libraries/std/language-api-context.md#b4-stdplatform-直アクセス-api-の既定効果)に記載しています。
 
 | モード | 使用目的と正本の扱い |
 | --- | --- |

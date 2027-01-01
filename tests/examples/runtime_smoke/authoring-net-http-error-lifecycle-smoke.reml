@@ -9,7 +9,7 @@ fn main() -> int {
   let parsed = Url.parse("http://127.0.0.1:19021/error-owner")
   match parsed with
   | Ok(url) -> {
-      let client = Http.client({
+      let built = Http.client({
         timeout_ms: Some(250),
         max_redirects: 0,
         default_headers: Map.empty_map(),
@@ -20,14 +20,18 @@ fn main() -> int {
         headers: Map.empty_map(),
         body: Text.utf8.encode(""),
       }
-      let result = Http.request(client, request)
-      match result with
-      | Err(error) -> {
-          let message = error.message
-          let cause = error.cause
-          0
+      match built with
+      | Err(_) -> 2
+      | Ok(client) -> {
+          let result = Http.request(client, request)
+          match result with
+          | Err(error) -> {
+              let message = error.message
+              let cause = error.cause
+              0
+            }
+          | Ok(_) -> 1
         }
-      | Ok(_) -> 1
     }
   | Err(_) -> 1
 }

@@ -102,6 +102,7 @@ pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
     GeneratedV3TypeLifecycle { canonical_name: "std.math.HistogramBucket", source_name: "HistogramBucket", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
     GeneratedV3TypeLifecycle { canonical_name: "std.math.HistogramBucketState", source_name: "HistogramBucketState", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
     GeneratedV3TypeLifecycle { canonical_name: "std.math.LinearModel", source_name: "LinearModel", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.math.Histogram", source_name: "Histogram", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

@@ -1,7 +1,7 @@
 use super::super::GeneratedExpectedExport;
 
 pub(crate) fn owns(export: &GeneratedExpectedExport) -> bool {
-    export.canonical_path.starts_with("std.interop.")
+    export.canonical_path.starts_with("std.c.")
 }
 
 #[cfg(test)]

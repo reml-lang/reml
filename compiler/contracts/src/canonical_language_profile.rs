@@ -804,7 +804,7 @@ mod tests {
         };
         let mut previous = include_str!("../tests/fixtures/profiles/RPME-canonical-profile-v5.md")
             .replacen("# reml.canonical / 5", "# reml.canonical / 7", 1);
-        // size_t と ptrdiff_t は std.interop の型で、旧名は組み込みから外れた。
+        // size_t と ptrdiff_t は std.c の型で、旧名は組み込みから外れた。
         for (id, name) in [("type.c-size", "CSize"), ("type.c-ptr-diff", "CPtrDiff")] {
             let row = format!("| `{id}` | `BuiltinTypeName` | `{name}` |  |\n");
             assert_eq!(previous.matches(&row).count(), 1);

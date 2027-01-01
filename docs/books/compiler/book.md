@@ -13805,7 +13805,7 @@ traceにはHostOperation kindとoperation detailを出しますが、environment
 <!-- walkthrough -->
 ### Walkthrough 27: deterministic environment
 
-capability `environment`とvirtual map `SECRET_TOKEN -> redacted-value`を与え、`std.system.environment.get`を2回別々にrunします。両方のvalueは`Some(redacted-value)`で、traceも等しいです。しかしtrace JSONはvalue文字列を含みません。host stateはoptions cloneごとに初期化されます。
+capability `environment`とvirtual map `SECRET_TOKEN -> redacted-value`を与え、`std.os.env.get`を2回別々にrunします。両方のvalueは`Some(redacted-value)`で、traceも等しいです。しかしtrace JSONはvalue文字列を含みません。host stateはoptions cloneごとに初期化されます。
 
 <!-- walkthrough -->
 ### Walkthrough 28: Deny mode
@@ -19979,7 +19979,7 @@ real project と symlink 経由の working directory を用意し、cache path �
 
 ```mermaid
 flowchart TD
-  U["Reml std.system / host"] --> S["system semantic API"]
+  U["Reml std.os / host"] --> S["system semantic API"]
   S --> C["system capability lane"]
   C --> P["platform facade"]
   P --> X["POSIX"]

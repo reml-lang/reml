@@ -17,8 +17,8 @@ fn check(source: &str) -> TypecheckReport {
 fn eight_portable_testing_values_have_exact_signatures_and_std_api_ids() {
     let report = check(
         r#"
-use std.testing as Testing
-use std.testing.fixture as FixtureApi
+use std.test as Testing
+use std.test.fixture as FixtureApi
 
 fn assertion(condition: bool, message: string) -> Result<Unit, TestFailure> { Testing.assert(condition, message) }
 fn equal<T: Eq + Debug>(actual: T, expected: T) -> Result<Unit, TestFailure> { Testing.assert_equal(actual, expected) }
@@ -32,14 +32,14 @@ fn network(context: TestContext) -> Fixture<FakeNetwork> { FixtureApi.fake_netwo
     );
     assert!(report.is_success(), "{:?}", report.violations);
     for path in [
-        "std.testing.assert",
-        "std.testing.assert_equal",
-        "std.testing.assert_error",
-        "std.testing.assert_match",
-        "std.testing.fixture.capture_stdio",
-        "std.testing.fixture.cleanup",
-        "std.testing.fixture.fake_clock",
-        "std.testing.fixture.fake_network",
+        "std.test.assert",
+        "std.test.assert_equal",
+        "std.test.assert_error",
+        "std.test.assert_match",
+        "std.test.fixture.capture_stdio",
+        "std.test.fixture.cleanup",
+        "std.test.fixture.fake_clock",
+        "std.test.fixture.fake_network",
     ] {
         let id = StdApiId::from_canonical_path(path);
         assert!(
@@ -58,8 +58,8 @@ fn network(context: TestContext) -> Fixture<FakeNetwork> { FixtureApi.fake_netwo
 fn portable_testing_rejects_missing_arguments_and_mixed_type_comparisons() {
     let missing = check(
         r#"
-use std.testing as Testing
-use std.testing.fixture as FixtureApi
+use std.test as Testing
+use std.test.fixture as FixtureApi
 fn bad_assert(condition: bool) { let _ = Testing.assert(condition) }
 fn bad_capture(context: TestContext) { let _ = FixtureApi.capture_stdio(context) }
 "#,
@@ -68,7 +68,7 @@ fn bad_capture(context: TestContext) { let _ = FixtureApi.capture_stdio(context)
 
     let mismatch = check(
         r#"
-use std.testing as Testing
+use std.test as Testing
 fn bad_equal() { let _ = Testing.assert_equal(1, "1") }
 "#,
     );
@@ -79,8 +79,8 @@ fn bad_equal() { let _ = Testing.assert_equal(1, "1") }
 fn eight_portable_testing_runner_values_have_exact_signatures_and_std_api_ids() {
     let report = check(
         r#"
-use std.testing as Testing
-use std.testing.fixture as FixtureApi
+use std.test as Testing
+use std.test.fixture as FixtureApi
 
 fn seeded(context: TestContext, seed: uint) -> Fixture<Rng> { FixtureApi.seeded_random(context, seed) }
 fn temp(context: TestContext) -> Result<Fixture<TempDir>, TestFailure> { FixtureApi.temp_dir(context) }
@@ -94,14 +94,14 @@ fn declared(name: string, body: (TestContext) -> Result<Unit, TestFailure>) -> T
     );
     assert!(report.is_success(), "{:?}", report.violations);
     for path in [
-        "std.testing.fixture.seeded_random",
-        "std.testing.fixture.temp_dir",
-        "std.testing.fixture.use",
-        "std.testing.group",
-        "std.testing.render",
-        "std.testing.run",
-        "std.testing.skip",
-        "std.testing.test",
+        "std.test.fixture.seeded_random",
+        "std.test.fixture.temp_dir",
+        "std.test.fixture.use",
+        "std.test.group",
+        "std.test.render",
+        "std.test.run",
+        "std.test.skip",
+        "std.test.test",
     ] {
         let id = StdApiId::from_canonical_path(path);
         assert!(
@@ -120,8 +120,8 @@ fn declared(name: string, body: (TestContext) -> Result<Unit, TestFailure>) -> T
 fn portable_testing_runner_rejects_missing_arguments_and_type_mismatches() {
     let missing = check(
         r#"
-use std.testing as Testing
-use std.testing.fixture as FixtureApi
+use std.test as Testing
+use std.test.fixture as FixtureApi
 fn bad_seeded(context: TestContext) { let _ = FixtureApi.seeded_random(context) }
 fn bad_run(tests: List<TestCase>) { let _ = Testing.run(tests) }
 "#,
@@ -130,7 +130,7 @@ fn bad_run(tests: List<TestCase>) { let _ = Testing.run(tests) }
 
     let mismatch = check(
         r#"
-use std.testing as Testing
+use std.test as Testing
 fn bad_render(report: TestReport, options: TestOptions) { let _ = Testing.render(report, options) }
 "#,
     );

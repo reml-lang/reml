@@ -69,8 +69,8 @@ fn parse_reml_type_synonyms() {
     assert_eq!(parse_reml_type("MemorySize"), RemlType::MemorySize);
     assert_eq!(parse_reml_type("MemoryOffset"), RemlType::MemoryOffset);
     assert_eq!(parse_reml_type("MemoryAddress"), RemlType::MemoryAddress);
-    assert_eq!(parse_reml_type("std.interop.c.types.size_t"), RemlType::CSize);
-    assert_eq!(parse_reml_type("std.interop.c.types.ptrdiff_t"), RemlType::CPtrDiff);
+    assert_eq!(parse_reml_type("std.c.types.size_t"), RemlType::CSize);
+    assert_eq!(parse_reml_type("std.c.types.ptrdiff_t"), RemlType::CPtrDiff);
     assert_eq!(parse_reml_type("ptr"), RemlType::Pointer);
     assert_eq!(parse_reml_type("unknown"), RemlType::Pointer);
     assert_eq!(
@@ -277,12 +277,12 @@ fn memory_and_c_abi_nominal_types_follow_target_without_changing_source_contract
             },
             {
                 "name": "c_size_identity",
-                "params": [{"name": "value", "span": {"start": 0, "end": 0}, "ty": "std.interop.c.types.size_t"}],
-                "return_type": "std.interop.c.types.size_t",
+                "params": [{"name": "value", "span": {"start": 0, "end": 0}, "ty": "std.c.types.size_t"}],
+                "return_type": "std.c.types.size_t",
                 "body": 0,
                 "exprs": [{
                     "id": 0,
-                    "ty": "std.interop.c.types.size_t",
+                    "ty": "std.c.types.size_t",
                     "kind": {"kind": "identifier", "ident": {
                         "name": "value", "span": {"start": 0, "end": 0}
                     }}

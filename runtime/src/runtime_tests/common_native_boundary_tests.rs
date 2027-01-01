@@ -34,8 +34,6 @@ fn string_abi_layout_and_public_leaf_signatures_remain_common_connections() {
         offset_of!(crate::parse::ffi::reml_string_t, length)
     );
     let _option: extern "C" fn(*mut c_void) -> bool = Option_u002Eis_some;
-    let _cocoa: extern "C" fn(crate::parse::ffi::reml_string_t) -> i64 =
-        std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len;
     let value = unsafe { reml_box_i64(7) };
     assert!(!Option_u002Eis_some(std::ptr::null_mut()));
     assert!(Option_u002Eis_some(value));

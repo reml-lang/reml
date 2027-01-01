@@ -1,0 +1,42 @@
+module Runtime.Smoke.StdOsProcessReturnedChild
+
+use std.os.process as Process
+
+fn start() -> Result<Child, ProcessError> =
+  Process.spawn(Process.command(std.path.from_string("/usr/bin/true")))
+
+// 一意に所有する値は、どの形のブロックの末尾で返しても、解放されずに呼び出し側へ移る。
+fn from_arm() -> Child = match start() with
+  | Ok(child) -> {
+      let _ = 1
+      child
+    }
+  | Err(_) -> panic("arm")
+
+fn from_branch(first: bool, child: Child) -> Child = {
+  let _ = 1
+  if first {
+    let _ = 2
+    child
+  } else {
+    let _ = 3
+    child
+  }
+}
+
+fn renamed(child: Child) -> Child = {
+  let same = child
+  same
+}
+
+fn finished(child: Child) -> bool = match Process.wait(child, None) with
+  | Ok(status) -> Process.exit_code(status) == Some(0 as uint)
+  | Err(_) -> false
+
+fn main() -> int {
+  if !finished(from_arm()) { 1 }
+  else if !finished(from_branch(true, from_arm())) { 2 }
+  else if !finished(from_branch(false, from_arm())) { 3 }
+  else if !finished(renamed(from_arm())) { 4 }
+  else { 0 }
+}

@@ -1,4 +1,4 @@
-module std.system.process
+module std.os.process
 
 pub type ProcessId = int
 pub type ExitStatus = int
@@ -21,7 +21,7 @@ pub type SpawnOptions = {
   detach: bool,
 }
 
-pub type ProcessHandle = {
+pub type Child = {
   pid: ProcessId,
   started_at: Option<Timestamp>,
 }
@@ -50,8 +50,8 @@ pub type ProcessError = {
   context: Option<string>,
 }
 
-fn spawn(command: Command, options: SpawnOptions) -> Result<ProcessHandle, ProcessError> // effect {process}
-fn wait(proc_handle: ProcessHandle, timeout: Option<Duration>) -> Result<ExitStatus, ProcessError> // effect {process, io.blocking}
-fn kill(proc_handle: ProcessHandle, signal: Signal) -> Result<(), ProcessError> // effect {process, signal}
+fn spawn(command: Command, options: SpawnOptions) -> Result<Child, ProcessError> // effect {process}
+fn wait(child: Child, timeout: Option<Duration>) -> Result<ExitStatus, ProcessError> // effect {process, io.blocking}
+fn kill(child: Child, signal: Signal) -> Result<(), ProcessError> // effect {process, signal}
 fn create_thread(start: ThreadStart, options: ThreadOptions) -> Result<ThreadHandle, ThreadError> // effect {thread}
 fn join_thread(thread_handle: ThreadHandle, timeout: Option<Duration>) -> Result<(), ThreadError> // effect {thread, io.blocking}

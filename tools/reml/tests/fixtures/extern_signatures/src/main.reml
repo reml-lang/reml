@@ -15,7 +15,7 @@ extern "C" {
   @link_name("probe") fn as_pointer(value: CPtr<u8>) -> CPtr<u8>;
   @link_name("probe") fn as_nullable(value: Option<CPtr<u8>>) -> Option<CPtr<u8>>;
   @link_name("probe") fn as_unit(value: i64);
-  @link_name("probe") fn as_text(value: std.interop.c.string.CStrView) -> u64;
+  @link_name("probe") fn as_text(value: std.c.string.CStrView) -> u64;
   @link_name("probe") fn as_mixed(real: f64, whole: i64) -> f64;
   @link_name("probe") fn as_mixed_whole(real: f64, whole: i64) -> i64;
   @link_name("probe") fn as_variadic(value: i64, ...) -> i64;
@@ -27,7 +27,7 @@ extern "C" {
   @link_name("probe_single") fn single_i32(value: i32) -> i32;
 }
 
-fn apply(call: std.interop.c.function.FnPtr<(i64, i64), i64>, value: i64) -> i64 = unsafe call(value, 0)
+fn apply(call: std.c.function.FnPtr<(i64, i64), i64>, value: i64) -> i64 = unsafe call(value, 0)
 
 fn main() -> int = unsafe {
   if as_i64(41) != 42 { return 1 }

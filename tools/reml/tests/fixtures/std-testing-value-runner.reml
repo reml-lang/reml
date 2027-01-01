@@ -1,8 +1,8 @@
-use std.testing as Testing
+use std.test as Testing
 use std.time as Clock
 use base.builtin.list as List
 
-fn fail_with_diagnostic(context: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> {
+fn fail_with_diagnostic(context: TestContext) -> Result<Option<TestSkip>, std.test.TestFailure> {
   try Testing.assert(context.seed == 73 && context.output_byte_limit == 4096, "context field mismatch")
   try Testing.assert_equal("given", "expected")
   Ok(None)
@@ -13,13 +13,13 @@ test shared_failure "same" {
   Testing.assert_equal("given", "expected")
 }
 
-fn panic_in_case(_: TestContext) -> Result<Unit, std.testing.TestFailure> = panic("case panic")
+fn panic_in_case(_: TestContext) -> Result<Unit, std.test.TestFailure> = panic("case panic")
 
-fn pass_with_context(context: TestContext) -> Result<Unit, std.testing.TestFailure> {
+fn pass_with_context(context: TestContext) -> Result<Unit, std.test.TestFailure> {
   Testing.assert(context.seed == 75 && context.output_byte_limit == 4096, "next seed")
 }
 
-fn skip_case(_: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> {
+fn skip_case(_: TestContext) -> Result<Option<TestSkip>, std.test.TestFailure> {
   let skip: TestSkip = { reason: "fixture unavailable" }
   Ok(Some(skip))
 }

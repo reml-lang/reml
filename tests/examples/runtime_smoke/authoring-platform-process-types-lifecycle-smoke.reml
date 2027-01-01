@@ -9,7 +9,10 @@ fn preserve_status(status: ExitStatus) -> ExitStatus {
 }
 
 fn main() -> int {
-  match std.platform.posix.process.spawn_handle("/usr/bin/true", base.builtin.list.empty()) with
-    | Ok(child) -> std.platform.posix.process.wait(child)
+  let command = std.os.process.command(std.path.from_string("/usr/bin/true"))
+  match std.os.process.spawn(command) with
+    | Ok(child) -> match std.os.process.wait(child, None) with
+      | Ok(status) -> if std.os.process.exit_code(preserve_status(status)) == Some(0 as uint) then 0 else 1
+      | Err(_) -> 2
     | Err(_) -> -1
 }

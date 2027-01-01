@@ -5990,16 +5990,16 @@ unsafe fn main() -> i64 {
   effect {unsafe} {
     if flag {
       let value = 17
-      let pointer = std.interop.c.raw.addr_of(value)
-      if std.interop.c.raw.check_alignment(pointer) { 1 } else { 2 }
+      let pointer = std.c.raw.addr_of(value)
+      if std.c.raw.check_alignment(pointer) { 1 } else { 2 }
     } else { 42 }
   }
 }
-"""), "std.interop.c.raw.check_alignment", [], 42),
+"""), "std.c.raw.check_alignment", [], 42),
         (source("effect-raw-unused-generic", """
-unsafe fn latent<T>(pointer: Ptr<T>) -> bool { std.interop.c.raw.check_alignment(pointer) }
+unsafe fn latent<T>(pointer: Ptr<T>) -> bool { std.c.raw.check_alignment(pointer) }
 fn main() -> i64 { 42 }
-"""), "std.interop.c.raw.check_alignment", [], 42),
+"""), "std.c.raw.check_alignment", [], 42),
         (source("effect-active-unsafe", """
 unsafe fn read(value: i64) -> i64 { value }
 pattern (|Read|)(value: i64) = effect {unsafe} { read(value) }
@@ -6335,11 +6335,11 @@ extern "C" {
 unsafe fn main() -> i64 {
   unsafe {
     var left: i32 = 7
-    let pointer = std.interop.c.raw.addr_of(left)
+    let pointer = std.c.raw.addr_of(left)
     left = 34 as i32
-    foreign_read(-2 as i16, pointer, std.interop.c.raw.addr_of(10 as i16), true,
-        std.interop.c.raw.addr_of(true), std.interop.c.raw.addr_of(1.25),
-        std.interop.c.raw.addr_of(240 as u8))
+    foreign_read(-2 as i16, pointer, std.c.raw.addr_of(10 as i16), true,
+        std.c.raw.addr_of(true), std.c.raw.addr_of(1.25),
+        std.c.raw.addr_of(240 as u8))
   }
 }
 """)
@@ -6368,7 +6368,7 @@ unsafe fn main() -> i64 {
     var index: i64 = 0
     while index < 2 {
       let value: i32 = index as i32
-      let pointer = relay(std.interop.c.raw.addr_of(value))
+      let pointer = relay(std.c.raw.addr_of(value))
       defer { print_borrow(pointer) }
       index = index + 1
     }
@@ -6400,7 +6400,7 @@ unsafe fn observe(pointer: Ptr<i32>) -> bool {
 unsafe fn count(limit: i64) -> i64 {
   unsafe {
     var index: i64 = 0
-    while index < limit && observe(std.interop.c.raw.addr_of(index as i32)) {
+    while index < limit && observe(std.c.raw.addr_of(index as i32)) {
       index = index + 1
     }
     index
@@ -6429,7 +6429,7 @@ extern "C" {
 unsafe fn expired() -> Ptr<i32> {
   unsafe {
     let gone: i32 = 42
-    std.interop.c.raw.addr_of(gone)
+    std.c.raw.addr_of(gone)
   }
 }
 unsafe fn main() -> i64 !{io} {
@@ -6437,7 +6437,7 @@ unsafe fn main() -> i64 !{io} {
     let live: i32 = 7
     let dead = expired()
     defer { std.io.println("後始末") }
-    must_not_run(std.interop.c.raw.addr_of(live), dead)
+    must_not_run(std.c.raw.addr_of(live), dead)
   }
 }
 """)
@@ -6476,19 +6476,19 @@ def verify_extern_c_owned():
 extern "C" {
   @link_name("reml_verify_ffi_allocate")
   @ownership(result = true, mode = "owned", allocator = "verify-ffi", destructor = "reml_verify_ffi_destroy", nullable = false)
-  fn allocate(value: i64) -> std.interop.c.memory.ForeignPtr<i64>;
+  fn allocate(value: i64) -> std.c.memory.ForeignPtr<i64>;
   @link_name("reml_verify_ffi_read_owned")
   @ownership(parameter = "value", mode = "borrowed", lifetime = "call", mutability = "const")
-  fn observe(value: std.interop.c.memory.ForeignPtr<i64>) -> i64;
+  fn observe(value: std.c.memory.ForeignPtr<i64>) -> i64;
   @link_name("reml_verify_ffi_release_count")
   fn releases() -> i64;
 }
 """
     positive = source("ffi-c-owned", externs + """
-fn relay(value: std.interop.c.memory.ForeignPtr<i64>) -> std.interop.c.memory.ForeignPtr<i64> {
+fn relay(value: std.c.memory.ForeignPtr<i64>) -> std.c.memory.ForeignPtr<i64> {
   value
 }
-unsafe fn create() -> std.interop.c.memory.ForeignPtr<i64> {
+unsafe fn create() -> std.c.memory.ForeignPtr<i64> {
   unsafe {
     let original = allocate(42)
     let copy = original
@@ -6570,7 +6570,7 @@ unsafe fn main() -> i64 !{io} {
 
     for name, declarations, diagnostic in (
         ("nullable", externs.replace("nullable = false", "nullable = true"), "pointer_bridge_unsupported"),
-        ("raw-result", externs.replace("std.interop.c.memory.ForeignPtr<Int64>", "Ptr<Int64>"),
+        ("raw-result", externs.replace("std.c.memory.ForeignPtr<Int64>", "Ptr<Int64>"),
          "pointer_bridge_unsupported"),
         ("destructor-conflict", externs.replace('link_name("reml_verify_ffi_release_count")',
                                                 'link_name("reml_verify_ffi_destroy")'),
@@ -6589,7 +6589,7 @@ unsafe fn main() -> i64 !{io} {
 
 def verify_extern_c_transfer():
     env = ffi_test_environment("check-extern-transfer.c")
-    pointer = "std.interop.c.memory.ForeignPtr<Int64>"
+    pointer = "std.c.memory.ForeignPtr<Int64>"
     allocation = 'allocator = "verify-ffi", destructor = "reml_verify_ffi_destroy"'
 
     def parameter(name, mutable=False, contract=allocation):
@@ -6696,7 +6696,7 @@ fn argument_failure() -> {pointer} {{ panic("引数の評価で失敗") }}
         (reject_pair("raw-expired", '@ownership(parameter = "right", mode = "borrowed", lifetime = "call")',
                      "Ptr<Int64>", "expired()", """
 unsafe fn expired() -> Ptr<i64> {
-  unsafe { let n: i64 = 4; std.interop.c.raw.addr_of(n) }
+  unsafe { let n: i64 = 4; std.c.raw.addr_of(n) }
 }
 """),
          "所有権を保持\n解放 12\n", "E7201: FFI borrowed pointer is expired"),
@@ -6762,7 +6762,7 @@ extern "C" {
   @link_name("reml_verify_ffi_indirect_void_calls")
   fn count_notifications() -> i64;
 }
-type Calculation = std.interop.c.function.FnPtr<(i8, u16, f32, bool), i8>
+type Calculation = std.c.function.FnPtr<(i8, u16, f32, bool), i8>
 fn relay(pointer: Calculation) -> Calculation { pointer }
 unsafe fn compute(pointer: Calculation) -> i8 {
   unsafe { pointer(-13 as i8, 52 as u16, 2.0 as f32, true) }
@@ -6884,8 +6884,8 @@ fn main() -> i64 { relay(42) }
 
 def verify_extern_c_callback():
     declarations = """
-use std.interop.c.dsl as ffi
-use std.interop.c.function as c_callback
+use std.c.dsl as ffi
+use std.c.function as c_callback
 extern "C" {
   @link_name("reml_verify_ffi_call_callback")
   fn apply_callback(callback: CallbackHandle<(f64,), f64>, value: f64) -> f64;

@@ -1,10 +1,10 @@
 //! Classifies ownership and lifecycles from borrowed type tokens and generated contracts.
 use super::{
-    generated_v3_builtin, generated_v3_cli, generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
-    generated_v3_errors, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
+    generated_v3_builtin, generated_v3_cli, generated_v3_os, generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
+    generated_v3_errors, generated_v3_interop, generated_v3_interop_platform,
+    generated_v3_intrinsics, generated_v3_io,
     generated_v3_math, generated_v3_net, generated_v3_parse, generated_v3_path,
-    generated_v3_platform, generated_v3_random_crypto_identity, generated_v3_system,
-    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
+    generated_v3_random_crypto_identity, generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 
 /// Ownership ABI for backend lowering, generated from the type lifecycle table.
@@ -80,24 +80,24 @@ fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi
     let mut resolved = None;
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_builtin);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_cli);
+    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_os);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_collections);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_concurrency);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_encode);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_errors);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_interop);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_interop_platform);
+    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_intrinsics);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_io);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_math);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_net);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_parse);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_path);
-    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_platform);
     resolve_generated_type_lifecycle!(
         resolved,
         canonical_name,
         generated_v3_random_crypto_identity
     );
-    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_system);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_text);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_testing_tooling);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_time);

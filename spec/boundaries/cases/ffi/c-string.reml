@@ -1,13 +1,13 @@
-use std.interop.c.string.CStrView
-use std.interop.c.string.CStringError
-use std.interop.c.string.append
-use std.interop.c.string.from_c_string
-use std.interop.c.string.to_c_string
-use std.interop.c.string.validate_nul_terminated
-use std.interop.c.string.with_c_string
-use std.interop.c.string.with_raw_view
-use std.interop.c.string.with_view
-use std.interop.c.types.size_t
+use std.c.string.CStrView
+use std.c.string.CStringError
+use std.c.string.append
+use std.c.string.from_c_string
+use std.c.string.to_c_string
+use std.c.string.validate_nul_terminated
+use std.c.string.with_c_string
+use std.c.string.with_raw_view
+use std.c.string.with_view
+use std.c.types.size_t
 
 extern "C" fn read_label(value: CStrView) -> u32;
 
@@ -30,7 +30,7 @@ unsafe fn verify_raw_view() -> bool {
   match (one, two) {
     | (Ok(one_byte), Ok(two_bytes)) -> unsafe {
         let zero: u8 = 0;
-        let pointer = std.interop.c.raw.addr_of(zero);
+        let pointer = std.c.raw.addr_of(zero);
         let valid = with_raw_view(pointer, one_byte, view => from_c_string(view));
         let outside = with_raw_view(pointer, two_bytes, view => from_c_string(view));
         match (valid, outside) {
@@ -49,7 +49,7 @@ fn reject_nul() -> bool {
   }
 }
 
-unsafe fn check_views(label: std.interop.c.string.CString) -> i64 {
+unsafe fn check_views(label: std.c.string.CString) -> i64 {
   match with_c_string("", view => validate_nul_terminated(view)) {
     | Ok(Ok(_)) -> match with_view(label, view => view) {
         | Ok(expired) -> match from_c_string(expired) {

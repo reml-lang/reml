@@ -746,8 +746,8 @@ fn extern_c_fixed_width_aliases_use_the_standard_type_identity() {
 
     let report = typecheck_source(
         r#"
-use std.interop.c.types.{uint32_t, c_float}
-use std.interop.c.types as CTypes
+use std.c.types.{uint32_t, c_float}
+use std.c.types as CTypes
 
 type alias UInt32 = u8
 type alias Float32 = u8

@@ -6,7 +6,7 @@
 
 <a name="0-仕様メタデータ"></a>
 
-本文はドラフトで、実装済みの入口と共通化を検討中の規約を含む。構文・型・効果は[言語仕様書](../../../spec/README.md)、マニフェスト値と監査の公開 API は [std.encode](../../../libraries/std/encode/reference.md) と [std.system](../../../libraries/std/system/reference.md) を参照する。旧章との対応は F530、照合の対象と未解決事項は引き継ぎに記録している。 実行台帳 CLI 章の引き継ぎ
+本文はドラフトで、実装済みの入口と共通化を検討中の規約を含む。構文・型・効果は[言語仕様書](../../../spec/README.md)、マニフェスト値と監査の公開 API は [std.encode](../../../libraries/std/encode/reference.md) と [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) を参照する。旧章との対応は F530、照合の対象と未解決事項は引き継ぎに記録している。 実行台帳 CLI 章の引き継ぎ
 
 | 確認したいこと | 参照先 |
 | --- | --- |
@@ -53,13 +53,13 @@ CLIのコマンド情報を機械可読形式へ射影する契約は `reml.cli-
 | `add` | 依存追加とロックファイル更新、バージョン解決 | [レジストリと配布](registry-distribution.md) |
 | `build` | 解析→型推論→効果検査→コード生成を実行し、成果物とメタデータを生成 | [ソースと名前](../../../spec/README.ja.md#ソースと名前), [値・式・型](../../../spec/README.ja.md#値式型), [効果と Capability](../../../spec/control/effects.md), [std.parse](../../../libraries/std/parse/reference.md) |
 | `run` | ファイル、プロジェクト、インラインソースを選択したエンジンで実行し、版付きの実行結果を生成 | [実行モード](../../../compiler/execution/reference/execution-modes.md), [WebAssembly ターゲット](../../../compiler/backend/wasm/reference.md) |
-| `test` | テストランナー呼び出し、ターゲット互換性検証、結果集計 | [std.testing](../../../libraries/std/testing/reference.md)、[official.testing](../../../libraries/plugins/testing/reference.md) |
-| `fmt` | フォーマット適用、差分出力、終了コード管理 | [std.text](../../../libraries/std/text/reference.md), [std.system](../../../libraries/std/system/reference.md) |
-| `check` | プロジェクトやソースの構文・型・効果を検査し、診断を出力 | [std.system](../../../libraries/std/system/reference.md) |
+| `test` | テストランナー呼び出し、ターゲット互換性検証、結果集計 | [std.test](../../../libraries/std/test/reference.md)、[official.testing](../../../libraries/plugins/testing/reference.md) |
+| `fmt` | フォーマット適用、差分出力、終了コード管理 | [std.text](../../../libraries/std/text/reference.md), [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| `check` | プロジェクトやソースの構文・型・効果を検査し、診断を出力 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | `publish` | レジストリ連携、成果物署名、互換性チェック | [レジストリと配布](registry-distribution.md) |
 | `registry` | レジストリの設定・同期・ステータス確認 | [レジストリと配布](registry-distribution.md) |
 | `plugin` | 導入・検証・ドライランを提供し、状態確認と失効操作は計画中 | [拡張プラグインの共通ランタイム契約](../../../libraries/plugins/extension-plugin-runtime.md), [Parse Plugin と DSL 拡張](../../../libraries/plugins/core-parse/reference.md), [レジストリと配布](registry-distribution.md) |
-| `target` | `TargetProfile` の管理、検証、キャッシュ制御 | [std.system](../../../libraries/std/system/reference.md) |
+| `target` | `TargetProfile` の管理、検証、キャッシュ制御 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | `toolchain` | ランタイム/標準ライブラリ配布の取得・整合性確認 | [開発ツールチェーン](../../reference/developer-toolchain.md) |
 | `engine` | 実行engineのsupport/profile/capability/adapterを照会 | [実行モード](../../../compiler/execution/reference/execution-modes.md) |
 | `cache` | compiler artifact cacheの照会・明示prune | [実行モード](../../../compiler/execution/reference/execution-modes.md) |
@@ -545,7 +545,7 @@ smokeの互換結果は `reml.test-report/1` とする。第一級testの `reml.
 | target拒否 | `target_failure` |
 | runner/toolchain/outcome不足 | `infrastructure_error` |
 
-入力・lane・既定値と現行parser/選択経路の対応は実行台帳F542に残す。outcomeの到達判定、event入力と件数、再現情報、report/表示形式への情報保存は同台帳F543で照合する。[testing章](../../../libraries/std/testing/reference.md)も併せて読む。
+入力・lane・既定値と現行parser/選択経路の対応は実行台帳F542に残す。outcomeの到達判定、event入力と件数、再現情報、report/表示形式への情報保存は同台帳F543で照合する。[testing章](../../../libraries/std/test/reference.md)も併せて読む。
 
 #### スナップショットの候補と承認
 

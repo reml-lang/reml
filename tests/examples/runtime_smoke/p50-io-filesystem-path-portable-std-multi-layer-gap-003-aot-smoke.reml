@@ -20,7 +20,7 @@ impl Writer for LocalWriter {
 }
 
 fn read_file(path: Path) -> bool !{io, io.blocking, write, panic, read} {
-  match IO.stream.open_reader(path) with
+  match IO.open(path) with
   | Err(_) -> false
   | Ok(file) -> {
     let read_ok = Result.is_ok(IO.stream.read(file, 2))
@@ -31,7 +31,7 @@ fn read_file(path: Path) -> bool !{io, io.blocking, write, panic, read} {
 }
 
 fn write_file(path: Path, options: FileOptions, bytes: bytes) -> bool !{io, io.blocking, write} {
-  match IO.stream.open_writer(path, options) with
+  match IO.create(path, options) with
   | Err(_) -> false
   | Ok(file) -> {
     let write_ok = Result.is_ok(IO.stream.write(file, bytes))

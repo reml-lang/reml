@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringInteropSafeDslDescriptorSuccess
 
-use std.interop.c.dsl as ffi
+use std.c.dsl as ffi
 
 fn main() -> int {
   let scalar = ffi.double

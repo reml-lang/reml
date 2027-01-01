@@ -73,7 +73,7 @@ fn main() -> i64 {
         created, std.encode.json.string(std.text.string.repeat("x", 16777214)))))
     println("oversize " + describe_json(Http.json(
         created, std.encode.json.string(std.text.string.repeat("x", 16777215)))))
-    match std.system.env.get("REML_STATUS_ADDRESS") with
+    match std.os.env.get("REML_STATUS_ADDRESS") with
     | Ok(Option.Some(value)) -> match Addr.parse_socket(value) with
       | Ok(address) -> {
         let outcome = scope jobs { serve(address, Task.cancellation(jobs)) }

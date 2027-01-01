@@ -2,10 +2,9 @@
 use super::{
     generated_v3_builtin, generated_v3_cli, generated_v3_collections, generated_v3_concurrency,
     generated_v3_encode, generated_v3_errors, generated_v3_interop, generated_v3_interop_platform,
-    generated_v3_io, generated_v3_math, generated_v3_net, generated_v3_observability,
-    generated_v3_parse, generated_v3_path, generated_v3_platform,
-    generated_v3_random_crypto_identity, generated_v3_system, generated_v3_testing_tooling,
-    generated_v3_text, generated_v3_time,
+    generated_v3_io, generated_v3_log, generated_v3_math, generated_v3_net, generated_v3_os,
+    generated_v3_parse, generated_v3_path, generated_v3_random_crypto_identity,
+    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 use reml_api_ids::StdApiId;
 
@@ -32,10 +31,10 @@ fn resolve_path_direct_symbol(id: StdApiId) -> Option<&'static str> {
 }
 
 /// Connects canonical system APIs to their separate typed runtime ABI.
-/// P50 migrated the CLI, environment, and process builder APIs to the v3 single-writer route.
+/// P50 migrated the CLI and `std.os` APIs to the v3 single-writer route.
 fn resolve_system_direct_symbol(id: StdApiId) -> Option<&'static str> {
     generated_v3_cli::resolve_direct_symbol(id.0)
-        .or_else(|| generated_v3_system::resolve_direct_symbol(id.0))
+        .or_else(|| generated_v3_os::resolve_direct_symbol(id.0))
 }
 
 /// Connects P30-025 logical-only canonical Text APIs and retained qualified compatibility APIs to the typed runtime ABI.
@@ -75,10 +74,9 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
         .or_else(|| generated_v3_interop_platform::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_math::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_net::resolve_direct_symbol(id.0))
-        .or_else(|| generated_v3_observability::resolve_direct_symbol(id.0))
+        .or_else(|| generated_v3_log::resolve_direct_symbol(id.0))
         .or_else(|| resolve_path_direct_symbol(id))
         .or_else(|| generated_v3_parse::resolve_direct_symbol(id.0))
-        .or_else(|| generated_v3_platform::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_random_crypto_identity::resolve_direct_symbol(id.0))
         .or_else(|| resolve_system_direct_symbol(id))
         .or_else(|| generated_v3_testing_tooling::resolve_direct_symbol(id.0))

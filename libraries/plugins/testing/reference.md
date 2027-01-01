@@ -2,7 +2,7 @@
 
 <a name="reml-official-testing-package-specification"></a>
 
-プロパティテスト、ファズ、ベンチマーク、doctest、スナップショットの実行結果を扱う。共通の[公開 API](#3-values)に加え、用途ごとに実行条件、上限、失敗時に残す情報を確認できる。 [標準のテスト API](../../std/testing/reference.md)
+プロパティテスト、ファズ、ベンチマーク、doctest、スナップショットの実行結果を扱う。共通の[公開 API](#3-values)に加え、用途ごとに実行条件、上限、失敗時に残す情報を確認できる。 [標準のテスト API](../../std/test/reference.md)
 
 <a name="1-package-identity-and-activation"></a>
 
@@ -54,9 +54,9 @@ namespace・型・constructor・値は、依存解決器が一致する package 
 
 `Generator<T>`、`List<T>`、`Path`、`Deadline`、`Duration`、`Diagnostic`、`Option`、`Result`、`string`、`uint`、`int`、`Unit` は、既存の正準 identity を再利用する。
 
-`TestFailure`、`TestOptions`、`TestReport` のパッケージ側の型は `official.testing` で修飾する。同じモジュールで `std.testing.TestReport` と `official.testing.TestReport` を使うと、それぞれの公開フィールドを参照できる。
+`TestFailure`、`TestOptions`、`TestReport` のパッケージ側の型は `official.testing` で修飾する。同じモジュールで `std.test.TestReport` と `official.testing.TestReport` を使うと、それぞれの公開フィールドを参照できる。
 
-seed・case 数・縮小と上限は[プロパティテストとファズ](#プロパティテストとファズ)、`SnapshotPolicy` の読取りと更新は[スナップショットの比較と更新](#スナップショットの比較と更新)、入力の借用・所有権移動・解放は[所有権と ABI](#所有権と-abi)を参照する。portable testing との境界は[std.testing](../../std/testing/reference.md)と読み合わせる。型 identity・構築・readonly の照合は実行台帳F832、型付き descriptor と一意所有・解放の照合はF833へ引き継ぐ。
+seed・case 数・縮小と上限は[プロパティテストとファズ](#プロパティテストとファズ)、`SnapshotPolicy` の読取りと更新は[スナップショットの比較と更新](#スナップショットの比較と更新)、入力の借用・所有権移動・解放は[所有権と ABI](#所有権と-abi)を参照する。portable testing との境界は[std.test](../../std/test/reference.md)と読み合わせる。型 identity・構築・readonly の照合は実行台帳F832、型付き descriptor と一意所有・解放の照合はF833へ引き継ぐ。
 
 <a name="3-values"></a>
 

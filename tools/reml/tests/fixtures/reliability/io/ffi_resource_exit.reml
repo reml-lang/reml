@@ -1,6 +1,6 @@
-use std.interop.resource as Resource
-use std.interop.resource.{BorrowedHandle, OwnedHandle, OwnershipTarget, ResourceLimit}
-use std.interop.c.memory.ForeignPtr as ForeignPtr
+use std.c.resource as Resource
+use std.c.resource.{BorrowedHandle, OwnedHandle, OwnershipTarget, ResourceLimit}
+use std.c.memory.ForeignPtr as ForeignPtr
 use std.io as Io
 
 fn fail_borrow(_borrowed: BorrowedHandle<i64>) -> Result<i64, FfiError> =
@@ -69,6 +69,23 @@ pub fn resource_register_and_close(
   | Ok(owner) -> match Resource.close(owner) with
     | Ok(_) -> 42
     | Err(_) -> 41
+}
+
+fn registered(raw: ForeignPtr<i64>, release: (ForeignPtr<i64>) -> ()) -> OwnedHandle<i64> =
+  match Resource.owned(raw, release) with
+  | Ok(owner) -> owner
+  | Err(_) -> panic("registration failed")
+
+// `Result` から取り出した資源は、元の `Result` を解放した後も使える。
+pub fn resource_outlives_result(
+  raw: ForeignPtr<i64>,
+  release: (ForeignPtr<i64>) -> (),
+) -> i64 {
+  let owner = registered(raw, release)
+  if Resource.is_closed(owner) { return 40 }
+  match Resource.close(owner) with
+  | Ok(_) -> 42
+  | Err(_) -> 41
 }
 
 fn main() -> i64 = 0

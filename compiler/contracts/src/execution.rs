@@ -1790,9 +1790,9 @@ pub fn runtime_symbol_target_class(symbol: &str) -> Option<RuntimeSymbolTargetCl
             | "reml_own_call_arg_v1"
             | "Result_u002Eis_ok"
             | "Result_u002Eis_err"
-            | "reml_std_observability_log_event_v1"
-            | "reml_std_observability_log_field_v1"
-            | "reml_std_observability_log_error_v1"
+            | "reml_std_log_event_v1"
+            | "reml_std_log_field_v1"
+            | "reml_std_log_error_v1"
             | "reml_string_retain"
             | "reml_string_release"
             | "reml_private_parse_record_first_message_v1"
@@ -2155,7 +2155,7 @@ mod tests {
 
     #[test]
     fn direct_native_symbols_cover_parse_apis_used_by_language_samples() {
-        assert_eq!(contract_direct_native_symbols().len(), 721);
+        assert_eq!(contract_direct_native_symbols().len(), 715);
         for path in ["std.parse.parse_f64", "std.parse.parse_i64"] {
             assert!(
                 direct_native_symbol(StdApiId::from_canonical_path(path)).is_some(),

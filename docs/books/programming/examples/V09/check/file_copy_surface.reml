@@ -2,7 +2,7 @@ module Book.V09.FileCopySurface
 
 use std.io as IO
 use std.path as Path
-use std.system.env as Env
+use std.os.env as Env
 
 fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io.blocking} {
   IO.with_reader(source, reader => {

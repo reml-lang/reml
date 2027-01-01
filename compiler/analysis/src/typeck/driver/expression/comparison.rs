@@ -15,8 +15,8 @@ use reml_api_ids::{StdApiId, ASSERTION_MISMATCH, ASSERTION_MISMATCH_KEY};
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-const ASSERT_EQUAL: StdApiId = StdApiId::from_canonical_path("std.testing.assert_equal");
-const ASSERT: StdApiId = StdApiId::from_canonical_path("std.testing.assert");
+const ASSERT_EQUAL: StdApiId = StdApiId::from_canonical_path("std.test.assert_equal");
+const ASSERT: StdApiId = StdApiId::from_canonical_path("std.test.assert");
 
 struct ComparisonMethod {
     owner: &'static str,
@@ -135,7 +135,7 @@ pub(super) fn assert_equal(
             call.ty.clone(),
         );
         let mut canonical =
-            identifier(call.span, "std.testing.assert_equal", signature, Vec::new());
+            identifier(call.span, "std.test.assert_equal", signature, Vec::new());
         canonical.std_api_id = Some(ASSERT_EQUAL);
         let mut invoked = invoke(canonical, vec![actual, expected], call.ty);
         invoked.dict_ref_ids.extend(call.dict_ref_ids);
@@ -158,7 +158,7 @@ pub(super) fn assert_equal(
     let rejected = invoke(mismatch, displayed.into(), call.ty.clone());
     let mut assertion = identifier(
         call.span,
-        "std.testing.assert",
+        "std.test.assert",
         Type::arrow(vec![bool_ty.clone(), text_ty.clone()], call.ty.clone()),
         Vec::new(),
     );
@@ -397,7 +397,7 @@ fn specialize_equal(
         .collect();
     let mut callee = identifier(
         span,
-        "std.testing.assert_equal",
+        "std.test.assert_equal",
         expected.clone(),
         Vec::new(),
     );
@@ -781,7 +781,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         {
             *value = specialized;
         } else if let Identifier { ident } = &mut value.kind {
-            ident.name = "std.testing.assert_equal".into();
+            ident.name = "std.test.assert_equal".into();
         }
     }
 }

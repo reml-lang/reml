@@ -22,5 +22,4 @@ pub(super) mod parse_position;
 pub(super) mod parse_primitive;
 pub(super) mod parse_recovery;
 pub(super) mod parse_shared;
-pub(super) mod platform;
 pub(super) mod precedence;

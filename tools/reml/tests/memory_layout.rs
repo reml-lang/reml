@@ -28,7 +28,7 @@ fn second<A, B>(a: A, b: B) -> (MemorySize, MemorySize) = (type(MemoryLayout<A>)
 fn swapped<A, B>(a: A, b: B) -> (MemorySize, MemorySize) = second(b, a)
 fn count<T>(value: T, left: int) -> MemorySize = if left == 0 { type(MemoryLayout<T>).size } else { count(value, left - 1) }
 unsafe fn probe<T: Copy>(value: T) -> MemorySize {
-  let _ = std.interop.c.raw.addr_of(value)
+  let _ = std.c.raw.addr_of(value)
   type(MemoryLayout<T>).size
 }
 unsafe fn measured<T>(value: T) -> MemorySize = type(MemoryLayout<T>).stride

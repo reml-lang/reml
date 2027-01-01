@@ -10,42 +10,6 @@ use super::{
 };
 use crate::text::Str;
 
-const NANOS_PER_SECOND: i128 = 1_000_000_000;
-const TIMER_MAGIC: u64 = 0x5245_4D4C_5449_4D52;
-
-struct TimerOwner {
-    _magic: u64,
-    _interval: Duration,
-    _next_deadline: Instant,
-}
-
-extern "C" fn release_timer(payload: *mut c_void) {
-    if !payload.is_null() {
-        drop(unsafe { Box::from_raw(payload as *mut TimerOwner) });
-    }
-}
-
-fn timer_owner(interval: Duration, next_deadline: Instant) -> *mut c_void {
-    let payload = Box::into_raw(Box::new(TimerOwner {
-        _magic: TIMER_MAGIC,
-        _interval: interval,
-        _next_deadline: next_deadline,
-    })) as *mut c_void;
-    unsafe { crate::reml_foreign_owner_new(payload, release_timer as *mut c_void) }
-}
-
-#[cfg(test)]
-fn timer_from_abi(value: *mut c_void) -> Option<&'static TimerOwner> {
-    if value.is_null()
-        || unsafe { crate::reml_get_type_tag(value) } != crate::REML_TAG_FOREIGN_OWNER
-    {
-        return None;
-    }
-    let payload = unsafe { crate::reml_foreign_owner_payload(value) } as *mut TimerOwner;
-    (!payload.is_null() && unsafe { (*payload)._magic } == TIMER_MAGIC)
-        .then(|| unsafe { &*payload })
-}
-
 fn duration_from_abi(value: *mut c_void) -> TimeResult<Duration> {
     unsafe { carrier::duration_from_record(value) }
 }
@@ -104,8 +68,8 @@ pub extern "C" fn reml_runtime_time_effect_now(monotonic: c_int) -> *mut c_void 
 }
 
 /// Builds an owned, normalized duration from integer seconds.
-#[export_name = "reml_std_time_duration_seconds"]
-pub extern "C" fn duration_seconds(value: i64) -> *mut c_void {
+#[export_name = "reml_std_time_duration_from_seconds"]
+pub extern "C" fn duration_from_seconds(value: i64) -> *mut c_void {
     carrier::duration_into_record(Duration::from_seconds(value))
 }
 
@@ -113,6 +77,25 @@ pub extern "C" fn duration_seconds(value: i64) -> *mut c_void {
 #[export_name = "reml_std_time_duration_from_millis"]
 pub extern "C" fn duration_from_millis(value: i64) -> *mut c_void {
     carrier::duration_into_record(Duration::from_millis(value))
+}
+
+/// Builds an owned duration from integer microseconds using floor normalization for negative values.
+#[export_name = "reml_std_time_duration_from_micros"]
+pub extern "C" fn duration_from_micros(value: i64) -> *mut c_void {
+    duration_from_units(value, 1_000)
+}
+
+/// Builds an owned duration from integer nanoseconds using floor normalization for negative values.
+#[export_name = "reml_std_time_duration_from_nanos"]
+pub extern "C" fn duration_from_nanos(value: i64) -> *mut c_void {
+    duration_from_units(value, 1)
+}
+
+fn duration_from_units(value: i64, nanos_per_unit: i128) -> *mut c_void {
+    // An `i64` count of microseconds or nanoseconds always fits the range of `Duration`.
+    let duration = Duration::from_total_nanoseconds(i128::from(value) * nanos_per_unit)
+        .expect("an i64 count fits the range of Duration");
+    carrier::duration_into_record(duration)
 }
 
 fn diagnostic_result(value: TimeResult<*mut c_void>) -> *mut c_void {
@@ -223,7 +206,7 @@ fn wait_with_cancellation(
     }
 }
 
-/// Creates a detached fixture with the existing `std.testing.fixture.FakeClock` identity.
+/// Creates a detached fixture with the existing `std.test.fixture.FakeClock` identity.
 #[export_name = "reml_std_time_testing_fake_clock_v1"]
 pub extern "C" fn testing_fake_clock_v1(start: *mut c_void) -> *mut c_void {
     result((|| {
@@ -242,21 +225,6 @@ pub extern "C" fn testing_advance_v1(clock: *mut c_void, duration: *mut c_void) 
         let nanos = i64::try_from(duration.total_nanoseconds())
             .map_err(|_| TimeError::time_overflow("fake clock advance is out of range"))?;
         crate::testing::time_advance_fake_clock(clock, nanos).map_err(TimeError::invalid_format)
-    })())
-}
-
-/// Creates an owned timer with a positive interval.
-#[export_name = "reml_std_time_timer_v1"]
-pub extern "C" fn timer_v1(interval: *mut c_void) -> *mut c_void {
-    result((|| {
-        let interval = duration_from_abi(interval)?;
-        if interval.is_negative() || interval.is_zero() {
-            return Err(TimeError::time_overflow(
-                "timer interval must be a positive duration",
-            ));
-        }
-        let next_deadline = instant_now()?.checked_add_duration(interval)?;
-        Ok(timer_owner(interval, next_deadline))
     })())
 }
 
@@ -295,26 +263,6 @@ pub extern "C" fn compare_v1(left: *mut c_void, right: *mut c_void) -> *mut c_vo
         Ordering::Greater => 2,
     };
     unsafe { crate::reml_adt_new(tag, std::ptr::null_mut()) }
-}
-
-/// Builds a checked duration from a `TimeUnit` tag.
-#[export_name = "reml_std_time_duration_v1"]
-pub extern "C" fn duration_v1(value: i64, unit: i32) -> *mut c_void {
-    let multiplier = match unit {
-        0 => NANOS_PER_SECOND,
-        1 => 1_000_000,
-        2 => 1_000,
-        3 => 1,
-        _ => {
-            return result(Err(TimeError::invalid_format(
-                "unknown std.time.TimeUnit constructor tag",
-            )))
-        }
-    };
-    result(
-        Duration::from_total_nanoseconds((value as i128) * multiplier)
-            .map(carrier::duration_into_record),
-    )
 }
 
 /// Gets elapsed time from the active monotonic clock provider.
@@ -545,9 +493,8 @@ mod tests {
     }
 
     #[test]
-    fn portable_abi_checks_unit_arithmetic_comparison_and_invalid_units() {
-        let duration_result = duration_v1(2, 2);
-        let duration = unsafe { ok_payload(duration_result) };
+    fn portable_abi_checks_units_arithmetic_and_comparison() {
+        let duration = duration_from_micros(2);
         let decoded = unsafe { carrier::duration_from_record(duration) }.unwrap();
         assert_eq!(decoded.total_nanoseconds(), 2_000);
 
@@ -561,15 +508,11 @@ mod tests {
         let ordering = compare_v1(instant, added);
         assert!(unsafe { crate::reml_is_ctor_tag(ordering, 0) });
 
-        let invalid_unit = duration_v1(1, 99);
-        assert!(unsafe { crate::reml_is_ctor_tag(invalid_unit, crate::RESULT_TAG_ERR) });
-
         unsafe {
             crate::dec_ref(duration);
             crate::dec_ref(instant);
             crate::dec_ref(added);
             crate::dec_ref(ordering);
-            crate::dec_ref(invalid_unit);
         }
     }
 
@@ -577,7 +520,7 @@ mod tests {
     fn test_only_third_checks_typed_abi_and_failures() {
         crate::capability::registry::reset_for_tests();
         unsafe {
-            let seconds = duration_seconds(-1);
+            let seconds = duration_from_seconds(-1);
             let millis = duration_from_millis(-1);
             assert_eq!(
                 carrier::duration_from_record(seconds).unwrap().seconds(),
@@ -823,11 +766,6 @@ mod tests {
             22_000_000_000
         );
 
-        let timer = unsafe { ok_payload(timer_v1(two)) };
-        let timer_state = timer_from_abi(timer).expect("timer owner");
-        assert_eq!(timer_state._interval.seconds(), 2);
-        assert_eq!(timer_state._next_deadline.seconds(), 22);
-
         let cancellation =
             crate::p50_cancellation_owner(Arc::new(std::sync::atomic::AtomicBool::new(false)));
         let slept = sleep_v1(two, cancellation);
@@ -848,7 +786,6 @@ mod tests {
                 fake,
                 two,
                 advanced,
-                timer,
                 cancellation,
                 slept,
                 deadline_duration,
@@ -861,9 +798,8 @@ mod tests {
     }
 
     #[test]
-    fn second_slice_returns_typed_cancellation_and_clock_timer_errors() {
+    fn second_slice_returns_typed_cancellation_and_clock_errors() {
         let one = carrier::duration_into_record(Duration::from_seconds(1));
-        let zero = carrier::duration_into_record(Duration::from_seconds(0));
         let negative = carrier::duration_into_record(Duration::from_seconds(-1));
         let instant = carrier::instant_into_record(
             Instant::try_from_parts(9_223_372_036, 854_775_807).unwrap(),
@@ -880,10 +816,6 @@ mod tests {
         let cancelled_sleep = sleep_v1(one, cancelled);
         assert!(unsafe { crate::reml_is_ctor_tag(cancelled_sleep, crate::RESULT_TAG_ERR) });
 
-        let zero_timer = timer_v1(zero);
-        let negative_timer = timer_v1(negative);
-        assert!(unsafe { crate::reml_is_ctor_tag(zero_timer, crate::RESULT_TAG_ERR) });
-        assert!(unsafe { crate::reml_is_ctor_tag(negative_timer, crate::RESULT_TAG_ERR) });
         let negative_advance = testing_advance_v1(fake, negative);
         let overflowing_advance = testing_advance_v1(fake, one);
         let foreign_advance = testing_advance_v1(foreign, one);
@@ -894,7 +826,6 @@ mod tests {
         unsafe {
             for value in [
                 one,
-                zero,
                 negative,
                 instant,
                 fake,
@@ -903,8 +834,6 @@ mod tests {
                 foreign_cancellation,
                 cancelled,
                 cancelled_sleep,
-                zero_timer,
-                negative_timer,
                 negative_advance,
                 overflowing_advance,
                 foreign_advance,

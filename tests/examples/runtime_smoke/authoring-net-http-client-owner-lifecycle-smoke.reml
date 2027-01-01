@@ -4,13 +4,22 @@ use base.builtin.map as Map
 use std.net.http as Http
 
 fn main() -> int {
-  let client = Http.client({
-    timeout_ms: Some(1500),
+  // 関数の値を通した呼び出しでも、設定を調べて所有権を渡す。
+  let build = Http.client
+  let rejected = build({
+    timeout_ms: Some(-1),
     max_redirects: 2,
     default_headers: Map.empty_map(),
   })
-  let transferred = client
-
-  println("authoring net http client owner lifecycle=ok")
-  0
+  match (rejected, build({
+    timeout_ms: Some(1500),
+    max_redirects: 2,
+    default_headers: Map.empty_map(),
+  })) with
+  | (Err(error), Ok(client)) -> {
+      let transferred = client
+      println("authoring net http client owner lifecycle=ok")
+      if error.diagnostic_key == "net.http.invalid_client_config" then 0 else 1
+    }
+  | _ -> 2
 }

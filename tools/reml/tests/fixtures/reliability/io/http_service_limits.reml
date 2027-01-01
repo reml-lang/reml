@@ -1,7 +1,7 @@
 use package(ServiceProfile).profile.service.http as Http
 use std.concurrency.task as Task
 use std.net.addr as Addr
-use std.system.env as Env
+use std.os.env as Env
 
 fn marker_exists(path: string) -> bool !{io, io.blocking} {
     Result.is_ok(std.io.with_reader(std.path.from_string(path), _ => Ok(())))

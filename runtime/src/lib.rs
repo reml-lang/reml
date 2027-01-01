@@ -211,7 +211,7 @@ mod net_http_abi;
 mod net_http_audit;
 mod net_http_stream;
 pub use net_http_abi::{
-    reml_std_net_http_client_drop, reml_std_net_http_client_release, Http_u002Eclient,
+    reml_std_net_http_client_drop, reml_std_net_http_client_release,
     Http_u002Erequest,
 };
 mod net_socket_abi;
@@ -238,20 +238,6 @@ pub use system_daemon_abi::{
 };
 #[cfg(any(unix, windows))]
 mod platform_memory_abi;
-mod platform_process_abi;
-pub use platform_process_abi::{
-    reml_platform_posix_process_kill_v2, reml_platform_posix_process_spawn_handle_v2,
-    reml_platform_system_process_kill_v1, reml_std_platform_process_handle_drop,
-    reml_std_platform_process_handle_release, std_u002Eplatform_u002Eposix_u002Eprocess_u002Ekill,
-    std_u002Eplatform_u002Eposix_u002Eprocess_u002Espawn,
-    std_u002Eplatform_u002Eposix_u002Eprocess_u002Espawn_handle,
-    std_u002Eplatform_u002Eposix_u002Eprocess_u002Ewait,
-};
-#[cfg(not(target_family = "wasm"))]
-pub use platform_process_abi::{
-    reml_platform_system_process_kill_v2, reml_platform_system_process_spawn_v1,
-    reml_platform_system_process_wait_v1,
-};
 mod system_env_abi;
 pub use system_env_abi::{
     reml_platform_system_env_remove_env,
@@ -277,7 +263,8 @@ pub use system_process_abi::reml_runtime_system_process_child_release;
 pub use system_process_abi::{
     reml_runtime_system_process_arg, reml_runtime_system_process_args,
     reml_runtime_system_process_command, reml_runtime_system_process_cwd,
-    reml_runtime_system_process_env, reml_runtime_system_process_output,
+    reml_runtime_system_process_detach, reml_runtime_system_process_env,
+    reml_runtime_system_process_output,
     reml_runtime_system_process_spawn, reml_runtime_system_process_stdio,
     reml_runtime_system_process_terminate, reml_runtime_system_process_try_wait,
     reml_runtime_system_process_wait,
@@ -536,7 +523,7 @@ pub mod numeric;
 /// portable `std.math` checked arithmetic / conversion ABI.
 #[path = "numeric/checked_convert.rs"]
 mod numeric_checked_convert;
-/// portable `std.observability.log` structured logging runtime.
+/// portable `std.log` structured logging runtime.
 pub mod observability;
 /// Deterministic archive fixture provider for `reml-official-archive`.
 pub mod official_archive;
@@ -618,7 +605,7 @@ mod stdlib;
 pub mod system;
 /// Test-only helpers.
 pub mod test_support;
-/// portable `std.testing` assertion / fixture provider.
+/// portable `std.test` assertion / fixture provider.
 pub mod testing;
 /// Strings and text operations.
 #[path = "../../libraries/std/text/src/mod.rs"]
@@ -853,16 +840,6 @@ pub extern "C" fn Option_u002Eis_some(value: *mut c_void) -> bool {
 #[cfg(test)]
 #[path = "runtime_tests/checked_collections_iter_tests.rs"]
 mod checked_collections_iter_tests;
-
-#[no_mangle]
-pub extern "C" fn std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len(
-    value: crate::parse::ffi::reml_string_t,
-) -> i64 {
-    let text = unsafe { runtime_string_from_abi(value) };
-    crate::platform::mac::cocoa::nsstring_utf16_len(&text)
-        .map(|len| len as i64)
-        .unwrap_or(-1)
-}
 
 #[cfg(all(test, not(feature = "metrics")))]
 #[path = "runtime_tests/runtime_abi_tests.rs"]

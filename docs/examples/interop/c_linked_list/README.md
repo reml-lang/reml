@@ -20,4 +20,4 @@ python3 docs/examples/interop/c_linked_list/verify_c_linked_list.py --stdout
 
 [expected.stdout](expected.stdout)
 
-[C 連携の標準ライブラリ仕様](../../../../libraries/std/interop/reference.md)
+[C 連携の標準ライブラリ仕様](../../../../libraries/std/c/reference.md)

@@ -9,12 +9,10 @@ mod encode;
 mod ffi;
 mod generator;
 mod json;
-mod net;
 mod parse;
 mod prelude;
 mod span;
 mod system_environment;
-mod system_process;
 mod text;
 mod unsafe_memory;
 
@@ -49,7 +47,7 @@ pub(in super::super) use prelude::{
     apply_prelude_option_result_early, apply_prelude_parse_int, apply_prelude_result_late,
 };
 pub(in super::super) use span::apply_std_parse_span_empty;
-pub(in super::super) use system_environment::apply_std_system_environment;
+pub(in super::super) use system_environment::apply_std_argv;
 pub(in super::super) use text::{
     apply_text_base, apply_text_bytes, apply_text_char_slicing, apply_text_extensions,
 };
@@ -821,15 +819,6 @@ pub(in super::super) fn apply_std_text_pretty_doc(
         ),
     ];
     for (canonical, parameters, result) in specs {
-        if matches!(
-            canonical,
-            "std.platform.mac.cocoa.foundation.nsstring_utf16_len"
-                | "std.platform.posix.process.kill"
-                | "std.platform.posix.process.spawn_handle"
-                | "std.platform.system.env.remove_env"
-        ) {
-            continue;
-        }
         registry.register(canonical, Scheme::simple(Type::arrow(parameters, result)))?;
     }
     Ok(())
@@ -859,92 +848,6 @@ pub(in super::super) fn apply_std_text_unicode(
         ))
         .with_effects(["mem", "unicode"]),
     )
-}
-
-pub(in super::super) fn apply_std_platform_scalar(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    const GENERATED_PLATFORM_VALUES: &[&str] = &[
-        "std.platform.mac.cocoa.foundation.nsstring_utf16_len",
-        "std.platform.posix.process.spawn_handle",
-        "std.platform.posix.process.kill",
-        "std.platform.system.env.remove_env",
-        "std.platform.system.env.set_env",
-    ];
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let str_ty = Type::builtin(BuiltinType::Str);
-    let int_ty = Type::builtin(BuiltinType::Int);
-    let unit = Type::builtin(BuiltinType::Unit);
-    let env_error = Type::app("EnvError", Vec::new());
-    let path = Type::app("Path", Vec::new());
-    let process_handle = Type::app("ProcessHandle", Vec::new());
-    let result_of = |ok, err| Type::app("Result", vec![ok, err]);
-    let option_of = |ty| Type::app("Option", vec![ty]);
-    let specs = [
-        (
-            "std.platform.system.env.get_env",
-            vec![str_ty.clone()],
-            result_of(option_of(str_ty.clone()), env_error.clone()),
-        ),
-        (
-            "std.platform.mac.cocoa.foundation.nsstring_utf16_len",
-            vec![str_ty.clone()],
-            int_ty.clone(),
-        ),
-        (
-            "std.platform.posix.process.spawn",
-            vec![str_ty.clone()],
-            int_ty.clone(),
-        ),
-        (
-            "std.platform.posix.process.spawn_handle",
-            vec![str_ty.clone(), Type::app("List", vec![str_ty.clone()])],
-            process_handle.clone(),
-        ),
-        (
-            "std.platform.posix.process.wait",
-            vec![process_handle.clone()],
-            int_ty.clone(),
-        ),
-        (
-            "std.platform.posix.process.kill",
-            vec![process_handle],
-            int_ty,
-        ),
-        (
-            "std.platform.system.env.set_env",
-            vec![str_ty.clone(), str_ty.clone()],
-            result_of(unit.clone(), env_error.clone()),
-        ),
-        (
-            "std.platform.system.env.remove_env",
-            vec![str_ty.clone()],
-            result_of(unit, env_error.clone()),
-        ),
-        (
-            "std.platform.system.env.get_temp_dir",
-            vec![],
-            result_of(path.clone(), env_error.clone()),
-        ),
-        (
-            "std.platform.system.env.cache_dir",
-            vec![str_ty.clone()],
-            result_of(path.clone(), env_error.clone()),
-        ),
-        (
-            "std.platform.system.env.config_dir",
-            vec![str_ty],
-            result_of(path, env_error),
-        ),
-    ];
-    for (canonical, parameters, result) in specs {
-        if GENERATED_PLATFORM_VALUES.contains(&canonical) {
-            continue;
-        }
-        registry.register(canonical, Scheme::simple(Type::arrow(parameters, result)))?;
-    }
-    Ok(())
 }
 
 pub(in super::super) fn apply_std_parse_early_core(
@@ -1135,7 +1038,7 @@ mod tests {
         for canonical in [
             "std.time.now",
             "std.time.instant_now",
-            "std.time.duration.seconds",
+            "std.time.duration.from_seconds",
             "std.time.duration.from_millis",
             "std.time.format",
             "std.time.parse",
