@@ -15,6 +15,19 @@ unsafe extern "C" {
     ) -> Value;
 }
 
+/// 入出力の失敗 `Err(IoError)` から説明を取り出し、結果を解放する。
+pub(crate) unsafe fn take_error_message(error: Value) -> String {
+    let record = unsafe { reml_adt_payload(error) };
+    // ランタイムが作った失敗は5欄、コールバックが返した失敗は6欄で、説明はどちらも2番目。
+    let message = [6, 5]
+        .into_iter()
+        .find_map(|fields| p50_record_field(record, 1, fields))
+        .and_then(|message| unsafe { net_string_from_value(message) })
+        .unwrap_or_else(|| "入出力に失敗しました".into());
+    unsafe { dec_ref(error) };
+    message
+}
+
 pub(crate) struct NativeReader(Value);
 
 impl NativeReader {
@@ -42,11 +55,6 @@ impl Read for NativeReader {
         if error.is_null() {
             return Ok(count);
         }
-        let record = unsafe { reml_adt_payload(error) };
-        let message = p50_record_field(record, 1, 6)
-            .and_then(|message| unsafe { net_string_from_value(message) })
-            .unwrap_or_else(|| "Readerの読み取りに失敗しました".into());
-        unsafe { dec_ref(error) };
-        Err(io::Error::other(message))
+        Err(io::Error::other(unsafe { take_error_message(error) }))
     }
 }

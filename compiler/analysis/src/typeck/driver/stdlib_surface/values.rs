@@ -582,6 +582,57 @@ pub(in super::super) fn apply_std_io_public_boundaries(
         registry.register(path, scheme)?;
     }
 
+    // 形式を変換して読み書きする操作も、選ばれた `Reader` か `Writer` の実装を使う。
+    let named = |name: &str| Type::app(name, Vec::new());
+    let json_read = (
+        ["io", "panic", "read", "write"].as_slice(),
+        vec![named("JsonDecodeOptions")],
+        Type::app("Result", vec![named("Json"), named("DecodeError")]),
+    );
+    let encoded = Type::app(
+        "Result",
+        vec![Type::builtin(BuiltinType::Unit), named("EncodeError")],
+    );
+    let fields = Type::app("Iter", vec![Type::builtin(BuiltinType::Str)]);
+    let write = ["io", "write"].as_slice();
+    let csv_write = (write, vec![fields, named("CsvOptions")], encoded.clone());
+    let json_write = (
+        write,
+        vec![named("Json"), named("JsonWriteOptions")],
+        encoded,
+    );
+    for (path, trait_identity, (effects, parameters, result)) in [
+        ("std.io.csv.write_record", &writer_trait, csv_write),
+        ("std.io.json.read", &reader_trait, json_read),
+        ("std.io.json.write", &writer_trait, json_write),
+    ] {
+        let resource = registry.next_type_var();
+        let resource_ty = Type::var(resource);
+        let scheme = Scheme {
+            unresolved_effects: false,
+            factory_layout_types: Vec::new(),
+            allocation_summary: reml_mir::MirAllocationSummary::MayAlloc,
+            quantifiers: vec![resource],
+            constraints: IndexMap::from([(
+                trait_identity.declaration_name.as_str().into(),
+                resource_ty.clone(),
+            )]),
+            trait_obligations: vec![TraitObligation {
+                trait_identity: trait_identity.clone(),
+                target_ty: resource_ty.clone(),
+                arguments: Vec::new(),
+                associated_types: Default::default(),
+                span: Span::new(0, 0),
+            }],
+            effects: effects.iter().map(|effect| (*effect).into()).collect(),
+            ty: Type::arrow(
+                std::iter::once(resource_ty).chain(parameters).collect(),
+                result,
+            ),
+        };
+        registry.register(path, scheme)?;
+    }
+
     let copy_scheme = Scheme {
         unresolved_effects: false,
         factory_layout_types: Vec::new(),
@@ -1073,10 +1124,8 @@ mod tests {
             "std.path.from_string",
             "std.path.to_string",
             "std.path.normalize",
-            "std.path.exists",
             "std.path.validate_path",
             "std.path.sandbox_path",
-            "std.path.is_safe_symlink",
         ] {
             assert!(current.lookup(canonical).is_some(), "{canonical}");
         }

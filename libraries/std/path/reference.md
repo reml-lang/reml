@@ -1,6 +1,6 @@
 # `std.path`
 
-`std.path`は、パスの型、構築、字句正規化、結合、検証、globを定める正本章である。パスの文字列表現を扱う操作と、filesystemを参照する操作を区別する。
+`std.path`は、パスの型、構築、字句正規化、結合、検証を定める正本章である。パスの文字列表現だけを扱い、存在の確認など、ファイルシステムを調べる操作は[`std.io.fs`](../io/reference.md#53-filesystem-path操作)に置く。
 
 まず[位置付け](#1-位置付け)と[基本公開面](#2-基本公開面)で型と操作を確認し、正準名と旧入口の違いは[§2.1](#21-正準字句操作と互換入口)へ進む。セキュリティ条件は[§3](#3-セキュリティヘルパ)、文字列とstyleを明示する操作は[§4](#4-文字列ユーティリティ)、値の所有権は[§8](#8-値グラフと所有権)で定める。
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | ステータス | 正式仕様 |
 | 正準名 | `std.path` |
-| 効果タグ | `@pure`, `effect {io}`, `effect {io.blocking}`, `effect {security}`。適用する操作は各宣言に従う |
+| 効果タグ | `@pure`, `effect {security}`。適用する操作は各宣言に従う |
 | 契約参照モジュール | `std.errors.diagnostic`, `std.time`, `std.platform.*` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md) |
 
@@ -18,13 +18,12 @@
 
 ## 1. 位置付け
 
-本章は、パス生成・正規化・sandbox検証・globの契約をまとめる。ファイル実体とstreamは[`std.io`](../io/reference.md)が提供する。`std.path`に属することだけを理由に、すべての操作を純粋な字句処理として扱ってはならない。
+本章は、パス生成・正規化・sandbox検証・globの契約をまとめる。ファイル実体とstreamは[`std.io`](../io/reference.md)が提供する。`validate_path`だけは`security`の効果を持つ。
 
 | 操作の性質 | 本章で扱う範囲 |
 | --- | --- |
 | パスの表現・字句操作 | `Path` / `PathBuf`の構築、字句上の結合・親・filename・extension、正準字句操作 |
-| 検証 | sandboxやpolicyに関する条件。字句上の条件と、実体・symlinkを調べる条件を[§3](#3-セキュリティヘルパ)で区別する |
-| filesystemの参照 | `exists`、globなど。I/Oやcapabilityの条件を各APIの契約に従って扱う |
+| 検証 | sandboxやpolicyに関する条件。字句上の条件だけを[§3](#3-セキュリティヘルパ)で調べる |
 
 ## 2. 基本公開面
 
@@ -54,7 +53,6 @@ fn is_absolute(path: Path) -> bool
 fn parse(text: string) -> Result<Path, PathError>
 fn parse_with_style(text: string, style: PathStyle) -> Result<Path, PathError>
 fn from_string(text: string) -> Path
-fn exists(path: Path) -> Result<bool, IoError> !{io, io.blocking}
 fn resolve_under_lexically(root: Path, child: Path) -> Result<Path, PathSecurityError>
 fn resolve_under(root: Path, child: Path) -> Result<Path, PathSecurityError>
 fn relative_to(base: Path, target: Path) -> Result<Path, PathError>
@@ -68,7 +66,6 @@ fn glob(pattern: string) -> Result<List<PathBuf>, PathError>
 | `is_absolute`、`normalize_lexically` | `Path`に対する純粋な字句操作。[§2.1](#21-正準字句操作と互換入口)に従う |
 | `join` | `PathBuf`と1個のsegmentを受ける失敗可能な操作。空文字・NULを`PathError`で報告する。採用決定では、絶対childによるbaseの暗黙置換も拒否する |
 | `parent`、`filename`、`extension` | 結果がない場合を`Option`で返す |
-| `exists` | filesystem上の実在性を調べる。`io`と`io.blocking`を持つ |
 | `resolve_under_lexically` | root配下への字句上の解決。[§3](#3-セキュリティヘルパ)の検査契約と合わせて読む |
 | `resolve_under` | `resolve_under_lexically` と同じ字句検査を行う互換入口 |
 | `relative_to` | `base`を基準ディレクトリとして`target`への相対パスを求める。[§5](#5-補助-api)に従う |
@@ -142,12 +139,11 @@ std.path.normalize(path_buf)
 
 ## 3. セキュリティヘルパ
 
-本節は、policyに基づくパス検証、字句上のcontainment、symlink自体の検査を区別する。字句操作の成功を、実在性やfilesystem全体の安全性の証拠として扱ってはならない。
+本節は、policyに基づくパス検証と、字句上のcontainmentを区別する。字句操作の成功を、実在性やfilesystem全体の安全性の証拠として扱ってはならない。
 
 ```reml
 fn validate_path(path: PathBuf, policy: SecurityPolicy) -> Result<PathBuf, PathSecurityError> !{security}
 fn sandbox_path(path: PathBuf, root: PathBuf) -> Result<PathBuf, PathSecurityError>
-fn is_safe_symlink(path: PathBuf) -> Result<bool, PathSecurityError> !{io, io.blocking, security}
 ```
 
 **入力policyと操作が返すエラー:** `SecurityPolicy`は利用者が構築できるreadonly record、`PathSecurityError`はpath security operationだけが生成するnominal readonly recordである。
@@ -185,16 +181,15 @@ pub type SecurityErrorKind = PathSecurityErrorKind
 
 旧field名`allow_traversal`は、M4 major reviewまで`allow_relative`へのdeprecated source aliasとして受理する。利用時にはwarningと置換fix-itを要求し、内部表現とMIRでは正準名へ正規化する。現frontendのmigration note・正規化と、CLI/LSPで適用できるTextEditの接続はF207で確認する。
 
-**4操作の役割:** 基本公開面の`resolve_under_lexically`も、次の比較に含める。path・root・policyは呼出し中だけ借用し、成功したpathやerrorは入力storageから独立したowned値として返す。
+**3操作の役割:** 基本公開面の`resolve_under_lexically`も、次の比較に含める。path・root・policyは呼出し中だけ借用し、成功したpathやerrorは入力storageから独立したowned値として返す。
 
 | 操作 | 検証・解決する対象 | 実体へのアクセス |
 | --- | --- | --- |
 | `sandbox_path(path, root)` | component単位で字句正規化し、root配下に収まるか調べる。root内を指す絶対pathも受理する | pure。filesystem I/O、実在性、canonicalization、symlink追跡、Capability検証を行わない |
 | `resolve_under_lexically(root, child)` | 相対child専用。rootは絶対path、両入力はparent componentなしとし、正規化後もroot配下であることを確認する | pure。絶対childはroot内を指していても拒否する |
 | `validate_path(path, policy)` | `security` capability下でpolicyと字句制約を検証する | filesystem I/O、実在性、canonicalization、symlink追跡を行わない |
-| `is_safe_symlink(path)` | 対象をfollowせずに、通常ファイルかsymlinkか、リンクtargetが条件を満たすか調べる | `io`、`io.blocking`、`security`とproviderの検査能力を伴う |
 
-`resolve_under_lexically`と`sandbox_path`は、引数順、Path/PathBuf carrier、絶対pathの受理集合が異なる。どちらもパスの構成要素を検査する。個別リンクを調べるには `std.io.fs.inspect_symlink`、許可済みディレクトリを基準に実ファイルを開くには `std.io.fs.open_under` を使う。 [ルートを制約した読み取り](../io/reference.md#531-ルートを制約した読み取り)
+`resolve_under_lexically`と`sandbox_path`は、引数順、Path/PathBuf carrier、絶対pathの受理集合が異なる。どちらもパスの構成要素を検査する。個別リンクを調べるには `std.io.fs.inspect_symlink` か `std.io.fs.is_safe_symlink`、許可済みディレクトリを基準に実ファイルを開くには `std.io.fs.open_under` を使う。 [ルートを制約した読み取り](../io/reference.md#531-ルートを制約した読み取り)
 
 **validate_pathの受理条件:** 入力と各rootを字句正規化するが、parent componentを正規化で消して許可することはしない。次の条件をすべて満たす必要がある。
 
@@ -208,18 +203,6 @@ pub type SecurityErrorKind = PathSecurityErrorKind
 | 絶対入力で`allowed_roots`が空でない | 正規化後にいずれかのroot配下にある場合だけ許可する |
 
 成功時は独立したowned `PathBuf`を返す。capabilityの検証をどの境界で行うかはF206でRust facadeとnative ABIを照合する。`allow_symlinks`の値や字句検証の成功を、実体のsymlink検査の代わりにしない。
-
-**is_safe_symlinkの結果:**
-
-| 対象・検査結果 | 返値または失敗 |
-| --- | --- |
-| 通常ファイル | `Ok(false)` |
-| parent componentを含まない相対targetのsymlink | `Ok(true)` |
-| 絶対target、またはparent traversal target | `SymlinkViolation` |
-| metadata取得の失敗 | `Io` |
-| providerが検査能力を提供しない | `CapabilityDenied` |
-
-この操作はtargetの実在性やリンク先全体の安全性を保証しない。元のtargetにparent componentが含まれるかを、正規化で消す前に検査する契約と、現Rust facade/native ABIとの差はF205へ接続する。検査能力の判定もF206で照合する。
 
 **エラーの公開境界:** `PathSecurityError`の4 fieldは読み取れるが、構造record literalで偽造してはならない。`reason`は機械処理可能な安定snake_case識別子、`message`は表示用、`kind`は公開5分類、`path`は拒否入力を表す。OS番号や内部診断metadataを公開fieldへ混入させない。diagnosticへ射影するときは、同じreasonを`metadata.security.reason`へ記録する。
 
@@ -274,9 +257,6 @@ fn components(path: PathBuf) -> List<string>
 | --- | --- |
 | `components` | filesystem走査やlazy iteratorではなく、字句componentを順序どおり所有する有限`List<string>` snapshotを返す。root/prefixを保持し、`.`と`..`は構築済み`PathBuf`のinvariantに従う。空の相対`PathBuf`は空Listとなる |
 | `filename`、`extension`、`parent` | filesystemを参照しない字句操作。結果がなければ`Option.None`を返し、存在するpayloadは入力storageから独立して所有される |
-| `exists` | ファイルやディレクトリの存在を確認した場合は `Ok(true)`、欠落を確認した場合は `Ok(false)`。シンボリックリンクは参照先を調べ、参照先が欠落した場合は `Ok(false)` |
-
-`exists` のエラーは、権限不足を `IoErrorKind.PermissionDenied`、空のパスやNUL、ホスト形式と異なるパスを `IoErrorKind.InvalidInput`、存在確認を提供しない実行環境を `IoErrorKind.UnsupportedPlatform` で返す。実ファイルを調べるCLI実行では `--capability filesystem` を指定する。`let present = try exists(path)` と書くと確認失敗を呼出し元に伝え、確認できた結果を真偽値として使える。結果は確認時点の情報として扱う。 [N84の採用仕様](decisions/rationale.md#n84-existsの欠落と確認失敗)
 
 componentのroot/prefix・dot処理とOption境界は、[採用済みの字句契約](../io/decisions/p50-io-filesystem-path-portable-std-multi-layer-gap-004-architecture-decision.md)に従う。現Rust facade/native ABIの結果差はF209で照合する。snapshotの所有権と入力の借用は[§8](#8-値グラフと所有権)を参照する。
 
@@ -321,8 +301,6 @@ MIRの `sandbox_path` と `resolve_under_lexically` は字句正規化の前に�
 | --- | --- |
 | `from_string` | 入力文字列から独立したowned `Path` |
 | `path` | 正常・異常とも独立したowned `Result<PathBuf, PathError>`。空文字、null表現、不正なNULを含む入力はowned `Err` |
-| `exists` | owned `Result<bool, IoError>`。エラーには調べたパスと操作名 `exists` を含める |
-| `is_safe_symlink` | owned `Result<bool, PathSecurityError>`。入力carrierを保持せず、成功payloadまたはエラーrecordは入力ownerから独立する |
 | `sandbox_path` | owned `Result<PathBuf, PathSecurityError>`。`Ok`は正規化・root解決後の独立した`PathBuf`で、入力ownerをpayloadとして再利用しない。`Err`は`kind`、`message`、任意の入力path snapshot、`reason`を所有する |
 | `to_string` | 借用した`Path`のpayloadをaliasしないowned `string` |
 | `validate_path` | `PathBuf`とreadonly `SecurityPolicy`を借用し、正常時の正規化済み`PathBuf`と異常時の`PathSecurityError`を独立して所有する |

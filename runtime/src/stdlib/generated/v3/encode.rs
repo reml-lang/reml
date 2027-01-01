@@ -14,7 +14,6 @@ pub(crate) struct GeneratedV3ExpectedExport {
 pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.encode.base64.decode", symbol: "reml_std_encode_base64_decode_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.base64.encode", symbol: "reml_std_encode_base64_encode_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read", symbol: "reml_std_encode_binary_read_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read_f32", symbol: "reml_std_encode_binary_read_f32_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read_f64", symbol: "reml_std_encode_binary_read_f64_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read_i16", symbol: "reml_std_encode_binary_read_i16_v1", abi_kind: "explicit", checked_symbol: None },
@@ -24,11 +23,6 @@ pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read_u16", symbol: "reml_std_encode_binary_read_u16_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read_u32", symbol: "reml_std_encode_binary_read_u32_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.read_u64", symbol: "reml_std_encode_binary_read_u64_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.binary.write", symbol: "reml_std_encode_binary_write_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.csv.read_record", symbol: "reml_std_encode_csv_read_record_v2", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.csv.reader", symbol: "reml_std_encode_csv_reader_v2", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.csv.reader_with_mode", symbol: "reml_std_encode_csv_reader_with_mode_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.csv.write_record", symbol: "reml_std_encode_csv_write_record_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.hex.decode", symbol: "reml_std_encode_hex_decode_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.hex.encode", symbol: "reml_std_encode_hex_encode_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.json.array", symbol: "reml_std_encode_json_array_v1", abi_kind: "explicit", checked_symbol: None },
@@ -50,10 +44,8 @@ pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.encode.json.number", symbol: "reml_std_encode_json_number_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.json.object", symbol: "reml_std_encode_json_object_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.json.parse", symbol: "reml_std_encode_json_parse_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.json.read", symbol: "reml_std_encode_json_read_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.json.string", symbol: "reml_std_encode_json_string_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.encode.json.stringify", symbol: "reml_std_encode_json_stringify_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.encode.json.write", symbol: "reml_std_encode_json_write_v1", abi_kind: "explicit", checked_symbol: None },
 ];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -71,7 +63,6 @@ pub(crate) struct GeneratedV3Provider {
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.encode.base64.decode", logical_operation: "std.encode.base64.decode", symbol: "reml_std_encode_base64_decode_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.base64.encode", logical_operation: "std.encode.base64.encode", symbol: "reml_std_encode_base64_encode_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read", logical_operation: "std.encode.binary.read", symbol: "reml_std_encode_binary_read_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read_f32", logical_operation: "std.encode.binary.read_f32", symbol: "reml_std_encode_binary_read_f32_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read_f64", logical_operation: "std.encode.binary.read_f64", symbol: "reml_std_encode_binary_read_f64_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read_i16", logical_operation: "std.encode.binary.read_i16", symbol: "reml_std_encode_binary_read_i16_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
@@ -81,11 +72,6 @@ pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read_u16", logical_operation: "std.encode.binary.read_u16", symbol: "reml_std_encode_binary_read_u16_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read_u32", logical_operation: "std.encode.binary.read_u32", symbol: "reml_std_encode_binary_read_u32_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.read_u64", logical_operation: "std.encode.binary.read_u64", symbol: "reml_std_encode_binary_read_u64_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.binary.write", logical_operation: "std.encode.binary.write", symbol: "reml_std_encode_binary_write_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.csv.read_record", logical_operation: "std.encode.csv.read_record", symbol: "reml_std_encode_csv_read_record_v2", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.csv.reader", logical_operation: "std.encode.csv.reader", symbol: "reml_std_encode_csv_reader_v2", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.csv.reader_with_mode", logical_operation: "std.encode.csv.reader_with_mode", symbol: "reml_std_encode_csv_reader_with_mode_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.csv.write_record", logical_operation: "std.encode.csv.write_record", symbol: "reml_std_encode_csv_write_record_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.hex.decode", logical_operation: "std.encode.hex.decode", symbol: "reml_std_encode_hex_decode_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.hex.encode", logical_operation: "std.encode.hex.encode", symbol: "reml_std_encode_hex_encode_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.json.array", logical_operation: "std.encode.json.array", symbol: "reml_std_encode_json_array_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
@@ -107,8 +93,6 @@ pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.encode.json.number", logical_operation: "std.encode.json.number", symbol: "reml_std_encode_json_number_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.json.object", logical_operation: "std.encode.json.object", symbol: "reml_std_encode_json_object_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.json.parse", logical_operation: "std.encode.json.parse", symbol: "reml_std_encode_json_parse_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.json.read", logical_operation: "std.encode.json.read", symbol: "reml_std_encode_json_read_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.json.string", logical_operation: "std.encode.json.string", symbol: "reml_std_encode_json_string_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.encode.json.stringify", logical_operation: "std.encode.json.stringify", symbol: "reml_std_encode_json_stringify_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.encode.json.write", logical_operation: "std.encode.json.write", symbol: "reml_std_encode_json_write_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
 ];

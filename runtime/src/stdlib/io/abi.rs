@@ -84,7 +84,7 @@ mod tests {
                 .iter()
                 .filter(|provider| provider.strength == "strong_rust")
                 .count(),
-            20
+            27
         );
         assert_eq!(
             generated_v3_io::PROVIDERS
@@ -98,7 +98,7 @@ mod tests {
                 .iter()
                 .filter(|provider| provider.strength == "weak_c")
                 .count(),
-            37
+            38
         );
     }
 }

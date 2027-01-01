@@ -35,6 +35,9 @@ const IO_TRAIT_DATA: &[StdApiId] = &[
     StdApiId::from_canonical_path("std.io.stream.write_all"),
     StdApiId::from_canonical_path("std.io.stream.flush"),
     StdApiId::from_canonical_path("std.io.read_line"),
+    StdApiId::from_canonical_path("std.io.csv.write_record"),
+    StdApiId::from_canonical_path("std.io.json.read"),
+    StdApiId::from_canonical_path("std.io.json.write"),
 ];
 // 具象のネイティブ資源を借り、独立したデータを返す。
 const IO_DATA: &[StdApiId] = &[
@@ -533,6 +536,17 @@ impl<'a> Checker<'a, '_> {
             })
     }
 
+    /// `std.io.binary` の関数は、標準の `Reader` か `Writer` を借り、独立したデータを返す。
+    fn uses_native_io_resource(&self, module: usize, expr: &Expr) -> bool {
+        expr.dict_ref_ids.iter().any(|&index| {
+            self.modules[module]
+                .dict_refs
+                .get(index)
+                .and_then(|dict| dict.witness.as_ref())
+                .is_some_and(typed::TraitWitness::is_native_io_resource)
+        })
+    }
+
     fn summarize(
         &mut self,
         path: &str,
@@ -918,7 +932,12 @@ impl<'a> Checker<'a, '_> {
                             .map(|(index, value)| (variant(name, index), value)),
                     );
                 }
-                if self.uses_only_native_stream_methods(module, expr) {
+                let binary_io = resolved_function
+                    .as_deref()
+                    .is_some_and(|function| function.module_id == "std.io.binary");
+                if self.uses_only_native_stream_methods(module, expr)
+                    || binary_io && self.uses_native_io_resource(module, expr)
+                {
                     return Value::unknown();
                 }
                 if qualified
@@ -937,6 +956,21 @@ impl<'a> Checker<'a, '_> {
                 {
                     // The standard FILE methods borrow the handle for one operation and return data.
                     return Value::unknown();
+                }
+                // `&write` の仮引数は資源を借りるだけで、保存や返却は所有権の検査が拒否する。
+                // 別の値に入れた資源は、自作の実装が取り出せるので、呼び出し先を調べる。
+                if extern_binding.is_none() {
+                    let parameters = super::callable_type_parts(&callee.ty)
+                        .map(|(parameters, _)| parameters)
+                        .unwrap_or_default();
+                    for (value, ty) in values.iter_mut().zip(&parameters) {
+                        if value.parts.is_empty()
+                            && value.functions.is_empty()
+                            && super::cursor_ownership::stream_borrow(ty)
+                        {
+                            *value = Value::unknown();
+                        }
+                    }
                 }
                 self.invoke(site, fun, &values)
             }

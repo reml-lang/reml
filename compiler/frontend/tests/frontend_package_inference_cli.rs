@@ -67,7 +67,10 @@ fn packaged_generic_functions_preserve_sync_ownership_requirements() {
     fs::write(
         root.join("provider.reml"),
         "module provider\npub fn relay<T>(value: T) -> T { value }\n\
-         pub fn duplicate<T>(value: T) -> (T, T) { (value, value) }",
+         pub fn duplicate<T>(value: T) -> (T, T) { (value, value) }\n\
+         pub fn repeat<T>(value: T) -> T { let get = () => value\n let _ = get()\n get() }\n\
+         pub fn pull<R: Reader>(reader: &write R) -> bool { let _ = reader.read_exact(1)\n true }\n\
+         pub fn pull_reader(reader: &write Reader) -> bool !{io, write} { let _ = reader.read_exact(1)\n true }",
     )
     .unwrap();
     let exported = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))
@@ -120,6 +123,11 @@ fn packaged_generic_functions_preserve_sync_ownership_requirements() {
         root.join("main.reml"),
         format!(
             "{header}fn relay(value: Permit) -> Permit {{ Provider.relay(value) }}\n\
+         fn relay_file(value: File) -> File {{ Provider.repeat(Provider.relay(value)) }}\n\
+         fn pull_file(value: File) -> File {{ let _ = Provider.pull(value)\n let _ = Provider.pull(value)\n value }}\n\
+         fn pull_scoped(path: Path) -> Result<bool, IoError> !{{io, io.blocking, write}} {{\n\
+           std.io.with_reader(path, (reader) => Ok(Provider.pull_reader(reader) && Provider.pull_reader(reader)))\n\
+         }}\n\
          fn main() -> i64 {{ let (answer, _) = Provider.duplicate(42)\n answer }}"
         ),
     )
@@ -127,21 +135,30 @@ fn packaged_generic_functions_preserve_sync_ownership_requirements() {
     check_mir(root, run(root, &flags));
     fs::remove_file(root.join("mir.json")).unwrap();
 
-    fs::write(
-        root.join("main.reml"),
-        format!(
-        "{header}fn duplicate(value: Permit) -> (Permit, Permit) {{ Provider.duplicate(value) }}"
-    ),
-    )
-    .unwrap();
-    let rejected = run(root, &flags);
-    assert!(!rejected.status.success());
-    let stdout = String::from_utf8_lossy(&rejected.stdout);
-    assert!(
-        stdout.contains("ownership.unique.copy_required"),
-        "{stdout}"
-    );
-    assert!(!root.join("mir.json").exists());
+    for (name, ty) in [
+        ("duplicate", "Permit"),
+        ("duplicate", "File"),
+        ("repeat", "Permit"),
+    ] {
+        let result = if name == "duplicate" {
+            format!("({ty}, {ty})")
+        } else {
+            ty.into()
+        };
+        fs::write(
+            root.join("main.reml"),
+            format!("{header}fn probe(value: {ty}) -> {result} {{ Provider.{name}(value) }}"),
+        )
+        .unwrap();
+        let rejected = run(root, &flags);
+        assert!(!rejected.status.success(), "{name}({ty})");
+        let stdout = String::from_utf8_lossy(&rejected.stdout);
+        assert!(
+            stdout.contains("ownership.unique.copy_required"),
+            "{name}({ty}): {stdout}"
+        );
+        assert!(!root.join("mir.json").exists());
+    }
 }
 fn failure(output: Output, text: &str) -> String {
     assert!(!output.status.success());

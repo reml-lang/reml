@@ -15,18 +15,10 @@ pub const VALUES: &[&str] = &[
     "std.encode.json.number",
     "std.encode.json.object",
     "std.encode.json.parse",
-    "std.encode.json.read",
     "std.encode.json.string",
     "std.encode.json.stringify",
-    "std.encode.json.write",
     "std.encode.base64.decode",
     "std.encode.base64.encode",
-    "std.encode.binary.read",
-    "std.encode.binary.write",
-    "std.encode.csv.read_record",
-    "std.encode.csv.reader",
-    "std.encode.csv.reader_with_mode",
-    "std.encode.csv.write_record",
     "std.encode.hex.decode",
     "std.encode.hex.encode",
 ];
@@ -40,21 +32,12 @@ const P50_ENCODE_FIRST_VALUES: &[&str] = &[
     "std.encode.json.string",
 ];
 
-const N116_CSV_VALUES: &[&str] = &[
-    "std.encode.csv.read_record",
-    "std.encode.csv.reader",
-    "std.encode.csv.reader_with_mode",
-];
-
 const P50_ENCODE_CODEC_VALUES: &[&str] = &[
     "std.encode.base64.decode",
     "std.encode.base64.encode",
-    "std.encode.binary.read",
-    "std.encode.binary.write",
 ];
 
 const P50_ENCODE_SECOND_CODEC_VALUES: &[&str] = &[
-    "std.encode.csv.write_record",
     "std.encode.hex.decode",
     "std.encode.hex.encode",
     "std.encode.json.decode",
@@ -65,8 +48,6 @@ const P50_ENCODE_SECOND_CODEC_VALUES: &[&str] = &[
 const P50_ENCODE_THIRD_CODEC_VALUES: &[&str] = &[
     "std.encode.json.encoder",
     "std.encode.json.parse",
-    "std.encode.json.read",
-    "std.encode.json.write",
 ];
 
 const P50_ENCODE_FOURTH_CODEC_VALUES: &[&str] = &["std.encode.json.stringify"];
@@ -77,9 +58,6 @@ const TYPES: &[(&str, &[&str], &str)] = &[
     ("BinaryDecode", &[], "binary"),
     ("BinaryEncode", &[], "binary"),
     ("CsvOptions", &[], "csv"),
-    ("CsvReadError", &[], "csv"),
-    ("CsvReadMode", &[], "csv"),
-    ("CsvReader", &[], "csv"),
     ("DecodeError", &[], "codec_error"),
     ("EncodeError", &[], "codec_error"),
     ("Endian", &[], "binary"),
@@ -94,10 +72,6 @@ const TYPES: &[(&str, &[&str], &str)] = &[
 const ENDIAN_CONSTRUCTORS: &[(&str, u32)] = &[("Endian::Big", 0), ("Endian::Little", 1)];
 const LETTER_CASE_CONSTRUCTORS: &[(&str, u32)] =
     &[("LetterCase::Lower", 0), ("LetterCase::Upper", 1)];
-const CSV_READ_MODE_CONSTRUCTORS: &[(&str, u32)] = &[
-    ("CsvReadMode::FailFast", 0),
-    ("CsvReadMode::RecoverRecord", 1),
-];
 
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut surfaces = VALUES.iter().map(|path| surface(path)).collect::<Vec<_>>();
@@ -110,7 +84,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         ENDIAN_CONSTRUCTORS
             .iter()
             .chain(LETTER_CASE_CONSTRUCTORS.iter())
-            .chain(CSV_READ_MODE_CONSTRUCTORS)
             .map(|(path, tag)| constructor_surface(path, *tag)),
     );
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
@@ -120,7 +93,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         ENDIAN_CONSTRUCTORS
             .iter()
             .chain(LETTER_CASE_CONSTRUCTORS.iter())
-            .chain(CSV_READ_MODE_CONSTRUCTORS)
             .map(|(path, _)| constructor_frontend(path)),
     );
     frontend.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
@@ -134,7 +106,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .chain(P50_ENCODE_SECOND_CODEC_VALUES.iter())
         .chain(P50_ENCODE_THIRD_CODEC_VALUES.iter())
         .chain(P50_ENCODE_FOURTH_CODEC_VALUES.iter())
-        .chain(N116_CSV_VALUES)
         .map(|path| direct_abi(path))
         .collect::<Vec<_>>();
     execution.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
@@ -150,7 +121,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
 }
 
 fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEntry {
-    let named = |name: &str, arguments| TypeExpr::named(name, arguments);
     let string = || TypeExpr::primitive(PrimitiveType::String);
     let boolean = || TypeExpr::primitive(PrimitiveType::Bool);
     let record = |fields: Vec<(&str, TypeExpr)>| TypeDeclarationKind::Record {
@@ -191,22 +161,6 @@ fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEn
             ("max_field_bytes", TypeExpr::primitive(PrimitiveType::Int)),
             ("max_fields", TypeExpr::primitive(PrimitiveType::Int)),
         ]),
-        "CsvReadError" => record(vec![
-            ("byte_offset", named("Option", vec![named("UInt", vec![])])),
-            ("can_continue", boolean()),
-            ("code", string()),
-            ("message", string()),
-            (
-                "record_number",
-                named("Option", vec![named("UInt", vec![])]),
-            ),
-        ]),
-        "CsvReadMode" => TypeDeclarationKind::Sum {
-            constructors: CSV_READ_MODE_CONSTRUCTORS
-                .iter()
-                .map(|(path, _)| SurfaceKey::from_category_path(StdlibCategory::Constructor, path))
-                .collect(),
-        },
         "JsonDecodeOptions" => record(vec![
             ("max_input_bytes", TypeExpr::primitive(PrimitiveType::Int)),
             ("max_depth", TypeExpr::primitive(PrimitiveType::Int)),
@@ -224,9 +178,6 @@ fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEn
         "DecodeError" | "EncodeError" => record(vec![("code", string()), ("message", string())]),
         "BinaryDecode" => binary_trait_declaration("BinaryDecode"),
         "BinaryEncode" => binary_trait_declaration("BinaryEncode"),
-        "CsvReader" => TypeDeclarationKind::Opaque {
-            layout_owner: "runtime/src/encode_codec.rs::CsvReader".into(),
-        },
         "JsonDecoder" => TypeDeclarationKind::Opaque {
             layout_owner: "runtime/src/encode_codec.rs::JsonDecoder".into(),
         },
@@ -287,9 +238,19 @@ fn binary_trait_declaration(name: &str) -> TypeDeclarationKind {
             ),
         ],
     );
-    TypeDeclarationKind::Trait {
-        associated_types: Vec::new(),
-        methods: vec![Signature {
+    // 型の大きさが分かれば、その分だけ `Reader` から読める。
+    let byte_count = is_decode.then(|| Signature {
+        id: format!("{name}.byte_count"),
+        type_parameters: Vec::new(),
+        parameters: Vec::new(),
+        result: TypeExpr::primitive(PrimitiveType::Int),
+        effects: EffectSet::default(),
+        ownership: OwnershipContract {
+            parameters: Vec::new(),
+            result: Ownership::Copy,
+        },
+    });
+    let conversion = Signature {
             id: format!("{name}.{}", if is_decode { "decode" } else { "encode" }),
             type_parameters: Vec::new(),
             parameters: if is_decode {
@@ -321,7 +282,10 @@ fn binary_trait_declaration(name: &str) -> TypeDeclarationKind {
                 parameters: vec![Ownership::Borrowed, Ownership::Copy],
                 result: Ownership::Owned,
             },
-        }],
+    };
+    TypeDeclarationKind::Trait {
+        associated_types: Vec::new(),
+        methods: byte_count.into_iter().chain([conversion]).collect(),
     }
 }
 
@@ -338,7 +302,6 @@ fn constructor_surface(path: &str, tag: u32) -> SurfaceCatalogEntry {
             match owner {
                 "Endian" => "binary",
                 "LetterCase" => "hex",
-                "CsvReadMode" => "csv",
                 _ => unreachable!("fixed std.encode constructor owner: {owner}"),
             }
             .into(),
@@ -463,12 +426,10 @@ fn signature(path: &str) -> Option<Signature> {
         && !P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
         && !P50_ENCODE_THIRD_CODEC_VALUES.contains(&path)
         && !P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path)
-        && !N116_CSV_VALUES.contains(&path)
     {
         return None;
     }
     let named = |name: &str, arguments| TypeExpr::named(name, arguments);
-    let var = || TypeExpr::variable("T");
     let string = || TypeExpr::primitive(PrimitiveType::String);
     let boolean = || TypeExpr::primitive(PrimitiveType::Bool);
     let json = || named("Json", vec![]);
@@ -504,68 +465,6 @@ fn signature(path: &str) -> Option<Signature> {
                 named("Base64Options", vec![]),
             ],
             string(),
-        ),
-        "std.encode.binary.read" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["BinaryDecode".into()],
-            }],
-            vec![named("Reader", vec![]), named("Endian", vec![])],
-            named("Result", vec![var(), named("DecodeError", vec![])]),
-        ),
-        "std.encode.binary.write" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["BinaryEncode".into()],
-            }],
-            vec![named("Writer", vec![]), var(), named("Endian", vec![])],
-            named(
-                "Result",
-                vec![
-                    TypeExpr::primitive(PrimitiveType::Unit),
-                    named("EncodeError", vec![]),
-                ],
-            ),
-        ),
-        "std.encode.csv.read_record" => (
-            vec![],
-            vec![named("CsvReader", vec![])],
-            named(
-                "Result",
-                vec![
-                    named("Option", vec![named("List", vec![string()])]),
-                    named("CsvReadError", vec![]),
-                ],
-            ),
-        ),
-        "std.encode.csv.reader" => (
-            vec![],
-            vec![named("Reader", vec![]), named("CsvOptions", vec![])],
-            named("CsvReader", vec![]),
-        ),
-        "std.encode.csv.reader_with_mode" => (
-            vec![],
-            vec![
-                named("Reader", vec![]),
-                named("CsvOptions", vec![]),
-                named("CsvReadMode", vec![]),
-            ],
-            named("CsvReader", vec![]),
-        ),
-        "std.encode.csv.write_record" => (
-            vec![],
-            vec![
-                named("Writer", vec![]),
-                named("Iter", vec![string()]),
-                named("CsvOptions", vec![]),
-            ],
-            named(
-                "Result",
-                vec![
-                    TypeExpr::primitive(PrimitiveType::Unit),
-                    named("EncodeError", vec![]),
-                ],
-            ),
         ),
         "std.encode.hex.decode" => (
             vec![],
@@ -611,36 +510,6 @@ fn signature(path: &str) -> Option<Signature> {
             vec![string(), named("JsonLimits", vec![])],
             named("Result", vec![json(), named("DecodeError", vec![])]),
         ),
-        "std.encode.json.read" => (
-            vec![
-                TypeParameter {
-                    name: "R".into(),
-                    constraints: vec!["Reader".into()],
-                },
-            ],
-            vec![TypeExpr::variable("R"), named("JsonDecodeOptions", vec![])],
-            named("Result", vec![json(), named("DecodeError", vec![])]),
-        ),
-        "std.encode.json.write" => (
-            vec![
-                TypeParameter {
-                    name: "W".into(),
-                    constraints: vec!["Writer".into()],
-                },
-            ],
-            vec![
-                TypeExpr::variable("W"),
-                json(),
-                named("JsonWriteOptions", vec![]),
-            ],
-            named(
-                "Result",
-                vec![
-                    TypeExpr::primitive(PrimitiveType::Unit),
-                    named("EncodeError", vec![]),
-                ],
-            ),
-        ),
         "std.encode.json.stringify" => (vec![], vec![named("Option", vec![json()])], string()),
         _ => unreachable!("fixed P50 encode path"),
     };
@@ -656,46 +525,13 @@ fn signature(path: &str) -> Option<Signature> {
             })
             .collect(),
         result,
-        effects: if path == "std.encode.csv.read_record" {
-            EffectSet {
-                effects: vec!["io".into(), "io.blocking".into(), "write".into()],
-                open_row: None,
-            }
-        } else if matches!(
-            path,
-            "std.encode.binary.read"
-                | "std.encode.binary.write"
-                | "std.encode.csv.write_record"
-                | "std.encode.json.read"
-                | "std.encode.json.write"
-        ) {
-            EffectSet {
-                effects: vec!["io".into()],
-                open_row: None,
-            }
-        } else {
-            EffectSet::default()
-        },
+        effects: EffectSet::default(),
         ownership: OwnershipContract {
             parameters: match path {
                 "std.encode.json.null" => vec![],
                 "std.encode.base64.decode" | "std.encode.base64.encode" => {
                     vec![Ownership::Borrowed, Ownership::Borrowed]
                 }
-                "std.encode.binary.read" => vec![Ownership::BorrowedMut, Ownership::Copy],
-                "std.encode.binary.write" => {
-                    vec![Ownership::BorrowedMut, Ownership::Borrowed, Ownership::Copy]
-                }
-                "std.encode.csv.read_record" => vec![Ownership::BorrowedMut],
-                "std.encode.csv.reader" => vec![Ownership::Owned, Ownership::Borrowed],
-                "std.encode.csv.reader_with_mode" => {
-                    vec![Ownership::Owned, Ownership::Borrowed, Ownership::Borrowed]
-                }
-                "std.encode.csv.write_record" => vec![
-                    Ownership::BorrowedMut,
-                    Ownership::Owned,
-                    Ownership::Borrowed,
-                ],
                 "std.encode.hex.decode" => vec![Ownership::Borrowed],
                 "std.encode.hex.encode" => vec![Ownership::Borrowed, Ownership::Copy],
                 "std.encode.json.decode" => vec![Ownership::Borrowed, Ownership::Borrowed],
@@ -703,12 +539,6 @@ fn signature(path: &str) -> Option<Signature> {
                 "std.encode.json.encode" => vec![Ownership::Borrowed, Ownership::Borrowed],
                 "std.encode.json.encoder" => vec![Ownership::Borrowed],
                 "std.encode.json.parse" => vec![Ownership::Borrowed, Ownership::Borrowed],
-                "std.encode.json.read" => vec![Ownership::BorrowedMut, Ownership::Borrowed],
-                "std.encode.json.write" => vec![
-                    Ownership::BorrowedMut,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
                 "std.encode.json.stringify" => vec![Ownership::Borrowed],
                 _ => vec![Ownership::Borrowed],
             },
@@ -723,11 +553,8 @@ fn execution(path: &str) -> ExecutionContractV3 {
         || P50_ENCODE_CODEC_VALUES.contains(&path)
         || P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
         || P50_ENCODE_THIRD_CODEC_VALUES.contains(&path)
-        || P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path)
-        || N116_CSV_VALUES.contains(&path);
-    let owner_scope = if N116_CSV_VALUES.contains(&path) {
-        "N116"
-    } else if P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path) {
+        || P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path);
+    let owner_scope = if P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path) {
         "P50-encoding-portable-std-test-only-001"
     } else if P50_ENCODE_THIRD_CODEC_VALUES.contains(&path) {
         "P50-encoding-portable-std-multi-layer-gap-005"
@@ -754,12 +581,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
         },
         availability: availability(connected, owner_scope),
         evidence_policy: EvidencePolicy {
-            fixtures: if N116_CSV_VALUES.contains(&path) {
-                vec![
-                    "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
-                        .into(),
-                ]
-            } else if connected {
+            fixtures: if connected {
                 vec!["runtime/src/lib.rs".into()]
             } else {
                 vec![owner.into()]
@@ -850,12 +672,6 @@ fn direct_symbol(path: &str) -> &'static str {
         "std.encode.json.string" => "reml_std_encode_json_string_v1",
         "std.encode.base64.decode" => "reml_std_encode_base64_decode_v1",
         "std.encode.base64.encode" => "reml_std_encode_base64_encode_v1",
-        "std.encode.binary.read" => "reml_std_encode_binary_read_v1",
-        "std.encode.binary.write" => "reml_std_encode_binary_write_v1",
-        "std.encode.csv.read_record" => "reml_std_encode_csv_read_record_v2",
-        "std.encode.csv.reader" => "reml_std_encode_csv_reader_v2",
-        "std.encode.csv.reader_with_mode" => "reml_std_encode_csv_reader_with_mode_v1",
-        "std.encode.csv.write_record" => "reml_std_encode_csv_write_record_v1",
         "std.encode.hex.decode" => "reml_std_encode_hex_decode_v1",
         "std.encode.hex.encode" => "reml_std_encode_hex_encode_v1",
         "std.encode.json.decode" => "reml_std_encode_json_decode_v1",
@@ -863,8 +679,6 @@ fn direct_symbol(path: &str) -> &'static str {
         "std.encode.json.encode" => "reml_std_encode_json_encode_v1",
         "std.encode.json.encoder" => "reml_std_encode_json_encoder_v1",
         "std.encode.json.parse" => "reml_std_encode_json_parse_v1",
-        "std.encode.json.read" => "reml_std_encode_json_read_v1",
-        "std.encode.json.write" => "reml_std_encode_json_write_v1",
         "std.encode.json.stringify" => "reml_std_encode_json_stringify_v1",
         _ => unreachable!("fixed P50 encode path"),
     }
@@ -880,7 +694,6 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
         ownership,
     };
     let value = |name: &str| parameter(name, Ownership::Borrowed);
-    let owned = |name: &str| parameter(name, Ownership::Owned);
     let string = |name: &str| AbiParameter {
         name: name.into(),
         ty: AbiType::Struct {
@@ -897,16 +710,6 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
         "std.encode.json.object" => vec![value("values")],
         "std.encode.base64.decode" => vec![string("input"), value("options")],
         "std.encode.base64.encode" => vec![value("input"), value("options")],
-        "std.encode.binary.read" => vec![value("reader"), value("endian")],
-        "std.encode.binary.write" => {
-            vec![value("writer"), value("value"), value("endian")]
-        }
-        "std.encode.csv.read_record" => vec![parameter("reader", Ownership::BorrowedMut)],
-        "std.encode.csv.reader" => vec![owned("reader"), value("options")],
-        "std.encode.csv.reader_with_mode" => vec![owned("reader"), value("options"), value("mode")],
-        "std.encode.csv.write_record" => {
-            vec![value("writer"), owned("fields"), value("options")]
-        }
         "std.encode.hex.decode" => vec![string("input")],
         "std.encode.hex.encode" => vec![value("input"), value("letter_case")],
         "std.encode.json.decode" => vec![string("input"), value("options")],
@@ -914,10 +717,6 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
         "std.encode.json.encode" => vec![value("value"), value("options")],
         "std.encode.json.encoder" => vec![value("options")],
         "std.encode.json.parse" => vec![string("input"), value("limits")],
-        "std.encode.json.read" => vec![value("reader"), value("options")],
-        "std.encode.json.write" => {
-            vec![value("writer"), value("value"), value("options")]
-        }
         "std.encode.json.stringify" => vec![value("value")],
         _ => unreachable!("fixed P50 encode path"),
     };
@@ -954,9 +753,7 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
             abi_variant: "std-encode-value-v1".into(),
-            source_owner: if N116_CSV_VALUES.contains(&path) {
-                "runtime/src/encode_codec/csv_reader.rs"
-            } else if P50_ENCODE_CODEC_VALUES.contains(&path)
+            source_owner: if P50_ENCODE_CODEC_VALUES.contains(&path)
                 || P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
                 || P50_ENCODE_THIRD_CODEC_VALUES.contains(&path)
                 || P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path)
@@ -968,9 +765,7 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
             .into(),
             implementation_hook: None,
         }],
-        runtime_owner: if N116_CSV_VALUES.contains(&path) {
-            "runtime/src/encode_codec/csv_reader.rs"
-        } else if P50_ENCODE_CODEC_VALUES.contains(&path)
+        runtime_owner: if P50_ENCODE_CODEC_VALUES.contains(&path)
             || P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
             || P50_ENCODE_THIRD_CODEC_VALUES.contains(&path)
             || P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path)
@@ -988,11 +783,11 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
 mod tests {
     use super::*;
     #[test]
-    fn encode_contract_groups_74_values_into_10_lanes() {
+    fn encode_contract_groups_34_values_into_five_lanes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 65);
-        assert_eq!(contract.frontend.len(), 65);
+        assert_eq!(contract.surfaces.len(), 52);
+        assert_eq!(contract.frontend.len(), 52);
         assert_eq!(
             contract
                 .execution
@@ -1001,7 +796,7 @@ mod tests {
                 .count(),
             0
         );
-        assert_eq!(contract.artifact_abis.len(), 42);
+        assert_eq!(contract.artifact_abis.len(), 34);
         assert_eq!(
             contract
                 .surfaces
@@ -1017,7 +812,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Type)
                 .count(),
-            17
+            14
         );
     }
 

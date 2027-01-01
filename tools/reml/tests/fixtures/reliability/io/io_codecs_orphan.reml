@@ -1,0 +1,5 @@
+impl BinaryEncode for bool {
+  fn encode(self: bool, endian: Endian) -> Result<bytes, EncodeError> = Err({ code: "a", message: "b" })
+}
+
+fn main() -> int { 0 }

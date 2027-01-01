@@ -2,7 +2,7 @@
 
 型名・関数名から定義元を探すための索引です。契約データから `cargo xtask stdlib-contract generate` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)
 
-標準ライブラリ 1869 件、公式パッケージと実行プロファイル 906 件を掲載しています。
+標準ライブラリ 1867 件、公式パッケージと実行プロファイル 906 件を掲載しています。
 
 機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。
 
@@ -260,11 +260,11 @@
 | `CryptoError.InvalidLength` | 値の種類 | `std.crypto.digest` |
 | `CryptoError.UnsupportedAlgorithm` | 値の種類 | `std.crypto.digest` |
 | `CsvOptions` | 型 | `std.encode` |
-| `CsvReadError` | 型 | `std.encode` |
-| `CsvReadMode` | 型 | `std.encode` |
-| `CsvReadMode.FailFast` | 値の種類 | `std.encode.CsvReadMode` |
-| `CsvReadMode.RecoverRecord` | 値の種類 | `std.encode.CsvReadMode` |
-| `CsvReader` | 型 | `std.encode` |
+| `CsvReadError` | 型 | `std.io` |
+| `CsvReadMode` | 型 | `std.io` |
+| `CsvReadMode.FailFast` | 値の種類 | `std.io` |
+| `CsvReadMode.RecoverRecord` | 値の種類 | `std.io` |
+| `CsvReader` | 型 | `std.io` |
 | `DaemonError` | 型 | `std.platform` |
 | `DaemonErrorKind` | 型 | `std.platform` |
 | `DaemonErrorKind.InvalidConfig` | 値の種類 | `std.platform` |
@@ -1993,7 +1993,6 @@
 | `std.crypto.digest.update` | 関数・値 | `std.crypto.digest` |
 | `std.encode.base64.decode` | 関数・値 | `std.encode.base64` |
 | `std.encode.base64.encode` | 関数・値 | `std.encode.base64` |
-| `std.encode.binary.read` | 関数・値 | `std.encode.binary` |
 | `std.encode.binary.read_f32` | 関数・値 | `std.encode.binary` |
 | `std.encode.binary.read_f64` | 関数・値 | `std.encode.binary` |
 | `std.encode.binary.read_i16` | 関数・値 | `std.encode.binary` |
@@ -2003,11 +2002,6 @@
 | `std.encode.binary.read_u16` | 関数・値 | `std.encode.binary` |
 | `std.encode.binary.read_u32` | 関数・値 | `std.encode.binary` |
 | `std.encode.binary.read_u64` | 関数・値 | `std.encode.binary` |
-| `std.encode.binary.write` | 関数・値 | `std.encode.binary` |
-| `std.encode.csv.read_record` | 関数・値 | `std.encode.csv` |
-| `std.encode.csv.reader` | 関数・値 | `std.encode.csv` |
-| `std.encode.csv.reader_with_mode` | 関数・値 | `std.encode.csv` |
-| `std.encode.csv.write_record` | 関数・値 | `std.encode.csv` |
 | `std.encode.hex.decode` | 関数・値 | `std.encode.hex` |
 | `std.encode.hex.encode` | 関数・値 | `std.encode.hex` |
 | `std.encode.json.array` | 関数・値 | `std.encode.json` |
@@ -2029,10 +2023,8 @@
 | `std.encode.json.number` | 関数・値 | `std.encode.json` |
 | `std.encode.json.object` | 関数・値 | `std.encode.json` |
 | `std.encode.json.parse` | 関数・値 | `std.encode.json` |
-| `std.encode.json.read` | 関数・値 | `std.encode.json` |
 | `std.encode.json.string` | 関数・値 | `std.encode.json` |
 | `std.encode.json.stringify` | 関数・値 | `std.encode.json` |
-| `std.encode.json.write` | 関数・値 | `std.encode.json` |
 | `std.errors.diagnostic.add_hint` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.builder` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.finish` | 関数・値 | `std.errors.diagnostic` |
@@ -2168,6 +2160,10 @@
 | `std.io.buffered` | 関数・値 | `std.io` |
 | `std.io.close_watcher` | 関数・値 | `std.io` |
 | `std.io.create` | 関数・値 | `std.io` |
+| `std.io.csv.read_record` | 関数・値 | `std.io.csv` |
+| `std.io.csv.reader` | 関数・値 | `std.io.csv` |
+| `std.io.csv.reader_with_mode` | 関数・値 | `std.io.csv` |
+| `std.io.csv.write_record` | 関数・値 | `std.io.csv` |
 | `std.io.decode_options_default` | 関数・値 | `std.io` |
 | `std.io.decode_stream` | 関数・値 | `std.io` |
 | `std.io.dispatch_watcher` | 関数・値 | `std.io` |
@@ -2179,7 +2175,9 @@
 | `std.io.fs.atomic_replace` | 関数・値 | `std.io.fs` |
 | `std.io.fs.copy_file` | 関数・値 | `std.io.fs` |
 | `std.io.fs.create_dir` | 関数・値 | `std.io.fs` |
+| `std.io.fs.exists` | 関数・値 | `std.io.fs` |
 | `std.io.fs.inspect_symlink` | 関数・値 | `std.io.fs` |
+| `std.io.fs.is_safe_symlink` | 関数・値 | `std.io.fs` |
 | `std.io.fs.metadata` | 関数・値 | `std.io.fs` |
 | `std.io.fs.move_path` | 関数・値 | `std.io.fs` |
 | `std.io.fs.open_root` | 関数・値 | `std.io.fs` |
@@ -2191,6 +2189,8 @@
 | `std.io.fs.walk` | 関数・値 | `std.io.fs` |
 | `std.io.fs.with_atomic_writer` | 関数・値 | `std.io.fs` |
 | `std.io.fs.write_atomic` | 関数・値 | `std.io.fs` |
+| `std.io.json.read` | 関数・値 | `std.io.json` |
+| `std.io.json.write` | 関数・値 | `std.io.json` |
 | `std.io.open` | 関数・値 | `std.io` |
 | `std.io.print` | 関数・値 | `std.io` |
 | `std.io.println` | 関数・値 | `std.io` |
@@ -2528,13 +2528,11 @@
 | `std.path.POSIX` | 関数・値 | `std.path` |
 | `std.path.WINDOWS` | 関数・値 | `std.path` |
 | `std.path.components` | 関数・値 | `std.path` |
-| `std.path.exists` | 関数・値 | `std.path` |
 | `std.path.extension` | 関数・値 | `std.path` |
 | `std.path.filename` | 関数・値 | `std.path` |
 | `std.path.from_string` | 関数・値 | `std.path` |
 | `std.path.is_absolute` | 関数・値 | `std.path` |
 | `std.path.is_absolute_str` | 関数・値 | `std.path` |
-| `std.path.is_safe_symlink` | 関数・値 | `std.path` |
 | `std.path.join` | 関数・値 | `std.path` |
 | `std.path.join_paths_str` | 関数・値 | `std.path` |
 | `std.path.normalize` | 関数・値 | `std.path` |

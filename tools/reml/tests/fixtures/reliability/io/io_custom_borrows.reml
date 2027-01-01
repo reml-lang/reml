@@ -1,0 +1,38 @@
+// 自作の `Reader` も `&write` の仮引数で借りられる。
+use std.io as IO
+
+type Counted = new int
+type Choice = | Word(string) | Empty
+
+impl Reader for Counted {
+  fn read(self: Counted, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: Counted, size: int) -> Result<bytes, IoError> !{io, write} = match self with
+    | Counted(number) -> Ok(std.text.utf8.encode("{number}"))
+}
+
+impl Reader for Choice {
+  fn read(self: Choice, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: Choice, size: int) -> Result<bytes, IoError> !{io, write} = match self with
+    | Word(value) -> Ok(std.text.utf8.encode(value))
+    | .Empty -> Ok(std.text.utf8.encode("-"))
+}
+
+fn show(result: Result<bytes, IoError>) -> string = match result with
+  | .Err(error) -> error.message
+  | .Ok(data) -> match std.text.utf8.decode(data) with
+    | .Ok(value) -> value
+    | .Err(_) -> "?"
+
+fn one<R: Reader>(reader: &write R) -> string = show(reader.read_exact(1))
+
+fn two<R: Reader>(reader: &write R) -> string = one(reader) + show(IO.stream.read_exact(reader, 1))
+
+fn counted(reader: &write Counted) -> string = show(reader.read_exact(1)) + two(reader)
+
+fn main() -> int {
+  let number = Counted(7)
+  println(two(number) + counted(number) + counted(Counted(8)))
+  let word = Word("x")
+  println(two(word) + two(word) + two(Empty))
+  0
+}

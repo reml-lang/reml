@@ -81,7 +81,7 @@ pub(super) fn fixture_file_operation(name: &str) -> bool {
             | "std.io.fs.inspect_symlink"
             | "std.io.fs.open_root"
             | "std.io.fs.open_under"
-            | "std.path.exists"
+            | "std.io.fs.exists"
             | "std.io.fs.copy_file"
             | "std.io.fs.move_path"
             | "std.io.fs.atomic_replace"
@@ -323,7 +323,7 @@ impl Machine<'_> {
         }
         self.record_external_effect(name, Some(text));
         let outcome = match (name, root_options) {
-            ("std.path.exists", None) => std::fs::exists(text)
+            ("std.io.fs.exists", None) => std::fs::exists(text)
                 .map(MirValue::Bool)
                 .map_err(RootedError::from),
             ("std.io.fs.open_root", None) => DirectoryRoot::open(Path::new(text)).map(|root| {
@@ -1085,7 +1085,7 @@ impl Machine<'_> {
                 )),
             },
             "std.io.fs.inspect_symlink" | "std.io.fs.open_root" | "std.io.fs.open_under"
-            | "std.path.exists" => self.call_host_path_io(function, expr, name, &args),
+            | "std.io.fs.exists" => self.call_host_path_io(function, expr, name, &args),
             "std.io.fs.copy_file" | "std.io.fs.move_path" | "std.io.fs.atomic_replace"
             | "std.io.fs.write_atomic" => self.call_file_change(function, expr, name, &args),
             "std.io.fs.same_file" => {

@@ -803,7 +803,7 @@
     },
     {
       "surfaceKey": "type:CsvReader",
-      "canonicalName": "std.encode.csv.CsvReader",
+      "canonicalName": "std.io.CsvReader",
       "typeToken": "CsvReader",
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",

@@ -1,0 +1,12 @@
+module app.main
+use std.io as IO
+use std.path as Path
+use package.helper as Helper
+fn run() -> Result<(), IoError> {
+  let file = try IO.stream.open_reader(Path.from_string("letters.txt"))
+  println(Helper.pull(file) + Helper.pull_file(file) + Helper.consume(file))
+  let n = try IO.with_reader(Path.from_string("letters.txt"), (r) => Ok(Helper.pull(r) + Helper.pull(r)))
+  println(n)
+  Ok(())
+}
+fn main() -> int = match run() with | .Ok(_) -> 0 | .Err(e) -> { println(e.message); 1 }

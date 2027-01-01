@@ -1731,6 +1731,7 @@ fn collect_public_imports(
                     &embedded_imports,
                     SourceTypeImports {
                         module_path: Some(source.module_path),
+                        embedded: is_embedded,
                         function_signatures: Some(&visible_signatures),
                         extern_signatures: Some(&visible_externs),
                         function_defaults: Some(&visible_defaults),
@@ -2422,6 +2423,7 @@ fn check_source_bodies_once(
             &visible_imports,
             SourceTypeImports {
                 module_path: Some(source.module_path),
+                embedded: embedded::is_embedded(source),
                 function_signatures: Some(&imports.default_signatures),
                 extern_signatures: Some(&visible_externs),
                 function_defaults: Some(&visible_defaults),

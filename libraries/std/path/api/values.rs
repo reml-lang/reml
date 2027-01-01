@@ -71,10 +71,8 @@ const VALUES: &[(&str, &str)] = &[
     ("std.path.from_string", "facade"),
     ("std.path.to_string", "facade"),
     ("std.path.normalize", "facade"),
-    ("std.path.exists", "host_fs"),
     ("std.path.validate_path", "security"),
     ("std.path.sandbox_path", "security"),
-    ("std.path.is_safe_symlink", "security"),
 ];
 
 const OPAQUE_TYPES: &[(&str, &str, &str)] = &[
@@ -162,7 +160,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
 }
 
 fn direct_provider_source(path: &str) -> &'static str {
-    if matches!(path, "std.path.relative_to" | "std.path.exists") {
+    if matches!(path, "std.path.relative_to") {
         RUST_PATH_SOURCE
     } else {
         NATIVE_PATH_SOURCE
@@ -174,12 +172,10 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "std.path.NATIVE" => "reml_std_path_native",
         "std.path.POSIX" => "reml_std_path_posix",
         "std.path.WINDOWS" => "reml_std_path_windows",
-        "std.path.exists" => "reml_std_path_exists_v2",
         "std.path.path" => "reml_std_path_path",
         "std.path.from_string" => "reml_std_path_from_string",
         "std.path.to_string" => "reml_std_path_to_string",
         "std.path.validate_path" => "reml_std_path_validate_path",
-        "std.path.is_safe_symlink" => "reml_std_path_is_safe_symlink",
         "std.path.normalize_path_str" => "reml_std_path_normalize_path_str",
         "std.path.join_paths_str" => "reml_std_path_join_paths_str",
         "std.path.is_absolute_str" => "reml_std_path_is_absolute_str",
@@ -199,7 +195,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "std.path.sandbox_path" => "reml_std_path_sandbox_path",
         _ => return None,
     };
-    let rust_provider = matches!(path, "std.path.relative_to" | "std.path.exists");
+    let rust_provider = matches!(path, "std.path.relative_to");
     Some(ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
         owner: AbiOwnerKey::Surface {
@@ -223,12 +219,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             } else {
                 ArtifactProviderStrength::WeakC
             },
-            abi_variant: if path == "std.path.exists" {
-                "std-path-v2"
-            } else {
-                "std-path-v1"
-            }
-            .into(),
+            abi_variant: "std-path-v1".into(),
             source_owner: direct_provider_source(path).into(),
             implementation_hook: None,
         }],
@@ -266,14 +257,6 @@ fn path_abi_shape(path: &str) -> AbiShape {
     let (parameters, result, result_ownership) = match path {
         "std.path.NATIVE" | "std.path.POSIX" | "std.path.WINDOWS" => (
             Vec::new(),
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
-        "std.path.exists" | "std.path.is_safe_symlink" => (
-            vec![pointer("path")],
             AbiType::Pointer {
                 mutable: true,
                 pointee: "reml_value".into(),
@@ -402,8 +385,6 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         "std.path.NATIVE"
             | "std.path.POSIX"
             | "std.path.WINDOWS"
-            | "std.path.exists"
-            | "std.path.is_safe_symlink"
             | "std.path.path"
             | "std.path.from_string"
             | "std.path.to_string"
@@ -453,9 +434,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         route,
         availability: path_availability(path, direct),
         evidence_policy: EvidencePolicy {
-            fixtures: vec![if path == "std.path.exists" {
-                "tools/reml/tests/fixtures/reliability/io/path_exists.reml".into()
-            } else if path == "std.path.resolve_under_lexically" {
+            fixtures: vec![if path == "std.path.resolve_under_lexically" {
                 "tools/reml/tests/fixtures/reliability/io/io_rooted.reml".into()
             } else if public_mir_supported(path) {
                 "compiler/driver/routes/data/public_execution_routes.json".into()
@@ -466,7 +445,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
             }],
             required_engines: if matches!(
                 path,
-                "std.path.relative_to" | "std.path.resolve_under_lexically" | "std.path.exists"
+                "std.path.relative_to" | "std.path.resolve_under_lexically"
             ) {
                 vec![Engine::DirectRuntime, Engine::LlvmAot, Engine::PublicMir]
             } else if direct {
@@ -513,7 +492,6 @@ fn public_mir_supported(path: &str) -> bool {
             | "std.path.resolve_under_lexically"
             | "std.path.relative_to"
             | "std.path.sandbox_path"
-            | "std.path.exists"
     )
 }
 
@@ -527,7 +505,6 @@ fn direct_runtime_supported(path: &str) -> bool {
             | "std.path.is_absolute_str"
             | "std.path.validate_path"
             | "std.path.sandbox_path"
-            | "std.path.is_safe_symlink"
     )
 }
 
@@ -552,11 +529,7 @@ fn path_availability(path: &str, direct: bool) -> AvailabilityContract {
                     Availability::Unsupported
                 },
                 "RFCPEH",
-                if path == "std.path.exists" {
-                    "tools/reml/tests/fixtures/reliability/io/path_exists.reml"
-                } else {
-                    "compiler/driver/routes/data/public_execution_routes.json"
-                },
+                "compiler/driver/routes/data/public_execution_routes.json",
             ),
             engine(
                 Engine::DirectRuntime,
@@ -728,7 +701,7 @@ fn path_dependencies(path: &str) -> Vec<RegistrationDependency> {
         "std.path.path_with_style" => &["PathBuf", "PathError", "PathStyle"],
         "std.path.parse" => &["Path", "PathError"],
         "std.path.parse_with_style" => &["Path", "PathError", "PathStyle"],
-        "std.path.from_string" | "std.path.to_string" | "std.path.exists" => &["Path"],
+        "std.path.from_string" | "std.path.to_string" => &["Path"],
         "std.path.normalize" => &["PathBuf"],
         "std.path.components" | "std.path.extension" | "std.path.filename" | "std.path.parent" => {
             &["PathBuf"]
@@ -737,7 +710,7 @@ fn path_dependencies(path: &str) -> Vec<RegistrationDependency> {
         "std.path.join" => &["PathBuf", "PathError"],
         "std.path.normalize_lexically" => &["Path", "PathError"],
         "std.path.validate_path" => &["PathBuf", "SecurityPolicy", "PathSecurityError"],
-        "std.path.sandbox_path" | "std.path.is_safe_symlink" => &["PathBuf", "PathSecurityError"],
+        "std.path.sandbox_path" => &["PathBuf", "PathSecurityError"],
         "std.path.resolve_under" | "std.path.resolve_under_lexically" => {
             &["Path", "PathSecurityError"]
         }
@@ -802,7 +775,6 @@ fn path_signature(path: &str) -> Signature {
             vec![named("PathBuf")],
             TypeExpr::named("Option", vec![named("PathBuf")]),
         ),
-        "std.path.exists" => (vec![named("Path")], result(bool_ty(), named("IoError"))),
         "std.path.validate_path" => (
             vec![named("PathBuf"), named("SecurityPolicy")],
             result(named("PathBuf"), named("PathSecurityError")),
@@ -818,10 +790,6 @@ fn path_signature(path: &str) -> Signature {
         "std.path.relative_to" => (
             vec![named("Path"), named("Path")],
             result(named("Path"), named("PathError")),
-        ),
-        "std.path.is_safe_symlink" => (
-            vec![named("PathBuf")],
-            result(bool_ty(), named("PathSecurityError")),
         ),
         _ => unreachable!("fixed std.path surface"),
     };
@@ -850,7 +818,6 @@ fn path_signature(path: &str) -> Signature {
             vec![Ownership::Borrowed, Ownership::Borrowed],
             Ownership::Owned,
         ),
-        "std.path.exists" => (vec![Ownership::Borrowed], Ownership::Owned),
         "std.path.validate_path" => (
             vec![Ownership::Borrowed, Ownership::Borrowed],
             Ownership::Owned,
@@ -863,15 +830,10 @@ fn path_signature(path: &str) -> Signature {
             vec![Ownership::Borrowed, Ownership::Borrowed],
             Ownership::Owned,
         ),
-        "std.path.is_safe_symlink" => (vec![Ownership::Borrowed], Ownership::Owned),
         _ => unreachable!("fixed std.path surface"),
     };
     Signature {
-        id: if path == "std.path.exists" {
-            "std-path-exists-v2".into()
-        } else {
-            format!("{}-v1", path.replace('.', "-"))
-        },
+        id: format!("{}-v1", path.replace('.', "-")),
         type_parameters: Vec::new(),
         parameters: parameters
             .into_iter()
@@ -881,8 +843,6 @@ fn path_signature(path: &str) -> Signature {
                     PATH_RELATIVE_TO_PARAMETER_NAMES[index].into()
                 } else if path == "std.path.resolve_under_lexically" {
                     ["root", "child"][index].into()
-                } else if path == "std.path.exists" {
-                    "path".into()
                 } else {
                     format!("arg{index}")
                 },
@@ -891,14 +851,6 @@ fn path_signature(path: &str) -> Signature {
             .collect(),
         result: output,
         effects: match path {
-            "std.path.exists" => EffectSet {
-                effects: vec!["io".into(), "io.blocking".into()],
-                open_row: None,
-            },
-            "std.path.is_safe_symlink" => EffectSet {
-                effects: vec!["io".into(), "io.blocking".into(), "security".into()],
-                open_row: None,
-            },
             "std.path.validate_path" => EffectSet {
                 effects: vec!["security".into()],
                 open_row: None,
@@ -1215,19 +1167,19 @@ mod tests {
     }
 
     #[test]
-    fn path_contract_has_unique_entries_for_27_values_eight_types_and_18_constructors() {
+    fn path_contract_has_unique_entries_for_25_values_eight_types_and_18_constructors() {
         let contract = catalog_contract();
         validate_frontend_contract_v3(&contract).expect("path frontend contract valid");
         validate_execution_contract_v3(&contract).expect("path execution contract valid");
         validate_contract_v3(&contract).expect("path full contract valid");
-        assert_eq!(contract.surfaces.len(), 53);
+        assert_eq!(contract.surfaces.len(), 51);
         assert_eq!(
             contract
                 .surfaces
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Value)
                 .count(),
-            27
+            25
         );
         assert_eq!(
             contract
@@ -1253,8 +1205,8 @@ mod tests {
                 .count(),
             1
         );
-        assert_eq!(contract.artifact_abis.len(), 26);
-        assert_eq!(contract.frontend.len(), 53);
+        assert_eq!(contract.artifact_abis.len(), 24);
+        assert_eq!(contract.frontend.len(), 51);
         assert_eq!(
             contract
                 .frontend
@@ -1263,14 +1215,14 @@ mod tests {
                 .count(),
             8
         );
-        assert_eq!(contract.execution.len(), 27);
+        assert_eq!(contract.execution.len(), 25);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            26
+            24
         );
     }
 
@@ -1319,15 +1271,13 @@ mod tests {
     }
 
     #[test]
-    fn p50_third_path_group_preserves_direct_native_routes_and_filesystem_effects() {
+    fn p50_third_path_group_preserves_direct_native_routes_without_effects() {
         let contract = catalog_contract();
         for path in [
             "std.path.NATIVE",
             "std.path.POSIX",
             "std.path.WINDOWS",
-            "std.path.exists",
             "std.path.from_string",
-            "std.path.is_safe_symlink",
             "std.path.join_paths_str",
             "std.path.path",
         ] {
@@ -1342,14 +1292,7 @@ mod tests {
                 .find(|entry| entry.surface_key == surface.key)
                 .and_then(|entry| entry.signature.as_ref())
                 .expect("p50 path slice signature");
-            assert_eq!(
-                signature.effects.effects,
-                match path {
-                    "std.path.exists" => vec!["io", "io.blocking"],
-                    "std.path.is_safe_symlink" => vec!["io", "io.blocking", "security"],
-                    _ => Vec::new(),
-                }
-            );
+            assert_eq!(signature.effects, EffectSet::default());
             let execution = contract
                 .execution
                 .iter()

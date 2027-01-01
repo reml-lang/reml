@@ -335,26 +335,30 @@ impl GenericInstances {
                 .iter()
                 .filter(|(name, _)| !numeric_only.contains(*name))
         };
-        self.ordering_templates.extend(templates().filter_map(|(name, function)| {
-            let uses_compare = function.exprs.iter().any(|expr| {
-                matches!(&expr.kind, MirExprKind::Binary { operator, .. }
+        self.ordering_templates
+            .extend(templates().filter_map(|(name, function)| {
+                let uses_compare = function.exprs.iter().any(|expr| {
+                    matches!(&expr.kind, MirExprKind::Binary { operator, .. }
                     if operator == "__reml_compare_order")
-            });
-            uses_compare.then(|| name.clone())
-        }));
+                });
+                uses_compare.then(|| name.clone())
+            }));
         if !self.ordering_templates.is_empty() {
             // ジェネリック関数を経由する呼び出しにもキーの具体型を引き継ぐ。
             loop {
-                let names = templates().filter_map(|(name, function)| {
-                    let calls_compare = function.exprs.iter().any(|expr| {
-                        let MirExprKind::Identifier { summary } = &expr.kind else {
-                            return false;
-                        };
-                        extract_local_name_from_summary(summary)
-                            .is_some_and(|callee| self.ordering_templates.contains(&callee))
-                    });
-                    (calls_compare && !self.ordering_templates.contains(name)).then(|| name.clone())
-                }).collect::<Vec<_>>();
+                let names = templates()
+                    .filter_map(|(name, function)| {
+                        let calls_compare = function.exprs.iter().any(|expr| {
+                            let MirExprKind::Identifier { summary } = &expr.kind else {
+                                return false;
+                            };
+                            extract_local_name_from_summary(summary)
+                                .is_some_and(|callee| self.ordering_templates.contains(&callee))
+                        });
+                        (calls_compare && !self.ordering_templates.contains(name))
+                            .then(|| name.clone())
+                    })
+                    .collect::<Vec<_>>();
                 if names.is_empty() {
                     break;
                 }
@@ -706,12 +710,14 @@ fn select_dictionary_arms<'a>(
             let returning = arms
                 .iter()
                 .filter(|arm| {
-                    callee(&arm.body)
-                        .and_then(|name| results.get(&name))
-                        .is_some_and(|declared| {
+                    callee(&arm.body).is_some_and(|name| match results.get(&name) {
+                        Some(declared) => {
                             is_instance(declared, &expr.ty)
                                 || mapping.value_type(declared) == mapping.value_type(&expr.ty)
-                        })
+                        }
+                        // 標準の `Reader` と `Writer` の実装はランタイムにあり、一覧にない。
+                        None => name.starts_with("reml_std_io_"),
+                    })
                 })
                 .map(|arm| arm.body)
                 .collect::<Vec<_>>();
@@ -870,9 +876,7 @@ impl LlvmBuilder {
         let in_template = [&self.current_function_name, &self.source_function_name]
             .iter()
             .any(|name| instances.pointer_accesses.contains(name.as_str()));
-        if in_template
-            || concrete.contains('\'')
-            || !instances.pointer_accesses.contains(call_name)
+        if in_template || concrete.contains('\'') || !instances.pointer_accesses.contains(call_name)
         {
             return;
         }

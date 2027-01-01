@@ -1,7 +1,8 @@
+use std.io.fs as Fs
 use std.path as Path
 
 fn exists(path: Path) -> Result<bool, IoError> !{io, io.blocking} {
-  let present = try Path.exists(path)
+  let present = try Fs.exists(path)
   Ok(present)
 }
 

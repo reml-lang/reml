@@ -169,13 +169,13 @@ fn path_direct_routes_resolve_from_generated_projection_and_canonical_lexical_ow
             Some("reml_std_path_resolve_under"),
         ),
         ("std.path.normalize", Some("reml_std_path_normalize")),
-        ("std.path.exists", Some("reml_std_path_exists_v2")),
+        ("std.io.fs.exists", Some("reml_std_path_exists_v2")),
         (
             "std.path.validate_path",
             Some("reml_std_path_validate_path"),
         ),
         (
-            "std.path.is_safe_symlink",
+            "std.io.fs.is_safe_symlink",
             Some("reml_std_path_is_safe_symlink"),
         ),
     ] {

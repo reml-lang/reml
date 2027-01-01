@@ -177,7 +177,7 @@ impl Machine<'_> {
             }
             return self.allocate(op(name, &args, provider, granted)?);
         }
-        let filesystem_operation = name.starts_with("std.io.") || name == "std.path.exists";
+        let filesystem_operation = name.starts_with("std.io.");
         let fixture_file_operation =
             if self.options.host.has_test_io_fixture() && filesystem_operation {
                 if !io::fixture_file_operation(name) {

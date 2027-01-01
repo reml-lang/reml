@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1869,
+    "library": 1867,
     "packages": 906,
-    "total": 2775
+    "total": 2773
   },
   "entries": [
     {
@@ -2761,55 +2761,55 @@
       "canonicalName": "CsvReadError",
       "sourcePath": "CsvReadError",
       "kind": "type",
-      "namespace": "std.encode",
+      "namespace": "std.io",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
+        "definition": "../../../libraries/std/io/reference.md"
       }
     },
     {
       "canonicalName": "CsvReadMode",
       "sourcePath": "CsvReadMode",
       "kind": "type",
-      "namespace": "std.encode",
+      "namespace": "std.io",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
+        "definition": "../../../libraries/std/io/reference.md"
       }
     },
     {
       "canonicalName": "CsvReadMode::FailFast",
       "sourcePath": "CsvReadMode.FailFast",
       "kind": "constructor",
-      "namespace": "std.encode.CsvReadMode",
+      "namespace": "std.io",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
+        "definition": "../../../libraries/std/io/reference.md"
       }
     },
     {
       "canonicalName": "CsvReadMode::RecoverRecord",
       "sourcePath": "CsvReadMode.RecoverRecord",
       "kind": "constructor",
-      "namespace": "std.encode.CsvReadMode",
+      "namespace": "std.io",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
+        "definition": "../../../libraries/std/io/reference.md"
       }
     },
     {
       "canonicalName": "CsvReader",
       "sourcePath": "CsvReader",
       "kind": "type",
-      "namespace": "std.encode",
+      "namespace": "std.io",
       "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
+        "definition": "../../../libraries/std/io/reference.md"
       }
     },
     {
@@ -28529,24 +28529,6 @@
       }
     },
     {
-      "canonicalName": "std.encode.binary.read",
-      "sourcePath": "std.encode.binary.read",
-      "kind": "value",
-      "namespace": "std.encode.binary",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.binary",
-        "alias": "Binary",
-        "use": "use std.encode.binary as Binary"
-      }
-    },
-    {
       "canonicalName": "std.encode.binary.read_f32",
       "sourcePath": "std.encode.binary.read_f32",
       "kind": "value",
@@ -28706,96 +28688,6 @@
         "module": "std.encode.binary",
         "alias": "Binary",
         "use": "use std.encode.binary as Binary"
-      }
-    },
-    {
-      "canonicalName": "std.encode.binary.write",
-      "sourcePath": "std.encode.binary.write",
-      "kind": "value",
-      "namespace": "std.encode.binary",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.binary",
-        "alias": "Binary",
-        "use": "use std.encode.binary as Binary"
-      }
-    },
-    {
-      "canonicalName": "std.encode.csv.read_record",
-      "sourcePath": "std.encode.csv.read_record",
-      "kind": "value",
-      "namespace": "std.encode.csv",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.csv",
-        "alias": "Csv",
-        "use": "use std.encode.csv as Csv"
-      }
-    },
-    {
-      "canonicalName": "std.encode.csv.reader",
-      "sourcePath": "std.encode.csv.reader",
-      "kind": "value",
-      "namespace": "std.encode.csv",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.csv",
-        "alias": "Csv",
-        "use": "use std.encode.csv as Csv"
-      }
-    },
-    {
-      "canonicalName": "std.encode.csv.reader_with_mode",
-      "sourcePath": "std.encode.csv.reader_with_mode",
-      "kind": "value",
-      "namespace": "std.encode.csv",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.csv",
-        "alias": "Csv",
-        "use": "use std.encode.csv as Csv"
-      }
-    },
-    {
-      "canonicalName": "std.encode.csv.write_record",
-      "sourcePath": "std.encode.csv.write_record",
-      "kind": "value",
-      "namespace": "std.encode.csv",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.csv",
-        "alias": "Csv",
-        "use": "use std.encode.csv as Csv"
       }
     },
     {
@@ -29177,24 +29069,6 @@
       }
     },
     {
-      "canonicalName": "std.encode.json.read",
-      "sourcePath": "std.encode.json.read",
-      "kind": "value",
-      "namespace": "std.encode.json",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.json",
-        "alias": "Json",
-        "use": "use std.encode.json as Json"
-      }
-    },
-    {
       "canonicalName": "std.encode.json.string",
       "sourcePath": "std.encode.json.string",
       "kind": "value",
@@ -29215,24 +29089,6 @@
     {
       "canonicalName": "std.encode.json.stringify",
       "sourcePath": "std.encode.json.stringify",
-      "kind": "value",
-      "namespace": "std.encode.json",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md",
-        "module": "std.encode.json",
-        "alias": "Json",
-        "use": "use std.encode.json as Json"
-      }
-    },
-    {
-      "canonicalName": "std.encode.json.write",
-      "sourcePath": "std.encode.json.write",
       "kind": "value",
       "namespace": "std.encode.json",
       "stability": "stable",
@@ -31435,6 +31291,74 @@
       }
     },
     {
+      "canonicalName": "std.io.csv.read_record",
+      "sourcePath": "std.io.csv.read_record",
+      "kind": "value",
+      "namespace": "std.io.csv",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.csv",
+        "alias": "Csv",
+        "use": "use std.io.csv as Csv"
+      }
+    },
+    {
+      "canonicalName": "std.io.csv.reader",
+      "sourcePath": "std.io.csv.reader",
+      "kind": "value",
+      "namespace": "std.io.csv",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.csv",
+        "alias": "Csv",
+        "use": "use std.io.csv as Csv"
+      }
+    },
+    {
+      "canonicalName": "std.io.csv.reader_with_mode",
+      "sourcePath": "std.io.csv.reader_with_mode",
+      "kind": "value",
+      "namespace": "std.io.csv",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.csv",
+        "alias": "Csv",
+        "use": "use std.io.csv as Csv"
+      }
+    },
+    {
+      "canonicalName": "std.io.csv.write_record",
+      "sourcePath": "std.io.csv.write_record",
+      "kind": "value",
+      "namespace": "std.io.csv",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.csv",
+        "alias": "Csv",
+        "use": "use std.io.csv as Csv"
+      }
+    },
+    {
       "canonicalName": "std.io.decode_options_default",
       "sourcePath": "std.io.decode_options_default",
       "kind": "value",
@@ -31644,6 +31568,24 @@
       }
     },
     {
+      "canonicalName": "std.io.fs.exists",
+      "sourcePath": "std.io.fs.exists",
+      "kind": "value",
+      "namespace": "std.io.fs",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "mir": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.fs",
+        "alias": "Fs",
+        "use": "use std.io.fs as Fs"
+      }
+    },
+    {
       "canonicalName": "std.io.fs.inspect_symlink",
       "sourcePath": "std.io.fs.inspect_symlink",
       "kind": "value",
@@ -31654,6 +31596,23 @@
         "interpreter": "supported",
         "llvm_aot": "supported",
         "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.fs",
+        "alias": "Fs",
+        "use": "use std.io.fs as Fs"
+      }
+    },
+    {
+      "canonicalName": "std.io.fs.is_safe_symlink",
+      "sourcePath": "std.io.fs.is_safe_symlink",
+      "kind": "value",
+      "namespace": "std.io.fs",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/io/reference.md",
@@ -31869,6 +31828,40 @@
         "module": "std.io.fs",
         "alias": "Fs",
         "use": "use std.io.fs as Fs"
+      }
+    },
+    {
+      "canonicalName": "std.io.json.read",
+      "sourcePath": "std.io.json.read",
+      "kind": "value",
+      "namespace": "std.io.json",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.json",
+        "alias": "Json",
+        "use": "use std.io.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.io.json.write",
+      "sourcePath": "std.io.json.write",
+      "kind": "value",
+      "namespace": "std.io.json",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/io/reference.md",
+        "module": "std.io.json",
+        "alias": "Json",
+        "use": "use std.io.json as Json"
       }
     },
     {
@@ -38127,29 +38120,6 @@
       }
     },
     {
-      "canonicalName": "std.path.exists",
-      "sourcePath": "std.path.exists",
-      "kind": "value",
-      "namespace": "std.path",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/path/reference.md",
-        "module": "std.path",
-        "alias": "Path",
-        "use": "use std.path as Path"
-      }
-    },
-    {
       "canonicalName": "std.path.extension",
       "sourcePath": "std.path.extension",
       "kind": "value",
@@ -38255,29 +38225,6 @@
         "jit": "not_audited",
         "llvm_aot": "supported",
         "mir": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/path/reference.md",
-        "module": "std.path",
-        "alias": "Path",
-        "use": "use std.path as Path"
-      }
-    },
-    {
-      "canonicalName": "std.path.is_safe_symlink",
-      "sourcePath": "std.path.is_safe_symlink",
-      "kind": "value",
-      "namespace": "std.path",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "unsupported",
         "wasm_wasi": "not_audited"
       },
       "discovery": {

@@ -1,0 +1,12 @@
+use std.encode.json as Json
+use std.io as IO
+use std.io.json as JsonIo
+
+type Failing = new int
+
+impl Writer for Failing {
+  fn write(self: Failing, buf: bytes) -> Result<int, IoError> !{io, write} { Ok(10 / (buf.len() - 4)) }
+  fn flush(self: Failing) -> Result<Unit, IoError> !{io, write} { Ok(()) }
+}
+
+fn main() -> int { if Result.is_ok(JsonIo.write(Failing(0), Json.bool(true))) then 0 else 1 }

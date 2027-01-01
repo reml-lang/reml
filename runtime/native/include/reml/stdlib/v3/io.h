@@ -14,6 +14,14 @@ void* reml_std_io_buffered_with_reader_v3(void* reader, int64_t capacity, void* 
 void* reml_std_io_close_watcher(void* watcher);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_CREATE_0 "reml_std_io_create"
 void* reml_std_io_create(void* path, void* options);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_CSV_READ_RECORD_0 "reml_std_encode_csv_read_record_v2"
+void* reml_std_encode_csv_read_record_v2(void* reader);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_CSV_READER_0 "reml_std_encode_csv_reader_v2"
+void* reml_std_encode_csv_reader_v2(void* reader, void* options);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_CSV_READER_WITH_MODE_0 "reml_std_encode_csv_reader_with_mode_v1"
+void* reml_std_encode_csv_reader_with_mode_v1(void* reader, void* options, void* mode);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_CSV_WRITE_RECORD_0 "reml_std_encode_csv_write_record_v2"
+void* reml_std_encode_csv_write_record_v2(void* writer, void* fields, void* options, void* write_callback);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_DECODE_OPTIONS_DEFAULT_0 "reml_std_io_decode_options_default"
 void* reml_std_io_decode_options_default(void);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_DECODE_STREAM_0 "reml_std_io_decode_stream"
@@ -37,8 +45,12 @@ void* reml_std_io_fs_atomic_replace_v2(void* source, void* destination);
 void* reml_std_io_fs_copy_v2(void* source, void* destination);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_CREATE_DIR_0 "reml_std_io_fs_create_dir"
 void* reml_std_io_fs_create_dir(void* path);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_EXISTS_0 "reml_std_path_exists_v2"
+void* reml_std_path_exists_v2(void* path);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_INSPECT_SYMLINK_0 "reml_std_io_fs_inspect_symlink"
 void* reml_std_io_fs_inspect_symlink(void* path);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_IS_SAFE_SYMLINK_0 "reml_std_path_is_safe_symlink"
+void* reml_std_path_is_safe_symlink(void* path);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_METADATA_0 "reml_std_io_metadata"
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_METADATA_1 "reml_std_io_metadata"
 void* reml_std_io_metadata(void* path);
@@ -62,6 +74,10 @@ void* reml_std_io_fs_walk(void* path, int64_t max_depth, int64_t max_entries);
 void* reml_std_io_fs_with_atomic_writer_v1(void* destination, void* closure);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_WRITE_ATOMIC_0 "reml_std_io_fs_write_atomic"
 void* reml_std_io_fs_write_atomic(void* destination, void* contents, void* durability);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_JSON_READ_0 "reml_std_encode_json_read_v2"
+void* reml_std_encode_json_read_v2(void* reader, void* options, void* read_callback);
+#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_JSON_WRITE_0 "reml_std_encode_json_write_v2"
+void* reml_std_encode_json_write_v2(void* writer, void* value, void* options, void* write_callback);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_OPEN_0 "reml_std_io_open"
 void* reml_std_io_open(void* path);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_PRINT_0 "reml_std_io_print"

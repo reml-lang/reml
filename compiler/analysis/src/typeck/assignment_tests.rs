@@ -305,3 +305,201 @@ fn program_types_named_like_unique_owners_are_shared() {
         );
     }
 }
+
+#[test]
+fn files_cannot_be_used_after_they_are_passed_to_a_function() {
+    const PRELUDE: &str = "use std.io as IO
+        type Handle = File
+        type Entry = { file: File, size: int }
+        trait Peek { fn peek(self: Self) -> int }
+        impl Peek for File { fn peek(self: File) -> int = 1 }
+        impl Peek for int { fn peek(self: int) -> int = self }
+        fn take(file: File) -> int = 1
+        fn take_handle(file: Handle) -> int = 1
+        fn first<R: Reader>(reader: R) -> bool = match reader.read_exact(1) with
+          | .Ok(_) -> true
+          | .Err(_) -> false
+        fn same<T>(value: T) -> T = value
+        fn sized(entry: Entry) -> int = entry.size
+        fn peeks<T: Peek>(value: T) -> int = value.peek() + value.peek()
+        fn twice<R: Reader>(reader: R) { let _ = first(reader); let _ = first(reader); () }
+        fn held<R: Reader>(reader: Option<R>) { match reader with
+          | .Some(inner) -> { let _ = first(inner); let _ = first(inner); () }
+          | .None -> () }\n";
+    let used_after_move = |source: &str| {
+        let parsed = crate::parser::ParserDriver::parse(source);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "{source}: {:?}",
+            parsed.diagnostics
+        );
+        let report = crate::typeck::TypecheckDriver::infer_module(
+            parsed.value.as_ref(),
+            &crate::typeck::TypecheckConfig::default(),
+        );
+        let codes = report.violations.iter().map(|item| item.code);
+        let codes = codes.collect::<Vec<_>>();
+        assert!(
+            codes
+                .iter()
+                .all(|code| *code == "ownership.unique.use_after_move"),
+            "{source}: {:?}",
+            report.violations
+        );
+        codes.len()
+    };
+    // 渡した後に使うと拒否する。総称関数の本体は、`File` を渡したときだけ調べる。
+    for body in [
+        "let _ = first(file); let _ = first(file);",
+        "let _ = take(file); let _ = take(file);",
+        "let _ = take_handle(file); let _ = take_handle(file);",
+        "let _ = first(file); let _ = IO.stream.read_exact(file, 1);",
+        "let _ = first(file); let _ = file.read_exact(1);",
+        "let other = file; let _ = first(other); let _ = first(file);",
+        "let _ = first(same(file)); let _ = first(file);",
+        "let _ = IO.stream.close(file); let _ = first(file);",
+        "let _ = first(file); let read = () => first(file);",
+        "for _ in 0..2 { let _ = first(file); }",
+        "if true { let _ = first(file); } else { () }; let _ = first(file);",
+        "let entry = { file: file, size: 1 }; let _ = sized(entry); let _ = first(file);",
+        "let (inner, _) = (file, 1); let _ = first(inner); let _ = first(inner);",
+        "match Some(file) with | .Some(inner) -> { let _ = first(inner); let _ = first(inner); () } | .None -> ();",
+        "let _ = file.peek(); let _ = file.peek();",
+        "let _ = peeks(file);",
+        "twice(file);",
+        "held(Some(file));",
+    ] {
+        let source = format!("{PRELUDE}fn probe(file: File, reader: Reader, data: bytes) {{ {body}\n () }}");
+        assert!(used_after_move(&source) > 0, "{source}");
+    }
+    // 借りる操作、分かれた枝、共有する入れ物、再代入は続けて使える。
+    for body in [
+        "",
+        "let _ = IO.stream.read_exact(file, 1); let _ = file.read_exact(1); let _ = first(file);",
+        "let _ = IO.sync_all(file); let _ = IO.sync_data(file); let _ = first(file);",
+        "let _ = IO.stream.write_all(file, data); let _ = file.flush(); let _ = take(file);",
+        "let _ = IO.json.read(file); let _ = IO.json.read(file); let _ = take(file);",
+        "let _ = IO.stream.copy(reader, file); let _ = IO.stream.copy(reader, file); let _ = file.flush();",
+        "if true { let _ = first(file); } else { let _ = take(file); };",
+        "let read = () => first(file); let _ = read(); let _ = read();",
+        "let entry = { file: file, size: 1 }; let _ = sized(entry); let _ = sized(entry);",
+        "let _ = peeks(2);",
+        "twice(reader);",
+    ] {
+        let source = format!("{PRELUDE}fn probe(file: File, reader: Reader, data: bytes) {{ {body}\n () }}");
+        assert_eq!(used_after_move(&source), 0, "{source}");
+    }
+    let source = format!(
+        "{PRELUDE}fn probe(file: File, next: File) {{
+           var current = file; let _ = first(current); current = next; let _ = first(current); () }}"
+    );
+    assert_eq!(used_after_move(&source), 0, "{source}");
+}
+
+#[test]
+fn borrowed_streams_can_be_read_but_not_kept() {
+    const PRELUDE: &str = "use std.io as IO
+        use std.io.binary as Binary
+        type Log = File
+        type Entry = { file: File, size: int }
+        type Counted = new int
+        impl Reader for Counted {
+          fn read(self: Counted, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+          fn read_exact(self: Counted, size: int) -> Result<bytes, IoError> !{io, write} { Ok(std.text.utf8.encode(\"a\")) }
+        }
+        fn pull(file: &write File) -> int { let _ = file.read_exact(1); 1 }
+        fn pull_log(file: &write Log) -> int = pull(file)
+        fn pull_any<R: Reader>(reader: &write R) -> int { let _ = IO.stream.read_exact(reader, 1); 1 }
+        fn pull_counted(reader: &write Counted) -> int = pull_any(reader)
+        fn push<W: Writer>(writer: &write W, data: bytes) -> int { let _ = writer.write(data); 1 }
+        fn both<R: Reader, W: Writer>(reader: &write R, writer: &write W) -> int = 1
+        fn plain<T>(value: &write T) -> int = 1
+        fn number(value: &write int) -> int = 1
+        fn shared(file: &File) -> int = 1
+        fn take(file: File) -> int = 1
+        fn take_any<R: Reader>(reader: R) -> int = 1
+        fn call(file: &write File, action: (&write File) -> int) -> int = action(file)\n";
+    let codes = |parameters: &str, body: &str| {
+        let source = format!("{PRELUDE}fn probe{parameters} {{ {body}\n () }}");
+        let parsed = crate::parser::ParserDriver::parse(&source);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "{source}: {:?}",
+            parsed.diagnostics
+        );
+        let report = crate::typeck::TypecheckDriver::infer_module(
+            parsed.value.as_ref(),
+            &crate::typeck::TypecheckConfig::default(),
+        );
+        let codes = report.violations.iter().map(|item| item.code);
+        codes.collect::<Vec<_>>()
+    };
+    const OWNED: &str = "(file: File, other: File, counted: Counted, reader: Reader, data: bytes)";
+    const BORROWED: &str = "(file: &write File, other: &write File, data: bytes)";
+    const GENERIC: &str = "<R: Reader, W: Writer>(reader: &write R, writer: &write W, data: bytes)";
+    // 値をそのまま渡して借りる。呼び出しの後は、読み書きも所有権の移動もできる。
+    for (parameters, body) in [
+        (OWNED, "let _ = pull(file); let _ = pull_any(file); let _ = pull_log(file); let _ = take(file);"),
+        (OWNED, "let _ = pull_any(reader); let _ = pull_any(counted); let _ = pull_counted(counted);"),
+        (OWNED, "let _ = both(file, other); let _ = push(file, data); let _ = file.flush();"),
+        (OWNED, "let _ = call(file, pull); let _ = call(file, pull_any); let _ = call(file, (item) => pull(item));"),
+        (OWNED, "let entry = { file: file, size: 1 }; let _ = pull(entry.file); let _ = pull(entry.file);"),
+        (OWNED, "for _ in 0..2 { let _ = pull(file); }; let read = () => pull(file); let _ = read();"),
+        (BORROWED, "let _ = file.read_exact(1); let _ = file.write(data); let _ = file.flush();"),
+        (BORROWED, "let _ = IO.stream.read(file, 1); let _ = IO.stream.write(file, data); let _ = IO.stream.write_all(file, data); let _ = IO.stream.flush(file);"),
+        (BORROWED, "let _ = IO.stream.copy(file, other); let _ = IO.stream.copy(other, file);"),
+        (BORROWED, "let _ = IO.sync_all(file); let _ = IO.sync_data(file); let _ = IO.json.read(file);"),
+        (BORROWED, "let _: Result<u8, DecodeError> = Binary.read(file, Endian.Big); let _ = Binary.write(file, 1 as u8, Endian.Big);"),
+        (BORROWED, "let _ = pull(file); let _ = pull_any(file); let _ = both(file, other); let _ = call(file, pull);"),
+        (BORROWED, "for _ in 0..2 { let _ = pull(file); }; if true { let _ = pull(file); } else { () };"),
+        (GENERIC, "let _ = reader.read_exact(1); let _ = writer.write(data); let _ = writer.flush();"),
+        (GENERIC, "let _ = IO.stream.copy(reader, writer); let _ = pull_any(reader); let _ = both(reader, writer);"),
+        (GENERIC, "let _: Result<u8, DecodeError> = Binary.read(reader, Endian.Big); let _ = IO.json.read(reader);"),
+    ] {
+        assert_eq!(codes(parameters, body), [""; 0], "{parameters}: {body}");
+    }
+    const ESCAPE: &str = "ownership.storage.borrow_escape";
+    const CONFLICT: &str = "ownership.storage.borrow_conflict";
+    const MOVED: &str = "ownership.unique.use_after_move";
+    const MISMATCH: &str = "type.mismatch";
+    const MISSING: &str = "typeclass.obligation.missing";
+    // 閉じる、所有権を渡す、保存する、捕捉する操作には使えない。
+    for (parameters, body, expected) in [
+        (BORROWED, "let _ = IO.stream.close(file);", MISSING),
+        (BORROWED, "let _ = file.close();", MISSING),
+        (BORROWED, "let _ = take(file);", ESCAPE),
+        (BORROWED, "let _ = take_any(file);", MISSING),
+        (BORROWED, "let _ = IO.buffered(file, 16);", ESCAPE),
+        (BORROWED, "let kept = file;", ESCAPE),
+        (BORROWED, "let entry = { file: file, size: 1 };", ESCAPE),
+        (BORROWED, "let read = () => pull(file);", ESCAPE),
+        (BORROWED, "let read = () => file.read_exact(1);", ESCAPE),
+        (BORROWED, "let _ = both(file, file);", CONFLICT),
+        (GENERIC, "let _ = take_any(reader);", MISSING),
+        (GENERIC, "let kept = reader;", ESCAPE),
+        (GENERIC, "let read = () => pull_any(reader);", ESCAPE),
+        (GENERIC, "let _ = writer.read_exact(1);", ""),
+        (OWNED, "let _ = both(file, file);", CONFLICT),
+        (OWNED, "let _ = take(file); let _ = pull(file);", MOVED),
+        (OWNED, "let _ = take(file); let _ = pull_any(file);", MOVED),
+        // 読み書きできない型と、読み取り専用の借用は、これまでどおり渡せない。
+        (OWNED, "let _ = plain(file);", MISMATCH),
+        (OWNED, "let _ = number(1);", MISMATCH),
+        (OWNED, "let _ = pull_any(1);", MISSING),
+        (OWNED, "let _ = shared(file);", MISMATCH),
+        ("(file: &File)", "let _ = pull(file);", MISMATCH),
+        (
+            "(file: &File)",
+            "let _ = IO.stream.read_exact(file, 1);",
+            MISSING,
+        ),
+    ] {
+        let codes = codes(parameters, body);
+        assert!(
+            codes
+                .iter()
+                .any(|code| expected.is_empty() || *code == expected),
+            "{parameters}: {body}: {codes:?}"
+        );
+    }
+}

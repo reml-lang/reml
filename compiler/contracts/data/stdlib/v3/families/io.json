@@ -143,6 +143,42 @@
         "specificationOwner": "libraries/std/io/reference.md"
       },
       {
+        "key": "constructor:CsvReadMode::FailFast",
+        "canonicalPath": "CsvReadMode::FailFast",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.io",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:CsvReadMode",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "constructor:CsvReadMode::RecoverRecord",
+        "canonicalPath": "CsvReadMode::RecoverRecord",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.io",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:CsvReadMode",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
         "key": "constructor:InvalidSequenceStrategy::Error",
         "canonicalPath": "InvalidSequenceStrategy::Error",
         "category": "constructor",
@@ -905,6 +941,121 @@
                 }
               }
             ]
+          }
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "type:CsvReadError",
+        "canonicalPath": "CsvReadError",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.io",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "byte_offset",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "UInt",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "can_continue",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "code",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "message",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 3
+              },
+              {
+                "name": "record_number",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "UInt",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 4
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "type:CsvReadMode",
+        "canonicalPath": "CsvReadMode",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.io",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:CsvReadMode::FailFast",
+              "constructor:CsvReadMode::RecoverRecord"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "type:CsvReader",
+        "canonicalPath": "CsvReader",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.io",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "runtime/src/encode_codec/csv_reader.rs::NativeCsvReader"
           }
         },
         "specificationOwner": "libraries/std/io/reference.md"
@@ -1942,6 +2093,62 @@
         "specificationOwner": "libraries/std/io/reference.md"
       },
       {
+        "key": "value:std.io.csv.read_record",
+        "canonicalPath": "std.io.csv.read_record",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.csv",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "value:std.io.csv.reader",
+        "canonicalPath": "std.io.csv.reader",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.csv",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "value:std.io.csv.reader_with_mode",
+        "canonicalPath": "std.io.csv.reader_with_mode",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.csv",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "value:std.io.csv.write_record",
+        "canonicalPath": "std.io.csv.write_record",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.csv",
+        "catalogFamily": "io",
+        "subfamily": "csv",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
         "key": "value:std.io.decode_options_default",
         "canonicalPath": "std.io.decode_options_default",
         "category": "value",
@@ -2096,8 +2303,36 @@
         "specificationOwner": "libraries/std/io/reference.md"
       },
       {
+        "key": "value:std.io.fs.exists",
+        "canonicalPath": "std.io.fs.exists",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.fs",
+        "catalogFamily": "io",
+        "subfamily": "filesystem",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
         "key": "value:std.io.fs.inspect_symlink",
         "canonicalPath": "std.io.fs.inspect_symlink",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.fs",
+        "catalogFamily": "io",
+        "subfamily": "filesystem",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "value:std.io.fs.is_safe_symlink",
+        "canonicalPath": "std.io.fs.is_safe_symlink",
         "category": "value",
         "stability": "stable",
         "namespace": "std.io.fs",
@@ -2257,6 +2492,34 @@
         "namespace": "std.io.fs",
         "catalogFamily": "io",
         "subfamily": "filesystem",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "value:std.io.json.read",
+        "canonicalPath": "std.io.json.read",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.json",
+        "catalogFamily": "io",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/io/reference.md"
+      },
+      {
+        "key": "value:std.io.json.write",
+        "canonicalPath": "std.io.json.write",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.io.json",
+        "catalogFamily": "io",
+        "subfamily": "json",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -2832,6 +3095,42 @@
           {
             "kind": "surface",
             "key": "type:BomHandling"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:CsvReadMode::FailFast",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:CsvReadMode"
+          }
+        ],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:CsvReadMode::RecoverRecord",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [
+          {
+            "kind": "surface",
+            "key": "type:CsvReadMode"
           }
         ],
         "produces": [],
@@ -3481,6 +3780,45 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
+        "surfaceKey": "type:CsvReadError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:CsvReadMode",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:CsvReader",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
         "surfaceKey": "type:DirectoryRoot",
         "signature": null,
         "binding": {
@@ -4055,6 +4393,266 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_io"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.read_record",
+        "signature": {
+          "id": "std-io-csv-read_record-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "named",
+                "path": "CsvReader",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Option",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "List",
+                    "arguments": [
+                      {
+                        "kind": "primitive",
+                        "primitive": "string"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "CsvReadError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "io.blocking",
+              "write"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.reader",
+        "signature": {
+          "id": "std-io-csv-reader-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "named",
+                "path": "Reader",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "CsvOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "CsvReader",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.reader_with_mode",
+        "signature": {
+          "id": "std-io-csv-reader_with_mode-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "named",
+                "path": "Reader",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "CsvOptions",
+                "arguments": []
+              }
+            },
+            {
+              "name": "mode",
+              "ty": {
+                "kind": "named",
+                "path": "CsvReadMode",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "CsvReader",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.write_record",
+        "signature": {
+          "id": "std-io-csv-write_record-v1",
+          "typeParameters": [
+            {
+              "name": "W",
+              "constraints": [
+                "Writer"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "writer",
+              "ty": {
+                "kind": "variable",
+                "name": "W"
+              }
+            },
+            {
+              "name": "fields",
+              "ty": {
+                "kind": "named",
+                "path": "Iter",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "string"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "CsvOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "EncodeError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "write"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std-io-csv-write_record-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries"
       },
       {
         "surfaceKey": "value:std.io.decode_options_default",
@@ -4683,6 +5281,60 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_io"
       },
       {
+        "surfaceKey": "value:std.io.fs.exists",
+        "signature": {
+          "id": "std-io-fs-exists-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "path",
+              "ty": {
+                "kind": "named",
+                "path": "Path",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "bool"
+              },
+              {
+                "kind": "named",
+                "path": "IoError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "io.blocking"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.io.fs.inspect_symlink",
         "signature": {
           "id": "std-io-fs-inspect_symlink-v1",
@@ -4745,6 +5397,61 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_io"
+      },
+      {
+        "surfaceKey": "value:std.io.fs.is_safe_symlink",
+        "signature": {
+          "id": "std-io-fs-is_safe_symlink-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "path",
+              "ty": {
+                "kind": "named",
+                "path": "PathBuf",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "bool"
+              },
+              {
+                "kind": "named",
+                "path": "PathSecurityError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "io.blocking",
+              "security"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.io.fs.metadata",
@@ -5562,6 +6269,158 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_io"
+      },
+      {
+        "surfaceKey": "value:std.io.json.read",
+        "signature": {
+          "id": "std-io-json-read-v1",
+          "typeParameters": [
+            {
+              "name": "R",
+              "constraints": [
+                "Reader"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "variable",
+                "name": "R"
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "JsonDecodeOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "DecodeError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "panic",
+              "read",
+              "write"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std-io-json-read-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries"
+      },
+      {
+        "surfaceKey": "value:std.io.json.write",
+        "signature": {
+          "id": "std-io-json-write-v1",
+          "typeParameters": [
+            {
+              "name": "W",
+              "constraints": [
+                "Writer"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "writer",
+              "ty": {
+                "kind": "variable",
+                "name": "W"
+              }
+            },
+            {
+              "name": "value",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "JsonWriteOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "EncodeError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "io",
+              "write"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std-io-json-write-v1"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "custom_scheme",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries"
       },
       {
         "surfaceKey": "value:std.io.open",
@@ -8328,6 +9187,265 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.io.csv.read_record",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.io.csv.read_record"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/encode_codec/csv_reader.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.reader",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.io.csv.reader"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/encode_codec/csv_reader.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.reader_with_mode",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.io.csv.reader_with_mode"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/csv_reader.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/encode_codec/csv_reader.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.io.csv.write_record",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "std.io.csv.write_record.static-witness-lowering-v1",
+          "abi_keys": [
+            "abi:value:std.io.csv.write_record"
+          ]
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/encode_codec/stream.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.io.decode_options_default",
         "route": {
           "kind": "direct_native",
@@ -9450,6 +10568,83 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.io.fs.exists",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.io.fs.exists"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/path/abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/path_exists.reml"
+                ],
+                "reopenCondition": "欠落と確認の失敗の区別を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/path/abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/path_exists.reml"
+                ],
+                "reopenCondition": "欠落と確認の失敗の区別を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/path/abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/path_exists.reml"
+                ],
+                "reopenCondition": "欠落と確認の失敗の区別を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/path/abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/path_exists.reml"
+                ],
+                "reopenCondition": "欠落と確認の失敗の区別を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/path_exists.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/path/abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.io.fs.inspect_symlink",
         "route": {
           "kind": "direct_native",
@@ -9553,6 +10748,70 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.io.fs.is_safe_symlink",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.io.fs.is_safe_symlink"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/native/src/std_path_exports.c",
+                "evidence": [
+                  "runtime/native/src/std_path_exports.c"
+                ],
+                "reopenCondition": "リンク先の条件を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/native/src/std_path_exports.c",
+                "evidence": [
+                  "runtime/native/src/std_path_exports.c"
+                ],
+                "reopenCondition": "リンク先の条件を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/native/src/std_path_exports.c",
+                "evidence": [
+                  "runtime/native/src/std_path_exports.c"
+                ],
+                "reopenCondition": "リンク先の条件を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/src/std_path_exports.c"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/native/src/std_path_exports.c"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.io.fs.metadata",
@@ -10653,6 +11912,140 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.io.json.read",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "std.io.json.read.static-witness-lowering-v1",
+          "abi_keys": [
+            "abi:value:std.io.json.read"
+          ]
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/encode_codec/stream.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.io.json.write",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "std.io.json.write.static-witness-lowering-v1",
+          "abi_keys": [
+            "abi:value:std.io.json.write"
+          ]
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/encode_codec/stream.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+                ],
+                "reopenCondition": "入力または出力との接続方法を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/io/io_codecs.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/encode_codec/stream.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.io.open",
@@ -14056,6 +15449,248 @@
         "nativeOwner": "runtime/native/src/std_io_exports.c"
       },
       {
+        "abiKey": "abi:value:std.io.csv.read_record",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.csv.read_record"
+        },
+        "logicalOperation": "std.io.csv.read_record",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_csv_read_record_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/encode_codec/csv_reader.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/encode_codec/csv_reader.rs",
+        "nativeOwner": "runtime/src/encode_codec/csv_reader.rs"
+      },
+      {
+        "abiKey": "abi:value:std.io.csv.reader",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.csv.reader"
+        },
+        "logicalOperation": "std.io.csv.reader",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_csv_reader_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/encode_codec/csv_reader.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/encode_codec/csv_reader.rs",
+        "nativeOwner": "runtime/src/encode_codec/csv_reader.rs"
+      },
+      {
+        "abiKey": "abi:value:std.io.csv.reader_with_mode",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.csv.reader_with_mode"
+        },
+        "logicalOperation": "std.io.csv.reader_with_mode",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "mode",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_csv_reader_with_mode_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/encode_codec/csv_reader.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/encode_codec/csv_reader.rs",
+        "nativeOwner": "runtime/src/encode_codec/csv_reader.rs"
+      },
+      {
+        "abiKey": "abi:value:std.io.csv.write_record",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.csv.write_record"
+        },
+        "logicalOperation": "std.io.csv.write_record",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "writer",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "fields",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "write_callback",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_csv_write_record_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/encode_codec/stream.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/encode_codec/stream.rs",
+        "nativeOwner": "runtime/src/encode_codec/stream.rs"
+      },
+      {
         "abiKey": "abi:value:std.io.decode_options_default",
         "owner": {
           "kind": "surface",
@@ -14615,6 +16250,53 @@
         "nativeOwner": "runtime/native/src/std_io_exports.c"
       },
       {
+        "abiKey": "abi:value:std.io.fs.exists",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.fs.exists"
+        },
+        "logicalOperation": "std.io.fs.exists",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "path",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_path_exists_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-path-v2",
+            "sourceOwner": "runtime/src/stdlib/path/abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/path/abi.rs",
+        "nativeOwner": "runtime/src/stdlib/path/abi.rs"
+      },
+      {
         "abiKey": "abi:value:std.io.fs.inspect_symlink",
         "owner": {
           "kind": "surface",
@@ -14660,6 +16342,53 @@
         ],
         "runtimeOwner": "runtime/src/stdlib/io/rooted.rs",
         "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.io.fs.is_safe_symlink",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.fs.is_safe_symlink"
+        },
+        "logicalOperation": "std.io.fs.is_safe_symlink",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "path",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_path_is_safe_symlink",
+            "role": "canonical",
+            "strength": "weak_c",
+            "abiVariant": "std-path-v1",
+            "sourceOwner": "runtime/native/src/std_path_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/native/src/std_path_exports.c",
+        "nativeOwner": "runtime/native/src/std_path_exports.c"
       },
       {
         "abiKey": "abi:value:std.io.fs.metadata",
@@ -15266,6 +16995,145 @@
         ],
         "runtimeOwner": "runtime/src/stdlib/io/file_changes.rs",
         "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.io.json.read",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.json.read"
+        },
+        "logicalOperation": "std.io.json.read",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "reader",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "read_callback",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_read_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/encode_codec/stream.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/encode_codec/stream.rs",
+        "nativeOwner": "runtime/src/encode_codec/stream.rs"
+      },
+      {
+        "abiKey": "abi:value:std.io.json.write",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.io.json.write"
+        },
+        "logicalOperation": "std.io.json.write",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "writer",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "value",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "write_callback",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_write_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/encode_codec/stream.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/encode_codec/stream.rs",
+        "nativeOwner": "runtime/src/encode_codec/stream.rs"
       },
       {
         "abiKey": "abi:value:std.io.open",

@@ -52,12 +52,9 @@ fn encode_values_have_direct_routes() {
             "std.encode.base64.decode",
             "reml_std_encode_base64_decode_v1",
         ),
-        ("std.encode.binary.write", "reml_std_encode_binary_write_v1"),
-        ("std.encode.csv.reader", "reml_std_encode_csv_reader_v2"),
+        ("std.io.csv.reader", "reml_std_encode_csv_reader_v2"),
         ("std.encode.json.encoder", "reml_std_encode_json_encoder_v1"),
         ("std.encode.json.parse", "reml_std_encode_json_parse_v1"),
-        ("std.encode.json.read", "reml_std_encode_json_read_v1"),
-        ("std.encode.json.write", "reml_std_encode_json_write_v1"),
         (
             "std.encode.json.stringify",
             "reml_std_encode_json_stringify_v1",

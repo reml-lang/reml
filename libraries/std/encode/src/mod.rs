@@ -1,6 +1,5 @@
 //! 符号化、バイナリ、CSV、JSON の値変換と上限検査。
 
-
 use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD, URL_SAFE, URL_SAFE_NO_PAD};
 use base64::Engine as _;
 
@@ -12,7 +11,6 @@ use reml_runtime_core::data::json_write;
 pub use reml_runtime_core::data::json_write::JsonWriteOptions;
 
 const DEFAULT_MAX_DECODED_BYTES: usize = 16 * 1024 * 1024;
-const DEFAULT_MAX_BINARY_BYTES: usize = 16 * 1024 * 1024;
 use json_read::{DEFAULT_MAX_BYTES as DEFAULT_MAX_JSON_BYTES, DEFAULT_MAX_DEPTH as DEFAULT_MAX_JSON_DEPTH};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -321,145 +319,9 @@ pub fn json_read(
     json_decode(text, options)
 }
 
-pub fn json_write(
-    writer: &mut BinaryWriter,
-    value: &crate::data::json::Json,
-    options: JsonWriteOptions,
-) -> Result<(), CodecError> {
-    let text = json_encode(value, options)?;
-    writer.append(text.as_bytes())
-}
-
-pub trait BinaryDecode: Sized {
-    fn decode(bytes: &[u8], endian: Endian) -> Result<(Self, usize), CodecError>;
-}
-
-pub trait BinaryEncode {
-    fn encode(&self, endian: Endian) -> Result<Vec<u8>, CodecError>;
-}
-
-macro_rules! binary_integer {
-    ($ty:ty, $size:expr) => {
-        impl BinaryDecode for $ty {
-            fn decode(bytes: &[u8], endian: Endian) -> Result<(Self, usize), CodecError> {
-                let prefix = bytes.get(..$size).ok_or_else(|| {
-                    CodecError::new(
-                        "std.encode.binary.unexpected_eof",
-                        "binary input ended before the value",
-                    )
-                })?;
-                let mut fixed = [0_u8; $size];
-                fixed.copy_from_slice(prefix);
-                Ok((
-                    match endian {
-                        Endian::Big => <$ty>::from_be_bytes(fixed),
-                        Endian::Little => <$ty>::from_le_bytes(fixed),
-                    },
-                    $size,
-                ))
-            }
-        }
-        impl BinaryEncode for $ty {
-            fn encode(&self, endian: Endian) -> Result<Vec<u8>, CodecError> {
-                Ok(match endian {
-                    Endian::Big => self.to_be_bytes(),
-                    Endian::Little => self.to_le_bytes(),
-                }
-                .to_vec())
-            }
-        }
-    };
-}
-
-binary_integer!(u16, 2);
-binary_integer!(u32, 4);
-binary_integer!(u64, 8);
-binary_integer!(i16, 2);
-binary_integer!(i32, 4);
-binary_integer!(i64, 8);
-
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct BinaryReader {
-    bytes: Vec<u8>,
-    cursor: usize,
-}
-
-impl BinaryReader {
-    pub fn new(bytes: impl Into<Vec<u8>>) -> Self {
-        Self {
-            bytes: bytes.into(),
-            cursor: 0,
-        }
-    }
-
-    pub fn read<T: BinaryDecode>(&mut self, endian: Endian) -> Result<T, CodecError> {
-        let (value, consumed) = T::decode(&self.bytes[self.cursor..], endian)?;
-        self.cursor = self.cursor.checked_add(consumed).ok_or_else(|| {
-            CodecError::new(
-                "std.encode.binary.offset_overflow",
-                "binary reader offset overflow",
-            )
-        })?;
-        Ok(value)
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BinaryWriter {
-    bytes: Vec<u8>,
-    max_bytes: usize,
-}
-
-impl Default for BinaryWriter {
-    fn default() -> Self {
-        Self {
-            bytes: Vec::new(),
-            max_bytes: DEFAULT_MAX_BINARY_BYTES,
-        }
-    }
-}
-
-impl BinaryWriter {
-    pub fn write<T: BinaryEncode>(&mut self, value: &T, endian: Endian) -> Result<(), CodecError> {
-        let encoded = value.encode(endian)?;
-        self.append(&encoded)
-    }
-
-    pub(super) fn append(&mut self, encoded: &[u8]) -> Result<(), CodecError> {
-        let total = self.bytes.len().checked_add(encoded.len()).ok_or_else(|| {
-            CodecError::new(
-                "std.encode.binary.limit_exceeded",
-                "binary output byte limit exceeded",
-            )
-        })?;
-        if total > self.max_bytes {
-            return Err(CodecError::new(
-                "std.encode.binary.limit_exceeded",
-                "binary output byte limit exceeded",
-            ));
-        }
-        self.bytes.try_reserve(encoded.len()).map_err(|_| {
-            CodecError::new(
-                "std.encode.binary.allocation_failed",
-                "binary output allocation failed",
-            )
-        })?;
-        self.bytes.extend_from_slice(encoded);
-        Ok(())
-    }
-
-    pub fn as_bytes(&self) -> &[u8] {
-        &self.bytes
-    }
-}
-
-pub fn csv_write_record(
-    writer: &mut BinaryWriter,
-    fields: impl IntoIterator<Item = String>,
-    options: CsvOptions,
-) -> Result<(), CodecError> {
+/// 1件のレコードを、行末の LF まで含めて作る。
+pub fn csv_record(fields: &[String], options: CsvOptions) -> Result<Vec<u8>, CodecError> {
     let options = options.validate()?;
-    let fields = fields.into_iter().collect::<Vec<_>>();
     if fields.len() > options.max_fields {
         return Err(CodecError::new(
             "std.encode.csv.field_count_exceeded",
@@ -506,7 +368,7 @@ pub fn csv_write_record(
             "CSV record byte limit exceeded",
         ));
     }
-    writer.append(&record)
+    Ok(record)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -555,26 +417,6 @@ mod tests {
             base64_decode("UmVtbA==", limited).unwrap_err().code,
             "std.encode.base64.limit_exceeded"
         );
-    }
-
-    #[test]
-    fn binary_pilot_preserves_endian_and_short_read_state() {
-        let mut reader = BinaryReader::new([0x12, 0x34, 0x56]);
-        assert_eq!(reader.read::<u16>(Endian::Big).unwrap(), 0x1234);
-        assert_eq!(
-            reader.read::<u16>(Endian::Big).unwrap_err().code,
-            "std.encode.binary.unexpected_eof"
-        );
-        assert_eq!(reader.cursor, 2);
-        let mut writer = BinaryWriter::default();
-        writer.write(&0x1234_u16, Endian::Little).unwrap();
-        assert_eq!(writer.as_bytes(), &[0x34, 0x12]);
-        writer.max_bytes = writer.bytes.len();
-        assert_eq!(
-            writer.write(&0x5678_u16, Endian::Big).unwrap_err().code,
-            "std.encode.binary.limit_exceeded"
-        );
-        assert_eq!(writer.as_bytes(), &[0x34, 0x12]);
     }
 
     #[test]
@@ -659,28 +501,21 @@ mod tests {
     }
 
     #[test]
-    fn csv_writer_quotes_atomically_and_hex_is_canonical() {
-        let mut writer = BinaryWriter::default();
-        csv_write_record(
-            &mut writer,
-            ["a".into(), "b,b".into(), "c\"d".into()],
+    fn csv_record_quotes_within_limits_and_hex_is_canonical() {
+        let record = csv_record(
+            &["a".into(), "b,b".into(), "c\"d".into()],
             CsvOptions::default(),
-        )
-        .unwrap();
-        assert_eq!(writer.as_bytes(), b"a,\"b,b\",\"c\"\"d\"\n");
+        );
+        assert_eq!(record.unwrap(), b"a,\"b,b\",\"c\"\"d\"\n");
 
-        let before = writer.as_bytes().to_vec();
         let limited = CsvOptions {
             max_record_bytes: 3,
             ..CsvOptions::default()
         };
         assert_eq!(
-            csv_write_record(&mut writer, ["abcd".into()], limited)
-                .unwrap_err()
-                .code,
+            csv_record(&["abcd".into()], limited).unwrap_err().code,
             "std.encode.csv.record_limit_exceeded"
         );
-        assert_eq!(writer.as_bytes(), before);
 
         assert_eq!(hex_encode(&[0x00, 0xab, 0xff], LetterCase::Lower), "00abff");
         assert_eq!(hex_encode(&[0x00, 0xab, 0xff], LetterCase::Upper), "00ABFF");
@@ -742,7 +577,7 @@ mod tests {
     }
 
     #[test]
-    fn json_parse_stream_write_and_encoder_are_bounded_and_atomic() {
+    fn json_parse_and_encoder_are_bounded_and_atomic() {
         let limits = JsonLimits {
             max_depth: 4,
             max_input_bytes: 64,
@@ -778,25 +613,6 @@ mod tests {
             json_encode(&read, JsonWriteOptions::default()).unwrap(),
             "[2,1]"
         );
-
-        let mut writer = BinaryWriter::default();
-        json_write(&mut writer, &value, JsonWriteOptions::default()).unwrap();
-        assert_eq!(writer.as_bytes(), br#"{"a":1,"b":2}"#);
-        let before = writer.as_bytes().to_vec();
-        assert_eq!(
-            json_write(
-                &mut writer,
-                &value,
-                JsonWriteOptions {
-                    max_output_bytes: 3,
-                    ..JsonWriteOptions::default()
-                }
-            )
-            .unwrap_err()
-            .code,
-            "std.encode.json.output_limit_exceeded"
-        );
-        assert_eq!(writer.as_bytes(), before);
 
         let mut encoder =
             JsonEncoder::new(JsonWriteOptions::default()).unwrap();

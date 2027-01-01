@@ -1,0 +1,98 @@
+// `File` を借りる操作、共有する入れ物、クロージャは、同じファイルを続けて使える。
+use std.io as IO
+use std.io.binary as Binary
+use std.path as Path
+
+type Entry = { file: File, size: int }
+
+fn next<R: Reader>(reader: R) -> string = match reader.read_exact(1) with
+  | .Ok(data) -> "ok"
+  | .Err(error) -> error.message
+
+// 総称関数の中でも、借りる操作を続けて使える。渡すのは最後の1回だけにする。
+fn three<R: Reader>(reader: R) -> string {
+  let _ = reader.read_exact(1)
+  let _ = IO.stream.read_exact(reader, 1)
+  next(reader)
+}
+
+fn from_entry(entry: Entry) -> string = next(entry.file)
+
+// 使い終わったファイルを返せば、呼び出し側で続きを読める。
+fn skip(file: File) -> File {
+  let _ = IO.stream.read_exact(file, 1)
+  file
+}
+
+// 返す位置にかかわらず、所有権は呼び出し側へ移る。
+fn nested(file: File) -> File {
+  let _ = file.read_exact(1)
+  {
+    let _ = file.read_exact(1)
+    file
+  }
+}
+
+fn either(file: File, first: bool) -> File = if first then file else file
+
+fn matched(file: File, count: int) -> File = match count with
+  | 0 -> file
+  | _ -> file
+
+fn named(file: File, first: bool) -> File {
+  let chosen = if first then file else file
+  defer println("defer")
+  if first then chosen else chosen
+}
+
+fn same<R: Reader>(reader: R) -> R {
+  let _ = reader.read_exact(1)
+  return reader
+}
+
+fn open() -> Result<File, IoError> = IO.stream.open_reader(Path.from_string("letters.txt"))
+
+fn byte(file: File) -> Result<u8, DecodeError> = Binary.read(file, Endian.Big)
+
+fn rest(file: File) -> string = match byte(file) with
+  | .Ok(value) -> "{value}"
+  | .Err(error) -> error.code
+
+fn run() -> Result<(), IoError> {
+  let borrowed = try open()
+  let _ = borrowed.read_exact(1)
+  let _ = IO.stream.read_exact(borrowed, 1)
+  let second: Result<u8, DecodeError> = Binary.read(borrowed, Endian.Big)
+  println(rest(borrowed))
+
+  println(rest(skip(skip(try open()))))
+
+  println(rest(nested(nested(try open()))))
+  println(rest(either(either(try open(), true), false)))
+  println(rest(matched(matched(try open(), 0), 1)))
+  println(rest(named(named(try open(), true), false)))
+  println(rest(same(same(try open()))))
+
+  let generic = try open()
+  println(three(generic))
+
+  let captured = try open()
+  let read = () => next(captured)
+  println(read() + read())
+
+  let entry = { file: try open(), size: 1 }
+  println(from_entry(entry) + from_entry(entry))
+  println(rest(entry.file))
+
+  let source = try open()
+  let target = try IO.stream.open_writer(Path.from_string("copied.txt"), { append: false, truncate: true, permissions: None })
+  let _ = try IO.stream.copy(source, target)
+  let _ = try IO.stream.copy(try open(), target)
+  let _ = try IO.sync_all(target)
+  let _ = try target.flush()
+  IO.stream.close(target)
+}
+
+fn main() -> int = match run() with
+  | .Ok(_) -> 0
+  | .Err(error) -> { println(error.message); 1 }

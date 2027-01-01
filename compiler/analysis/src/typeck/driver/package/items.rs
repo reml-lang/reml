@@ -407,14 +407,20 @@ impl PackageItemImports {
                 let ImportedDeclaration::Function(function) = &item.declaration else {
                     return None;
                 };
-                let (parameter_types, copy_required, verified) =
+                let (parameter_types, copy_required, file_reused, verified) =
                     if let Some(contract) = &item.sync_ownership {
                         (
                             contract.parameter_types.clone(),
                             contract.copy_required.iter().cloned().collect(),
+                            contract.file_reused.iter().cloned().collect(),
                             true,
                         )
                     } else if !function.generics.is_empty() {
+                        let generics: Vec<String> = function
+                            .generics
+                            .iter()
+                            .map(|parameter| parameter.name.clone())
+                            .collect();
                         (
                             function
                                 .params
@@ -427,11 +433,8 @@ impl PackageItemImports {
                                         .unwrap_or_default()
                                 })
                                 .collect(),
-                            function
-                                .generics
-                                .iter()
-                                .map(|parameter| parameter.name.clone())
-                                .collect(),
+                            generics.clone(),
+                            generics,
                             false,
                         )
                     } else {
@@ -443,6 +446,7 @@ impl PackageItemImports {
                         definition: item.definition.clone(),
                         parameter_types,
                         copy_required,
+                        file_reused,
                         verified,
                     },
                 ))

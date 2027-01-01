@@ -2126,6 +2126,8 @@ pub struct PackageSyncOwnershipFunction {
     pub name: String,
     pub parameter_types: Vec<String>,
     pub copy_required: BTreeSet<String>,
+    /// 直接の値を2回以上使うため、ファイルを渡せない型変数。
+    pub file_reused: BTreeSet<String>,
 }
 
 impl PackageSyncOwnership {
@@ -2149,11 +2151,15 @@ impl PackageSyncOwnership {
                     .parameter_types
                     .iter()
                     .any(|ty| ty.trim().is_empty())
-                || function.copy_required.iter().any(|variable| {
-                    !variable.strip_prefix("'t").is_some_and(|id| {
-                        !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit())
+                || function
+                    .copy_required
+                    .iter()
+                    .chain(&function.file_reused)
+                    .any(|variable| {
+                        !variable.strip_prefix("'t").is_some_and(|id| {
+                            !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit())
+                        })
                     })
-                })
             {
                 return Err(TraitEnvironmentError::InvalidPackageIdentity(format!(
                     "invalid synchronization ownership contract: {}.{}",

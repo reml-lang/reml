@@ -23,9 +23,9 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 #[test]
 fn stream_codecs_publish_io_effects_instead_of_accepting_pure_callers() {
     let source = r#"
-use std.encode.json as JsonCodec
-use std.encode.binary as BinaryCodec
-use std.encode.csv as CsvCodec
+use std.io.json as JsonCodec
+use std.io.binary as BinaryCodec
+use std.io.csv as CsvCodec
 fn json_read(reader: Reader, options: JsonDecodeOptions) -> Result<Json, DecodeError> { JsonCodec.read(reader, options) }
 fn json_write(writer: Writer, value: Json, options: JsonWriteOptions) -> Result<(), EncodeError> { JsonCodec.write(writer, value, options) }
 fn binary_read(reader: Reader, endian: Endian) -> Result<int, DecodeError> { BinaryCodec.read(reader, endian) }
@@ -35,14 +35,27 @@ fn csv_write(writer: Writer, row: Iter<string>, options: CsvOptions) -> Result<(
 "#;
     let report = check(source);
     assert!(report.is_success(), "{:?}", report.violations);
-    assert_eq!(report.mir.functions.len(), 6);
-    for function in &report.mir.functions {
-        let expected: &[&str] = if function.name == "csv_read" {
-            &["write", "io", "io.blocking"]
-        } else {
-            &["io"]
-        };
-        assert_eq!(function.effects, expected, "{}", function.name);
+    let blocking: &[&str] = &["io", "io.blocking", "write"];
+    let reading: &[&str] = &["io", "panic", "read", "write"];
+    let writing: &[&str] = &["io", "write"];
+    for (name, expected) in [
+        ("json_read", reading),
+        ("json_write", writing),
+        ("binary_read", &["io", "panic", "write"]),
+        ("binary_write", &["io", "mem", "panic", "write"]),
+        ("csv_read", blocking),
+        ("csv_write", writing),
+    ] {
+        // `std.io.binary` は Reml で書いてあり、その関数も一覧に並ぶ。
+        let function = report
+            .mir
+            .functions
+            .iter()
+            .find(|function| function.name.rsplit('.').next() == Some(name))
+            .unwrap_or_else(|| panic!("{name}"));
+        let mut effects = function.effects.clone();
+        effects.sort_unstable();
+        assert_eq!(effects, expected, "{name}");
     }
 
     let pure = check(&source.replace("\nfn ", "\n@pure\nfn "));

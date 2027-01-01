@@ -1,0 +1,179 @@
+use base.builtin.list as List
+use std.encode.json as Json
+use std.io as IO
+use std.io.binary as Binary
+use std.io.csv as Csv
+use std.io.json as JsonIo
+use std.path as Path
+use std.text as Text
+
+// 自作の `Writer`。1回に3バイトまでしか受け取らない。
+type Narrow = new int
+
+impl Writer for Narrow {
+  fn write(self: Narrow, buf: bytes) -> Result<int, IoError> !{io, write} {
+    let count = if buf.len() < 3 then buf.len() else 3
+    print("<{count}>")
+    Ok(count)
+  }
+  fn flush(self: Narrow) -> Result<Unit, IoError> !{io, write} { Ok(()) }
+}
+
+// 1バイトも受け取らない `Writer`。
+type Stuck = new int
+
+impl Writer for Stuck {
+  fn write(self: Stuck, buf: bytes) -> Result<int, IoError> !{io, write} { Ok(0) }
+  fn flush(self: Stuck) -> Result<Unit, IoError> !{io, write} { Ok(()) }
+}
+
+// いつも同じ4バイトを返す `Reader`。
+type Fixed = new int
+
+impl Reader for Fixed {
+  fn read(self: Fixed, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: Fixed, size: int) -> Result<bytes, IoError> !{io, write} { Ok(Text.utf8.encode("abcd")) }
+}
+
+// 文字 `T` と数字で表す自作の型。
+type Tagged = | Tag(int)
+
+impl BinaryEncode for Tagged {
+  fn encode(self: Tagged, endian: Endian) -> Result<bytes, EncodeError> = match self with
+    | Tag(number) ->
+      if number < 0 then Err({ code: "tagged.negative", message: "negative" })
+      else Ok(Text.utf8.encode("T{number}"))
+}
+
+impl BinaryDecode for Tagged {
+  fn byte_count() -> int = 3
+  fn decode(data: bytes, endian: Endian) -> Result<Tagged, DecodeError> = match Text.utf8.decode(data) with
+    | .Ok(text) -> if text == "T42" then Ok(Tag(42)) else Err({ code: "tagged.unknown", message: "unknown" })
+    | .Err(error) -> Err({ code: "tagged.text", message: error.message })
+}
+
+fn written(result: Result<(), EncodeError>) -> string = match result with
+  | .Ok(_) -> "ok"
+  | .Err(error) -> error.code + ": " + error.message
+
+fn value<T>(result: Result<T, DecodeError>, show: fn(T) -> string) -> string = match result with
+  | .Ok(value) -> show(value)
+  | .Err(error) -> error.code
+
+fn number(tagged: Tagged) -> string = match tagged with
+  | Tag(number) -> "{number}"
+
+fn json(result: Result<Json, DecodeError>) -> string = match result with
+  | .Ok(value) -> Json.stringify(Some(value))
+  | .Err(error) -> error.code
+
+fn path(name: string) -> Path = Path.from_string(name)
+
+// 総称関数の中では、呼び出し元から渡された実装を使う。
+fn generic_write<W: Writer>(writer: W) -> string =
+  written(Csv.write_record(writer, List.iter(["g", "h"]))) + " " + written(JsonIo.write(writer, Json.bool(true)))
+
+fn generic_line<W: Writer>(writer: W) -> bool =
+  Result.is_ok(IO.stream.write_all(writer, Text.utf8.encode("line\n")))
+
+fn generic_read<R: Reader>(reader: R) -> string = json(JsonIo.read(reader))
+
+fn text_formats() -> () = match IO.writer_create("codecs.txt") with
+  | .Err(error) -> println(error.message)
+  | .Ok(writer) -> {
+    println("{generic_line(writer)} {generic_line(writer)} {generic_write(writer)}")
+    println(written(Csv.write_record(writer, List.iter(["a", "b,b", "c\"d", "1\n2"]))))
+    println(written(Csv.write_record(
+      writer,
+      List.iter(["too", "long"]),
+      { delimiter: ";", quote: "'", allow_crlf: true, max_record_bytes: 4, max_field_bytes: 10, max_fields: 3 },
+    )))
+    println(written(JsonIo.write(writer, Json.string("長い値"), { pretty: false, sort_keys: true, max_output_bytes: 3 })))
+  }
+
+fn json_inputs() -> () {
+  for name in ["value.json", "broken.json", "empty.json"] {
+    match IO.reader_open(name) with
+    | .Err(error) -> println(error.message)
+    | .Ok(reader) -> println(generic_read(reader))
+  }
+  match IO.stream.open_reader(path("value.json")) with
+  | .Err(error) -> println(error.message)
+  | .Ok(file) ->
+    println(json(JsonIo.read(file, { max_input_bytes: 4, max_depth: 8, reject_duplicate_keys: true })))
+}
+
+fn numbers(endian: Endian) -> () {
+  let largest: u64 = 18446744073709551615
+  let bounds = IO.with_writer(path("numbers.bin"), writer => {
+    let _ = try_write(Binary.write(writer, 255 as u8, endian))
+    let _ = try_write(Binary.write(writer, 65534 as u16, endian))
+    let _ = try_write(Binary.write(writer, 4000000000 as u32, endian))
+    let _ = try_write(Binary.write(writer, largest, endian))
+    let _ = try_write(Binary.write(writer, -128 as i8, endian))
+    let _ = try_write(Binary.write(writer, -2 as i16, endian))
+    let _ = try_write(Binary.write(writer, -2147483648 as i32, endian))
+    let _ = try_write(Binary.write(writer, -9223372036854775807, endian))
+    let _ = try_write(Binary.write(writer, Text.utf8.encode("T42T4"), endian))
+    Ok(())
+  })
+  if Result.is_err(bounds) { println("書き込みに失敗") }
+  match IO.stream.open_reader(path("numbers.bin")) with
+  | .Err(error) -> println(error.message)
+  | .Ok(file) -> {
+    let a: Result<u8, DecodeError> = Binary.read(file, endian)
+    let b: Result<u16, DecodeError> = Binary.read(file, endian)
+    let c: Result<u32, DecodeError> = Binary.read(file, endian)
+    let d: Result<u64, DecodeError> = Binary.read(file, endian)
+    println(value(a, v => "{v}") + " " + value(b, v => "{v}") + " " + value(c, v => "{v}") + " " + value(d, v => "{v}"))
+    let e: Result<i8, DecodeError> = Binary.read(file, endian)
+    let f: Result<i16, DecodeError> = Binary.read(file, endian)
+    let g: Result<i32, DecodeError> = Binary.read(file, endian)
+    let h: Result<i64, DecodeError> = Binary.read(file, endian)
+    println(value(e, v => "{v}") + " " + value(f, v => "{v}") + " " + value(g, v => "{v}") + " " + value(h, v => "{v}"))
+    let tagged: Result<Tagged, DecodeError> = Binary.read(file, endian)
+    let short: Result<Tagged, DecodeError> = Binary.read(file, endian)
+    println(value(tagged, number) + " " + value(short, number))
+  }
+}
+
+fn try_write(result: Result<(), EncodeError>) -> bool {
+  if Result.is_err(result) { println(written(result)) }
+  Result.is_ok(result)
+}
+
+fn custom_resources() -> () {
+  println(" " + written(Csv.write_record(Narrow(0), List.iter(["ab", "cd"]))))
+  println(" " + written(JsonIo.write(Narrow(0), Json.bool(false))))
+  println(" " + written(Binary.write(Narrow(0), 1, Endian.Big)))
+  println(written(Csv.write_record(Stuck(0), List.iter(["a"]))))
+  println(written(JsonIo.write(Stuck(0), Json.null())))
+  println(written(Binary.write(Stuck(0), 1 as u8, Endian.Big)))
+  println(written(Binary.write(Stuck(0), Tag(-1), Endian.Big)))
+  let fixed: Result<u32, DecodeError> = Binary.read(Fixed(0), Endian.Big)
+  println(value(fixed, v => "{v}") + " " + json(JsonIo.read(Fixed(0))))
+}
+
+// 失敗した読み書きを繰り返しても、ファイルは閉じる。
+fn repeat() -> () {
+  var count = 0
+  for _ in 0..300 {
+    match IO.stream.open_reader(path("value.json")) with
+    | .Err(_) -> ()
+    | .Ok(file) -> {
+      let head: Result<u16, DecodeError> = Binary.read(file, Endian.Big)
+      if Result.is_ok(head) && Result.is_err(JsonIo.read(file)) { count = count + 1 }
+    }
+  }
+  println("{count}")
+}
+
+fn main() -> int {
+  text_formats()
+  json_inputs()
+  numbers(Endian.Big)
+  numbers(Endian.Little)
+  custom_resources()
+  repeat()
+  0
+}

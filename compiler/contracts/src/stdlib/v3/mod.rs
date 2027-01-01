@@ -53,6 +53,8 @@ mod interop_values_catalog;
 mod intrinsics_catalog;
 #[path = "../../../../../libraries/std/io/api/values.rs"]
 mod io_catalog;
+#[path = "../../../../../libraries/std/io/api/codecs.rs"]
+mod io_codecs_catalog;
 mod key;
 #[path = "../../../../../libraries/std/math/api/complex.rs"]
 mod math_complex_catalog;
@@ -197,6 +199,7 @@ pub use interop_values_catalog::catalog_contract as interop_values_catalog_contr
 pub use intrinsics_catalog::catalog_contract as intrinsics_catalog_contract;
 pub use io_catalog::catalog_contract as io_catalog_contract;
 pub use io_catalog::IO_READ_TEXT_PARAMETER_NAMES;
+pub use io_codecs_catalog::{is_generic_io_codec, IO_FS_EXISTS};
 pub use key::*;
 pub use math_values_catalog::{
     catalog_contract as math_values_catalog_contract, math_angle_constant,

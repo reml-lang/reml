@@ -40,6 +40,10 @@ const ATOMIC_WRITE_CONSTRUCTORS: &[(&str, u32)] = &[
     ("AtomicWriteError::BeforeReplace", 0),
     ("AtomicWriteError::AfterReplace", 1),
 ];
+const CSV_READ_MODE_CONSTRUCTORS: &[(&str, u32)] = &[
+    ("CsvReadMode::FailFast", 0),
+    ("CsvReadMode::RecoverRecord", 1),
+];
 const WATCH_CONSTRUCTORS: &[(&str, u32)] = &[
     ("WatchEvent::Created", 0),
     ("WatchEvent::Modified", 1),
@@ -204,6 +208,14 @@ const TYPE_SURFACES: &[(&str, &str, &str, &[&str])] = &[
     ),
     ("Reader", "stream", "libraries/std/io/src/reader.rs", &[]),
     ("Writer", "stream", "libraries/std/io/src/writer.rs", &[]),
+    ("CsvReadError", "csv", "runtime/core/src/csv.rs", &[]),
+    ("CsvReadMode", "csv", "runtime/core/src/csv.rs", &[]),
+    (
+        "CsvReader",
+        "csv",
+        "runtime/src/encode_codec/csv_reader.rs::NativeCsvReader",
+        &[],
+    ),
     ("Close", "stream", "runtime/hosts/io/src/file.rs::File::close", &[]),
     ("TempDir", "filesystem", "runtime/hosts/io/src/scope.rs", &[]),
     (
@@ -250,6 +262,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
             .chain(ROOT_OPTIONS_CONSTRUCTORS)
             .chain(ATOMIC_WRITE_CONSTRUCTORS)
             .chain(WATCH_CONSTRUCTORS)
+            .chain(CSV_READ_MODE_CONSTRUCTORS)
             .map(|(path, tag)| constructor_surface(path, *tag)),
     );
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
@@ -269,6 +282,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
             .chain(ROOT_OPTIONS_CONSTRUCTORS)
             .chain(ATOMIC_WRITE_CONSTRUCTORS)
             .chain(WATCH_CONSTRUCTORS)
+            .chain(CSV_READ_MODE_CONSTRUCTORS)
             .map(|(path, _)| constructor_frontend(path)),
     );
     frontend.extend(VALUE_SURFACES.iter().map(|(path, _)| value_frontend(path)));
@@ -283,12 +297,14 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .filter_map(|(path, _)| direct_abi(path))
         .collect::<Vec<_>>();
     artifact_abis.sort_by(|left, right| left.abi_key.cmp(&right.abi_key));
-    StdlibContractV3 {
+    let mut contract = StdlibContractV3 {
         surfaces,
         frontend,
         execution,
         artifact_abis,
-    }
+    };
+    super::io_codecs_catalog::extend(&mut contract);
+    contract
 }
 
 fn is_rooted_io(path: &str) -> bool {
@@ -1056,6 +1072,21 @@ fn type_surface(
                 field("target", option(named("Str")), 1),
             ],
         },
+        "CsvReadError" => TypeDeclarationKind::Record {
+            fields: vec![
+                field("byte_offset", option(named("UInt")), 0),
+                field("can_continue", TypeExpr::primitive(PrimitiveType::Bool), 1),
+                field("code", TypeExpr::primitive(PrimitiveType::String), 2),
+                field("message", TypeExpr::primitive(PrimitiveType::String), 3),
+                field("record_number", option(named("UInt")), 4),
+            ],
+        },
+        "CsvReadMode" => TypeDeclarationKind::Sum {
+            constructors: CSV_READ_MODE_CONSTRUCTORS
+                .iter()
+                .map(|(path, _)| SurfaceKey::from_category_path(StdlibCategory::Constructor, path))
+                .collect(),
+        },
         "WatchLimits" => TypeDeclarationKind::Record {
             fields: vec![
                 field("event_queue_capacity", named("UInt"), 0),
@@ -1228,6 +1259,7 @@ fn constructor_surface(path: &str, explicit_tag: u32) -> SurfaceCatalogEntry {
                 "IoErrorKind" => "file",
                 "IoOpenMode" => "effect",
                 "WatchEvent" => "watcher",
+                "CsvReadMode" => "csv",
                 "RootOpenOptions" | "AtomicWriteError" | "AtomicWriteDurability" => "filesystem",
                 _ => "text",
             }
@@ -2006,11 +2038,11 @@ mod tests {
     }
 
     #[test]
-    fn io_fg1_catalog_has_unique_entries_for_60_values_27_types_and_39_constructors() {
+    fn io_fg1_catalog_has_unique_entries_for_67_values_29_types_and_41_constructors() {
         let contract = catalog_contract();
         validate_frontend_contract_v3(&contract).expect("io frontend contract valid");
-        assert_eq!(contract.surfaces.len(), 124);
-        assert_eq!(contract.frontend.len(), 124);
+        assert_eq!(contract.surfaces.len(), 137);
+        assert_eq!(contract.frontend.len(), 137);
         let create_with = contract
             .surfaces
             .iter()
@@ -2031,18 +2063,25 @@ mod tests {
             vec![Ownership::BorrowedMut]
         );
         assert_eq!(read_line_signature.ownership.result, Ownership::Owned);
-        assert_eq!(contract.execution.len(), 59);
+        assert_eq!(contract.execution.len(), 67);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            54
+            59
         );
+        // `codecs.rs` の操作は、調べた実行方式だけを書く。
+        let in_this_file = |entry: &ExecutionContractV3| {
+            VALUE_SURFACES
+                .iter()
+                .any(|(path, _)| entry.surface_key.as_str() == format!("value:{path}"))
+        };
         assert!(contract.execution.iter().all(|entry| {
-            entry.availability.engines.len() == 4
-                && entry.availability.targets.len() == 2
+            (!in_this_file(entry)
+                || (entry.availability.engines.len() == 4
+                    && entry.availability.targets.len() == 2))
                 && entry.availability.engines.iter().all(|engine| {
                     engine.availability.status != Availability::Supported
                         || !engine.availability.evidence.is_empty()
@@ -2058,7 +2097,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            5
+            8
         );
         assert_eq!(
             contract
@@ -2087,7 +2126,7 @@ mod tests {
                 Availability::Supported
             );
         }
-        assert_eq!(contract.artifact_abis.len(), 59);
+        assert_eq!(contract.artifact_abis.len(), 67);
         assert_eq!(
             contract
                 .artifact_abis
@@ -2095,7 +2134,7 @@ mod tests {
                 .flat_map(|abi| &abi.providers)
                 .filter(|provider| provider.strength == ArtifactProviderStrength::StrongRust)
                 .count(),
-            20
+            27
         );
         assert_eq!(
             contract
@@ -2104,7 +2143,7 @@ mod tests {
                 .flat_map(|abi| &abi.providers)
                 .filter(|provider| provider.strength == ArtifactProviderStrength::WeakC)
                 .count(),
-            37
+            38
         );
         for (operation, symbol) in [
             (
@@ -2134,7 +2173,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Value)
                 .count(),
-            59
+            67
         );
         assert_eq!(
             contract
@@ -2142,7 +2181,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Type)
                 .count(),
-            26
+            29
         );
         assert_eq!(
             contract
@@ -2150,7 +2189,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Constructor)
                 .count(),
-            39
+            41
         );
         let canonical = manifest()
             .entries

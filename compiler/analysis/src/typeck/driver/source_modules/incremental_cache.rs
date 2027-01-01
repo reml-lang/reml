@@ -354,6 +354,7 @@ fn module_key(
 ) -> String {
     let SourceTypeImports {
         module_path,
+        embedded,
         function_signatures,
         extern_signatures,
         function_defaults,
@@ -379,6 +380,7 @@ fn module_key(
     let mut key = Fingerprint(Sha256::new());
     key.debug("context", &context);
     key.debug("path", &module_path);
+    key.debug("embedded", &embedded);
     key.debug("module", module);
     key.debug(
         "allocation",

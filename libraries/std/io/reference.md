@@ -29,6 +29,7 @@
 - 本章は `std.io` の正本章である。
 - `std.io` は stream、buffer、channel、watcher、print の入口であり、移植的な I/O 契約の正本を担う。
 - パス抽象と検証は `std.path` へ分ける。
+- CSV、JSON、バイナリの形式と値の変換は `std.encode` へ分ける。`Reader` と `Writer` を直接使う操作は、[§5.5](#55-csvjsonバイナリの読み書き)で扱う。
 - 診断の基本モデルは `std.errors.diagnostic`、report / transport は診断の出力、監査相関は監査の記録を参照する。
 - watcher や非同期橋渡しは `std.concurrency.*` を参照しつつ整理し、本章は同期 API と移植的 I/O 契約の正準面を優先する。
 - file / attrs のような filesystem 固有契約は、将来の `std.fs` 側へ分離し得るが、現時点では本章で扱う。
@@ -230,7 +231,7 @@ JSONテストレポートの添付 `test.io.operations` には、提供元、パ
 次は公開パス・型制約・引数・返値・効果を読むための署名一覧である。関数本体を持つ実行例ではない。`std.io.print`やwhole-input操作のように`std.io`直下で定める入口も、それぞれ記載したパスで読む。個別の利用条件は後続の契約を参照する。
 
 ```reml
-pub fn std.io.stream.copy<R: Reader, W: Writer>(reader: R, writer: W) -> Result<uint, IoError> !{io, io.blocking}
+pub fn std.io.stream.copy<R: Reader, W: Writer>(reader: &write R, writer: &write W) -> Result<uint, IoError> !{io, io.blocking}
 pub fn std.io.stream.close<R: Close>(resource: R) -> Result<(), IoError> !{io}
 pub fn std.io.fs.metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io.blocking}
 pub fn std.io.fs.remove(path: Path) -> Result<(), IoError> !{io, io.blocking}
@@ -294,7 +295,7 @@ trait Close {
   fn close(self) -> Result<(), IoError> !{io};
 }
 
-fn copy<R: Reader, W: Writer>(reader: R, writer: W) -> Result<uint, IoError> !{io, io.blocking}
+fn copy<R: Reader, W: Writer>(reader: &write R, writer: &write W) -> Result<uint, IoError> !{io, io.blocking}
 fn with_reader<T>(path: Path, f: (Reader) -> Result<T, IoError>) -> Result<T, IoError> !{io, io.blocking}
 fn with_writer<T>(path: Path, f: (Writer) -> Result<T, IoError>) -> Result<T, IoError> !{io, io.blocking}
 fn reader_open(path: string) -> Result<Reader, IoError> !{io, io.blocking}
@@ -408,6 +409,44 @@ fn sync_data(file: &write File) -> Result<(), IoError> !{io, io.blocking, write}
 **Fileの生成権限と一意所有。**
 
 `File` はOSファイル資源を一意に所有するnominal opaque handleである。`fd`、OS handle、open時のpath、Rust/Cの内部layoutは公開fieldではなく、record literal、整数、`Reader` / `Writer`から構築してはならない。生成権限は`open` / `create`の正準providerだけが持つ。暗黙copy/cloneは禁止し、値の移動後に元bindingを利用してはならない。
+
+`File` と `TempDir` を関数に渡すと所有権が移り、受け取った関数を抜けるときに資源が閉じる。次のように使った後の束縛は、`ownership.unique.use_after_move` で拒否する。
+
+- 普通の関数と総称関数（`fn f<R: Reader>(reader: R)`）の引数に渡す。自作のトレイトのメソッドを `self: Self` で呼ぶ場合も含む。
+- `std.io.stream.close` などの、所有する引数に渡す。
+- 別の名前に束縛する。組、レコード、リストなどに入れる。
+
+借りるだけの操作は、続けて同じ束縛に使える。`read`、`read_exact`、`write`、`flush` のメソッド、`std.io.stream` の `read`、`read_exact`、`write`、`write_all`、`flush`、`copy`、`std.io.sync_all`、`std.io.sync_data`、`std.io.json`・`std.io.csv`・`std.io.binary` の読み書きがあたる。
+
+関数に渡した後も同じファイルを使うときは、仮引数を `&write File` にする。呼び出しでは値をそのまま渡す。関数は呼び出しの間だけ資源を借り、抜けても閉じない。
+
+```reml
+use std.io as IO
+
+fn skip<R: Reader>(reader: &write R, size: uint) -> Result<(), IoError> {
+  let _ = try IO.stream.read_exact(reader, size)
+  Ok(())
+}
+
+fn second_line(file: &write File) -> Result<bytes, IoError> {
+  let _ = try skip(file, 16)
+  file.read_exact(16)
+}
+
+fn lines(file: File) -> Result<bytes, IoError> {
+  let _ = try second_line(file)
+  file.read_exact(16)
+}
+```
+
+- `&write R` は、型引数 `R` に `Reader` か `Writer` の制約があるときに使える。`File`、`std.io.reader_open` などで得た `Reader` と `Writer`、自作の型を渡せる。`std.io.with_reader` と `std.io.with_writer` の中で借りた資源も、直接渡せる。`&write Reader` のように型を書いてもよい。
+- 渡す束縛は `let` でよい。借りた資源は、上に挙げた借りるだけの操作に使い、別の `&write` の仮引数へ貸し直せる。
+- 借りた資源を返す、別の名前に束縛する、レコードなどに入れる、クロージャに捕捉すると、`ownership.storage.borrow_escape` で拒否する。`close` と、`fn f(file: File)` のような所有する仮引数にも渡せない。
+- 同じ資源を、1回の呼び出しの2つの `&write` の仮引数へ渡すと、`ownership.storage.borrow_conflict` で拒否する。
+- 読み取り専用の借用 `&File` では、読み書きできない。読み取りでもファイルの位置が進むためである。
+- `|>` は左の値を先に束縛するので、`&write` の仮引数には使えない。
+
+`File` を入れた組やレコードと、`File` を捕捉したクロージャは、中の `File` を共有する。これらは続けて使え、最後の1つがなくなったときに閉じる。
 
 **明示closeとscope退出時の解放。**
 
@@ -539,12 +578,14 @@ pub fn std.io.fs.with_atomic_writer<T>(destination: Path, f: (Writer) -> Result<
   -> Result<T, IoError> !{io, io.blocking}
 pub fn std.io.fs.copy_file(source: Path, destination: Path) -> Result<uint, IoError> !{io, io.blocking}
 pub fn std.io.fs.create_dir(path: Path) -> Result<(), IoError> !{io, io.blocking}
+pub fn std.io.fs.exists(path: Path) -> Result<bool, IoError> !{io, io.blocking}
 pub fn std.io.fs.metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io.blocking}
 pub fn std.io.fs.move_path(source: Path, destination: Path) -> Result<(), IoError> !{io, io.blocking}
 pub fn std.io.fs.read_dir(path: Path) -> Result<List<PathBuf>, IoError> !{io, io.blocking}
 pub fn std.io.fs.remove(path: Path) -> Result<(), IoError> !{io, io.blocking}
 pub fn std.io.fs.same_file(left: Path, right: Path) -> Result<bool, IoError> !{io, io.blocking}
 pub fn std.io.fs.inspect_symlink(path: Path) -> Result<SymlinkInspection, IoError> !{io, io.blocking}
+pub fn std.io.fs.is_safe_symlink(path: PathBuf) -> Result<bool, PathSecurityError> !{io, io.blocking, security}
 pub fn std.io.fs.open_root(path: Path) -> Result<DirectoryRoot, IoError> !{io, io.blocking}
 pub fn std.io.fs.open_under(root: DirectoryRoot, child: Path, options: Option<RootOpenOptions>)
   -> Result<File, IoError> !{io, io.blocking}
@@ -578,6 +619,12 @@ pub fn std.io.fs.walk(path: Path, max_depth: uint, max_entries: uint) -> Result<
 
 同じ保存先への複数の置換が成立した場合は、最後に成立した版が残る。操作の開始順や呼出しの戻り順は置換の成立順と異なり得る。 [N73の採用仕様](decisions/rationale.md#n73-ファイルの直接コピー原子的置換永続化)
 
+**存在の確認。**
+
+`exists` は、ファイルやディレクトリがあると確認できれば `Ok(true)`、ないと確認できれば `Ok(false)` を返す。シンボリックリンクは参照先を調べ、参照先がなければ `Ok(false)` を返す。
+
+`exists` のエラーは、権限不足を `IoErrorKind.PermissionDenied`、空のパスやNUL、ホスト形式と異なるパスを `IoErrorKind.InvalidInput`、存在確認を提供しない実行環境を `IoErrorKind.UnsupportedPlatform` で返す。実ファイルを調べるCLI実行では `--capability filesystem` を指定する。`let present = try Fs.exists(path)` と書くと確認失敗を呼出し元に伝え、確認できた結果を真偽値として使える。結果は確認時点の情報として扱う。 [N84の採用仕様](../path/decisions/rationale.md#n84-existsの欠落と確認失敗) 失敗には、調べたパスと操作名 `exists` を含める。
+
 **metadataと削除対象。**
 
 - `metadata`はsymlinkを追跡するowned snapshot、`remove`はfileまたはsymlinkだけの削除であり、directory treeを削除しない。
@@ -600,6 +647,20 @@ pub fn std.io.fs.walk(path: Path, max_depth: uint, max_entries: uint) -> Result<
 入力が絶対パスまたは親ディレクトリ成分を含む場合も `OutsideRoot`、リンクを禁止する設定で経路にリンクがある場合は `SymlinkForbidden`、OSの権限不足は `PermissionDenied` を返す。要求された制約を提供できない場合は `UnsupportedPlatform` を返す。Linuxでのリンク追跡には `openat2` を使う。macOSではDarwin 24.6以降の既定モードに対応する。macOSのリンク許可モードでは、ルート外と権限不足を区別できないため `UnsupportedPlatform` を返す。実ファイルを扱わない実行プロファイルやテスト用I/Oでの呼出しも `UnsupportedPlatform` を返す。 [Linuxのopenat2](https://man7.org/linux/man-pages/man2/openat2.2.html) [Apple XNUのパス解決](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/vfs/vfs_lookup.c)
 
 `inspect_symlink` は診断用の操作で、調べた `path: Path` と、リンク先の文字列 `target: Option<string>` を含む `SymlinkInspection` を返す。最後の構成要素がリンクなら、リンク切れの場合も記録された文字列を `Some` で返す。通常の要素は `None`、欠落や検査失敗は `IoError` で返す。検査結果は呼出し時点の情報として扱う。
+
+#### 5.3.2 リンク先の書き方を調べる
+
+`is_safe_symlink` は、リンクをたどらずに、リンク先の文字列が条件を満たすか調べる。
+
+| 対象・検査結果 | 返値または失敗 |
+| --- | --- |
+| 通常ファイル | `Ok(false)` |
+| parent componentを含まない相対targetのsymlink | `Ok(true)` |
+| 絶対target、またはparent traversal target | `SymlinkViolation` |
+| metadata取得の失敗 | `Io` |
+| providerが検査能力を提供しない | `CapabilityDenied` |
+
+この操作はリンク先の実在性や、その先全体の安全性を保証しない。確認の後にリンクが差し替えられることもある。ディレクトリの中に限って開くには [`open_under`](#531-ルートを制約した読み取り) を使う。Windows では `CapabilityDenied` を返し、MIR では実行できない。
 
 **共通の拒否条件。**
 
@@ -659,6 +720,89 @@ WASI commandでは `print`、`println`、`eprintln`、`read_stdin` をWASI 0.2�
 上限は入力byte、decode後の値、処理中の割当を分けて確認する。上記のMIR sliceの値・失敗・capabilityと、nativeのstreaming中の上限・OS資源の解放は、それぞれの経路で照合する。decode設定とcodecは[§6.2](#62-text-options-defaultの現行物理abi)・[§6.4](#64-text-stream-codecの現行物理abi)、write_bytesとの関係は[§6.8](#68-移植的stream操作とpath一括write)へ進む。
 
 whole-inputの既決判断は[read/print/stdin](decisions/p50-io-filesystem-path-portable-std-multi-layer-gap-002-architecture-decision.md)と[write_text](decisions/p50-io-filesystem-path-portable-std-multi-layer-gap-004-architecture-decision.md)を参照する。上限・BOM/不正列・失敗時の状態/診断、MIRのhost処理とcapability、owner/targetの実装対応は実行台帳F351で追跡する。
+
+### 5.5 CSV・JSON・バイナリの読み書き
+
+`Reader` から読んで値にする操作と、値を `Writer` へ書く操作を定める。形式の規則、上限、`Endian` や `CsvOptions` などの型は [`std.encode`](../encode/reference.md) に従う。エラーの `code` も `std.encode.*` を使う。
+
+```reml
+type CsvReader
+
+pub enum CsvReadMode = FailFast | RecoverRecord
+
+pub type CsvReadError = {
+  byte_offset: Option<uint>,
+  can_continue: bool,
+  code: string,
+  message: string,
+  record_number: Option<uint>,
+}
+
+fn std.io.csv.reader(reader: Reader, options: CsvOptions = CsvOptions.default()) -> CsvReader
+fn std.io.csv.reader_with_mode(reader: Reader, options: CsvOptions, mode: CsvReadMode) -> CsvReader
+fn std.io.csv.read_record(reader: &write CsvReader) -> Result<Option<List<string>>, CsvReadError> !{io, io.blocking, write}
+fn std.io.csv.write_record<W: Writer>(writer: &write W, fields: Iter<string>, options: CsvOptions = CsvOptions.default()) -> Result<(), EncodeError> !{io, write}
+fn std.io.json.read<R: Reader>(reader: &write R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<Json, DecodeError> !{io, read, write, panic}
+fn std.io.json.write<W: Writer>(writer: &write W, value: Json, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io, write}
+fn std.io.binary.read<T: BinaryDecode, R: Reader>(reader: &write R, endian: Endian) -> Result<T, DecodeError> !{io, panic, write}
+fn std.io.binary.write<T: BinaryEncode, W: Writer>(writer: &write W, value: T, endian: Endian) -> Result<(), EncodeError> !{io, mem, panic, write}
+```
+
+`&write R` と `&write W` は、操作が終わるまで資源を借りることを表す。呼び出しでは `Binary.read(file, Endian.Big)` のように値をそのまま渡し、続けて同じ資源を使える。`File`、`std.io.reader_open` などで得た `Reader` と `Writer`、`with_reader` と `with_writer` の中で借りた資源、自作の型のどれも渡せる。
+
+`csv` と `json` の操作は AOT だけで使える。`binary` の2つは MIR でも使える。
+
+#### 5.5.1 CSV を読む
+
+`options` を省くと、区切り文字は `,`、引用符は `"` で、CRLF を許可する。レコードは1 MiB、フィールドは256 KiB、フィールドの数は1,024 を上限とする。
+
+delimiter と quote は、互いに異なる1バイトの ASCII 非制御文字でなければならない。record の解釈と失敗は次に従う。
+
+| 入力・状態 | 結果 |
+| --- | --- |
+| quote で囲んだ field 内の `""` | 1個の quote として読む。 |
+| 引用符で囲んだ field 内の区切り文字・改行 | field の内容として保持する。 |
+| 引用符の外側の LF、または許可されている CRLF | record の終端とする。 |
+| 空行 | 1個の空 field とする。 |
+| 末尾に改行のない完全な record | `Ok(Some(fields))` を返す。 |
+| 正常な入力終端 | 繰り返し `Ok(None)` を返す。 |
+| 閉じていない quote、単独の CR、引用されていない field 内の quote、閉じた quote の直後の余分な文字、各上限の超過 | 失敗を返して読み取りを終了する。 |
+| 失敗による終端後 | `Err` の `code` に `std.encode.csv.reader_terminal` を設定する。 |
+
+`CsvReader` は入力 `Reader`、カーソル、設定、終端状態を所有する一意の可変リソースである。LLVM native AOT では `std.io.reader_open` で得た `Reader` を渡して読み取れる。ABI handle は解放済みの handle、二重解放、異なる種類の handle を拒否する。
+
+`reader` は `FailFast` で読み始める。最初の読み取り・解析エラーを返し、失敗による終端に移る。`reader_with_mode` に `RecoverRecord` を指定した場合は、上限内でレコードの境界を確定でき、フィールドのUTF-8だけが不正なとき、そのレコードのエラーを返して次に進む。引用符内の改行は境界の判定に使わない。回復中もレコードのバイト数、フィールドのバイト数と個数を検査する。構文・上限・読み取りの失敗が見つかった場合は読み取りを終了する。 [CSVの改行と引用符](https://www.rfc-editor.org/rfc/rfc4180.html#section-2)
+
+`CsvReadError.code` は失敗の種類を示し、`message` はその詳細を示す。`record_number` は1から始まり、読み飛ばしたレコードも数える。`byte_offset` は入力の先頭を0とし、引用符の二重化や改行を含む元のバイト位置を示す。読み取り開始前の設定エラーでは、どちらも `None` を返す。`can_continue` が `true` のときは次のレコードか正常なEOFへ進める。失敗による終端後は失敗したレコード番号と位置を返す。`Table.from_csv` と `Table.from_csv_with_header` は最初の失敗を返し、全件が有効な場合に完成したテーブルを返す。
+
+#### 5.5.2 書き込みと、JSON・バイナリの契約
+
+- `csv.write_record` は、区切り文字、引用符、CR、LF を含むフィールドを引用符で囲み、中の引用符を二重にする。行の終わりは LF である。
+- `json.read` は、`Reader` の終わりまでを `max_input_bytes` 以内で読み、UTF-8 を検証してから値にする。入力の一部だけを値にして返すことはない。1つの `Reader` から続けて複数の JSON は読めない。
+- `binary.read` は、型ごとに決まった長さのバイト列を読む。
+- 書き込む3つの操作は、値をすべてバイト列にし、上限を確かめてから `Writer` へ渡す。変換に失敗したときは何も書かない。`Writer` が途中で失敗したときは、それまでに受け取った分が残る。
+- 読み込みに失敗しても、読んだ分は `Reader` に戻らない。
+
+`Reader` と `Writer` の失敗は、次の `code` にし、`message` に `IoError` の説明を入れる。
+
+| 操作 | `code` |
+| --- | --- |
+| `csv.write_record` | `std.encode.csv.write_failed` |
+| `json.read` | `std.encode.json.read_failed` |
+| `json.write` | `std.encode.json.write_failed` |
+| `binary.read` | 値の途中で入力が終わったときは `std.encode.binary.unexpected_eof`、ほかは `std.encode.binary.read_failed` |
+| `binary.write` | `std.encode.binary.write_failed` |
+
+`binary.read` は `u8`、`u16`、`u32`、`u64`、`i8`、`i16`、`i32`、`i64`（`int`）を読める。`binary.write` は、これらと `bytes` を書ける。`bytes` は長さを付けず、そのまま書く。自作の型は [`BinaryDecode` と `BinaryEncode`](../encode/reference.md#ポータブル-codec) を実装すると使える。
+
+```reml
+use std.io.binary as Binary
+
+fn write_header<W: Writer>(writer: &write W, size: u32) -> Result<(), EncodeError> {
+  let _ = try Binary.write(writer, 1 as u16, Endian.Little)
+  Binary.write(writer, size, Endian.Little)
+}
+```
 
 ## 6. バッファ・text stream・watcher
 

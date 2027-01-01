@@ -4,7 +4,7 @@ fn wait_for_cleanup() -> bool {
   var attempts = 0
   var released = false
   while attempts < 200000 && !released {
-    match std.path.exists(std.path.from_string("release-unmapped")) with
+    match std.io.fs.exists(std.path.from_string("release-unmapped")) with
     | Ok(true) -> { released = true }
     | _ -> ()
     attempts = attempts + 1

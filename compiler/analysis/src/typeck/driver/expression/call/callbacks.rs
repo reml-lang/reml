@@ -208,38 +208,3 @@ pub(super) fn bind_try_collect_result(
         );
     }
 }
-
-pub(super) fn io_stream(
-    span: Span,
-    std_api_id: Option<StdApiId>,
-    proofs: &[(usize, TraitProof)],
-    env: &TypeEnv,
-    var_gen: &mut TypeVarGen,
-    context: FunctionContext<'_>,
-) -> Option<TypedExprDraft> {
-    // Pass the methods from the selected Reader or Writer proof to LLVM as hidden callbacks for generic std.io.stream operations.
-    // Keep the resource itself mutably borrowed.
-    let callback = std_api_id.and_then(|id| {
-        let method = if id == StdApiId::from_canonical_path("std.io.stream.flush") {
-            Some("flush")
-        } else if id == StdApiId::from_canonical_path("std.io.stream.write")
-            || id == StdApiId::from_canonical_path("std.io.stream.write_all")
-        {
-            Some("write")
-        } else {
-            None
-        }?;
-        proofs.first().and_then(|(_, proof)| {
-            trait_callback_expr(
-                span,
-                context.trait_method_impls,
-                proof,
-                method,
-                env,
-                var_gen,
-            )
-        })
-    });
-
-    callback
-}

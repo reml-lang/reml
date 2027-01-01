@@ -6,7 +6,7 @@ use super::super::super::{
     expand_type_aliases, infer_expr_boxed, infer_lambda_with_expected_signature, read_borrowed_string, untuple_arrow_parameters, unify_with_span,
     validate_raw_memory_copy_constraint,
     validate_std_encode_json_number_constraint, validate_std_math_constraint, Constraint,
-    ExpectedLambdaSignature, Expr, ExprKind, InferState, StdApiId, Type, TypedExprDraft,
+    stream_borrow, ExpectedLambdaSignature, Expr, ExprKind, InferState, StdApiId, TraitObligation, Type, TypedExprDraft,
     TypedExprKindDraft,
 };
 pub(super) struct ParameterSignature<'a> {
@@ -19,6 +19,10 @@ pub(super) struct ParameterSignature<'a> {
     pub(super) skip_signature_unify: bool,
     /// The first argument is the receiver of a resolved inherent or trait method.
     pub(super) self_receiver: bool,
+    /// 呼び先の制約。`&write R` の `R` が `Reader` か `Writer` かを調べる。
+    pub(super) obligations: &'a [TraitObligation],
+    /// Reml で書いた `std.io.binary` の関数。最初の引数の資源を借りる。
+    pub(super) binary_io: bool,
 }
 /// 数値の引数に `float` だけを受け取る標準の数学関数か。
 fn accepts_only_float(id: StdApiId) -> bool {
@@ -50,6 +54,8 @@ pub(super) fn bind(
         dict_dispatch_call,
         skip_signature_unify,
         self_receiver,
+        obligations,
+        binary_io,
     } = signature;
     // Unify the callee with an arrow type to require a function.
     let callee_arrow = Type::arrow(param_types.to_vec(), result_type.clone())
@@ -110,6 +116,9 @@ pub(super) fn bind(
         if !is_extern && matches!(expected, Type::Builtin(crate::typeck::BuiltinType::Str)) {
             read_borrowed_string(arg_result, state.solver);
         }
+        if stream_borrow::std_argument(std_api_id, binary_io, index) {
+            stream_borrow::read(arg_result, state.env, state.context, state.solver);
+        }
         let array_borrow = if is_extern {
             None
         } else {
@@ -165,6 +174,15 @@ pub(super) fn bind(
         .or_else(|| {
             (self_receiver && index == 0)
                 .then(|| shared_receiver_borrow_target(&arg_result.ty, &expected, state))
+                .flatten()
+        })
+        .or_else(|| {
+            (!is_extern)
+                .then(|| {
+                    stream_borrow::parameter_target(
+                        &arg_result.ty, &expected, obligations, state.env, state.context, state.solver,
+                    )
+                })
                 .flatten()
         })
         .or(foreign_borrow)

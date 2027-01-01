@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1006,
+    "values": 1004,
     "types": 415,
     "constructors": 448,
-    "total": 1869
+    "total": 1867
   },
   "entries": [
     {
@@ -467,14 +467,14 @@
       "category": "constructor",
       "sourcePath": "CsvReadMode.FailFast",
       "identityPath": "CsvReadMode::FailFast",
-      "ownerNamespace": "std.encode.CsvReadMode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CsvReadMode.RecoverRecord",
       "identityPath": "CsvReadMode::RecoverRecord",
-      "ownerNamespace": "std.encode.CsvReadMode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3471,19 +3471,19 @@
     {
       "category": "type",
       "sourcePath": "CsvReadError",
-      "ownerNamespace": "std.encode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CsvReadMode",
-      "ownerNamespace": "std.encode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CsvReader",
-      "ownerNamespace": "std.encode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -7274,12 +7274,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.encode.binary.read",
-      "ownerNamespace": "std.encode.binary",
-      "runtimeOwner": "std.encode.binary"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.encode.binary.read_f32",
       "ownerNamespace": "std.encode.binary",
       "runtimeOwner": "std.encode.binary"
@@ -7331,36 +7325,6 @@
       "sourcePath": "std.encode.binary.read_u64",
       "ownerNamespace": "std.encode.binary",
       "runtimeOwner": "std.encode.binary"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.binary.write",
-      "ownerNamespace": "std.encode.binary",
-      "runtimeOwner": "std.encode.binary"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.read_record",
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.reader",
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.reader_with_mode",
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.write_record",
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv"
     },
     {
       "category": "value",
@@ -7490,12 +7454,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.encode.json.read",
-      "ownerNamespace": "std.encode.json",
-      "runtimeOwner": "std.encode.json"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.encode.json.string",
       "ownerNamespace": "std.encode.json",
       "runtimeOwner": "std.encode.json"
@@ -7503,12 +7461,6 @@
     {
       "category": "value",
       "sourcePath": "std.encode.json.stringify",
-      "ownerNamespace": "std.encode.json",
-      "runtimeOwner": "std.encode.json"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.json.write",
       "ownerNamespace": "std.encode.json",
       "runtimeOwner": "std.encode.json"
     },
@@ -8000,6 +7952,30 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.io.csv.read_record",
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.csv.reader",
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.csv.reader_with_mode",
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.csv.write_record",
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.io.decode_options_default",
       "ownerNamespace": "std.io",
       "runtimeOwner": "std.io.decode_options_default"
@@ -8066,7 +8042,19 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.io.fs.exists",
+      "ownerNamespace": "std.io.fs",
+      "runtimeOwner": "std.io.fs"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.io.fs.inspect_symlink",
+      "ownerNamespace": "std.io.fs",
+      "runtimeOwner": "std.io.fs"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.fs.is_safe_symlink",
       "ownerNamespace": "std.io.fs",
       "runtimeOwner": "std.io.fs"
     },
@@ -8135,6 +8123,18 @@
       "sourcePath": "std.io.fs.write_atomic",
       "ownerNamespace": "std.io.fs",
       "runtimeOwner": "std.io.fs"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.json.read",
+      "ownerNamespace": "std.io.json",
+      "runtimeOwner": "std.io.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.json.write",
+      "ownerNamespace": "std.io.json",
+      "runtimeOwner": "std.io.json"
     },
     {
       "category": "value",
@@ -10154,12 +10154,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.path.exists",
-      "ownerNamespace": "std.path",
-      "runtimeOwner": "std.path.exists"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.path.extension",
       "ownerNamespace": "std.path",
       "runtimeOwner": "std.path.extension"
@@ -10187,12 +10181,6 @@
       "sourcePath": "std.path.is_absolute_str",
       "ownerNamespace": "std.path",
       "runtimeOwner": "std.path.is_absolute_str"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.path.is_safe_symlink",
-      "ownerNamespace": "std.path",
-      "runtimeOwner": "std.path.is_safe_symlink"
     },
     {
       "category": "value",

@@ -42,6 +42,8 @@ pub(super) struct ImportedFunction {
     pub(super) definition: SemanticDefinitionIdentity,
     pub(super) parameter_types: Vec<String>,
     pub(super) copy_required: Vec<String>,
+    /// 直接の値を2回以上使うため、ファイルを渡せない型変数。
+    pub(super) file_reused: Vec<String>,
     pub(super) verified: bool,
 }
 
@@ -356,6 +358,47 @@ fn is_task_owner<'a>(ty: &str, lookup_type: &impl Fn(&str) -> Option<&'a TypeDec
                 && lookup_type(name).is_some_and(|decl| decl.span == Span::default())))
 }
 
+/// 関数へ渡すと所有権が移り、受け取った側で閉じる資源か調べる。別名は元の型で調べる。
+/// 組やリストなどに入れた値は共有されるので、それらの型は含めない。
+pub(super) fn is_file_owner<'a>(ty: &str, lookup_type: &impl Fn(&str) -> Option<&'a TypeDeclBinding>) -> bool {
+    let mut name = ty.trim().to_owned();
+    let mut seen = HashSet::new();
+    loop {
+        let Some(declaration) = lookup_type(&name).filter(|decl| decl.span != Span::default())
+        else {
+            return matches!(
+                name.strip_prefix("std.io.").unwrap_or(&name),
+                "File" | "TempDir"
+            );
+        };
+        let Some(TypeDeclBody::Alias { ty }) = &declaration.body else {
+            return false;
+        };
+        if !seen.insert(std::mem::replace(&mut name, ty.render())) {
+            return false;
+        }
+    }
+}
+
+/// 読み書きする資源の書き込み借用か。格納領域、直和型、描画の借用はそれぞれの規則で調べる。
+pub(super) fn stream_borrow(ty: &str) -> bool {
+    ty.trim()
+        .strip_prefix("&write ")
+        .is_some_and(|target| !target.starts_with(['{', '[', '(']))
+        && storage_borrow_mode(ty).is_none()
+}
+
+/// `Reader` と `Writer` のメソッドは受け手を借りる。モジュールをつなぐ前は、実装を選ぶ前の名前になる。
+fn is_stream_method(name: &str) -> bool {
+    reml_mir::native_io::NativeIoMethod::from_symbol(name).is_some()
+        || crate::typeck::dictionary_link::DispatchTemplate::parse(name).is_some_and(|template| {
+            let [package, module, name] = &template.identity;
+            package == "stdlib"
+                && module == "std.io"
+                && matches!(name.as_str(), "Reader" | "Writer")
+        })
+}
+
 fn is_crypto_owner<'a>(
     ty: &str,
     lookup_type: &impl Fn(&str) -> Option<&'a TypeDeclBinding>,
@@ -462,6 +505,9 @@ fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
             "base.builtin.list.len",
             "base.builtin.list.length",
             "std.crypto.digest.update",
+            "std.io.stream.copy",
+            "std.io.sync_all",
+            "std.io.sync_data",
             "std.random.next_u64",
             "std.random.float",
             "std.random.int",
@@ -612,7 +658,7 @@ fn contains_sync_owner<'a>(
 
 #[derive(Clone, PartialEq, Eq)]
 struct Bindings<'a> {
-    scopes: Vec<HashMap<&'a str, Binding>>,
+    scopes: Vec<HashMap<&'a str, Binding<'a>>>,
     storage_borrows: Vec<StorageBorrow<'a>>,
     storage_parameters: bool,
 }
@@ -632,13 +678,28 @@ struct StorageBorrow<'a> {
 }
 
 #[derive(Clone, Default, PartialEq, Eq)]
-struct Binding {
+struct Binding<'a> {
     // 到達した経路の少なくとも一つで消費済みなら true。
     moved: bool,
     owns_capture: bool,
     function: Option<SemanticDefinitionIdentity>,
     borrows_resource: bool,
     captured: bool,
+    // 束縛の型が型変数なら、その名前。総称関数の呼び出しは実装ごとの枝に分かれ、
+    // 枝の中の識別子は実装の型を持つので、所有権は束縛の型で調べる。
+    type_variable: Option<&'a str>,
+    // `&write` の仮引数。借りるだけの操作には対象の型で渡すが、所有権は持たない。
+    stream_borrow: bool,
+}
+
+impl<'a> Binding<'a> {
+    fn of_type(ty: Option<&'a str>) -> Self {
+        Self {
+            type_variable: ty.filter(|ty| ty.starts_with('\'')),
+            stream_borrow: ty.is_some_and(stream_borrow),
+            ..Self::default()
+        }
+    }
 }
 
 impl<'a> Bindings<'a> {
@@ -646,7 +707,7 @@ impl<'a> Bindings<'a> {
         Self {
             scopes: vec![params
                 .iter()
-                .map(|param| (param.name.as_str(), Binding::default()))
+                .map(|param| (param.name.as_str(), Binding::of_type(Some(&param.ty))))
                 .collect()],
             storage_borrows: Vec::new(),
             storage_parameters: params
@@ -663,14 +724,14 @@ impl<'a> Bindings<'a> {
         self.scopes.pop();
     }
 
-    fn bind(&mut self, name: &'a str) {
+    fn bind(&mut self, name: &'a str, ty: Option<&'a str>) {
         self.scopes
             .last_mut()
             .unwrap()
-            .insert(name, Binding::default());
+            .insert(name, Binding::of_type(ty));
     }
 
-    fn lookup(&mut self, name: &str) -> Option<&mut Binding> {
+    fn lookup(&mut self, name: &str) -> Option<&mut Binding<'a>> {
         self.scopes
             .iter_mut()
             .rev()
@@ -725,7 +786,7 @@ impl<'a> Bindings<'a> {
         let owns_pattern = || pattern.ty.as_deref().is_some_and(owns_sync);
         match &pattern.kind {
             TypedPatternKind::Var { name } => {
-                self.bind(name);
+                self.bind(name, pattern.ty.as_deref());
                 owns_pattern()
             }
             TypedPatternKind::Binding {
@@ -733,7 +794,7 @@ impl<'a> Bindings<'a> {
                 pattern: inner,
                 ..
             } => {
-                self.bind(name);
+                self.bind(name, pattern.ty.as_deref());
                 let outer_owns = owns_pattern();
                 let inner_owns = self.bind_pattern(inner, owns_sync, overlaps);
                 if outer_owns && inner_owns {
@@ -752,7 +813,7 @@ impl<'a> Bindings<'a> {
                 if let Some(value) = &field.value {
                     self.bind_pattern(value, owns_sync, overlaps) | owned
                 } else {
-                    self.bind(&field.key);
+                    self.bind(&field.key, None);
                     owned
                 }
             }),
@@ -762,7 +823,7 @@ impl<'a> Bindings<'a> {
                         self.bind_pattern(pattern, owns_sync, overlaps) | owned
                     }
                     typed::TypedSlicePatternItem::Rest { ident: Some(name) } => {
-                        self.bind(name);
+                        self.bind(name, None);
                         owns_pattern() || owned
                     }
                     typed::TypedSlicePatternItem::Rest { ident: None } => owned,
@@ -778,7 +839,8 @@ impl<'a> Bindings<'a> {
 }
 
 type DefinitionKey<'a> = (&'a str, &'a str, &'a str);
-type OwnershipSpecialization<'a> = Vec<&'a str>;
+/// 一意に所有する値を受け取る型変数。その値を含む型も一意に所有するなら `true`、ファイルなら `false`。
+type OwnershipSpecialization<'a> = Vec<(&'a str, bool)>;
 
 struct Checker<'module> {
     contexts: HashMap<usize, &'module ModuleContext>,
@@ -809,8 +871,7 @@ impl<'module> Checker<'module> {
     fn run_specializations(&mut self) {
         while let Some((index, function, owned_parameters)) = self.pending_specializations.pop() {
             self.enter_module(index);
-            self.owned_type_parameters =
-                owned_parameters.into_iter().map(|ty| (ty, true)).collect();
+            self.owned_type_parameters = owned_parameters.into_iter().collect();
             let mut bindings = self.parameter_bindings(&function.params);
             self.expression(&function.body, &mut bindings);
         }
@@ -825,18 +886,26 @@ impl<'module> Checker<'module> {
         let &(_, _, quantifiers) = self
             .generic_functions
             .get(&definition_key(&function.definition))?;
-        let mut copy_required = BTreeSet::new();
-        for quantifier in quantifiers {
-            self.checked_specializations.clear();
-            self.reported.clear();
-            self.violations.clear();
-            self.pending_specializations
-                .push((index, function, vec![quantifier.as_str()]));
-            self.run_specializations();
-            if !self.violations.is_empty() {
-                copy_required.insert(quantifier.clone());
+        let mut rejected_parameters = |contains_owner| {
+            let mut rejected = BTreeSet::new();
+            for quantifier in quantifiers {
+                self.checked_specializations.clear();
+                self.reported.clear();
+                self.violations.clear();
+                self.pending_specializations.push((
+                    index,
+                    function,
+                    vec![(quantifier.as_str(), contains_owner)],
+                ));
+                self.run_specializations();
+                if !self.violations.is_empty() {
+                    rejected.insert(quantifier.clone());
+                }
             }
-        }
+            rejected
+        };
+        let copy_required = rejected_parameters(true);
+        let file_reused = rejected_parameters(false);
         Some(PackageSyncOwnershipFunction {
             module_path: path.to_owned(),
             name: function.name.clone(),
@@ -847,6 +916,7 @@ impl<'module> Checker<'module> {
                 .map(|param| param.ty.clone())
                 .collect(),
             copy_required,
+            file_reused,
         })
     }
 
@@ -955,6 +1025,10 @@ impl<'module> Checker<'module> {
         for (formal, (ty, span)) in function.parameter_types.iter().zip(args) {
             let mut required = Vec::new();
             self.infer_owned_parameters(formal, ty, &function.copy_required, &mut required);
+            required.retain(|(_, contains_owner)| *contains_owner);
+            let mut files = Vec::new();
+            self.infer_owned_parameters(formal, ty, &function.file_reused, &mut files);
+            required.extend(files.into_iter().filter(|(_, contains_owner)| !contains_owner));
             if required.is_empty() || !self.reported.insert((self.module, span)) {
                 continue;
             }
@@ -994,14 +1068,16 @@ impl<'module> Checker<'module> {
         parameter: &str,
         argument: &str,
         quantifiers: &'a [String],
-        owned: &mut Vec<&'a str>,
+        owned: &mut OwnershipSpecialization<'a>,
     ) {
         if let Some(quantifier) = quantifiers
             .iter()
             .find(|quantifier| *quantifier == parameter)
         {
             if self.owns_sync(argument) {
-                owned.push(quantifier);
+                owned.push((quantifier, true));
+            } else if self.owns_file(argument) {
+                owned.push((quantifier, false));
             }
             return;
         }
@@ -1017,7 +1093,7 @@ impl<'module> Checker<'module> {
                     quantifiers
                         .iter()
                         .filter(|variable| variable.as_str() == name)
-                        .map(String::as_str),
+                        .map(|variable| (variable.as_str(), true)),
                 );
                 None
             });
@@ -1044,10 +1120,16 @@ impl<'module> Checker<'module> {
         }
     }
 
+    fn owns_file(&self, ty: &str) -> bool {
+        self.owned_type_parameters.get(ty) == Some(&false)
+            || is_file_owner(ty, &|name| self.contexts[&self.module].types.get(name))
+    }
+
     fn is_unique(&self, ty: &str) -> bool {
         let context = self.contexts[&self.module];
         let standard = !is_program_type(ty, &|name| context.types.get(name));
         self.owns_sync(ty)
+            || self.owns_file(ty)
             || standard
                 && (ty.starts_with("Iter<")
                     || ty.starts_with("Generator<")
@@ -1091,8 +1173,19 @@ impl<'module> Checker<'module> {
                 "後続の引数を評価している間に、先に借用する格納位置を移動できません。",
             );
         }
+        if consume
+            && bindings.lookup(&ident.name).is_some_and(|binding| binding.stream_borrow)
+            && self.is_unique(&expr.ty)
+        {
+            self.storage_violation(
+                ident.span,
+                "ownership.storage.borrow_escape",
+                "借りた資源の所有権は、別の関数や変数へ渡せません。",
+            );
+        }
         if let Some(binding) = bindings.lookup(&ident.name) {
-            if !transfer && !binding.moved && !binding.owns_capture && !self.is_unique(&expr.ty) {
+            let ty = binding.type_variable.unwrap_or(&expr.ty);
+            if !transfer && !binding.moved && !binding.owns_capture && !self.is_unique(ty) {
                 return;
             }
             if binding.moved && self.reported.insert((self.module, ident.span)) {
@@ -1262,7 +1355,7 @@ impl<'module> Checker<'module> {
         if !ty.contains('&') || super::callable_type_parts(ty).is_some() {
             return false;
         }
-        if self.algebraic_borrow(ty) || self.graphics_borrow(ty) {
+        if self.algebraic_borrow(ty) || self.graphics_borrow(ty) || stream_borrow(ty) {
             return true;
         }
         if let Some(fields) = ty.strip_prefix('{').and_then(|ty| ty.strip_suffix('}')) {
@@ -1339,6 +1432,8 @@ impl<'module> Checker<'module> {
                                         function,
                                         borrows_resource,
                                         captured: binding.captured,
+                                        type_variable: binding.type_variable,
+                                        stream_borrow: binding.stream_borrow,
                                     };
                                 }
                             } else {
@@ -1408,7 +1503,7 @@ impl<'module> Checker<'module> {
                         if owns_target && owns_pattern {
                             self.overlapping_pattern(arm.pattern.span);
                         }
-                        current.bind(alias);
+                        current.bind(alias, Some(&target.ty));
                     }
                     if let Some(guard) = &arm.guard {
                         self.expression(guard, &mut current);
@@ -1541,11 +1636,20 @@ impl<'module> Checker<'module> {
                 let borrows_first = stream_borrows_first_argument(api_id)
                     || resource_borrows_first_argument(api_id)
                     || bindings.borrows_resource(callee)
+                    || matches!(&callee.kind, TypedExprKind::Identifier { ident }
+                        if is_stream_method(&ident.name)
+                            && bindings.lookup(&ident.name).is_none())
                     || (self.contexts[&self.module].host_profile_enabled
                         && host_borrows_first_argument(api_id));
                 let formal_parameters = super::callable_type_parts(&callee.ty)
                     .map(|(parameters, _)| parameters)
                     .unwrap_or_default();
+                // `std.io.binary` の関数は、標準の `Reader` か `Writer` を借りる。
+                let binary_io = resolved_function
+                    .as_ref()
+                    .is_some_and(|function| function.module_id == "std.io.binary");
+                let copies_stream =
+                    api_id == Some(StdApiId::from_canonical_path("std.io.stream.copy"));
                 let current_call = bindings.storage_borrows.len();
                 let mut visit = |index: usize| {
                     let argument = &args[index];
@@ -1558,7 +1662,7 @@ impl<'module> Checker<'module> {
                     if let Some(mode) = formal_parameters
                         .get(index)
                         .and_then(|ty| storage_borrow_mode(ty).or_else(|| {
-                            (self.algebraic_borrow(ty) || self.graphics_borrow(ty)).then_some(if ty.starts_with("&write ") {
+                            (self.algebraic_borrow(ty) || self.graphics_borrow(ty) || stream_borrow(ty)).then_some(if ty.starts_with("&write ") {
                                 StorageBorrowMode::Write
                             } else {
                                 StorageBorrowMode::Read
@@ -1583,9 +1687,16 @@ impl<'module> Checker<'module> {
                                             self.contexts[&self.module].types.get(name)
                                         })
                             });
-                    if (index == 0 && (owns_reader || borrows_first) || borrows_graphics)
+                    let borrows_file = index == 0 && binary_io
+                        || index == 1 && copies_stream
+                        || self.owns_file(&argument.ty)
+                            && formal_parameters
+                                .get(index)
+                                .is_some_and(|ty| ty.starts_with('&'));
+                    let borrows = borrows_graphics || borrows_file;
+                    if (index == 0 && (owns_reader || borrows_first) || borrows)
                         && matches!(&argument.kind, TypedExprKind::Identifier { ident }
-                            if borrows_first || borrows_graphics || ident.span == argument.span)
+                            if borrows_first || borrows || ident.span == argument.span)
                     {
                         self.use_identifier(
                             argument,

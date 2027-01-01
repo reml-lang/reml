@@ -5,7 +5,7 @@ use super::super::super::{
     inherent_function_has_receiver, is_builtin_structural_receiver_method,
     lookup_trait_method_return_type, normalize_impl_target_for_match,
     read_borrowed_receiver, read_borrowed_string, resolve_prelude_receiver_method, resolve_trait_associated_item, resolve_trait_method_by_name,
-    resolve_trait_method_impl, trait_method_has_receiver, trait_solver_failure_from_blocked, type_is_stringifiable, typed,
+    resolve_trait_method_impl, stream_borrow, trait_method_has_receiver, trait_solver_failure_from_blocked, type_is_stringifiable, typed,
     unify_with_span, BuiltinType, ConstraintSolver, Expr, FunctionContext, Ident, InferState, Span,
     TraitMethodImpl, Type, TypeEnv, TypecheckViolation, TypedExprDraft,
 };
@@ -135,6 +135,11 @@ fn resolve_method(
         context,
     } = state;
     let (_, method_name, method_span) = method_call;
+    if stream_borrow::is_method(method_name) {
+        if let Some(receiver) = typed_args.first_mut() {
+            stream_borrow::read(receiver, env, context, solver);
+        }
+    }
     // `&self` の中から呼べるよう、参照の型そのものへの実装がなければ参照先で解決する。
     let property = env.has_prop_named(method_name);
     let receiver_type = |ty: Type| {
@@ -329,6 +334,9 @@ fn resolve_receiver(
     // fit on the normal stack even for deep builder chains.
     let mut receiver_result =
         member.unwrap_or_else(|| infer_expr_boxed(receiver_expr, state));
+    if stream_borrow::is_method(method_name) {
+        stream_borrow::read(&mut receiver_result, state.env, state.context, state.solver);
+    }
     let resolved = state.solver.substitution().apply(&receiver_result.ty);
     if resolve_generic_method(
         &resolved, method_name, *method_span, outcome,

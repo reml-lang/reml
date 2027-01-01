@@ -1643,6 +1643,8 @@ fn direct(
         .get(callee)
         .filter(|_| deferred.is_empty())
         .and_then(|callee| ssa.select_direct_generic_instance(&call_name, &callee.ty, args.len()));
+    // 型ごとの複製は別の名前になるので、複製を選ぶ前に調べる。
+    let borrows_resource = is_binary_io_function(&call_name);
     if let Some(instance) = &instance {
         call_name.clone_from(&instance.name);
     }
@@ -1674,6 +1676,7 @@ fn direct(
         }
     }
     let mut abi = direct_abi(&call_name, ssa);
+    abi.borrows_resource = borrows_resource;
     let wasm_observe = wasm_log_builder_symbol(&call_name, ssa);
     if wasm_observe.is_some() {
         abi.boundary_plan = None;
@@ -2266,10 +2269,7 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         | "reml_std_text_bytes_at_v1"
         | "reml_std_encode_binary_read_i8_v1"
         | "reml_std_encode_json_item_v1" => return Some(vec![pointer, "i64".into()]),
-        symbol
-            if symbol.starts_with("reml_std_encode_binary_read_")
-                && symbol != "reml_std_encode_binary_read_v1" =>
-        {
+        symbol if symbol.starts_with("reml_std_encode_binary_read_") => {
             return Some(vec![pointer.clone(), "i64".into(), pointer]);
         }
         "reml_buffer_push_f64_checked_v1" => return Some(vec![pointer, "double".into()]),
@@ -2370,6 +2370,8 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
 }
 
 struct DirectAbi {
+    /// 最初の引数の `Reader` か `Writer` を借りるだけの、Reml で書いた標準の関数か。
+    borrows_resource: bool,
     parameter_ownership: Option<Vec<reml_contracts::stdlib::Ownership>>,
     param_types: Option<Vec<String>>,
     param_type_tokens: Option<Vec<String>>,
@@ -2405,6 +2407,7 @@ fn direct_abi(call_name: &str, ssa: &LlvmBuilder) -> DirectAbi {
     let boundary_plan = native_record_boundary_plan(contract_symbol);
     let is_authored_provider = authored_artifact_provider(contract_symbol);
     DirectAbi {
+        borrows_resource: false,
         parameter_ownership,
         param_types,
         param_type_tokens: ssa.function_param_type_tokens(call_name).cloned(),
@@ -2435,6 +2438,14 @@ fn prepare_direct_arguments(
         prepare_direct_argument(call_name, index, arg, abi, expr_map, &mut prepared, ssa);
     }
     prepared
+}
+
+/// Reml で書いた `std.io.binary` の公開関数か。
+fn is_binary_io_function(call_name: &str) -> bool {
+    let name = call_name.replace("_u002E", ".");
+    ["root.std.io.binary.read", "root.std.io.binary.write"]
+        .iter()
+        .any(|function| name == *function)
 }
 
 fn prepare_direct_argument(
@@ -2485,7 +2496,10 @@ fn prepare_direct_argument(
                     | "Http_u002Erequest"
             )
         || (!argument_is_owned
-            && is_borrowed_parse_stream_continuation_argument(call_name, index, arg_source_ty));
+            && is_borrowed_parse_stream_continuation_argument(call_name, index, arg_source_ty))
+        // `Reader` と `Writer` は借りるだけなので、呼び出し元の変数を手放さない。
+        // 所有する型は参照を1つ加えて渡し、関数はその分だけを解放する。
+        || index == 0 && abi.borrows_resource;
     let mut value = emit_value_expr(*arg, expr_map, ssa);
     if matches!((call_name, index),
         (reml_contracts::stdlib::v3::PARALLEL_REDUCE_CHUNKS_SYMBOL, 0)

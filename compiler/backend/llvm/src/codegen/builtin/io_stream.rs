@@ -1,7 +1,7 @@
-//! Lowers `std.io.stream` witness and callback ABIs and cleans up borrowed temporaries.
+//! Lowers `std.io.stream`, CSV, and JSON witness and callback ABIs and cleans up borrowed temporaries.
 use super::super::{
     emit_boxed_value_expr, emit_native_callback_layout, emit_native_io_result_conversion,
-    emit_value_expr, ensure_call_arg_pointer, ensure_i64_value, library_callbacks,
+    emit_value_expr, ensure_call_arg_pointer, ensure_i64_value, native_record_boundary_plan,
     register_direct_call_decl, release_borrowed_call_temporary, release_inline_arc,
     sanitize_llvm_ident, BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
     MirExprKind,
@@ -12,8 +12,11 @@ struct StreamArguments {
     instrs: Vec<LlvmInstr>,
     call_args: Vec<(String, String)>,
     resource_operand: String,
+    argument_operands: Vec<String>,
     resource_was_boxed: bool,
     callback_operand: String,
+    /// ランタイムの並びに直したレコード。元の値とは別に解放する。
+    converted_records: Vec<String>,
 }
 
 pub(in crate::codegen) fn emit(
@@ -22,41 +25,36 @@ pub(in crate::codegen) fn emit(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
-    let (symbol, scalar_second) = match kind {
-        BuiltinCallKind::IoStreamFlush => ("reml_std_io_stream_flush_v1", false),
-        BuiltinCallKind::IoStreamRead => ("reml_std_io_stream_read_v2", true),
-        BuiltinCallKind::IoStreamReadExact => ("reml_std_io_stream_read_exact_v1", true),
-        BuiltinCallKind::IoStreamWrite => ("reml_std_io_stream_write_v1", false),
-        BuiltinCallKind::IoStreamWriteAll => ("reml_std_io_stream_write_all_v1", false),
+    // 公開引数の個数に、型検査が加えたコールバックの1個を含める。
+    let (symbol, expected, scalar_second) = match kind {
+        BuiltinCallKind::IoCsvWriteRecord => ("reml_std_encode_csv_write_record_v2", 4, false),
+        BuiltinCallKind::IoJsonRead => ("reml_std_encode_json_read_v2", 3, false),
+        BuiltinCallKind::IoJsonWrite => ("reml_std_encode_json_write_v2", 4, false),
+        BuiltinCallKind::IoStreamFlush => ("reml_std_io_stream_flush_v1", 2, false),
+        BuiltinCallKind::IoStreamRead => ("reml_std_io_stream_read_v2", 3, true),
+        BuiltinCallKind::IoStreamReadExact => ("reml_std_io_stream_read_exact_v1", 3, true),
+        BuiltinCallKind::IoStreamWrite => ("reml_std_io_stream_write_v1", 3, false),
+        BuiltinCallKind::IoStreamWriteAll => ("reml_std_io_stream_write_all_v1", 3, false),
         _ => unreachable!("fixed io stream witness lowering"),
-    };
-    let expected = if matches!(kind, BuiltinCallKind::IoStreamFlush) {
-        2
-    } else {
-        3
     };
     if args.len() != expected {
         return None;
     }
-    let mut prepared = evaluate_arguments(expected, scalar_second, args, expr_map, ssa);
-    let short_read = matches!(kind, BuiltinCallKind::IoStreamRead);
-    let native_callback = matches!(
+    let mut prepared = evaluate_arguments(symbol, expected, scalar_second, args, expr_map, ssa);
+    // `Buffer` を貸す読み取りは、パニックした関数から借用を必ず返してもらう。
+    let lends_buffer = matches!(
         kind,
-        BuiltinCallKind::IoStreamRead | BuiltinCallKind::IoStreamReadExact
-    )
-    .then(|| {
-        let propagating = short_read || ssa.record_panic_checkpoint;
-        let callback = emit_native_callback_layout(
-            &prepared.callback_operand,
-            None,
-            Some("IoError"),
-            propagating,
-            ssa,
-        );
-        prepared.instrs.extend(callback.instrs);
-        prepared.call_args.last_mut().expect("Reader callback").1 = callback.operand.clone();
-        callback.operand
-    });
+        BuiltinCallKind::IoStreamRead | BuiltinCallKind::IoJsonRead
+    );
+    let callback = emit_native_callback_layout(
+        &prepared.callback_operand,
+        None,
+        Some("IoError"),
+        lends_buffer || ssa.record_panic_checkpoint,
+        ssa,
+    );
+    prepared.instrs.extend(callback.instrs);
+    prepared.call_args.last_mut().expect("I/O callback").1 = callback.operand.clone();
     let ret_ty = ssa.pointer_type();
     register_direct_call_decl(ssa, symbol, &ret_ty, &prepared.call_args);
     let result = ssa.new_tmp("io_stream");
@@ -67,17 +65,19 @@ pub(in crate::codegen) fn emit(
         args: prepared.call_args.clone(),
     });
     release_temporaries(expected, scalar_second, args, expr_map, &mut prepared, ssa);
-    let result = if let Some(callback) = native_callback {
-        prepared.instrs.push(release_inline_arc(callback, ssa));
-        if ssa.record_panic_checkpoint {
-            ssa.panic_checkpoint = Some(prepared.instrs.len());
-        }
+    prepared
+        .instrs
+        .push(release_inline_arc(callback.operand, ssa));
+    if ssa.record_panic_checkpoint {
+        ssa.panic_checkpoint = Some(prepared.instrs.len());
+    }
+    // 形式の変換の失敗は `code` と `message` だけなので、配置を変換しない。
+    let result = if symbol.starts_with("reml_std_io_stream_") {
         let converted = emit_native_io_result_conversion(&result, symbol, false, ssa);
         prepared.instrs.extend(converted.instrs);
         prepared.instrs.push(release_inline_arc(result, ssa));
         converted.operand
     } else {
-        library_callbacks::checkpoint(symbol, &prepared.instrs, ssa);
         result
     };
     Some(EmittedValue {
@@ -88,6 +88,7 @@ pub(in crate::codegen) fn emit(
 }
 
 fn evaluate_arguments(
+    symbol: &str,
     expected: usize,
     scalar_second: bool,
     args: &[MirExprId],
@@ -99,20 +100,38 @@ fn evaluate_arguments(
     let resource = ensure_call_arg_pointer(resource, ssa);
     let mut instrs = resource.instrs;
     let mut call_args = vec![(ssa.pointer_type(), resource.operand.clone())];
-    if expected == 3 {
-        if scalar_second {
-            let value = ensure_i64_value(
-                emit_value_expr(args[1], expr_map, ssa),
+    let plan = native_record_boundary_plan(symbol);
+    let mut argument_operands = vec![resource.operand.clone()];
+    let mut converted_records = Vec::new();
+    for (index, arg) in args.iter().enumerate().take(expected - 1).skip(1) {
+        let value = if scalar_second {
+            ensure_i64_value(
+                emit_value_expr(*arg, expr_map, ssa),
                 ssa,
                 "std.io.stream size",
-            );
-            instrs.extend(value.instrs);
-            call_args.push(("i64".into(), value.operand));
+            )
         } else {
-            let value = emit_boxed_value_expr(args[1], expr_map, ssa);
-            instrs.extend(value.instrs);
-            call_args.push((ssa.pointer_type(), value.operand));
-        }
+            emit_boxed_value_expr(*arg, expr_map, ssa)
+        };
+        let ty = if scalar_second {
+            "i64".into()
+        } else {
+            ssa.pointer_type()
+        };
+        instrs.extend(value.instrs);
+        argument_operands.push(value.operand.clone());
+        let record = plan
+            .as_ref()
+            .and_then(|plan| plan.parameters.get(index)?.as_ref());
+        let operand = if let Some(record) = record {
+            let converted = record.emit(&value.operand, true, ssa);
+            instrs.extend(converted.instrs);
+            converted_records.push(converted.operand.clone());
+            converted.operand
+        } else {
+            value.operand
+        };
+        call_args.push((ty, operand));
     }
     let callback_index = expected - 1;
     let callback =
@@ -125,6 +144,8 @@ fn evaluate_arguments(
         resource_operand: resource.operand,
         resource_was_boxed,
         callback_operand: callback.operand,
+        argument_operands,
+        converted_records,
     }
 }
 
@@ -147,13 +168,18 @@ fn release_temporaries(
         resource_cleanup.push(release_inline_arc(prepared.resource_operand.clone(), ssa));
     }
     prepared.instrs.extend(resource_cleanup);
-    if expected == 3 && !scalar_second {
-        prepared.instrs.extend(release_borrowed_call_temporary(
-            args[1],
-            &prepared.call_args[1].1,
-            expr_map,
-            ssa,
-        ));
+    if !scalar_second {
+        for index in 1..expected - 1 {
+            prepared.instrs.extend(release_borrowed_call_temporary(
+                args[index],
+                &prepared.argument_operands[index],
+                expr_map,
+                ssa,
+            ));
+        }
+    }
+    for record in std::mem::take(&mut prepared.converted_records) {
+        prepared.instrs.push(release_inline_arc(record, ssa));
     }
     prepared.instrs.extend(release_borrowed_call_temporary(
         args[expected - 1],

@@ -107,6 +107,7 @@ pub use source_modules::embedded::{
 };
 pub use source_modules::{resolve_source_module_path, source_visible_name};
 mod stdlib_surface;
+mod stream_borrow;
 mod task_escape;
 mod task_handlers;
 pub(super) mod trait_defaults;
@@ -153,6 +154,8 @@ pub struct SourceModuleInput<'a> {
 struct SourceTypeImports<'a> {
     /// ソースの集合の中での、このモジュールの名前。`module` 宣言がなくても付く。
     module_path: Option<&'a str>,
+    /// Reml で書いた標準モジュールか。標準のトレイトを標準の型に実装できる。
+    embedded: bool,
     function_signatures: Option<&'a HashMap<String, Scheme>>,
     extern_signatures: Option<&'a HashMap<String, (Scheme, SurfaceMetadata)>>,
     function_defaults: Option<&'a HashMap<String, DefaultArgInfo>>,
@@ -962,17 +965,35 @@ impl TypecheckDriver {
                 "options",
                 base64_default,
             ),
-            ("std.encode.csv.reader", "reader", "options", csv_default),
+            ("std.io.csv.reader", "reader", "options", csv_default.clone()),
             ("std.encode.hex.encode", "bytes", "case", lower),
             ("std.encode.json.parse", "text", "limits", json_limits),
-            ("std.encode.json.decode", "text", "options", json_decode),
-            ("std.encode.json.encode", "value", "options", json_write),
+            ("std.encode.json.decode", "text", "options", json_decode.clone()),
+            ("std.encode.json.encode", "value", "options", json_write.clone()),
+            ("std.io.json.read", "reader", "options", json_decode),
         ] {
             default_args.insert(
                 api.into(),
                 DefaultArgInfo {
                     defaults: vec![None, Some(value)],
                     names: vec![Some(input.into()), Some(option.into())],
+                    label_definitions: BTreeMap::new(),
+                    label_module: None,
+                    default_inputs: BTreeMap::new(),
+                },
+            );
+        }
+        for (api, value, default) in [
+            ("std.io.csv.write_record", "fields", csv_default),
+            ("std.io.json.write", "value", json_write),
+        ] {
+            default_args.insert(
+                api.into(),
+                DefaultArgInfo {
+                    defaults: vec![None, None, Some(default)],
+                    names: ["writer", value, "options"]
+                        .map(|name| Some(name.into()))
+                        .into(),
                     label_definitions: BTreeMap::new(),
                     label_module: None,
                     default_inputs: BTreeMap::new(),
@@ -1999,12 +2020,14 @@ impl TypecheckDriver {
         violations.extend(validate_test_declarations(module));
         violations.extend(immutable::validate_declarations(module));
         violations.extend(detect_active_pattern_conflicts(module));
-        violations.extend(detect_orphan_impls(
-            module,
-            &module_env,
-            source_imports.trait_names,
-            source_imports.source_types,
-        ));
+        if !source_imports.embedded {
+            violations.extend(detect_orphan_impls(
+                module,
+                &module_env,
+                source_imports.trait_names,
+                source_imports.source_types,
+            ));
+        }
         violations.extend(
             source_modules::embedded::derive_attribute::rejected(module)
                 .into_iter()
@@ -13489,6 +13512,9 @@ fn io_borrows_first_argument(id: Option<StdApiId>) -> bool {
         "std.io.stream.write",
         "std.io.stream.write_all",
         "std.io.stream.flush",
+        "std.io.csv.write_record",
+        "std.io.json.read",
+        "std.io.json.write",
     ]
     .iter()
     .any(|path| id == Some(StdApiId::from_canonical_path(path)))
@@ -13646,7 +13672,7 @@ fn is_unique_owned_type(annotation: &TypeAnnot, env: &TypeEnv) -> bool {
             let leaf = name.name.rsplit('.').next().unwrap_or(name.name.as_str());
             matches!(
                 leaf,
-                "Box" | "File" | "TempDir" | "DiagnosticBuilder" | "TextBuilder" | "SchemaBuilder"
+                "Box" | "DiagnosticBuilder" | "TextBuilder" | "SchemaBuilder"
             )
         }
         _ => false,
@@ -29825,6 +29851,16 @@ fn effect_rebuild_site<'a>(
     None
 }
 
+/// `BinaryDecode` か `BinaryEncode` のメソッドを、つなぐときに決まる実装で呼ぶか。
+fn dispatches_binary_codec(name: &str) -> bool {
+    super::dictionary_link::DispatchTemplate::parse(name).is_some_and(|template| {
+        let [package, module, name] = &template.identity;
+        package == "stdlib"
+            && module == "std.encode"
+            && matches!(name.as_str(), "BinaryDecode" | "BinaryEncode")
+    })
+}
+
 fn collect_named_call_effects(
     name: Option<String>,
     span: Span,
@@ -29838,6 +29874,8 @@ fn collect_named_call_effects(
             facts.record_effect("panic", span);
         } else if local_names.contains(&name) {
             facts.record_call(name, span);
+        } else if dispatches_binary_codec(&name) {
+            // 宣言に効果がなく、実装に効果を加えると拒否されるので、どの実装を選んでも効果はない。
         } else if let Some(binding) = env.lookup(&name) {
             // The typed AST can contain internal helpers selected by trait resolution.
             // Source visibility has already been resolved. Keep the helpers' effect and allocation information.

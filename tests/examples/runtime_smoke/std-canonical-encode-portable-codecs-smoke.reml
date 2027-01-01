@@ -1,12 +1,12 @@
 module Runtime.Smoke.StdCanonicalEncodePortableCodecs
 use std.encode.base64 as Base64
-use std.encode.binary as Binary
-use std.encode.csv as Csv
+use std.io.binary as Binary
+use std.io.csv as Csv
 use std.text as Text
 
 fn decode(text: string, options: Base64Options) -> Result<bytes, DecodeError> { Base64.decode(text, options) }
-fn binary_read<T>(reader: Reader, endian: Endian) -> Result<T, DecodeError> { Binary.read(reader, endian) }
-fn binary_write<T>(writer: Writer, value: T, endian: Endian) -> Result<Unit, EncodeError> { Binary.write(writer, value, endian) }
+fn binary_read<T: BinaryDecode>(reader: Reader, endian: Endian) -> Result<T, DecodeError> { Binary.read(reader, endian) }
+fn binary_write<T: BinaryEncode>(writer: Writer, value: T, endian: Endian) -> Result<Unit, EncodeError> { Binary.write(writer, value, endian) }
 fn csv_reader(reader: Reader, options: CsvOptions) -> CsvReader { Csv.reader(reader, options) }
 fn csv_next(reader: CsvReader) -> Result<Option<List<string>>, CsvReadError> { Csv.read_record(reader) }
 

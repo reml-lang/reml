@@ -1,0 +1,6 @@
+[package]
+name = "borrowed-files"
+version = "0.1.0"
+
+[build]
+entry = "src/main.reml"

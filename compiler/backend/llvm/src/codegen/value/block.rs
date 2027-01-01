@@ -263,7 +263,9 @@ fn retain_returned_value(
         // 所有者を一人に限る値は、外側の変数から移す。残すと、変数と結果の両方が解放する。
         let moved = escaped.is_some_and(|name| {
             source_ty.is_some_and(|ty| {
-                ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_storage(ty)
+                ssa.ctor_registry.owns_sync(ty)
+                    || ssa.ctor_registry.owns_storage(ty)
+                    || ssa.ctor_registry.owns_file(ty)
             }) && !ssa
                 .scopes
                 .last()

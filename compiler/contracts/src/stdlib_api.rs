@@ -18,6 +18,11 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.collections.read_view", "base.builtin.read_view"),
     ("std.collections.slot", "base.builtin.slot"),
     ("std.concurrency.atomic", "base.intrinsics.atomic"),
+    ("std.encode.binary.read", "std.io.binary.read"),
+    ("std.encode.binary.write", "std.io.binary.write"),
+    ("std.encode.csv", "std.io.csv"),
+    ("std.encode.json.read", "std.io.json.read"),
+    ("std.encode.json.write", "std.io.json.write"),
     ("std.math.bits", "base.intrinsics.bits"),
     // The longer name comes first: `clamp` stayed in `std.math`.
     ("std.math.checked.clamp", "std.math.checked_clamp"),
@@ -25,6 +30,8 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.math.convert", "base.intrinsics.convert"),
     ("std.math.saturating", "base.intrinsics.saturating"),
     ("std.math.wrapping", "base.intrinsics.wrapping"),
+    ("std.path.exists", "std.io.fs.exists"),
+    ("std.path.is_safe_symlink", "std.io.fs.is_safe_symlink"),
 ];
 
 /// Names that stayed while most of their module moved.
@@ -283,10 +290,13 @@ impl StdApiTargetAvailability {
                 "std.collections.table.from_csv_with_header",
                 "std.io.buffered",
                 "std.io.create",
+                "std.io.csv.write_record",
                 "std.io.decode_options_default",
                 "std.io.decode_stream",
                 "std.io.encode_options_default",
                 "std.io.encode_stream",
+                "std.io.json.read",
+                "std.io.json.write",
                 "std.io.open",
                 "std.io.read_line",
                 "std.io.reader_open",
@@ -367,9 +377,9 @@ impl StdApiTargetAvailability {
                     | "std.io.dispatch_watcher"
                     | "std.io.request_watch_stop"
                     | "std.io.close_watcher"
-                    | "std.encode.csv.reader"
-                    | "std.encode.csv.reader_with_mode"
-                    | "std.encode.csv.read_record"
+                    | "std.io.csv.reader"
+                    | "std.io.csv.reader_with_mode"
+                    | "std.io.csv.read_record"
             )
         {
             return Some(Self::NativeOnly);
@@ -595,10 +605,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_006);
+        assert_eq!(manifest.counts.values, 1_004);
         assert_eq!(manifest.counts.types, 415);
         assert_eq!(manifest.counts.constructors, 448);
-        assert_eq!(manifest.counts.total, 1_869);
+        assert_eq!(manifest.counts.total, 1_867);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -662,10 +672,10 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 529),
+                (StdApiTargetAvailability::Pure, 524),
                 (StdApiTargetAvailability::WasiP2, 52),
                 (StdApiTargetAvailability::NativeOnly, 134),
-                (StdApiTargetAvailability::UnsupportedInitial, 291),
+                (StdApiTargetAvailability::UnsupportedInitial, 294),
             ])
         );
     }

@@ -221,6 +221,27 @@
     },
     {
       "kind": "custom_scheme",
+      "id": "std-io-csv-write_record-v1",
+      "family": "io",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std-io-json-read-v1",
+      "family": "io",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "std-io-json-write-v1",
+      "family": "io",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values.rs::apply_std_io_public_boundaries",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
       "id": "std.concurrency.plan.fail_on_error.show-scheme-v1",
       "family": "concurrency",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
@@ -236,48 +257,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.encode.family-schemes-v1:std.encode.base64.encode",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.binary.read",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.binary.write",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.csv.read_record",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.csv.reader",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.csv.reader_with_mode",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.csv.write_record",
       "family": "encode",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
       "status": "registered"
@@ -368,13 +347,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.json.read",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.encode.family-schemes-v1:std.encode.json.string",
       "family": "encode",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
@@ -385,13 +357,6 @@
       "id": "std.encode.family-schemes-v1:std.encode.json.stringify",
       "family": "encode",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/json.rs::apply_std_data_json",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.encode.family-schemes-v1:std.encode.json.write",
-      "family": "encode",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook",
       "status": "registered"
     },
     {
@@ -5229,6 +5194,27 @@
       "id": "std.collections.set.empty_set.lowering-v1",
       "family": "collections",
       "owner": "compiler/backend/llvm/src/codegen.rs::collections-empty-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "std.io.csv.write_record.static-witness-lowering-v1",
+      "family": "io",
+      "owner": "compiler/backend/llvm::direct_native",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "std.io.json.read.static-witness-lowering-v1",
+      "family": "io",
+      "owner": "compiler/backend/llvm::direct_native",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "std.io.json.write.static-witness-lowering-v1",
+      "family": "io",
+      "owner": "compiler/backend/llvm::direct_native",
       "status": "registered"
     },
     {

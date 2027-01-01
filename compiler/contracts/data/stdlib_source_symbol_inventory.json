@@ -28,15 +28,15 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "total": 3068,
-    "rustExports": 1647,
+    "total": 3065,
+    "rustExports": 1644,
     "nativeDefinitions": 780,
     "nativePrototypes": 63,
     "headerPrototypes": 567,
     "functionLikeMacros": 11,
-    "contractProviders": 905,
+    "contractProviders": 903,
     "legacyStdlibProviders": 0,
-    "legacyStdlibCandidates": 810,
+    "legacyStdlibCandidates": 809,
     "runtimePrimitives": 47,
     "outOfStdlibScope": 1306,
     "unclassifiedStdlibCandidates": 0
@@ -16830,7 +16830,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.path.is_safe_symlink"
+        "std.io.fs.is_safe_symlink"
       ]
     },
     {
@@ -23609,7 +23609,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 299,
+      "line": 287,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23622,7 +23622,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 320,
+      "line": 308,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23631,37 +23631,11 @@
       ]
     },
     {
-      "rawSymbol": "reml_std_encode_binary_read_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 338,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.encode.binary.read"
-      ]
-    },
-    {
-      "rawSymbol": "reml_std_encode_binary_write_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 354,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.encode.binary.write"
-      ]
-    },
-    {
       "rawSymbol": "reml_std_encode_csv_reader_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 392,
+      "line": 326,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -23672,31 +23646,18 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 409,
+      "line": 343,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_std_encode_csv_write_record_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 445,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.encode.csv.write_record"
-      ]
-    },
-    {
       "rawSymbol": "reml_std_encode_hex_decode_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 487,
+      "line": 379,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23709,7 +23670,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 501,
+      "line": 393,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23722,7 +23683,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 517,
+      "line": 409,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23735,7 +23696,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 535,
+      "line": 427,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23748,7 +23709,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 546,
+      "line": 438,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23761,7 +23722,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 563,
+      "line": 455,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23774,7 +23735,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 584,
+      "line": 476,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23787,7 +23748,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 595,
+      "line": 487,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23796,48 +23757,11 @@
       ]
     },
     {
-      "rawSymbol": "reml_std_encode_json_read_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 613,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.encode.json.read"
-      ]
-    },
-    {
-      "rawSymbol": "reml_std_encode_json_write_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 630,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.encode.json.write"
-      ]
-    },
-    {
-      "rawSymbol": "reml_std_encode_binary_writer_fixture_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 669,
-      "cfgConditions": [],
-      "classification": "legacy_stdlib_candidate",
-      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_std_encode_codec_value_release_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 674,
+      "line": 505,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -23848,7 +23772,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 680,
+      "line": 511,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -23859,7 +23783,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 701,
+      "line": 532,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -23870,7 +23794,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/encode_codec.rs",
-      "line": 706,
+      "line": 537,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -23886,7 +23810,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.encode.csv.reader"
+        "std.io.csv.reader"
       ]
     },
     {
@@ -23899,7 +23823,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.encode.csv.reader_with_mode"
+        "std.io.csv.reader_with_mode"
       ]
     },
     {
@@ -23912,7 +23836,46 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.encode.csv.read_record"
+        "std.io.csv.read_record"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_encode_csv_write_record_v2",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/encode_codec/stream.rs",
+      "line": 80,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.io.csv.write_record"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_encode_json_read_v2",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/encode_codec/stream.rs",
+      "line": 111,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.io.json.read"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_encode_json_write_v2",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/encode_codec/stream.rs",
+      "line": 144,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.io.json.write"
       ]
     },
     {
@@ -33698,7 +33661,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.path.exists"
+        "std.io.fs.exists"
       ]
     },
     {

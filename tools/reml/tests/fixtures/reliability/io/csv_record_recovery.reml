@@ -1,5 +1,5 @@
 use base.builtin.list as List
-use std.encode.csv as Csv
+use std.io.csv as Csv
 use std.io as IO
 
 fn options(record_bytes: int, field_bytes: int, fields: int) -> CsvOptions {

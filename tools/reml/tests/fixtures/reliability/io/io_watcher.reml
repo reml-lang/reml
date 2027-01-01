@@ -4,7 +4,7 @@ use std.path as Path
 use std.text as Text
 
 fn marker_exists(name: string) -> bool !{io, io.blocking} {
-  match Path.exists(Path.from_string(name)) with
+  match IO.fs.exists(Path.from_string(name)) with
   | Ok(true) -> true
   | _ -> false
 }

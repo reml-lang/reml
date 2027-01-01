@@ -28,17 +28,17 @@
     "builtin": 147,
     "collections": 37,
     "concurrency": 192,
-    "encode": 65,
+    "encode": 52,
     "errors": 93,
     "interop": 108,
     "interop-platform": 30,
     "intrinsics": 73,
-    "io": 124,
+    "io": 137,
     "math": 73,
     "net": 92,
     "observability": 29,
     "parse": 271,
-    "path": 53,
+    "path": 51,
     "platform": 94,
     "prelude": 12,
     "random-crypto-identity": 76,
@@ -70,5 +70,5 @@
     "text": "full_plane",
     "time": "full_plane"
   },
-  "totalSurfaces": 1869
+  "totalSurfaces": 1867
 }

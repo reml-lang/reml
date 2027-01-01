@@ -708,7 +708,7 @@ fn mir_uses_filesystem_operation(value: &serde_json::Value) -> bool {
                             | "std.io.fs.atomic_replace"
                             | "std.io.fs.write_atomic"
                             | "std.io.fs.with_atomic_writer"
-                            | "std.path.exists"
+                            | "std.io.fs.exists"
                     )
                 });
             is_filesystem_ident || object.values().any(mir_uses_filesystem_operation)

@@ -89,6 +89,34 @@ fn moved_modules_are_rejected_with_their_new_names() {
             format!("use std.math.checked.clamp\n{main}"),
             "std.math.checked_clamp",
         ),
+        (format!("use std.encode.csv as Csv\n{main}"), "std.io.csv"),
+        (
+            format!("use std.path.{{exists}}\n{main}"),
+            "std.io.fs.exists",
+        ),
+        (
+            "use std.path as Path\nfn main() -> int = { let _ = Path.is_safe_symlink(1); 0 }"
+                .into(),
+            "std.io.fs.is_safe_symlink",
+        ),
+        (
+            "use std.encode.json as Json\nfn main() -> int = { let _ = Json.read(1, 2); 0 }".into(),
+            "std.io.json.read",
+        ),
+        (
+            "use std.encode.json as Json\nfn main() -> int = { let _ = Json.write(1, 2, 3); 0 }"
+                .into(),
+            "std.io.json.write",
+        ),
+        (
+            "use std.encode.binary as Binary\nfn main() -> int = { let _ = Binary.read(1, 2); 0 }"
+                .into(),
+            "std.io.binary.read",
+        ),
+        (
+            "fn main() -> int = { let _ = std.encode.binary.write(1, 2, 3); 0 }".into(),
+            "std.io.binary.write",
+        ),
     ] {
         let output = run(&["--engine", "mir", "-c", &source]);
         let stderr = String::from_utf8_lossy(&output.stderr);

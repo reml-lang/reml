@@ -33,7 +33,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/concurrency.mk"
     },
     "encode": {
-      "surfaceCount": 65,
+      "surfaceCount": 52,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/encode.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs",
@@ -83,7 +83,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/intrinsics.mk"
     },
     "io": {
-      "surfaceCount": 124,
+      "surfaceCount": 137,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/io.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/io.rs",
@@ -133,7 +133,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/parse.mk"
     },
     "path": {
-      "surfaceCount": 53,
+      "surfaceCount": 51,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/path.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/path.rs",

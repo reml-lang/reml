@@ -710,6 +710,7 @@ pub(in super::super::super) fn apply_stdlib_contract_io(
                     | "std.io.fs.metadata"
                     | "std.io.fs.remove"
             )
+            && !stdlib::v3::is_generic_io_codec(path)
     })?;
     apply_stdlib_contract_io_aliases(env, var_gen)?;
     super::apply_std_io_public_boundaries(env, var_gen)

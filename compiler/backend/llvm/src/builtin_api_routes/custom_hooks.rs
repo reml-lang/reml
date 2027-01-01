@@ -206,6 +206,11 @@ pub(super) fn resolve_io_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
         "std.io.print.lowering-v1" => Some(BuiltinCallKind::PrintStr),
         "std.io.println.lowering-v1" => Some(BuiltinCallKind::PrintlnStr),
         "std.io.eprintln.lowering-v1" => Some(BuiltinCallKind::EprintlnStr),
+        "std.io.csv.write_record.static-witness-lowering-v1" => {
+            Some(BuiltinCallKind::IoCsvWriteRecord)
+        }
+        "std.io.json.read.static-witness-lowering-v1" => Some(BuiltinCallKind::IoJsonRead),
+        "std.io.json.write.static-witness-lowering-v1" => Some(BuiltinCallKind::IoJsonWrite),
         "std.io.stream.flush.static-witness-lowering-v1" => Some(BuiltinCallKind::IoStreamFlush),
         "std.io.stream.read.static-witness-lowering-v1" => Some(BuiltinCallKind::IoStreamRead),
         "std.io.stream.read_exact.static-witness-lowering-v1" => {

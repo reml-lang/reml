@@ -2720,7 +2720,7 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.path.sandbox_path"
             | "std.path.resolve_under"
             | "std.path.resolve_under_lexically"
-            | "std.path.exists"
+            | "std.io.fs.exists"
             | "std.path.relative_to"
             | "std.path.path_with_style"
             | "std.path.parse"

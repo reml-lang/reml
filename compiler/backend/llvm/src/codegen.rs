@@ -1174,6 +1174,7 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
             } else if parameters.len() == signature.parameters.len() + 1
                 && parameters.last().is_some_and(|parameter| {
                     parameter.name == "descriptor_bundle"
+                        || matches!(parameter.name.as_str(), "read_callback" | "write_callback")
                         || symbol.starts_with("reml_std_interop_resource_")
                             && parameter.name == "layouts"
                         || uses_native_launch_id(symbol) && parameter.name == "launch_id"
@@ -12007,6 +12008,29 @@ fn lower_block_tail_if_else_with_defer_to_operand_blocks(
     (blocks, llvm_blocks, Some((phi_result, result_type)), false)
 }
 
+/// 枝の値が外側の束縛を指すとき、共有できる値は数を増やし、一意に所有する値は束縛から移す。
+fn own_branch_value(
+    expr_id: MirExprId,
+    (operand, ty): (&str, &str),
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    instrs: &mut Vec<LlvmInstr>,
+) {
+    if !expr_binding_requires_managed_retain(expr_id, expr_map, ssa) {
+        return;
+    }
+    let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+    if ty == ssa.string_type() {
+        instrs.extend(emit_raw_string_owner_call(operand, true, ssa));
+    } else if source_ty
+        .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_file(ty))
+    {
+        prepare_binding_ownership(expr_id, source_ty, expr_map, ssa, instrs);
+    } else {
+        instrs.extend(emit_managed_value_retain(operand, ty, source_ty, ssa));
+    }
+}
+
 /// Lowers if/else branch values while expanding defers.
 fn lower_if_else_branch_value_with_defers(
     label: String,
@@ -12023,19 +12047,13 @@ fn lower_if_else_branch_value_with_defers(
     let mut instrs = Vec::new();
     instrs.push(LlvmInstr::Comment(format!("exec expr#{expr_id}")));
     instrs.extend(value.instrs);
-    if expr_binding_requires_managed_retain(expr_id, expr_map, ssa) {
-        let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
-        if value.ty == ssa.string_type() {
-            instrs.extend(emit_raw_string_owner_call(&value.operand, true, ssa));
-        } else {
-            instrs.extend(emit_managed_value_retain(
-                &value.operand,
-                &value.ty,
-                source_ty,
-                ssa,
-            ));
-        }
-    }
+    own_branch_value(
+        expr_id,
+        (&value.operand, &value.ty),
+        expr_map,
+        ssa,
+        &mut instrs,
+    );
     emit_defer_lifo_instrs(defer_lifo, expr_map, ssa, &mut instrs);
     let result = value.operand;
     let predecessor = effective_predecessor_label(&label, &instrs);
@@ -12401,19 +12419,13 @@ fn lower_if_else_branch_value(
     let mut instrs = Vec::new();
     instrs.push(LlvmInstr::Comment(format!("exec expr#{expr_id}")));
     instrs.extend(value.instrs);
-    if expr_binding_requires_managed_retain(expr_id, expr_map, ssa) {
-        let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
-        if value.ty == ssa.string_type() {
-            instrs.extend(emit_raw_string_owner_call(&value.operand, true, ssa));
-        } else {
-            instrs.extend(emit_managed_value_retain(
-                &value.operand,
-                &value.ty,
-                source_ty,
-                ssa,
-            ));
-        }
-    }
+    own_branch_value(
+        expr_id,
+        (&value.operand, &value.ty),
+        expr_map,
+        ssa,
+        &mut instrs,
+    );
     let result = value.operand;
     let predecessor = effective_predecessor_label(&label, &instrs);
     let block = BasicBlock {
@@ -13614,9 +13626,10 @@ fn lower_match_to_operand_blocks(
                                 } else {
                                     let source_ty =
                                         expr_map.get(&arm.body).map(|expr| expr.ty.as_str());
-                                    let retain = if source_ty
-                                        .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty))
-                                    {
+                                    let retain = if source_ty.is_some_and(|ty| {
+                                        ssa.ctor_registry.owns_sync(ty)
+                                            || ssa.ctor_registry.owns_file(ty)
+                                    }) {
                                         prepare_binding_ownership(
                                             arm.body,
                                             source_ty,
@@ -14408,9 +14421,10 @@ fn retain_block_tail(
         releases.extend(emit_raw_string_owner_call(value, true, ssa));
     }
     let source_ty = expr_map.get(&tail).map(|expr| expr.ty.as_str());
-    if let Some(name) =
-        escaped.filter(|_| source_ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty)))
-    {
+    if let Some(name) = escaped.filter(|_| {
+        source_ty
+            .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_file(ty))
+    }) {
         if ssa.relinquish_unique_local(name, releases) {
             return;
         }
@@ -14919,6 +14933,9 @@ pub(super) enum BuiltinCallKind {
     PrintStr,
     PrintlnStr,
     EprintlnStr,
+    IoCsvWriteRecord,
+    IoJsonRead,
+    IoJsonWrite,
     IoStreamFlush,
     IoStreamRead,
     IoStreamReadExact,
@@ -17358,7 +17375,10 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::DiagnosticFinish => {
             builtin::diagnostics::diagnostic_finish(args, expr_map, ssa)
         }
-        BuiltinCallKind::IoStreamFlush
+        BuiltinCallKind::IoCsvWriteRecord
+        | BuiltinCallKind::IoJsonRead
+        | BuiltinCallKind::IoJsonWrite
+        | BuiltinCallKind::IoStreamFlush
         | BuiltinCallKind::IoStreamRead
         | BuiltinCallKind::IoStreamReadExact
         | BuiltinCallKind::IoStreamWrite
@@ -18112,6 +18132,8 @@ fn owned_control_flow_result(
     if value.ty == ssa.string_type() {
         let retain = emit_raw_string_owner_call(&value.operand, true, ssa);
         value.instrs.extend(retain);
+    } else if source_ty.is_some_and(|ty| ssa.ctor_registry.owns_file(ty)) {
+        prepare_binding_ownership(expr_id, source_ty, expr_map, ssa, &mut value.instrs);
     } else if source_ty.is_some_and(|ty| control_flow_result_is_owned(ty, ssa)) {
         let retain = emit_managed_value_retain(&value.operand, &value.ty, source_ty, ssa);
         value.instrs.extend(retain);
@@ -18604,11 +18626,15 @@ pub(crate) fn split_generic_type_token(token: &str) -> Option<(&str, Vec<String>
 fn infer_type_variable_binding(template: &str, actual: &str, variable: &str) -> Option<String> {
     let template = template.trim();
     let actual = actual.trim();
-    // A shared borrow of an owned argument keeps the argument's own type at the call site.
-    if let Some(referent) = template.strip_prefix('&') {
-        if !actual.starts_with('&') {
-            return infer_type_variable_binding(referent, actual, variable);
-        }
+    // A borrow of an owned argument keeps the argument's own type at the call site, while a
+    // parameter that is lent again is already a reference.
+    fn referent(ty: &str) -> Option<&str> {
+        let ty = ty.strip_prefix('&')?;
+        Some(ty.strip_prefix("write ").unwrap_or(ty))
+    }
+    if let Some(template) = referent(template) {
+        let actual = referent(actual).unwrap_or(actual);
+        return infer_type_variable_binding(template, actual, variable);
     }
     if template == variable {
         return Some(actual.to_string());
@@ -23423,19 +23449,13 @@ fn emit_body_value(
         "match_result <- expr#{expr_id} ({})",
         value.operand
     )));
-    if expr_binding_requires_managed_retain(expr_id, expr_map, ssa) {
-        let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
-        if value.ty == ssa.string_type() {
-            instrs.extend(emit_raw_string_owner_call(&value.operand, true, ssa));
-        } else {
-            instrs.extend(emit_managed_value_retain(
-                &value.operand,
-                &value.ty,
-                source_ty,
-                ssa,
-            ));
-        }
-    }
+    own_branch_value(
+        expr_id,
+        (&value.operand, &value.ty),
+        expr_map,
+        ssa,
+        &mut instrs,
+    );
     (value.operand, predecessor, instrs)
 }
 

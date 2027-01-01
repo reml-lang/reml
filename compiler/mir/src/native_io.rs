@@ -32,6 +32,21 @@ impl NativeIoMethod {
         }
     }
 
+    pub fn from_symbol(symbol: &str) -> Option<Self> {
+        [
+            Self::Read,
+            Self::ReadExact,
+            Self::Write,
+            Self::Flush,
+            Self::FileRead,
+            Self::FileReadExact,
+            Self::FileWrite,
+            Self::FileFlush,
+        ]
+        .into_iter()
+        .find(|method| method.symbol() == symbol)
+    }
+
     pub fn operation(self) -> &'static str {
         match self {
             Self::Read => "std.io.Reader.read",
@@ -170,16 +185,12 @@ impl NativeIoMethod {
         let MirWireExprKind::Identifier { ident } = &callee.kind else {
             return Ok(None);
         };
-        let method = match ident.get("name").and_then(|name| name.as_str()) {
-            Some("reml_std_io_reader_read_buffer_v2") => Self::Read,
-            Some("reml_std_io_reader_read_exact_v1") => Self::ReadExact,
-            Some("reml_std_io_writer_write_v1") => Self::Write,
-            Some("reml_std_io_writer_flush_v1") => Self::Flush,
-            Some("reml_std_io_file_reader_read_buffer_v2") => Self::FileRead,
-            Some("reml_std_io_file_reader_read_exact_v1") => Self::FileReadExact,
-            Some("reml_std_io_file_writer_write_v1") => Self::FileWrite,
-            Some("reml_std_io_file_writer_flush_v1") => Self::FileFlush,
-            _ => return Ok(None),
+        let Some(method) = ident
+            .get("name")
+            .and_then(|name| name.as_str())
+            .and_then(Self::from_symbol)
+        else {
+            return Ok(None);
         };
         let implementation = method.implementation();
         // A local identifier with the same spelling remains an ordinary callable.

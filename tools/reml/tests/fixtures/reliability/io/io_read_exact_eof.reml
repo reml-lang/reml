@@ -24,13 +24,14 @@ fn missing_details(result: Result<bytes, IoError>) -> bool {
 
 type alias Reads = (Result<bytes, IoError>, Result<bytes, IoError>)
 
-fn read_from_file(file: File) -> Result<bool, IoError> {
+// 呼び出し側が続けて使えるように、ファイルを返す。
+fn read_from_file(file: File) -> Result<(File, bool), IoError> {
   let underscore = 95 as u8
   let buffer = Buffer([underscore, underscore, underscore, underscore, underscore, underscore])
   let count = try file.read(buffer)
   let short = count == 1 && buffer[0] == (97 as u8) && buffer[1] == underscore && buffer[5] == underscore
   let partial = Fs.stream.read_exact(file, 5)
-  Ok(short && matches_eof(partial, 5, "bc"))
+  Ok((file, short && matches_eof(partial, 5, "bc")))
 }
 
 fn from_reader(reader: Reader) -> Result<Reads, IoError> {
@@ -43,7 +44,7 @@ fn from_reader(reader: Reader) -> Result<Reads, IoError> {
 fn from_file(forward: bool) -> Result<bool, IoError> {
   let path = Path.from_string("bytes.txt")
   let resource = try (perform Io.open(path, IoOpenMode.Read))
-  let file = try (handle Fs.open(path) with handler Io {
+  let opened = try (handle Fs.open(path) with handler Io {
     operation open(_, _, resume) { resume(Ok(resource)) }
     operation read(_, _, _) { panic("open only") }
     operation write(_, _, _) { panic("open only") }
@@ -51,8 +52,8 @@ fn from_file(forward: bool) -> Result<bool, IoError> {
     operation close(_, _) { panic("open only") }
     return value { value }
   })
-  let invalid = file.read_exact(-1)
-  let stepped = try (handle read_from_file(file) with handler Io {
+  let invalid = opened.read_exact(-1)
+  let (file, stepped) = try (handle read_from_file(opened) with handler Io {
     operation open(_, _, _) { panic("read only") }
     operation read(source, size, resume) {
       if forward then {

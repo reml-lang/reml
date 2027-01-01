@@ -1,0 +1,7 @@
+module helper
+use std.io as IO
+pub fn pull<R: Reader>(reader: &write R) -> string = match reader.read_exact(1) with
+  | .Ok(data) -> match std.text.utf8.decode(data) with | .Ok(t) -> t | .Err(_) -> "?"
+  | .Err(error) -> error.message
+pub fn pull_file(file: &write File) -> string = pull(file) + pull(file)
+pub fn consume<R: Reader>(reader: R) -> string = pull(reader)

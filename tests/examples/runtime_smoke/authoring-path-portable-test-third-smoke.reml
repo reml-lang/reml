@@ -3,10 +3,11 @@ module Runtime.Smoke.AuthoringPathPortableTestThird
 // C2 fresh AOT fixture: PathStyle constants, pure constructors, filesystem
 // existence, and safe/unsafe symlink classification.
 
+use std.io.fs as Fs
 use std.path as Path
 
 fn confirms(path: Path, expected: bool) -> bool !{io, io.blocking} {
-  match Path.exists(path) with
+  match Fs.exists(path) with
   | Ok(present) -> present == expected
   | Err(_) -> false
 }
@@ -28,11 +29,11 @@ fn main() -> int {
           | Err(_) -> 5
           | Ok(safe_link) -> match Path.path(root + "/unsafe-link") with
             | Err(_) -> 6
-            | Ok(unsafe_link) -> match Path.is_safe_symlink(plain_buf) with
+            | Ok(unsafe_link) -> match Fs.is_safe_symlink(plain_buf) with
               | Err(_) -> 7
-              | Ok(plain_is_link) -> match Path.is_safe_symlink(safe_link) with
+              | Ok(plain_is_link) -> match Fs.is_safe_symlink(safe_link) with
                 | Err(_) -> 8
-                | Ok(safe) -> match Path.is_safe_symlink(unsafe_link) with
+                | Ok(safe) -> match Fs.is_safe_symlink(unsafe_link) with
                   | Ok(_) -> 9
                   | Err(error) -> match error.kind with
                     | PathSecurityErrorKind.SymlinkViolation -> {

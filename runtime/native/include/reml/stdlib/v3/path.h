@@ -14,8 +14,6 @@ void* reml_std_path_posix(void);
 void* reml_std_path_windows(void);
 #define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_COMPONENTS_0 "reml_std_path_components"
 void* reml_std_path_components(void* path);
-#define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_EXISTS_0 "reml_std_path_exists_v2"
-void* reml_std_path_exists_v2(void* path);
 #define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_EXTENSION_0 "reml_std_path_extension"
 void* reml_std_path_extension(void* path);
 #define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_FILENAME_0 "reml_std_path_filename"
@@ -26,8 +24,6 @@ void* reml_std_path_from_string(reml_string_t text);
 bool reml_std_path_is_absolute(void* path);
 #define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_IS_ABSOLUTE_STR_0 "reml_std_path_is_absolute_str"
 bool reml_std_path_is_absolute_str(reml_string_t text, void* style);
-#define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_IS_SAFE_SYMLINK_0 "reml_std_path_is_safe_symlink"
-void* reml_std_path_is_safe_symlink(void* path);
 #define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_JOIN_0 "reml_std_path_join"
 void* reml_std_path_join(void* base, reml_string_t segment);
 #define REML_V3_SYMBOL_PATH_ABI_VALUE_STD_PATH_JOIN_PATHS_STR_0 "reml_std_path_join_paths_str"

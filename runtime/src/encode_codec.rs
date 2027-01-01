@@ -11,12 +11,13 @@ use crate::abi::{into_abi_handle, release_abi_handle, with_abi_handle_mut, AbiHa
 
 #[cfg(not(target_family = "wasm"))]
 mod csv_reader;
+#[cfg(not(target_family = "wasm"))]
+mod stream;
 
 enum CodecHandle {
     Csv(CsvReader),
     #[cfg(not(target_family = "wasm"))]
     NativeCsv(std::sync::Arc<csv_reader::NativeCsvReader>),
-    BinaryWriter(BinaryWriter),
     JsonDecoder {
         _state: JsonDecoder,
     },
@@ -263,19 +264,6 @@ fn letter_case_from_value(value: *mut c_void) -> Result<LetterCase, CodecError> 
     }
 }
 
-fn endian_from_value(value: *mut c_void) -> Result<Endian, CodecError> {
-    if value.is_null() || unsafe { crate::reml_is_ctor_tag(value, 0) } {
-        Ok(Endian::Big)
-    } else if unsafe { crate::reml_is_ctor_tag(value, 1) } {
-        Ok(Endian::Little)
-    } else {
-        Err(CodecError::new(
-            "std.encode.binary.invalid_endian",
-            "invalid Endian value",
-        ))
-    }
-}
-
 unsafe fn abi_bytes(value: crate::parse::ffi::reml_string_t) -> Result<Vec<u8>, CodecError> {
     let length = usize::try_from(value.length).map_err(|_| {
         CodecError::new(
@@ -334,60 +322,6 @@ pub extern "C" fn base64_encode_v1(
     })
 }
 
-#[export_name = "reml_std_encode_binary_read_v1"]
-pub extern "C" fn binary_read_v1(reader: *mut c_void, endian: *mut c_void) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let result = endian_from_value(endian).and_then(|_| {
-            crate::net_bytes_from_value(reader).map_err(|_| {
-                CodecError::new(
-                    "std.encode.binary.invalid_reader",
-                    "typed Bytes pilot requires a Bytes reader adapter",
-                )
-            })
-        });
-        result_payload(result, |bytes| crate::net_box_bytes(&bytes))
-    }))
-    .unwrap_or_else(|_| unsafe { panic_result() })
-}
-
-#[export_name = "reml_std_encode_binary_write_v1"]
-pub extern "C" fn binary_write_v1(
-    writer: *mut c_void,
-    value: *mut c_void,
-    endian: *mut c_void,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let result = endian_from_value(endian)
-            .and_then(|_| {
-                crate::net_bytes_from_value(value).map_err(|_| {
-                    CodecError::new(
-                        "std.encode.binary.invalid_value",
-                        "typed Bytes pilot requires a Bytes value",
-                    )
-                })
-            })
-            .and_then(|bytes| {
-                with_abi_handle_mut(writer, AbiHandleKind::StdEncodeCodecValue, |handle| {
-                    match handle {
-                        CodecHandle::BinaryWriter(output) => output.append(&bytes),
-                        _ => Err(CodecError::new(
-                            "std.encode.binary.invalid_writer",
-                            "writer handle kind mismatch",
-                        )),
-                    }
-                })
-                .map_err(|_| {
-                    CodecError::new(
-                        "std.encode.binary.invalid_writer",
-                        "writer handle is stale or foreign",
-                    )
-                })?
-            });
-        result_payload(result, |_| std::ptr::null_mut())
-    }))
-    .unwrap_or_else(|_| unsafe { panic_result() })
-}
-
 #[export_name = "reml_std_encode_csv_reader_v1"]
 pub extern "C" fn csv_reader_v1(reader: *mut c_void, options: *mut c_void) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
@@ -437,48 +371,6 @@ pub extern "C" fn csv_read_record_v1(reader: *mut c_void) -> *mut c_void {
                 crate::reml_adt_new(1, list)
             }
         })
-    }))
-    .unwrap_or_else(|_| unsafe { panic_result() })
-}
-
-#[export_name = "reml_std_encode_csv_write_record_v1"]
-pub extern "C" fn csv_write_record_v1(
-    writer: *mut c_void,
-    fields: *mut c_void,
-    options: *mut c_void,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let result = csv_options(options)
-            .and_then(|options| {
-                crate::config_string_array_from_value(fields)
-                    .map_err(|_| {
-                        CodecError::new(
-                            "std.encode.csv.invalid_fields",
-                            "fields must be an Iter<Text> carrier",
-                        )
-                    })
-                    .map(|fields| (options, fields))
-            })
-            .and_then(|(options, fields)| {
-                with_abi_handle_mut(writer, AbiHandleKind::StdEncodeCodecValue, |handle| {
-                    match handle {
-                        CodecHandle::BinaryWriter(output) => {
-                            csv_write_record(output, fields, options)
-                        }
-                        _ => Err(CodecError::new(
-                            "std.encode.csv.invalid_writer",
-                            "writer handle kind mismatch",
-                        )),
-                    }
-                })
-                .map_err(|_| {
-                    CodecError::new(
-                        "std.encode.csv.invalid_writer",
-                        "writer handle is stale or foreign",
-                    )
-                })?
-            });
-        result_payload(result, |_| std::ptr::null_mut())
     }))
     .unwrap_or_else(|_| unsafe { panic_result() })
 }
@@ -609,67 +501,6 @@ pub extern "C" fn json_parse_v1(
     .unwrap_or_else(|_| unsafe { panic_result() })
 }
 
-#[export_name = "reml_std_encode_json_read_v1"]
-pub extern "C" fn json_read_v1(reader: *mut c_void, options: *mut c_void) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let result = json_decode_options(options).and_then(|options| {
-            let bytes = crate::net_bytes_from_value(reader).map_err(|_| {
-                CodecError::new(
-                    "std.encode.json.invalid_reader",
-                    "typed Bytes pilot requires a Bytes reader adapter",
-                )
-            })?;
-            json_read(&bytes, options)
-        });
-        result_payload(result, crate::runtime_json_value)
-    }))
-    .unwrap_or_else(|_| unsafe { panic_result() })
-}
-
-#[export_name = "reml_std_encode_json_write_v1"]
-pub extern "C" fn json_write_v1(
-    writer: *mut c_void,
-    value: *mut c_void,
-    options: *mut c_void,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let result = json_write_options(options)
-            .and_then(|options| {
-                let value = crate::runtime_json_from_value(value).ok_or_else(|| {
-                    CodecError::new(
-                        "std.encode.json.invalid_value",
-                        "typed Json pilot requires a Json value",
-                    )
-                })?;
-                Ok((value, options))
-            })
-            .and_then(|(value, options)| {
-                with_abi_handle_mut(writer, AbiHandleKind::StdEncodeCodecValue, |handle| {
-                    match handle {
-                        CodecHandle::BinaryWriter(output) => json_write(output, value, options),
-                        _ => Err(CodecError::new(
-                            "std.encode.json.invalid_writer",
-                            "writer handle kind mismatch",
-                        )),
-                    }
-                })
-                .map_err(|_| {
-                    CodecError::new(
-                        "std.encode.json.invalid_writer",
-                        "writer handle is stale or foreign",
-                    )
-                })?
-            });
-        result_payload(result, |_| std::ptr::null_mut())
-    }))
-    .unwrap_or_else(|_| unsafe { panic_result() })
-}
-
-#[export_name = "reml_std_encode_binary_writer_fixture_v1"]
-pub extern "C" fn binary_writer_fixture_v1() -> *mut c_void {
-    codec_handle(CodecHandle::BinaryWriter(BinaryWriter::default()))
-}
-
 #[export_name = "reml_std_encode_codec_value_release_v1"]
 pub extern "C" fn codec_value_release_v1(value: *mut c_void) -> bool {
     // 所有者表の照合、ハンドルの取り出し、保持した値の破棄を一度だけ行う。
@@ -732,12 +563,6 @@ mod tests {
 
     #[test]
     fn stale_and_cross_variant_handles_fail_closed() {
-        let writer = binary_writer_fixture_v1();
-        let result = csv_read_record_v1(writer);
-        assert!(!result.is_null());
-        assert!(codec_value_release_v1(writer));
-        assert!(!codec_value_release_v1(writer));
-
         let foreign = into_abi_handle(AbiHandleKind::OfficialArchiveValue, ());
         let result = csv_read_record_v1(foreign);
         assert!(!result.is_null());

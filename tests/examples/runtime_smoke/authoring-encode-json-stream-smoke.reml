@@ -1,10 +1,11 @@
 module Runtime.Smoke.PortableJsonStream
 use std.encode.json as JsonCodec
+use std.io.json as JsonStream
 
 fn parse_json(text: string, limits: JsonLimits) -> Result<Json, DecodeError> { JsonCodec.parse(text, limits) }
 fn new_encoder(options: JsonWriteOptions) -> JsonEncoder<Json> { JsonCodec.encoder(options) }
-fn read_json<R: Reader>(reader: &write R, options: JsonDecodeOptions) -> Result<Json, DecodeError> !{io} { JsonCodec.read(reader, options) }
-fn write_json<W: Writer>(writer: &write W, value: Json, options: JsonWriteOptions) -> Result<(), EncodeError> !{io} { JsonCodec.write(writer, value, options) }
+fn read_json<R: Reader>(reader: R, options: JsonDecodeOptions) -> Result<Json, DecodeError> !{io, panic, read, write} { JsonStream.read(reader, options) }
+fn write_json<W: Writer>(writer: W, value: Json, options: JsonWriteOptions) -> Result<(), EncodeError> !{io, write} { JsonStream.write(writer, value, options) }
 
 fn main() -> int {
   let limits = { max_depth: 32, max_input_bytes: 4096 }

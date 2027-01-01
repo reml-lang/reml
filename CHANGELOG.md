@@ -4,6 +4,19 @@
 
 ## 未リリース
 
+- **互換性のない変更:** ファイルや `Reader`、`Writer` を使う操作を、`std.encode` と `std.path` から `std.io` へ移しました。古い名前は `language.module.moved` で拒否し、移動先を案内します。
+  - `std.encode.csv` は `std.io.csv` になりました。`use std.io.csv as Csv` と書きます。型 `CsvReader`、`CsvReadMode`、`CsvReadError` の名前と、エラーの `code`（`std.encode.csv.*`）は変わりません。
+  - `std.encode.json` の `read` と `write` は `std.io.json` へ、`std.encode.binary` の `read` と `write` は `std.io.binary` へ移しました。文字列や `bytes` を変換する `parse`、`encode`、`read_i32` などは、これまでの場所にあります。
+  - `std.path.exists` と `std.path.is_safe_symlink` は `std.io.fs` へ移しました。
+- `std.io` の `csv.write_record`、`json.read`、`json.write`、`binary.read`、`binary.write` を、AOT でファイルなどの実際の `Reader` と `Writer` に使えるようにしました。以前は必ず `Err` を返し、`binary.write` は整数を渡すと異常終了しました。[CSV・JSON・バイナリの読み書き](libraries/std/io/reference.md#55-csvjsonバイナリの読み書き)
+  - `binary.read` と `binary.write` は8種類の整数に対応します。`binary.write` は `bytes` も書けます。自作の型は `BinaryDecode` と `BinaryEncode` を実装すると使えます。
+  - **互換性のない変更:** トレイト `BinaryDecode` に、値1つのバイト数を返す `byte_count()` を加えました。
+- AOT で、型引数 `W: Writer` の値を `std.io.stream.write`、`write_all`、`flush` に渡すと、何も書かれない不具合を直しました。
+- AOT で、複数のモジュールを使うプログラムの自作の `Reader` と `Writer` を `std.io.stream` の操作に渡すと、リンクに失敗する不具合を直しました。
+- AOT で、型引数の1つが `int` の総称関数に標準の `Reader` か `Writer` を渡すと、自作の型の実装が誤って呼ばれることがある不具合を直しました。
+- **互換性のない変更:** 関数に渡した `File` と `TempDir` を、その後も使うプログラムを `ownership.unique.use_after_move` で拒否するようにしました。`match` などで取り出した `File` と、総称関数に渡した `File` も対象です。以前は検査を通り、2回目の読み書きが失敗しました。同じファイルを使い続けるときは、仮引数を `&write File` にします。[`File` の所有権](libraries/std/io/reference.md#5-ファイルストリーム契約)
+- 自作の関数で、`&write File` や `&write R`（`R` は `Reader` か `Writer`）の仮引数から読み書きできるようにしました。呼び出しでは値をそのまま渡し、その後も同じ値を使えます。以前は、宣言できても呼び出しと読み書きが型の不一致になりました。[`File` の借用](libraries/std/io/reference.md#5-ファイルストリーム契約)
+- AOT で、受け取った `File` を途中で使ってから返す関数や、`if` と `match` の枝から `File` を返す関数が、閉じたファイルを返すことがある不具合を直しました。
 - **互換性のない変更:** `std.errors.diagnostic` を、入出力、時刻、乱数を使わないモジュールにしました。
   - `Diagnostic` から `timestamp` をなくしました。値はいつも0で、時刻を表していませんでした。`reml` が出力する診断の JSON の `timestamp` は変わりません。
   - `Diag.emit` をなくしました。`Diag.render` で文字列にし、`std.io.eprintln` などで出力します。

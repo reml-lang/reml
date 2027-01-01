@@ -639,6 +639,10 @@ fn infer_call(
             .map(|metadata| metadata.canonical_name.as_ref().unwrap_or(&ident.name).clone()),
         _ => None,
     };
+    let binary_io = direct_callee_name
+        .as_deref()
+        .and_then(|name| state.env.lookup(name)?.semantic_definition.as_ref())
+        .is_some_and(|definition| definition.module_id == "std.io.binary");
     parameters::bind(
         expr,
         callee_expr,
@@ -652,6 +656,8 @@ fn infer_call(
             is_extern: extern_binding.is_some(),
             dict_dispatch_call,
             skip_signature_unify,
+            obligations: &callee_trait_obligations,
+            binary_io,
             self_receiver: resolved_impl
                 .as_ref()
                 .is_some_and(|implementation| implementation.has_receiver)
@@ -732,14 +738,6 @@ fn infer_call(
             );
         }
     }
-    let io_stream_callback = callbacks::io_stream(
-        expr.span,
-        callee_result.std_api_id,
-        &callee_trait_proofs,
-        state.env,
-        state.var_gen,
-        state.context,
-    );
 
     let mut dict_ids = dictionary::collect(
         expr.span,
@@ -762,9 +760,6 @@ fn infer_call(
 
     if let Some(callbacks) = iter_collect_callbacks {
         typed_args.extend(callbacks.map(Box::new));
-    }
-    if let Some(callback) = io_stream_callback {
-        typed_args.push(Box::new(callback));
     }
 
     if !state.context.in_unsafe_block

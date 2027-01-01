@@ -1,6 +1,7 @@
 module Examples.Practical.StdPath.SecurityCheck
 
 use base.builtin.list as List
+use std.io.fs as Fs
 use std.path as Path
 
 type SecurityReport = new {
@@ -19,7 +20,7 @@ fn ensure_workspace_path(raw: string, root: PathBuf, policy: SecurityPolicy) -> 
           println("validate_path ok")
           match Path.sandbox_path(normalized, root) with
             | Ok(sandboxed) -> {
-              match Path.is_safe_symlink(sandboxed) with
+              match Fs.is_safe_symlink(sandboxed) with
                 | Ok(flag) -> {
                   let report = SecurityReport({
                     requested : normalized,

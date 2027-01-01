@@ -31,16 +31,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1006,
+    "values": 1004,
     "types": 415,
     "constructors": 448,
-    "total": 1869,
-    "frontendObserved": 1869,
-    "backendDirectNative": 798,
-    "backendCustomLlvm": 249,
+    "total": 1867,
+    "frontendObserved": 1867,
+    "backendDirectNative": 796,
+    "backendCustomLlvm": 252,
     "backendUnclassified": 23,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 658,
+    "runtimeRustObserved": 656,
     "runtimeNativeCObserved": 123,
     "runtimeNativeHeaderObserved": 76,
     "findings": 23
@@ -3977,7 +3977,7 @@
       "category": "type",
       "sourcePath": "CsvReadError",
       "stdApiId": null,
-      "ownerNamespace": "std.encode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -4010,7 +4010,7 @@
       "category": "type",
       "sourcePath": "CsvReadMode",
       "stdApiId": null,
-      "ownerNamespace": "std.encode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -4043,7 +4043,7 @@
       "category": "constructor",
       "sourcePath": "CsvReadMode.FailFast",
       "stdApiId": null,
-      "ownerNamespace": "std.encode.CsvReadMode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -4076,7 +4076,7 @@
       "category": "constructor",
       "sourcePath": "CsvReadMode.RecoverRecord",
       "stdApiId": null,
-      "ownerNamespace": "std.encode.CsvReadMode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -4109,7 +4109,7 @@
       "category": "type",
       "sourcePath": "CsvReader",
       "stdApiId": null,
-      "ownerNamespace": "std.encode",
+      "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -37272,45 +37272,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.encode.binary.read",
-      "stdApiId": 11404593632836673879,
-      "ownerNamespace": "std.encode.binary",
-      "runtimeOwner": "std.encode.binary",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_binary_read_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_binary_read_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.encode.binary.read_f32",
       "stdApiId": 16605228776388066939,
       "ownerNamespace": "std.encode.binary",
@@ -37633,201 +37594,6 @@
         "rust": {
           "status": "missing_expected",
           "evidence": []
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.binary.write",
-      "stdApiId": 17325203606289794518,
-      "ownerNamespace": "std.encode.binary",
-      "runtimeOwner": "std.encode.binary",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_binary_write_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_binary_write_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.read_record",
-      "stdApiId": 8002799774090354888,
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_csv_read_record_v2",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_csv_read_record_v2"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec/csv_reader.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.reader",
-      "stdApiId": 17962652520236842699,
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_csv_reader_v2",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_csv_reader_v2"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec/csv_reader.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.reader_with_mode",
-      "stdApiId": 12195999183512391950,
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_csv_reader_with_mode_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_csv_reader_with_mode_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec/csv_reader.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.csv.write_record",
-      "stdApiId": 8843581381659277421,
-      "ownerNamespace": "std.encode.csv",
-      "runtimeOwner": "std.encode.csv",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_csv_write_record_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_csv_write_record_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec.rs"
-          ]
         },
         "nativeC": {
           "status": "missing_expected",
@@ -38660,45 +38426,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.encode.json.read",
-      "stdApiId": 15436429394722925266,
-      "ownerNamespace": "std.encode.json",
-      "runtimeOwner": "std.encode.json",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_json_read_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_json_read_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.encode.json.string",
       "stdApiId": 17846883581129657635,
       "ownerNamespace": "std.encode.json",
@@ -38758,45 +38485,6 @@
       "runtime": {
         "candidateSymbols": [
           "reml_std_encode_json_stringify_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/encode_codec.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.json.write",
-      "stdApiId": 5453862273805976917,
-      "ownerNamespace": "std.encode.json",
-      "runtimeOwner": "std.encode.json",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_encode_json_write_v1",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_encode_json_write_v1"
         ],
         "rust": {
           "status": "observed",
@@ -43709,6 +43397,163 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.io.csv.read_record",
+      "stdApiId": 16768214727437733910,
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_encode_csv_read_record_v2",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/io.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_encode_csv_read_record_v2"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/encode_codec/csv_reader.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.csv.reader",
+      "stdApiId": 11546521180803016077,
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_encode_csv_reader_v2",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/io.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_encode_csv_reader_v2"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/encode_codec/csv_reader.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.csv.reader_with_mode",
+      "stdApiId": 2391265019030478320,
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_encode_csv_reader_with_mode_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/io.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_encode_csv_reader_with_mode_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/encode_codec/csv_reader.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.csv.write_record",
+      "stdApiId": 10572935570165526339,
+      "ownerNamespace": "std.io.csv",
+      "runtimeOwner": "std.io.csv",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native_and_custom_llvm",
+        "directSymbol": "reml_std_encode_csv_write_record_v2",
+        "evidence": [
+          "compiler/contracts/src/stdlib/v3 authored ABI providers",
+          "compiler/backend/llvm/src/builtin_api_routes.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_encode_csv_write_record_v2"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/encode_codec/stream.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.io.decode_options_default",
       "stdApiId": 8273766412351393561,
       "ownerNamespace": "std.io",
@@ -44138,6 +43983,45 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.io.fs.exists",
+      "stdApiId": 18002875548353930775,
+      "ownerNamespace": "std.io.fs",
+      "runtimeOwner": "std.io.fs",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_path_exists_v2",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/io.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_path_exists_v2"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/stdlib/path/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.io.fs.inspect_symlink",
       "stdApiId": 13499848983888611637,
       "ownerNamespace": "std.io.fs",
@@ -44168,6 +44052,45 @@
         "nativeC": {
           "status": "missing_expected",
           "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.fs.is_safe_symlink",
+      "stdApiId": 16382442103863209677,
+      "ownerNamespace": "std.io.fs",
+      "runtimeOwner": "std.io.fs",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_path_is_safe_symlink",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/io.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_path_is_safe_symlink"
+        ],
+        "rust": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "observed",
+          "evidence": [
+            "runtime/native/src/std_path_exports.c"
+          ]
         },
         "nativeHeader": {
           "status": "missing_expected",
@@ -44594,6 +44517,86 @@
           "status": "observed",
           "evidence": [
             "runtime/src/stdlib/io/file_changes.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.json.read",
+      "stdApiId": 10946731036068417912,
+      "ownerNamespace": "std.io.json",
+      "runtimeOwner": "std.io.json",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native_and_custom_llvm",
+        "directSymbol": "reml_std_encode_json_read_v2",
+        "evidence": [
+          "compiler/contracts/src/stdlib/v3 authored ABI providers",
+          "compiler/backend/llvm/src/builtin_api_routes.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_encode_json_read_v2"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/encode_codec/stream.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.io.json.write",
+      "stdApiId": 2649114273685846963,
+      "ownerNamespace": "std.io.json",
+      "runtimeOwner": "std.io.json",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native_and_custom_llvm",
+        "directSymbol": "reml_std_encode_json_write_v2",
+        "evidence": [
+          "compiler/contracts/src/stdlib/v3 authored ABI providers",
+          "compiler/backend/llvm/src/builtin_api_routes.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_encode_json_write_v2"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/encode_codec/stream.rs"
           ]
         },
         "nativeC": {
@@ -57235,45 +57238,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.path.exists",
-      "stdApiId": 17933693537659928953,
-      "ownerNamespace": "std.path",
-      "runtimeOwner": "std.path.exists",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_path_exists_v2",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/path.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_path_exists_v2"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/stdlib/path/abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.path.extension",
       "stdApiId": 18417691361807405246,
       "ownerNamespace": "std.path",
@@ -57450,45 +57414,6 @@
       "runtime": {
         "candidateSymbols": [
           "reml_std_path_is_absolute_str"
-        ],
-        "rust": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "observed",
-          "evidence": [
-            "runtime/native/src/std_path_exports.c"
-          ]
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.path.is_safe_symlink",
-      "stdApiId": 7983484833367148867,
-      "ownerNamespace": "std.path",
-      "runtimeOwner": "std.path.is_safe_symlink",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_path_is_safe_symlink",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/path.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_path_is_safe_symlink"
         ],
         "rust": {
           "status": "missing_expected",

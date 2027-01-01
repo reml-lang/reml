@@ -1,0 +1,127 @@
+// `&write` の仮引数は資源を借りるだけなので、呼び出しの後も同じ値を使える。
+use std.io as IO
+use std.io.binary as Binary
+use std.path as Path
+
+type Log = File
+type Entry = { file: File, size: int }
+
+// 読み取り先の `File` を持つ自作の `Reader`。
+type Tagged = new { file: File, name: string }
+
+impl Reader for Tagged {
+  fn read(self: Tagged, buf: &write Buffer<u8>) -> Result<int, IoError> !{io, write, panic, read} { Ok(0) }
+  fn read_exact(self: Tagged, size: int) -> Result<bytes, IoError> !{io, write} = match self with
+    | Tagged(inner) -> IO.stream.read_exact(inner.file, size as uint)
+}
+
+fn text(data: bytes) -> string = match std.text.utf8.decode(data) with
+  | .Ok(value) -> value
+  | .Err(_) -> "?"
+
+fn show(result: Result<bytes, IoError>) -> string = match result with
+  | .Ok(data) -> text(data)
+  | .Err(error) -> error.message
+
+// 関数とメソッドのどちらの書き方でも読める。
+fn from_file(file: &write File) -> string =
+  show(file.read_exact(1)) + show(IO.stream.read_exact(file, 1))
+
+fn from_log(log: &write Log) -> string = show(log.read_exact(1))
+
+fn one<R: Reader>(reader: &write R) -> string = show(reader.read_exact(1))
+
+// 借りた資源は、別の `&write` の仮引数へ貸し直せる。
+fn mixed<R: Reader>(reader: &write R) -> string {
+  let first = one(reader)
+  let second = show(IO.stream.read(reader, 1))
+  let third: Result<u8, DecodeError> = Binary.read(reader, Endian.Big)
+  let byte = match third with
+    | .Ok(value) -> "{value}"
+    | .Err(error) -> error.code
+  let buffer: u8[*] = [0, *]
+  let count = match reader.read_into(buffer) with
+    | .Ok(value) -> value
+    | .Err(_) -> -1
+  "{first}{second}{byte},{count}:{buffer[0]}"
+}
+
+fn lent(file: &write File) -> string = one(file) + from_file(file)
+
+fn custom(reader: &write Tagged) -> string =
+  show(reader.read_exact(1)) + show(IO.stream.read_exact(reader, 1)) + one(reader)
+
+fn dynamic(reader: &write Reader) -> string = show(reader.read_exact(1)) + one(reader)
+
+// 読み取りの途中で戻っても、ファイルは呼び出し側が閉じる。
+fn pair<R: Reader>(reader: &write R) -> Result<string, IoError> {
+  let first = try reader.read_exact(1)
+  let second = try IO.stream.read_exact(reader, 1)
+  Ok(text(first) + text(second))
+}
+
+fn repeat(file: &write File, count: int) -> string {
+  var result = ""
+  var index = 0
+  while index < count {
+    result = result + one(file)
+    index = index + 1
+  }
+  result
+}
+
+fn call(file: &write File, action: (&write File) -> string) -> string = action(file) + action(file)
+
+// 所有する引数は、貸した後に手放せる。
+fn owned<R: Reader>(reader: R) -> string = one(reader) + one(reader)
+
+fn from_entry(entry: Entry) -> string = one(entry.file) + one(entry.file)
+
+fn transfer<R: Reader, W: Writer>(reader: &write R, writer: &write W) -> Result<(), IoError> {
+  let _ = try IO.stream.copy(reader, writer)
+  writer.flush()
+}
+
+fn finish(file: &write File) -> Result<(), IoError> {
+  let _ = try file.write(std.text.utf8.encode("!"))
+  let _ = try IO.stream.write_all(file, std.text.utf8.encode("?"))
+  IO.sync_all(file)
+}
+
+fn open(name: string) -> Result<File, IoError> = IO.stream.open_reader(Path.from_string(name))
+
+fn run() -> Result<(), IoError> {
+  let file = try open("letters.txt")
+  println(from_file(file) + from_log(file) + one(file) + show(file.read_exact(1)) + owned(file))
+
+  println(mixed(try open("letters.txt")))
+
+  let second = try open("letters.txt")
+  println(lent(second) + repeat(second, 2) + call(second, one))
+
+  let third = try open("letters.txt")
+  println(call(third, (item) => show(item.read_exact(1))))
+  println(try pair(third))
+  println(try pair(third))
+  println(match pair(third) with | .Ok(value) -> value | .Err(error) -> error.message)
+
+  let tagged = Tagged({ file: try open("letters.txt"), name: "letters" })
+  println(custom(tagged) + one(tagged) + custom(tagged))
+
+  let entry = { file: try open("letters.txt"), size: 8 }
+  println(from_entry(entry) + from_entry(entry))
+
+  let reader = try IO.reader_open("letters.txt")
+  println(dynamic(reader) + one(reader) + dynamic(reader))
+  println(try IO.with_reader(Path.from_string("letters.txt"), (inner) => Ok(one(inner) + dynamic(inner))))
+
+  let source = try open("letters.txt")
+  let target = try IO.stream.open_writer(Path.from_string("borrowed.txt"), { append: false, truncate: true, permissions: None })
+  let _ = try transfer(source, target)
+  let _ = try finish(target)
+  IO.stream.close(target)
+}
+
+fn main() -> int = match run() with
+  | .Ok(_) -> 0
+  | .Err(error) -> { println(error.message); 1 }

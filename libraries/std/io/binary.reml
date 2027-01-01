@@ -1,0 +1,130 @@
+//! 数値とバイト列を、`Reader` から読み、`Writer` へ書く。
+//!
+//! 変換は `BinaryDecode` と `BinaryEncode` の実装が行う。自作の型にも実装できる。
+module std.io.binary
+
+use std.encode.binary as Binary
+use std.io.stream as Stream
+use std.text.bytes as Bytes
+
+/// 値1つ分のバイト列を読み、値にする。途中で入力が終わっても、読んだ分は戻らない。
+pub fn read<T: BinaryDecode, R: Reader>(reader: R, endian: Endian) -> Result<T, DecodeError> !{io, panic, write} =
+  match Stream.read_exact(reader, T.byte_count() as uint) with
+  | .Ok(data) -> T.decode(data, endian)
+  | .Err(error) ->
+    if error.kind == IoErrorKind.UnexpectedEof then Err(unexpected_eof())
+    else Err({ code: "std.encode.binary.read_failed", message: error.message })
+
+/// 値をバイト列にし終えてから、まとめて書く。
+pub fn write<T: BinaryEncode, W: Writer>(writer: W, value: T, endian: Endian) -> Result<(), EncodeError> !{io, mem, panic, write} {
+  let data = try value.encode(endian)
+  match Stream.write_all(writer, data) with
+  | .Ok(_) -> Ok(())
+  | .Err(error) -> Err({ code: "std.encode.binary.write_failed", message: error.message })
+}
+
+fn unexpected_eof() -> DecodeError =
+  { code: "std.encode.binary.unexpected_eof", message: "input ended before the value" }
+
+fn complete<T>(value: Option<T>) -> Result<T, DecodeError> = match value with
+  | .Some(value) -> Ok(value)
+  | .None -> Err(unexpected_eof())
+
+/// `count` バイトの値を `endian` の順に取り出すときの、各バイトのシフト量。
+fn shifts(count: int, endian: Endian) -> List<int> {
+  let little = match endian with
+    | Endian.Big -> false
+    | Endian.Little -> true
+  [for index in 0..count -> (if little then index else count - 1 - index) * 8]
+}
+
+fn packed(items: List<int>) -> Result<bytes, EncodeError> = match Bytes.from_list(items) with
+  | .Ok(data) -> Ok(data)
+  | .Err(error) -> Err({ code: "std.encode.binary.invalid_value", message: error.message })
+
+fn signed(value: int, count: int, endian: Endian) -> Result<bytes, EncodeError> =
+  packed([for shift in shifts(count, endian) -> (value >> shift) & 255])
+
+/// 書けるのは全体だけなので、`endian` は使わない。
+impl BinaryEncode for bytes {
+  fn encode(self: bytes, endian: Endian) -> Result<bytes, EncodeError> = Ok(self)
+}
+
+impl BinaryEncode for u64 {
+  fn encode(self: u64, endian: Endian) -> Result<bytes, EncodeError> =
+    packed([for shift in shifts(8, endian) -> ((self >> shift) & 255) as int])
+}
+
+impl BinaryDecode for u64 {
+  fn byte_count() -> int = 8
+  fn decode(data: bytes, endian: Endian) -> Result<u64, DecodeError> = complete(Binary.read_u64(data, 0, endian))
+}
+
+impl BinaryDecode for u8 {
+  fn byte_count() -> int = 1
+  fn decode(data: bytes, endian: Endian) -> Result<u8, DecodeError> = Ok(try complete(data.get(0)) as u8)
+}
+
+impl BinaryDecode for i8 {
+  fn byte_count() -> int = 1
+  fn decode(data: bytes, endian: Endian) -> Result<i8, DecodeError> =
+    Ok(try complete(Binary.read_i8(data, 0)) as i8)
+}
+
+impl BinaryEncode for u8 {
+  fn encode(self: u8, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 1, endian)
+}
+
+impl BinaryEncode for u16 {
+  fn encode(self: u16, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 2, endian)
+}
+
+impl BinaryDecode for u16 {
+  fn byte_count() -> int = 2
+  fn decode(data: bytes, endian: Endian) -> Result<u16, DecodeError> =
+    Ok(try complete(Binary.read_u16(data, 0, endian)) as u16)
+}
+
+impl BinaryEncode for u32 {
+  fn encode(self: u32, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 4, endian)
+}
+
+impl BinaryDecode for u32 {
+  fn byte_count() -> int = 4
+  fn decode(data: bytes, endian: Endian) -> Result<u32, DecodeError> =
+    Ok(try complete(Binary.read_u32(data, 0, endian)) as u32)
+}
+
+impl BinaryEncode for i8 {
+  fn encode(self: i8, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 1, endian)
+}
+
+impl BinaryEncode for i16 {
+  fn encode(self: i16, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 2, endian)
+}
+
+impl BinaryDecode for i16 {
+  fn byte_count() -> int = 2
+  fn decode(data: bytes, endian: Endian) -> Result<i16, DecodeError> =
+    Ok(try complete(Binary.read_i16(data, 0, endian)) as i16)
+}
+
+impl BinaryEncode for i32 {
+  fn encode(self: i32, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 4, endian)
+}
+
+impl BinaryDecode for i32 {
+  fn byte_count() -> int = 4
+  fn decode(data: bytes, endian: Endian) -> Result<i32, DecodeError> =
+    Ok(try complete(Binary.read_i32(data, 0, endian)) as i32)
+}
+
+impl BinaryEncode for i64 {
+  fn encode(self: i64, endian: Endian) -> Result<bytes, EncodeError> = signed(self as int, 8, endian)
+}
+
+impl BinaryDecode for i64 {
+  fn byte_count() -> int = 8
+  fn decode(data: bytes, endian: Endian) -> Result<i64, DecodeError> =
+    Ok(try complete(Binary.read_i64(data, 0, endian)) as i64)
+}

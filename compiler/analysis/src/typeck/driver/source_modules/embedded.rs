@@ -39,7 +39,7 @@ struct EmbeddedModule {
     parsed: OnceLock<Module>,
 }
 
-static MODULES: [EmbeddedModule; 3] = [
+static MODULES: [EmbeddedModule; 4] = [
     EmbeddedModule {
         path: "std.math.linear",
         source: include_str!("../../../../../../libraries/std/math/linear.reml"),
@@ -56,6 +56,12 @@ static MODULES: [EmbeddedModule; 3] = [
         path: "std.encode.toml",
         source: include_str!("../../../../../../libraries/std/encode/toml.reml"),
         requires: &["std.encode.data"],
+        parsed: OnceLock::new(),
+    },
+    EmbeddedModule {
+        path: "std.io.binary",
+        source: include_str!("../../../../../../libraries/std/io/binary.reml"),
+        requires: &[],
         parsed: OnceLock::new(),
     },
 ];
