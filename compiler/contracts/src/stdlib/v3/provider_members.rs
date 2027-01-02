@@ -14,7 +14,6 @@ pub fn runtime_profile_package(root: &str, domain: &str) -> Option<&'static str>
     match (root, domain) {
         ("profile", "host") => Some(PROFILE_HOST_ID),
         ("profile", "web") => Some(PROFILE_WEB_ID),
-        ("profile", "audio") => Some(PROFILE_AUDIO_ID),
         _ => None,
     }
 }
@@ -29,7 +28,6 @@ pub fn runtime_profile_operation(
         [
             (PROFILE_HOST_ID, profile_host_catalog::VALUE_PATHS),
             (PROFILE_WEB_ID, profile_web_catalog::VALUE_PATHS),
-            (PROFILE_AUDIO_ID, profile_audio_catalog::AUDIO_VALUES),
         ]
         .into_iter()
         .flat_map(|(package, paths)| {
@@ -97,11 +95,6 @@ const PROVIDERS: &[(&str, &str, fn() -> StdlibContractV3)] = &[
         OFFICIAL_TIME_PACKAGE_ID,
         OFFICIAL_TIME_PACKAGE_NAMESPACE,
         official_time_catalog_contract,
-    ),
-    (
-        PROFILE_AUDIO_ID,
-        PROFILE_AUDIO_NAMESPACE,
-        profile_audio_catalog_contract,
     ),
     (
         PROFILE_HOST_ID,

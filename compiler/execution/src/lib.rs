@@ -4,7 +4,7 @@ use reml_contracts::execution::{
     native_launch_capabilities, validate_execution_feature_requirements, ExecutionCacheStatus,
     ExecutionCompatibility, ExecutionDiagnostic, ExecutionEngineId, ExecutionOutcome,
     ExecutionProfileId, ExecutionRequest, ExecutionStageTiming, ExecutionTerminationKind,
-    C_BORROW_CAPABILITY_ID, C_BORROW_GRANT_ENV, NATIVE_LAUNCH_CAPABILITIES_ENV,
+    AUDIO_DEVICE_ENV, C_BORROW_CAPABILITY_ID, C_BORROW_GRANT_ENV, NATIVE_LAUNCH_CAPABILITIES_ENV,
 };
 use reml_mir::CapabilityStage;
 use reml_runtime_core::audit::standard_io::{
@@ -405,6 +405,15 @@ fn set_native_launch_capabilities(
         String::new()
     };
     environment.insert(C_BORROW_GRANT_ENV.into(), grant);
+    // プログラムの環境を隔離していても、音声の入出力先は起動元の指定に従う。
+    // 伝えないと、仮想の機器を選んだつもりで実機を開いてしまう。
+    environment.retain(|name, _| !name.eq_ignore_ascii_case(AUDIO_DEVICE_ENV));
+    if let Some(device) = std::env::var_os(AUDIO_DEVICE_ENV) {
+        environment.insert(
+            AUDIO_DEVICE_ENV.into(),
+            device.to_string_lossy().into_owned(),
+        );
+    }
 }
 
 fn aot_program_output(
@@ -1319,22 +1328,9 @@ pub(crate) fn run_aot_lane_mode(
         }
     }
 
-    let llvm = plan
-        .stages
-        .iter()
-        .find(|stage| stage.stage == "backend")
-        .and_then(|stage| {
-            stage
-                .args
-                .windows(2)
-                .find(|arguments| arguments[0] == "--emit-llvm")
-        })
-        .map(|arguments| Path::new(&arguments[1]));
     if let Some(event) = engines::native_fixture_profiles::selection_audit(
         Path::new(&plan.request.mir_path),
-        llvm,
         &plan.request.target,
-        backend,
     ) {
         audit.push(event);
     }
@@ -1618,6 +1614,18 @@ pub(crate) fn exit_signal(_status: &std::process::ExitStatus) -> Option<i32> {
 mod tests {
     use super::*;
     use std::collections::BTreeMap;
+
+    #[test]
+    fn audio_device_follows_the_launcher_instead_of_the_program_environment() {
+        let mut environment =
+            BTreeMap::from([(AUDIO_DEVICE_ENV.to_ascii_lowercase(), "program".into())]);
+        set_native_launch_capabilities(&mut environment, &[]);
+        assert!(!environment.contains_key(&AUDIO_DEVICE_ENV.to_ascii_lowercase()));
+        assert_eq!(
+            environment.get(AUDIO_DEVICE_ENV).cloned(),
+            std::env::var(AUDIO_DEVICE_ENV).ok()
+        );
+    }
 
     #[test]
     fn native_c_borrow_grant_uses_only_the_requested_capabilities() {

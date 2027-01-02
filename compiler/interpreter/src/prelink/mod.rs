@@ -220,9 +220,7 @@ impl ExecutableMirProgram {
             .any(|expr| expr.ty.starts_with('\'') && expr.std_api_id.is_some_and(updates_integer));
         let program = Self {
             needs_type_bindings,
-            audio_operation: wire.graphics_profiles
-                .get(reml_contracts::stdlib::v3::PROFILE_AUDIO_ID)
-                .copied().zip(audio_operation),
+            audio_operation,
             functions,
             memory_layout_values: HashMap::new(),
             c_struct_layout_values: HashMap::new(),
@@ -520,7 +518,7 @@ impl ExecutableMirProgram {
                         .with_detail("expected_owner", "stdlib_api_manifest"));
                     }
                     let canonical = canonical.expect("canonical operation was validated above");
-                    if (canonical.starts_with("profile.audio.") && self.audio_operation.is_none())
+                    if (canonical.starts_with("std.audio.") && self.audio_operation.is_none())
                         || mir_std_operation_availability(&canonical)
                         == MirStdOperationAvailability::Unsupported
                     {

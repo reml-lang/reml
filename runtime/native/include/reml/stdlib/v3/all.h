@@ -2,6 +2,7 @@
 #ifndef REML_STDLIB_V3_ALL_H
 #define REML_STDLIB_V3_ALL_H
 
+#include "audio.h"
 #include "builtin.h"
 #include "cli.h"
 #include "collections.h"

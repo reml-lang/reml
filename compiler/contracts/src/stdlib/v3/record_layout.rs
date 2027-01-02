@@ -181,7 +181,8 @@ mod tests {
         // `std.gpu` adds `CommandBuffer`, `DeviceLimits`, `GpuDeviceInfo`, and `GpuError`.
         // `std.image` adds `Image` and `ImageError` in lexical order.
         // `std.gui.native` adds 18 records that native code builds in declaration order.
-        assert_eq!((total, changed), (146, 91));
+        // `std.audio` adds 16 records. Only `AudioLevel` is already in lexical order.
+        assert_eq!((total, changed), (162, 106));
     }
 
     #[test]

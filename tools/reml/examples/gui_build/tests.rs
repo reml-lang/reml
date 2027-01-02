@@ -10,7 +10,23 @@ fn sound_package() -> PathBuf {
 
 const SOUND: &str = include_str!("../../../../libraries/packages/reml-sound/sound.reml");
 
-fn audio_mir(app: &Path, work: &Path, grants: &[&str], expected: i32) -> Result<Vec<u8>> {
+/// 仮想の音声機器を使うか、既定の実機のままにするかを実行に渡す。
+fn select_device(command: &mut Command, virtual_audio: bool) -> &mut Command {
+    use reml_contracts::execution::AUDIO_DEVICE_ENV;
+    if virtual_audio {
+        command.env(AUDIO_DEVICE_ENV, "virtual")
+    } else {
+        command.env_remove(AUDIO_DEVICE_ENV)
+    }
+}
+
+fn audio_mir(
+    app: &Path,
+    work: &Path,
+    grants: &[&str],
+    virtual_audio: bool,
+    expected: i32,
+) -> Result<Vec<u8>> {
     let mut cmd = Command::new(tool("REML", "tools/reml", "reml")?);
     cmd.current_dir(work)
         .args(["run", "--engine", "mir", "--trait-lock", "app.lock.json"])
@@ -21,14 +37,7 @@ fn audio_mir(app: &Path, work: &Path, grants: &[&str], expected: i32) -> Result<
     {
         cmd.args(["--timeout-ms", "180000"]);
     }
-    for package in [
-        "profile-audio",
-        "music",
-        "graph",
-        "processor",
-        "sound",
-        "performance",
-    ] {
+    for package in ["music", "graph", "processor", "sound", "performance"] {
         let types = format!("reml-{package}.traits.json");
         let code = format!("reml-{package}.code.json");
         if work.join(&types).exists() {
@@ -41,7 +50,7 @@ fn audio_mir(app: &Path, work: &Path, grants: &[&str], expected: i32) -> Result<
     for grant in grants {
         cmd.args(["--capability", grant]);
     }
-    let output = cmd.arg(app).output()?;
+    let output = select_device(&mut cmd, virtual_audio).arg(app).output()?;
     assert_eq!(output.status.code(), Some(expected), "{output:?}");
     Ok(output.stdout)
 }
@@ -50,12 +59,11 @@ fn audio_mir(app: &Path, work: &Path, grants: &[&str], expected: i32) -> Result<
 #[test]
 fn score_package_builds_without_audio() -> Result<()> {
     let root = tempfile::tempdir()?;
-    let binary = build_with_provider(
+    let binary = build_with_grants(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/audio/music.reml"),
         &root.path().join("work"),
         &[sound_package().join("music.reml")],
         &[],
-        false,
     )?;
     execute(&mut Command::new(binary))
 }
@@ -125,13 +133,8 @@ fn offline_audio_music_and_recording() -> Result<()> {
         if !files.is_empty() {
             grants.push("io.fs.write");
         }
-        let binary = build_with_provider(
-            &app,
-            &work,
-            &libs,
-            &grants,
-            matches!(name, "record" | "files" | "performance"),
-        )?;
+        let virtual_audio = matches!(name, "record" | "files" | "performance");
+        let binary = build_with_grants(&app, &work, &libs, &grants)?;
         if name == "files" {
             fs::write(work.join("corrupt.wav"), b"corrupt")?;
         }
@@ -148,7 +151,7 @@ fn offline_audio_music_and_recording() -> Result<()> {
             .map(|id| format!("{id}@stable"))
             .collect::<Vec<_>>()
             .join(",");
-        let output = Command::new(binary)
+        let output = select_device(&mut Command::new(binary), virtual_audio)
             .current_dir(&work)
             .env(
                 reml_contracts::execution::NATIVE_LAUNCH_CAPABILITIES_ENV,
@@ -159,7 +162,7 @@ fn offline_audio_music_and_recording() -> Result<()> {
         for file in files {
             fs::rename(work.join(file), work.join(format!("aot-{file}")))?;
         }
-        let mir = audio_mir(&app, &work, &grants, 0)?;
+        let mir = audio_mir(&app, &work, &grants, virtual_audio, 0)?;
         assert_eq!(mir, output.stdout, "{name} の通知");
         if name == "files" {
             assert!(!work.join("duplicate.wav").exists());
@@ -243,7 +246,7 @@ fn offline_audio_mix_and_fixed_updates() -> Result<()> {
         let work = dir.join("work");
         let binary = build(&app, &work, &[lib])?;
         launch::assert_launch(&binary, name, &[("", 0)]);
-        audio_mir(&app, &work, &[], 0)?;
+        audio_mir(&app, &work, &[], false, 0)?;
     }
     Ok(())
 }
@@ -286,14 +289,13 @@ pub fn check_cleanup() -> int {
     ] {
         let app = fixtures.join(format!("{name}.reml"));
         let work = dir.join(name);
-        let binary =
-            build_with_provider(&app, &work, std::slice::from_ref(&lib), &[], virtual_audio)?;
-        let output = Command::new(binary)
+        let binary = build(&app, &work, std::slice::from_ref(&lib))?;
+        let output = select_device(&mut Command::new(binary), virtual_audio)
             .current_dir(&work)
             .env_remove(reml_contracts::execution::NATIVE_LAUNCH_CAPABILITIES_ENV)
             .output()?;
         assert_eq!(output.status.code(), Some(0), "{name} {output:?}");
-        audio_mir(&app, &work, &[], 0)?;
+        audio_mir(&app, &work, &[], virtual_audio, 0)?;
     }
     Ok(())
 }
@@ -309,9 +311,8 @@ fn offline_audio_output() -> Result<()> {
     fs::write(&app, include_str!("../../tests/fixtures/audio/output.reml"))?;
     for (name, virtual_audio, expected) in [("virtual", true, 0), ("denied", false, 9)] {
         let work = dir.join(name);
-        let binary =
-            build_with_provider(&app, &work, std::slice::from_ref(&lib), &[], virtual_audio)?;
-        let output = Command::new(&binary)
+        let binary = build(&app, &work, std::slice::from_ref(&lib))?;
+        let output = select_device(&mut Command::new(&binary), virtual_audio)
             .current_dir(dir)
             .env_remove(reml_contracts::execution::NATIVE_LAUNCH_CAPABILITIES_ENV)
             .output()?;
@@ -319,7 +320,7 @@ fn offline_audio_output() -> Result<()> {
         if !virtual_audio {
             assert!(String::from_utf8_lossy(&output.stdout).contains("execution.capability.denied"));
         }
-        audio_mir(&app, &work, &[], expected)?;
+        audio_mir(&app, &work, &[], virtual_audio, expected)?;
     }
     Ok(())
 }
@@ -376,8 +377,8 @@ fn virtual_audio_apps() -> Result<()> {
         }
         let work = root.path().join(name);
         // 実窓と仮想の音声を組み合わせる。
-        let binary = build_with_provider(&app, &work, &libs, &grants, true)?;
-        let output = Command::new(&binary)
+        let binary = build_with_grants(&app, &work, &libs, &grants)?;
+        let output = select_device(&mut Command::new(&binary), true)
             .current_dir(&sounds)
             .env(
                 reml_contracts::execution::NATIVE_LAUNCH_CAPABILITIES_ENV,
@@ -410,9 +411,8 @@ fn virtual_audio_apps() -> Result<()> {
                         .replace(from, to)
                         .replace(condition, &format!("m.status == \"{status}\"")),
                 )?;
-                let case =
-                    build_with_provider(&app, &root.path().join(label), &libs, &grants, true)?;
-                let replay = Command::new(case)
+                let case = build_with_grants(&app, &root.path().join(label), &libs, &grants)?;
+                let replay = select_device(&mut Command::new(case), true)
                     .current_dir(&sounds)
                     .env(
                         reml_contracts::execution::NATIVE_LAUNCH_CAPABILITIES_ENV,
@@ -426,7 +426,7 @@ fn virtual_audio_apps() -> Result<()> {
             let wav = fs::read(sounds.join("diary.wav"))?;
             assert_eq!(wav.len(), 44 + 240000 * 2);
             assert!(wav[44..].iter().all(|&b| b == 0));
-            let retry = Command::new(&binary)
+            let retry = select_device(&mut Command::new(&binary), true)
                 .current_dir(&sounds)
                 .env(
                     reml_contracts::execution::NATIVE_LAUNCH_CAPABILITIES_ENV,
@@ -474,7 +474,7 @@ fn offline_audio_memory() -> Result<()> {
     fs::write(&app, include_str!("../../tests/fixtures/audio/memory.reml"))?;
     let binary = build(&app, &tmp.path().join("work"), &[lib])?;
     launch::assert_launch(&binary, "音声のメモリ出力", &[("", 0)]);
-    audio_mir(&app, &tmp.path().join("work"), &[], 0)?;
+    audio_mir(&app, &tmp.path().join("work"), &[], false, 0)?;
     Ok(())
 }
 
@@ -527,7 +527,7 @@ fn offline_audio_pair() -> Result<()> {
     let wav = fs::read(dir.join("pair.wav"))?;
     let work = dir.join("work");
     fs::copy(dir.join("pulse.wav"), work.join("pulse.wav"))?;
-    audio_mir(&app, &work, &["io.fs.read", "io.fs.write"], 0)?;
+    audio_mir(&app, &work, &["io.fs.read", "io.fs.write"], false, 0)?;
     assert_eq!(fs::read(work.join("pair.wav"))?, wav);
     assert_eq!(wav.len(), 44 + 320 * 4);
     for (i, sample) in wav[44..].chunks_exact(4).enumerate() {
@@ -1169,10 +1169,10 @@ fn tickets_high() -> Result<()> {
 }
 
 // OS の SDK がない CI でも、実際のパッケージ解決と公開 API の型検査を通す。
-// GUI の操作は標準ライブラリにあり、音声の解決と関係なく使える。
+// 音声と GUI の操作は標準ライブラリにあり、どのパッケージを使うかと関係なく使える。
 #[test]
 #[ignore = "公開フロントエンドが必要"]
-fn sound_gui_profile_matrix() -> Result<()> {
+fn sound_gui_package_matrix() -> Result<()> {
     let sound = sound_package();
     for (audio, gui) in [(false, false), (true, false), (false, true), (true, true)] {
         let root = tempfile::tempdir()?;
@@ -1185,27 +1185,23 @@ fn sound_gui_profile_matrix() -> Result<()> {
             libs.push(sound.join("sound_ui.reml"));
             libs.push(sound.join("sound_view.reml"));
         }
-        let set = prepare_packages(&work, &libs, true)?;
-        for (enabled, alias, source) in [
-            (audio, Some("AudioProfile"), "use package(AudioProfile).profile.audio as A\nfn position(s: &AudioSession) -> Result<int, AudioError> = A.next_frame(s)"),
-            (true, None, "use std.gui.native as G\nfn key(w: &Window) -> Result<WindowKey, GuiError> = G.window_key(w)"),
+        let set = prepare_packages(&work, &libs)?;
+        for source in [
+            "use std.audio as A\nfn position(s: &AudioSession) -> Result<int, AudioError> = A.next_frame(s)",
+            "use std.gui.native as G\nfn key(w: &Window) -> Result<WindowKey, GuiError> = G.window_key(w)",
         ] {
-            if let Some(alias) = alias {
-                assert_eq!(set.imports.iter().any(|e| e.import_alias == alias), enabled);
-            }
             let app = work.join("main.reml");
             fs::write(&app, format!("{source}\nfn main() -> int = 0\n"))?;
-            let mut cmd = Command::new(tool("REML_FRONTEND", "compiler/frontend", "reml_frontend")?);
+            let mut cmd =
+                Command::new(tool("REML_FRONTEND", "compiler/frontend", "reml_frontend")?);
             cmd.current_dir(&work).args(["--output", "json"]);
             set.resolve(&work, identity("app", &app)?, &mut cmd)?;
             let result = cmd.arg(&app).output()?;
-            let report: serde_json::Value = serde_json::from_slice(&result.stdout)?;
-            let issues = report["diagnostics"].as_array().unwrap();
-            assert_eq!(result.status.success(), enabled, "{alias:?} {issues:?}");
-            if !enabled {
-                assert_eq!(issues[0]["code"], "profile.artifact.required");
-                eprintln!("{alias:?} 無効時の診断 {}", issues[0]["code"]);
-            }
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stdout)
+            );
         }
     }
     Ok(())

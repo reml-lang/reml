@@ -556,10 +556,6 @@ pub mod path;
 pub mod platform;
 /// Standard prelude.
 pub mod prelude;
-/// 機器に依存しない音声処理と出力セッション。
-#[cfg(reml_audio)]
-#[path = "../profiles/audio/src/mod.rs"]
-pub mod profile_audio;
 /// Deterministic runtime profile provider for `reml-profile-host`.
 #[path = "../profiles/host/src/mod.rs"]
 pub mod profile_host;
@@ -581,6 +577,13 @@ pub mod run_config;
 pub mod runtime;
 /// Internal capabilities for platform calls.
 pub(crate) mod runtime_capability;
+/// `std.audio`: mixing, device input and output, and synthesis backed by miniaudio.
+#[cfg(reml_audio)]
+#[path = "../../libraries/std/audio/src/mod.rs"]
+pub mod std_audio;
+#[cfg(not(reml_audio))]
+#[path = "../../libraries/std/audio/src/unavailable.rs"]
+mod std_audio;
 /// `std.gpu`: device handles, buffers, and submissions backed by Metal.
 #[path = "../../libraries/std/gpu/src/mod.rs"]
 pub mod std_gpu;

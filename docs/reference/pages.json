@@ -12,7 +12,7 @@
   "docs/reference/execution/README.md": "docs/reference/execution/README.md",
   "docs/reference/execution/execution-modes.md": "compiler/execution/reference/execution-modes.md",
   "docs/reference/execution/language-implementation.md": "compiler/execution/reference/language-implementation.md",
-  "docs/reference/execution/runtime-profile-audio.md": "runtime/profiles/audio/reference.md",
+  "docs/reference/execution/runtime-profile-audio.md": "libraries/std/audio/reference.md",
   "docs/reference/execution/runtime-profile-host.md": "runtime/profiles/host/reference.md",
   "docs/reference/execution/runtime-profile-package.md": "runtime/profiles/package/reference.md",
   "docs/reference/execution/runtime-profile-service.md": "runtime/profiles/service/reference.md",

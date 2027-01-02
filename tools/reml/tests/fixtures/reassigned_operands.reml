@@ -1,0 +1,165 @@
+// 読んだ値を使い終わる前に、同じ変数へ代入する。どの値も、代入の前の内容を保つ。
+use std.concurrency.sync as Sync
+use std.random as Random
+use std.text as Text
+
+type Item = { name: string, size: int }
+type Shape = One(Item) | Two(string, List<string>) | Zero
+type Request<M> = { on_end: M, on_error: (int) -> M }
+type Owned = Held(Rng, string) | Free
+
+fn text(i: int) -> string = "value " + "{i}"
+fn item(i: int) -> Option<Item> = Some({ name: text(i), size: i })
+fn glue(left: string, right: string) -> string = "{left}+{right}"
+
+fn option(i: int) -> string {
+  var p = Some(text(i))
+  match p with
+  | Some(a) -> { p = None; a }
+  | Option.None -> "none"
+}
+
+fn nested(i: int) -> string {
+  var p = item(i)
+  match p with
+  | Some(a) -> {
+      p = item(0)
+      match p with
+      | Some(b) -> { p = None; glue(a.name, b.name) }
+      | Option.None -> "none"
+    }
+  | Option.None -> "none"
+}
+
+fn guarded(i: int) -> string {
+  var p = item(i)
+  match p with
+  | Some(a) when { p = None; a.size < 0 } -> "negative"
+  | Some(a) -> a.name
+  | Option.None -> "none"
+}
+
+fn sum(i: int) -> string {
+  var p = Shape.Two(text(i), [text(0), text(i)])
+  match p with
+  | .Two(a, xs) -> { p = .One({ name: "next", size: 1 }); glue(a, xs[1]) }
+  | .One(one) -> one.name
+  | .Zero -> "zero"
+}
+
+fn parts(i: int) -> string {
+  var p = (text(i), text(0))
+  let pair = match p with | (a, b) -> { p = (b, a); glue(a, b) }
+  var r: Item = { name: text(i), size: i }
+  match r with | { name, size } -> { r = { name: pair, size: 0 }; glue(name, r.name) }
+}
+
+fn drained(i: int) -> string {
+  var p = item(i)
+  var out = ""
+  while let Some(a) = p {
+    p = if a.size < i + 2 then item(a.size + 1) else None
+    if a.size == i + 1 { continue }
+    out = out + a.name + "."
+  }
+  out
+}
+
+fn fail(message: string) -> Result<int, string> = Err(message)
+
+fn propagated(i: int) -> Result<string, string> {
+  var p = item(i)
+  match p with
+  | Some(a) -> { p = None; let size = try fail(a.name); Ok("{size}") }
+  | Option.None -> Ok("none")
+}
+
+fn finish<M>(first: M, on_error: (int) -> M) -> M {
+  let request: Request<M> = { on_end: first, on_error }
+  var p = Some(request)
+  if let Some(active) = p {
+    p = None
+    return active.on_error(1)
+  }
+  first
+}
+
+fn operands(i: int) -> string {
+  var a = text(i)
+  let called = glue(a, { a = text(0); a })
+  let added = a + { a = text(i); a }
+  let (left, right) = (a, { a = "next"; a })
+  let listed = [a, { a = text(i); a }]
+  let made: Item = { name: a, size: { a = "last"; 1 } }
+  var xs: List<string> = [text(i), text(0)]
+  let read = xs[{ xs = []; 0 }]
+  "{called} {added} {left} {right} {listed[0]} {listed[1]} {made.name} {read} {a}"
+}
+
+fn owners(i: int) -> string {
+  var shared = match Sync.semaphore(1) with | Ok(s) -> Some(s) | Err(_) -> None
+  let taken = match shared with
+    | Some(s) -> { shared = None; Result.is_ok(Sync.try_acquire(s, 1)) }
+    | Option.None -> false
+  var only = Owned.Held(Random.seeded(42, RandomAlgorithm.Stable), text(i))
+  match only with
+  | .Held(_, name) -> { only = .Free; "{taken} {name}" }
+  | .Free -> "free"
+}
+
+fn speak(i: int) -> (() -> string) = {
+  let words = text(i)
+  () => words
+}
+
+// 型引数がクロージャのときは複製されず、型を消した本体が動く。
+fn latest<M>(first: M, spare: M, next: (int) -> M, i: int) -> M {
+  var action = if i > 0 then Some(first) else None
+  var turn = 0
+  loop {
+    if let Some(found) = action {
+      action = None
+      turn += 1
+      if turn == 3 { return found }
+      action = Some(next(i + turn))
+      if let .None = action { action = Some(spare) }
+      continue
+    }
+    return spare
+  }
+}
+
+fn replaced<M>(first: M, second: M, i: int) -> (M, M) {
+  var a = first
+  let held = match a with | x -> { a = second; x }
+  var pair = if i > 0 then (held, 1) else (second, 2)
+  let kept = pair
+  pair = (second, 3)
+  let (b, _) = kept
+  (a, b)
+}
+
+fn erased(i: int) -> string {
+  let found = latest(speak(i), speak(0), speak, i)
+  let (a, b) = replaced(speak(i), speak(0), i)
+  var say = speak(i)
+  let said = match say with | old -> { say = speak(0); old() }
+  "{found()} {a()} {b()} {said} {say()}"
+}
+
+fn line(i: int) -> string {
+  let failed = match propagated(i) with | Ok(a) -> a | Err(e) -> e
+  let first = "{option(i)}/{nested(i)}/{guarded(i)}/{sum(i)}/{parts(i)}"
+  let second = "{drained(i)}/{failed}/{finish(text(i), n => text(i + n))}"
+  "{first}/{second}/{operands(i)}/{owners(i)}/{erased(i)}"
+}
+
+fn repeat(i: int, total: int) -> int =
+  if i == 200 then total else repeat(i + 1, total + Text.byte_len(line(i % 2)))
+
+fn main() -> int = {
+  println(line(1))
+  println(line(12))
+  println("{repeat(0, 0)}")
+  0
+}

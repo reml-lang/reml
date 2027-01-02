@@ -28,6 +28,8 @@ use super::BuiltinCallKind;
 use reml_api_ids::{RuntimeCallId, StdApiId};
 use reml_contracts::execution::runtime_operation;
 
+#[path = "generated/stdlib_v3/audio.rs"]
+mod generated_v3_audio;
 #[path = "generated/stdlib_v3/builtin.rs"]
 mod generated_v3_builtin;
 #[path = "generated/stdlib_v3/cli.rs"]

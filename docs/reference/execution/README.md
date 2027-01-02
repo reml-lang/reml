@@ -26,7 +26,6 @@ Use this index to choose an execution mode and check which features your environ
 | [`profile.web`](../../../runtime/profiles/web/reference.md) | Fetch and storage for testing, structured cloning, URL resolution |
 | [`profile.package`](../../../runtime/profiles/package/reference.md) | Dependency resolution, locking, artifact retrieval and verification |
 | [Root `std.platform` API in `reml-profile-platform`](../../../libraries/std/platform/reference.md#2-操作と契約) | Portable adapters and capability queries |
-| [`profile.audio`](../../../runtime/profiles/audio/reference.md) | Audio sessions, scheduling notes, recording, WAV, timbres, waveform processing, and device permissions |
 | [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP servers, shutdown, and child task management |
 
 Core Wasm for browsers does not import host Web APIs. The native test API in `profile.web` and the browser loader each have their own contract. See [browser deployment and `profile.web`](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile).

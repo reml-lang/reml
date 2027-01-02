@@ -11,7 +11,7 @@
 
 普段は `std.gui` を使う。[作例](../../../tests/examples/gui/README.md)に、部品、画像、任意の描画の使い方がある。このページの残りは、`std.gui.native` の操作、資源の所有権、上限を定める。
 
-音声の操作は [`profile.audio`](../../../runtime/profiles/audio/reference.md)、GPU の計算は [`std.gpu`](../gpu/reference.md)、画像の展開は [`std.image`](../image/reference.md) にある。
+音声の操作は [`std.audio`](../audio/reference.md)、GPU の計算は [`std.gpu`](../gpu/reference.md)、画像の展開は [`std.image`](../image/reference.md) にある。
 
 ## 権限
 
@@ -235,7 +235,7 @@ macOS と Linux の移設試験用に EGL と GLES を同梱する場合、ホ�
 - `Game::run` は次の固定更新か入力まで既存の `EventStream` で待機する。`Runner::poll` は待機せず、1回に最大1件の GUI 通知を渡す。アプリが他の窓への通知と閉鎖の応答を扱う。macOS 14 以降の実窓では `CADisplayLink` で表示を許可し、静止時は休止する。再描画要求でも表示できる。IDE の試験ペインは IDE 所有の時刻・入力から `step` を呼ぶ。
 - Rust の `Window::request_fullscreen(enabled)` は切り替えを要求し、`Window::is_fullscreen()` が OS の確定済み状態を返す。遷移中もイベントの受信を続ける。Wayland では `xdg_surface.configure` に応答した時点で確定し、解除時にサイズを指定されなければ元の寸法へ戻す。ゲームは切り替えを検出して保持入力を解除し、描画を要求する。
 - `Button::Key` はOS の物理キー番号、`Button::Pad` は接続ごとの機器番号とボタン番号を組にする。macOS の拡張ゲームパッドは A、B、左、右、上、下を順に 1〜6 に割り当てる。Linux の [ジョイスティック入力](../../native/libraries/libgamehost/joystick.c) では南・東ボタンと方向キーを同じ順に割り当てる。方向キーのボタンとハット軸が同じ方向を示す場合も1回の押下とする。メニューで消費した押下をゲームへ流さない。フォーカス喪失・全画面切替・入力欠落時に押下を解除する。
-- `Scene` は親の平行移動・回転・拡大縮小に子の変換を合成し、兄弟を重なり順の昇順、同値なら追加順で描く。`Assets` で作業スレッドへ送るのは読み取り・復号。完了した ID と世代が一致した場合にだけ UI スレッドで資源を作る。音声の再生・一時停止・再開はアプリが要求し、破棄で再生を止める。macOS の音声対応構成では [音声プロファイル](../../../runtime/profiles/audio/reference.md)の `Session` と `Output` を使う。Rust の `Output::pause` は機器の読み出しを止めて供給済みのデータを保ち、`resume` は残りから再開する。休止中は新たに供給しない。旧 `NSSound` は比較用の `LegacySound` として残し、実行中に経路を切り替えない。音声 SDK を指定しなかった macOS の既存構成、Linux の [OpenAL Soft](../../native/tests/README.md#ゲーム音声) では従来の Rust の `Sound` を使う。Linux では PCM WAV のモノラル・ステレオ、8・16ビットを受け付ける。音声用のビルドや出力先がないとき、または入力を復号できないときは `Sound::new` が `None` を返す。
+- `Scene` は親の平行移動・回転・拡大縮小に子の変換を合成し、兄弟を重なり順の昇順、同値なら追加順で描く。`Assets` で作業スレッドへ送るのは読み取り・復号。完了した ID と世代が一致した場合にだけ UI スレッドで資源を作る。音声の再生・一時停止・再開はアプリが要求し、破棄で再生を止める。macOS の音声対応構成では [`std.audio`](../audio/reference.md)の `Session` と `Output` を使う。Rust の `Output::pause` は機器の読み出しを止めて供給済みのデータを保ち、`resume` は残りから再開する。休止中は新たに供給しない。旧 `NSSound` は比較用の `LegacySound` として残し、実行中に経路を切り替えない。音声 SDK を指定しなかった macOS の既存構成、Linux の [OpenAL Soft](../../native/tests/README.md#ゲーム音声) では従来の Rust の `Sound` を使う。Linux では PCM WAV のモノラル・ステレオ、8・16ビットを受け付ける。音声用のビルドや出力先がないとき、または入力を復号できないときは `Sound::new` が `None` を返す。
 
 ### Windows の検証範囲
 

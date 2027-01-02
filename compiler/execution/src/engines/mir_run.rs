@@ -27,13 +27,12 @@ const MIR_INTERPRETER_STACK_BYTES: usize = 64 * 1024 * 1024;
 #[cfg(all(reml_audio, feature = "orc-jit"))]
 #[path = "mir_audio.rs"]
 mod mir_audio;
+#[cfg(not(all(reml_audio, feature = "orc-jit")))]
+#[path = "mir_audio_unavailable.rs"]
+mod mir_audio;
 
 pub fn load_native_mir_program(bytes: &[u8]) -> Result<ExecutableMirProgram, MirDiagnostic> {
-    #[cfg(all(reml_audio, feature = "orc-jit"))]
-    let audio = Some(mir_audio::dispatch as reml_interpreter::MirAudioOperation);
-    #[cfg(not(all(reml_audio, feature = "orc-jit")))]
-    let audio = None;
-    let program = ExecutableMirProgram::load_with_audio(bytes, audio)?;
+    let program = ExecutableMirProgram::load_with_audio(bytes, Some(mir_audio::dispatch))?;
     let target = TargetMachineBuilder::for_triple(Triple::native()).build();
     let mut mapping = TypeMappingContext::for_target(&target);
     mapping

@@ -50,7 +50,7 @@
   "libraries/std/text/reference.md": 32,
   "libraries/std/time/reference.md": 7,
   "runtime/hosts/wasi/async-semantics.md": 0,
-  "runtime/profiles/audio/reference.md": 0,
+  "libraries/std/audio/reference.md": 0,
   "libraries/std/gui/reference.md": 7,
   "runtime/profiles/host/reference.md": 2,
   "runtime/profiles/package/reference.md": 0,

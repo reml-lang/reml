@@ -1,5 +1,5 @@
 module graph
-use package(AudioProfile).profile.audio as Low
+use std.audio as Low
 
 // ひとつの発音に必要な有限の処理。ノード番号は1から始まる。
 pub type Param = { value: float, low: float, high: float, step: float, unit: string }

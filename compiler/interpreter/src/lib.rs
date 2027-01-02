@@ -96,8 +96,6 @@ struct MirProgramWire {
     #[serde(flatten)]
     extra: BTreeMap<String, serde::de::IgnoredAny>,
     #[serde(default)]
-    graphics_profiles: BTreeMap<String, reml_contracts::stdlib::v3::GraphicsProfileProvider>,
-    #[serde(default)]
     run_config: Option<JsonValue>,
     #[serde(default)]
     debug: Option<MirDebugInfo>,
@@ -329,12 +327,7 @@ impl PartialEq for MirAudioHandle {
     }
 }
 
-pub type MirAudioOperation = fn(
-    &str,
-    &[MirValue],
-    reml_contracts::stdlib::v3::GraphicsProfileProvider,
-    bool,
-) -> Result<MirValue, MirDiagnostic>;
+pub type MirAudioOperation = fn(&str, &[MirValue], bool) -> Result<MirValue, MirDiagnostic>;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum MirValue {
@@ -2512,7 +2505,7 @@ struct ExecutableFunction {
 
 #[derive(Debug)]
 pub struct ExecutableMirProgram {
-    audio_operation: Option<(reml_contracts::stdlib::v3::GraphicsProfileProvider, MirAudioOperation)>,
+    audio_operation: Option<MirAudioOperation>,
     functions: Vec<ExecutableFunction>,
     memory_layout_values: HashMap<String, u64>,
     c_struct_layout_values: HashMap<String, CStructDescription>,

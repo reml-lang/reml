@@ -1,0 +1,89 @@
+// 総称関数が返したレコードを変数に入れずに読む。欄の値は、元のレコードを解放した後も使える。
+use std.random as Random
+use std.text as Text
+
+type Box<M> = { value: M, size: int }
+type Maybe<M> = { found: Option<M>, size: int }
+type Inner<M> = { item: M, label: string }
+type Outer<M> = { inner: Inner<M>, size: int }
+type Source = { rng: Rng, size: int }
+
+fn text(i: int) -> string = "value " + "{i}"
+fn wrap<M>(value: M) -> Box<M> = { value, size: 1 }
+fn maybe<M>(value: M) -> Maybe<M> = { found: Some(value), size: 1 }
+fn nest<M>(value: M, label: string) -> Outer<M> = { inner: { item: value, label }, size: 1 }
+fn same<M>(value: Box<M>) -> Box<M> = value
+fn source(rng: Rng) -> Source = { rng, size: 1 }
+
+// 型引数がクロージャのときも、同じ本体を使う。
+fn through<M>(value: M) -> M = wrap(value).value
+fn search<M>(value: M, other: M) -> M =
+  match maybe(value).found with
+  | Some(found) -> found
+  | Option.None -> other
+
+fn matched(i: int) -> string =
+  match maybe(text(i)).found with
+  | Some(found) -> found
+  | Option.None -> "none"
+
+fn bound(i: int) -> string {
+  let found = maybe(text(i)).found
+  match found with
+  | Some(value) -> value
+  | Option.None -> "none"
+}
+
+fn nested(i: int) -> string {
+  let inner = nest(text(i), "inner").inner
+  nest(text(i), "label").inner.item + "," + inner.label + "," + inner.item
+}
+
+fn closures(i: int) -> string {
+  let direct = wrap(() => text(i)).value
+  let passed = through(() => text(i + 1))
+  let found = search(() => text(i + 2), () => "other")
+  direct() + "," + passed() + "," + found()
+}
+
+fn kept(i: int) -> string {
+  let box = wrap(text(i))
+  same(box).value + "," + box.value
+}
+
+fn listed(i: int) -> string {
+  let box = [wrap(text(i)), wrap(text(i + 1))][1]
+  box.value + "," + [wrap(text(i)), wrap(text(i + 1))][0].value
+}
+
+fn tried(i: int) -> Result<string, string> {
+  let result: Result<Box<string>, string> = Ok(wrap(text(i)))
+  let value = (try result).value
+  Ok(value)
+}
+
+// 複製できない値は、元のレコードから移して1回だけ解放する。
+fn moved() -> string {
+  var rng = source(Random.seeded(42, RandomAlgorithm.Stable)).rng
+  let first = Random.next_u64(rng)
+  let second = Random.next_u64(source(Random.seeded(42, RandomAlgorithm.Stable)).rng)
+  if first == second then "same" else "different"
+}
+
+fn line(i: int) -> string {
+  let tried = match tried(i) with | Ok(value) -> value | Err(message) -> message
+  let size = wrap([text(i)]).size
+  let first = wrap([text(i)]).value[0]
+  "{matched(i)}/{bound(i)}/{nested(i)}/{closures(i)}/{kept(i)}/{listed(i)}/{tried}/{first}/{size}/{moved()}"
+}
+
+fn main() -> int = {
+  var total = 0
+  for i in 0..200 {
+    total = total + Text.byte_len(line(i))
+  }
+  println(line(1))
+  println(line(12))
+  println("{total}")
+  0
+}

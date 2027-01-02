@@ -2,6 +2,16 @@
   "schemaVersion": "reml.stdlib-shadow-projection-index/3",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "families": {
+    "audio": {
+      "surfaceCount": 84,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/audio.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/audio.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/audio.h",
+      "nativeSources": "runtime/native/generated/v3/audio.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/audio.mk"
+    },
     "builtin": {
       "surfaceCount": 147,
       "migrationStage": "full_plane",

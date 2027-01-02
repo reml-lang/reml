@@ -4,6 +4,7 @@
     "compiler/contracts/data/stdlib_api_manifest.json",
     "compiler/contracts/src/execution.rs",
     "compiler/backend/llvm/src/builtin_api_routes.rs",
+    "libraries/std/audio/src",
     "libraries/std/encode/src",
     "libraries/std/io/src",
     "libraries/std/numeric/src",
@@ -16,7 +17,6 @@
     "libraries/std/text/src",
     "libraries/std/time/src",
     "runtime/hosts/io/src",
-    "runtime/profiles/audio/src",
     "runtime/profiles/host/src",
     "runtime/profiles/package/src",
     "runtime/profiles/platform/src",
@@ -28,16 +28,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1002,
-    "types": 447,
-    "constructors": 493,
-    "total": 1942,
-    "frontendObserved": 1942,
-    "backendDirectNative": 823,
+    "values": 1038,
+    "types": 472,
+    "constructors": 516,
+    "total": 2026,
+    "frontendObserved": 2026,
+    "backendDirectNative": 859,
     "backendCustomLlvm": 221,
     "backendUnclassified": 19,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 685,
+    "runtimeRustObserved": 721,
     "runtimeNativeCObserved": 123,
     "runtimeNativeHeaderObserved": 74,
     "findings": 19
@@ -1500,6 +1500,1590 @@
       "sourcePath": "AtomicWriteError.BeforeReplace",
       "stdApiId": null,
       "ownerNamespace": "std.io",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioBlock",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioChange",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioClip",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioCue",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioDuck",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioError",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioErrorKind",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Capacity",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Denied",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Engine",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.File",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Interrupted",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Invalid",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Malformed",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.NoDevice",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.StaleId",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.TooLate",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Truncated",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Unavailable",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Unbounded",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Unsupported",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioEventKind",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Cancelled",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Ended",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Started",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Stopped",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioFormat",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioGap",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioLevel",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioLoop",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioNode",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioNotice",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioPosition",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioRange",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioRender",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioSavedTake",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioSession",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTake",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTakeId",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTakeReason",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Cancelled",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Interrupted",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Limit",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Manual",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Missing",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTakeResult",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTrack",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioVoice",
+      "stdApiId": null,
+      "ownerNamespace": "std.audio",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -35159,6 +36743,1410 @@
           "status": "observed",
           "evidence": [
             "runtime/src/numeric/checked_convert.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.adjust",
+      "stdApiId": 700186712981780801,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.adjust",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_adjust_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_adjust_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/synthesis.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.apply_mix",
+      "stdApiId": 12216297251970744479,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.apply_mix",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_apply_mix_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_apply_mix_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.block_clip",
+      "stdApiId": 17562516732509745678,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.block_clip",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_block_clip_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_block_clip_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/blocks.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.bus_gain",
+      "stdApiId": 11390663450493537530,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.bus_gain",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_bus_gain_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_bus_gain_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.check_graph",
+      "stdApiId": 2474183118897305237,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.check_graph",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_check_graph_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_check_graph_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/synthesis.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.close",
+      "stdApiId": 3643444178621783486,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.close",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_close_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_close_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.connect_output",
+      "stdApiId": 3246007069618056348,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.connect_output",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_connect_output_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_connect_output_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.control",
+      "stdApiId": 5227617976356159255,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.control",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_control_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_control_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/synthesis.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.decode",
+      "stdApiId": 2079326197934065860,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.decode",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_decode_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_decode_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.disconnect_output",
+      "stdApiId": 15774358152958192872,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.disconnect_output",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_disconnect_output_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_disconnect_output_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.duck",
+      "stdApiId": 3934581841512012411,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.duck",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_duck_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_duck_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.finish_input",
+      "stdApiId": 7399055574936763978,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.finish_input",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_finish_input_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_finish_input_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.input_level",
+      "stdApiId": 16811119873234031003,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.input_level",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_input_level_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_input_level_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.next_frame",
+      "stdApiId": 16146443789454793677,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.next_frame",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_next_frame_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_next_frame_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.offline",
+      "stdApiId": 17831036118765758845,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.offline",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_offline_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_offline_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.open_track",
+      "stdApiId": 1241184713100686078,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.open_track",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_open_track_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_open_track_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.pause_track",
+      "stdApiId": 6563516263838154008,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.pause_track",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_pause_track_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_pause_track_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.play",
+      "stdApiId": 7047595464537568300,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.play",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_play_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_play_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.poll",
+      "stdApiId": 6541191195050522683,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.poll",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_poll_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_poll_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.pump",
+      "stdApiId": 11194100101603296804,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.pump",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_pump_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_pump_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.queue_output",
+      "stdApiId": 8977463208870270727,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.queue_output",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_queue_output_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_queue_output_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.read_block",
+      "stdApiId": 15595968212593233984,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.read_block",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_read_block_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_read_block_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/blocks.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.release",
+      "stdApiId": 8073737260681431043,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.release",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_release_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_release_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.remove_track",
+      "stdApiId": 3851148019446586970,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.remove_track",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_remove_track_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_remove_track_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.render_wav",
+      "stdApiId": 10895836157841809163,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.render_wav",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_render_wav_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_render_wav_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.save_take",
+      "stdApiId": 1865672081824391075,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.save_take",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_save_take_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_save_take_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.seek_track",
+      "stdApiId": 12153417176787244078,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.seek_track",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_seek_track_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_seek_track_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.start_input",
+      "stdApiId": 13780419585222084333,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.start_input",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_start_input_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_start_input_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.stop",
+      "stdApiId": 14920315272936229082,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.stop",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_stop_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_stop_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.stop_all",
+      "stdApiId": 6109463452116956618,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.stop_all",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_stop_all_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_stop_all_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.synth",
+      "stdApiId": 1988614147988584284,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.synth",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_synth_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_synth_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/synthesis.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.track_position",
+      "stdApiId": 16529878251869036533,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.track_position",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_track_position_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_track_position_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.wait_output",
+      "stdApiId": 7080503815147630453,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.wait_output",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_wait_output_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_wait_output_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.wake_at_remaining",
+      "stdApiId": 9324082086977771121,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.wake_at_remaining",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_wake_at_remaining_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_wake_at_remaining_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.waveform",
+      "stdApiId": 17396186589160925233,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.waveform",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_waveform_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_waveform_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.write_chunk",
+      "stdApiId": 16033991483719187491,
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.write_chunk",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_audio_write_chunk_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/audio.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_audio_write_chunk_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/audio/src/abi/recording.rs"
           ]
         },
         "nativeC": {

@@ -432,7 +432,6 @@ fn is_direct_native_callee(name: &str, std_api_id: Option<StdApiId>) -> bool {
         || (reml_contracts::stdlib_api::is_library_path(name)
             && builtin_api_routes::resolve(StdApiId::from_canonical_path(name)).is_some())
         || reml_contracts::stdlib::v3::profile_host_direct_symbol(name).is_some()
-        || reml_contracts::stdlib::v3::profile_audio_direct_symbol(name).is_some()
         || reml_contracts::stdlib::v3::profile_platform_direct_symbol(name).is_some()
         || reml_contracts::stdlib::v3::profile_service_direct_symbol(name).is_some()
         || reml_contracts::stdlib::v3::profile_web_direct_symbol(name).is_some();

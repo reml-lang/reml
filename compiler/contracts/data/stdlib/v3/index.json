@@ -2,6 +2,7 @@
   "schemaVersion": "reml.stdlib-contract-family-index/3",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "families": {
+    "audio": "families/audio.json",
     "builtin": "families/builtin.json",
     "cli": "families/cli.json",
     "collections": "families/collections.json",
@@ -28,6 +29,7 @@
     "time": "families/time.json"
   },
   "surfaceCounts": {
+    "audio": 84,
     "builtin": 147,
     "cli": 19,
     "collections": 37,
@@ -54,6 +56,7 @@
     "time": 36
   },
   "migrationStages": {
+    "audio": "full_plane",
     "builtin": "full_plane",
     "cli": "full_plane",
     "collections": "full_plane",
@@ -79,5 +82,5 @@
     "text": "full_plane",
     "time": "full_plane"
   },
-  "totalSurfaces": 1942
+  "totalSurfaces": 2026
 }

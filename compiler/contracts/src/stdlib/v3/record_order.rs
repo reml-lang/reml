@@ -1,4 +1,4 @@
-//! Field order of the records that `std.gpu`, `std.gui`, and the audio profile build in native code.
+//! Field order of the records that `std.gpu`, `std.gui`, and `std.audio` build in native code.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{RecordField, StdlibContractV3, SurfaceDeclaration, TypeDeclarationKind};
@@ -22,10 +22,10 @@ pub fn declaration_order_record(name: &str) -> bool {
         )
 }
 
-/// `declaration_order_record` limited to the audio profile, with or without its namespace.
+/// `declaration_order_record` limited to `std.audio`, with or without its namespace.
 pub fn declaration_order_audio_record(name: &str) -> bool {
     matches!(
-        name.strip_prefix("profile.audio.").unwrap_or(name),
+        name.strip_prefix("std.audio.").unwrap_or(name),
         "AudioRender"
             | "AudioNotice"
             | "AudioError"
@@ -49,26 +49,30 @@ pub fn named_lookup_record(name: &str) -> bool {
         )
 }
 
-/// Records of `std.gui.native`. The runtime reads the fields of its arguments by name, so the AOT
-/// backend passes them in whatever order the program built them.
-pub fn is_gui_record(name: &str) -> bool {
+/// Records of `std.audio` and `std.gui.native`. The runtime reads the fields of its arguments by
+/// name, so the AOT backend passes them in whatever order the program built them.
+pub fn reads_fields_by_name(name: &str) -> bool {
     static NAMES: std::sync::OnceLock<BTreeSet<String>> = std::sync::OnceLock::new();
-    NAMES
-        .get_or_init(|| {
-            super::catalog_ref(super::gui_catalog_contract)
-                .surfaces
-                .iter()
-                .filter(|surface| {
-                    matches!(
-                        &surface.declaration,
-                        SurfaceDeclaration::Type(declaration)
-                            if matches!(declaration.declaration, TypeDeclarationKind::Record { .. })
-                    )
-                })
-                .map(|surface| type_name(&surface.key.0).to_owned())
-                .collect()
-        })
-        .contains(name.strip_prefix("std.gui.native.").unwrap_or(name))
+    let names = NAMES.get_or_init(|| {
+        [super::audio_catalog_contract, super::gui_catalog_contract]
+            .into_iter()
+            .flat_map(|contract| &super::catalog_ref(contract).surfaces)
+            .filter(|surface| {
+                matches!(
+                    &surface.declaration,
+                    SurfaceDeclaration::Type(declaration)
+                        if matches!(declaration.declaration, TypeDeclarationKind::Record { .. })
+                )
+            })
+            .map(|surface| type_name(&surface.key.0).to_owned())
+            .collect()
+    });
+    names.contains(
+        ["std.audio.", "std.gui.native."]
+            .iter()
+            .find_map(|module| name.strip_prefix(module))
+            .unwrap_or(name),
+    )
 }
 
 /// Reports records returned by native operations whose fields the AOT backend would misread.
@@ -145,16 +149,14 @@ fn type_name(path: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stdlib::v3::{
-        gpu_catalog_contract, gui_catalog_contract, profile_audio_catalog_contract,
-    };
+    use crate::stdlib::v3::{audio_catalog_contract, gpu_catalog_contract, gui_catalog_contract};
 
     #[test]
     fn returned_profile_records_use_an_order_the_backend_knows() {
         for contract in [
             gpu_catalog_contract(),
             gui_catalog_contract(),
-            profile_audio_catalog_contract(),
+            audio_catalog_contract(),
         ] {
             validate_native_record_order(&contract).unwrap();
         }

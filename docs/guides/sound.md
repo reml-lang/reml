@@ -1,6 +1,6 @@
 # Reml で音を鳴らす、作る、録る
 
-[開発環境を準備する](../../libraries/packages/reml-sound/README.md#開発環境での準備) ・ [音声プロファイルの契約](../../runtime/profiles/audio/reference.md) ・ 環境別の試験結果
+[開発環境を準備する](../../libraries/packages/reml-sound/README.md#開発環境での準備) ・ [`std.audio` の契約](../../libraries/std/audio/reference.md) ・ 環境別の試験結果
 
 ## 最初の一曲
 
@@ -23,7 +23,7 @@ let diary = Sound.record_file("diary.wav", duration: Sound.sec(5))
 | マイク入力 | `audio.input@stable`、保存時はさらに `io.fs.write@stable` | `capture` と `capture_event` でレベル表示、停止、取消し |
 | 窓との連携 | 上記の必要な許可に `gui@experimental` を追加 | [確定ボタン](../../libraries/packages/reml-sound/examples/confirm.reml)・[星集め](../../libraries/packages/reml-sound/examples/stars.reml)・[音日記](../../libraries/packages/reml-sound/examples/diary.reml) |
 
-ファイルを読む処理には `io.fs.read@stable` が必要。実機を使わずに試す場合はビルド補助に `--virtual-audio` を明示する。機器の許可だけを外せる。仮想入力は無音。実機の許可がないときに自動で仮想機器には切り替わらない。
+ファイルを読む処理には `io.fs.read@stable` が必要。実機を使わずに試す場合は、起動時に環境変数 `REML_AUDIO_DEVICE=virtual` を指定する。このときは機器の許可が要らない。仮想入力は無音。実機の許可がないときに自動で仮想機器には切り替わらない。
 
 ## 旧コードからの移行
 

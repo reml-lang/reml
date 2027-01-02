@@ -1,5 +1,5 @@
 module sound_ui
-use package(AudioProfile).profile.audio as Audio
+use std.audio as Audio
 use std.gui.native as Low
 use std.gui.events as Events
 use package(Sound).sound as Sound

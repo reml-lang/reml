@@ -61,18 +61,7 @@
         "properties": {
           "profile": { "type": "string", "minLength": 1 },
           "provider": { "type": "string", "minLength": 1 },
-          "execution_target": { "type": "string", "minLength": 1 },
-          "environment": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["os", "cpu", "execution_mode", "support"],
-            "properties": {
-              "os": { "type": "string", "minLength": 1 },
-              "cpu": { "type": "string", "minLength": 1 },
-              "execution_mode": { "type": "string", "minLength": 1 },
-              "support": { "enum": ["conformance_verified", "real_os_verified", "not_audited", "unsupported"] }
-            }
-          }
+          "execution_target": { "type": "string", "minLength": 1 }
         }
       }
     },

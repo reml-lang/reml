@@ -1,7 +1,7 @@
 //! MIR の値とネイティブ音声セッションの変換。実機の可否は各実行のホストと権限から渡す。
-use reml_contracts::stdlib::v3::GraphicsProfileProvider;
+use reml_contracts::execution::AudioDevice;
 use reml_interpreter::{MirAudioHandle, MirDiagnostic, MirValue as V};
-use reml_runtime::profile_audio::{track::TrackId, Clip, Cue, Error, Session, Voice};
+use reml_runtime::std_audio::{track::TrackId, Clip, Cue, Error, Session, Voice};
 use std::cell::RefCell;
 
 fn variant(name: &str, args: Vec<V>) -> V {
@@ -63,7 +63,7 @@ fn cue(value: &V) -> Result<Cue, Error> {
     })
 }
 
-fn graph(items: &[V]) -> Result<Vec<reml_runtime::profile_audio::graph::Node>, Error> {
+fn graph(items: &[V]) -> Result<Vec<reml_runtime::std_audio::graph::Node>, Error> {
     let float = |value: &V| match value {
         V::Float(f) => Ok(*f as f32),
         _ => Err(Error::Invalid),
@@ -72,7 +72,7 @@ fn graph(items: &[V]) -> Result<Vec<reml_runtime::profile_audio::graph::Node>, E
         .iter()
         .take(65)
         .map(|item| {
-            Ok(reml_runtime::profile_audio::graph::Node {
+            Ok(reml_runtime::std_audio::graph::Node {
                 owner: number(field(item, "owner")?)?,
                 key: number(field(item, "key")?)?,
                 kind: number(field(item, "kind")?)?,
@@ -90,16 +90,16 @@ fn graph(items: &[V]) -> Result<Vec<reml_runtime::profile_audio::graph::Node>, E
         .collect()
 }
 
-fn operation(
-    name: &str,
-    args: &[V],
-    provider: GraphicsProfileProvider,
-    granted: bool,
-) -> Result<V, Error> {
+/// 起動元が選んだ入出力先。知らない指定では、実機に切り替えず機器なしとする。
+fn device() -> Result<AudioDevice, Error> {
+    AudioDevice::from_env().ok_or(Error::NoDevice)
+}
+
+fn operation(name: &str, args: &[V], granted: bool) -> Result<V, Error> {
     let Some((first, tail)) = args.split_first() else {
         return Err(Error::Invalid);
     };
-    if name == "profile.audio.offline" && tail.is_empty() {
+    if name == "std.audio.offline" && tail.is_empty() {
         let read = |key| number(field(first, key)?);
         let session = Session::offline(
             read("rate")?,
@@ -110,8 +110,8 @@ fn operation(
         )?;
         return Ok(handle(RefCell::new(Some(session))));
     }
-    use reml_runtime::profile_audio::input::{Stop, Take, TakeId};
-    if let ("profile.audio.save_take", [V::String(path)]) = (name, tail) {
+    use reml_runtime::std_audio::input::{Stop, Take, TakeId};
+    if let ("std.audio.save_take", [V::String(path)]) = (name, tail) {
         let saved = get::<RefCell<Take>>(first)?
             .try_borrow_mut()
             .map_err(|_| Error::Invalid)?
@@ -122,7 +122,7 @@ fn operation(
             ("clipped", V::Int(saved.clipped.into())),
         ]));
     }
-    if let ("profile.audio.waveform", [columns]) = (name, tail) {
+    if let ("std.audio.waveform", [columns]) = (name, tail) {
         let ranges = get::<RefCell<Take>>(first)?
             .try_borrow()
             .map_err(|_| Error::Invalid)?
@@ -142,23 +142,23 @@ fn operation(
     let mut owner = get::<RefCell<Option<Session>>>(first)?
         .try_borrow_mut()
         .map_err(|_| Error::Invalid)?;
-    if name == "profile.audio.close" && tail.is_empty() {
+    if name == "std.audio.close" && tail.is_empty() {
         owner.take().ok_or(Error::StaleId)?;
         return Ok(V::Unit);
     }
     let session = owner.as_mut().ok_or(Error::StaleId)?;
     match (name, tail) {
-        ("profile.audio.start_input", [frames]) => session
-            .start_interpreted_input(provider, granted, number(frames)?)
+        ("std.audio.start_input", [frames]) => session
+            .start_input(device()?, granted, number(frames)?)
             .map(handle),
-        ("profile.audio.input_level", [id]) => {
+        ("std.audio.input_level", [id]) => {
             let (frames, peak) = session.input_level(*get::<TakeId>(id)?)?;
             Ok(record([
                 ("frames", V::Int(frames as i128)),
                 ("peak", V::Float(peak as f64)),
             ]))
         }
-        ("profile.audio.finish_input", [id, mode]) => {
+        ("std.audio.finish_input", [id, mode]) => {
             let stop = Stop::from_mode(number::<u8>(mode)?)?;
             let Some(take) = session.finish_input(*get::<TakeId>(id)?, stop)? else {
                 return Ok(variant("None", vec![]));
@@ -190,10 +190,10 @@ fn operation(
                 ])],
             ))
         }
-        ("profile.audio.open_track", [V::String(path)]) => {
+        ("std.audio.open_track", [V::String(path)]) => {
             session.open_track(path, granted).map(handle)
         }
-        ("profile.audio.track_position", [track]) => {
+        ("std.audio.track_position", [track]) => {
             let p = session.track(*get::<TrackId>(track)?)?.position();
             let (start, count) = p.last_gap.unwrap_or_default();
             Ok(record([
@@ -205,20 +205,20 @@ fn operation(
                 ("gap_length", V::Int(count.into())),
             ]))
         }
-        ("profile.audio.seek_track", [track, frame]) => {
+        ("std.audio.seek_track", [track, frame]) => {
             session
                 .track(*get::<TrackId>(track)?)?
                 .seek(number(frame)?)?;
             Ok(V::Unit)
         }
-        ("profile.audio.pause_track", [track, V::Bool(paused)]) => {
+        ("std.audio.pause_track", [track, V::Bool(paused)]) => {
             session.track(*get::<TrackId>(track)?)?.pause(*paused);
             Ok(V::Unit)
         }
-        ("profile.audio.remove_track", [track]) => session
+        ("std.audio.remove_track", [track]) => session
             .remove_track(*get::<TrackId>(track)?)
             .map(|_| V::Unit),
-        ("profile.audio.read_block", [clip, start, frames]) => {
+        ("std.audio.read_block", [clip, start, frames]) => {
             let start = number(start)?;
             let (rate, channels, pcm) =
                 session.read_block(*get::<Clip>(clip)?, start, number(frames)?)?;
@@ -232,12 +232,12 @@ fn operation(
                 ),
             ]))
         }
-        ("profile.audio.block_clip", [block]) => {
+        ("std.audio.block_clip", [block]) => {
             let _start: usize = number(field(block, "start")?)?;
             let V::Array(data) = field(block, "samples")? else {
                 return Err(Error::Invalid);
             };
-            if data.len() > 2 * reml_runtime::profile_audio::processor::BLOCK_LIMIT {
+            if data.len() > 2 * reml_runtime::std_audio::processor::BLOCK_LIMIT {
                 return Err(Error::Capacity);
             }
             let pcm = data
@@ -255,17 +255,17 @@ fn operation(
                 )
                 .map(handle)
         }
-        ("profile.audio.check_graph", [V::Array(items), frames]) => Ok(V::Int(
+        ("std.audio.check_graph", [V::Array(items), frames]) => Ok(V::Int(
             session.graph_issue(&graph(items)?, number(frames)?) as i128,
         )),
-        ("profile.audio.synth", [V::Array(items), frames, options]) => session
+        ("std.audio.synth", [V::Array(items), frames, options]) => session
             .synth(graph(items)?, number(frames)?, cue(options)?)
             .map(handle),
-        ("profile.audio.control", [voice, change]) => {
+        ("std.audio.control", [voice, change]) => {
             let V::Float(value) = field(change, "value")? else {
                 return Err(Error::Invalid);
             };
-            let change = reml_runtime::profile_audio::graph::Change {
+            let change = reml_runtime::std_audio::graph::Change {
                 owner: number(field(change, "owner")?)?,
                 key: number(field(change, "key")?)?,
                 kind: number(field(change, "kind")?)?,
@@ -276,15 +276,15 @@ fn operation(
                 .control(*get::<Voice>(voice)?, change)
                 .map(|_| V::Unit)
         }
-        ("profile.audio.adjust", [voice, node, V::Float(value)]) => session
+        ("std.audio.adjust", [voice, node, V::Float(value)]) => session
             .adjust(*get::<Voice>(voice)?, number(node)?, *value as f32)
             .map(|_| V::Unit),
-        ("profile.audio.apply_mix", [V::Array(items)]) => {
+        ("std.audio.apply_mix", [V::Array(items)]) => {
             let mut desired = Vec::with_capacity(items.len());
             for item in items {
                 desired.push((
                     number(field(item, "key")?)?,
-                    reml_runtime::profile_audio::mix::Layer {
+                    reml_runtime::std_audio::mix::Layer {
                         clip: *get::<Clip>(field(item, "clip")?)?,
                         bus: number(field(item, "bus")?)?,
                         exit_fade: number(field(item, "exit_fade")?)?,
@@ -293,10 +293,10 @@ fn operation(
             }
             session.apply_mix(desired).map(|_| V::Unit)
         }
-        ("profile.audio.bus_gain", [bus, V::Float(gain)]) => session
+        ("std.audio.bus_gain", [bus, V::Float(gain)]) => session
             .bus_gain(number(bus)?, *gain as f32)
             .map(|_| V::Unit),
-        ("profile.audio.duck", [bus, env]) => {
+        ("std.audio.duck", [bus, env]) => {
             let V::Float(db) = field(env, "db")? else {
                 return Err(Error::Invalid);
             };
@@ -310,44 +310,44 @@ fn operation(
                 )
                 .map(|_| V::Unit)
         }
-        ("profile.audio.decode", [V::ByteBuffer(bytes)]) => {
+        ("std.audio.decode", [V::ByteBuffer(bytes)]) => {
             Ok(handle(session.decode_wav(&bytes.snapshot())?))
         }
-        ("profile.audio.play", [clip, options]) => {
+        ("std.audio.play", [clip, options]) => {
             Ok(handle(session.play(*get::<Clip>(clip)?, cue(options)?)?))
         }
-        ("profile.audio.connect_output", []) => session
-            .connect_interpreted_output(provider, granted)
-            .map(|_| V::Unit),
-        ("profile.audio.disconnect_output", []) => session.disconnect_output().map(|_| V::Unit),
-        ("profile.audio.queue_output", [length]) => {
+        ("std.audio.connect_output", []) => {
+            session.connect_output(device()?, granted).map(|_| V::Unit)
+        }
+        ("std.audio.disconnect_output", []) => session.disconnect_output().map(|_| V::Unit),
+        ("std.audio.queue_output", [length]) => {
             session.queue_output(number(length)?).map(|_| V::Unit)
         }
-        ("profile.audio.write_chunk", [V::String(path), length, V::Bool(last)]) => {
+        ("std.audio.write_chunk", [V::String(path), length, V::Bool(last)]) => {
             let clipped = session.write_chunk(path.as_ref(), number(length)?, *last, granted)?;
             Ok(V::Int(clipped.into()))
         }
-        ("profile.audio.pump", [length]) => Ok(V::Int(session.pump(number(length)?)?.into())),
-        ("profile.audio.wait_output", [length]) => {
+        ("std.audio.pump", [length]) => Ok(V::Int(session.pump(number(length)?)?.into())),
+        ("std.audio.wait_output", [length]) => {
             session.wait_output(number(length)?).map(|_| V::Unit)
         }
-        ("profile.audio.next_frame", []) => Ok(V::Int(session.next_frame().into())),
-        ("profile.audio.stop", [voice, frame]) => session
+        ("std.audio.next_frame", []) => Ok(V::Int(session.next_frame().into())),
+        ("std.audio.stop", [voice, frame]) => session
             .stop(*get::<Voice>(voice)?, number(frame)?)
             .map(|_| V::Unit),
-        ("profile.audio.stop_all", []) => {
+        ("std.audio.stop_all", []) => {
             session.stop_all();
             Ok(V::Unit)
         }
-        ("profile.audio.release", [clip]) => session.release(*get::<Clip>(clip)?).map(|_| V::Unit),
-        ("profile.audio.render_wav", [length]) => {
+        ("std.audio.release", [clip]) => session.release(*get::<Clip>(clip)?).map(|_| V::Unit),
+        ("std.audio.render_wav", [length]) => {
             let (bytes, clipped) = session.render_wav(number(length)?)?;
             Ok(record([
                 ("wav", V::ByteBuffer(bytes.into())),
                 ("clipped", V::Int(clipped.into())),
             ]))
         }
-        ("profile.audio.poll", []) => Ok(match session.poll() {
+        ("std.audio.poll", []) => Ok(match session.poll() {
             None => variant("None", vec![]),
             Some(event) => variant(
                 "Some",
@@ -365,13 +365,8 @@ fn operation(
     }
 }
 
-pub(super) fn dispatch(
-    name: &str,
-    args: &[V],
-    provider: GraphicsProfileProvider,
-    granted: bool,
-) -> Result<V, MirDiagnostic> {
-    Ok(match operation(name, args, provider, granted) {
+pub(super) fn dispatch(name: &str, args: &[V], granted: bool) -> Result<V, MirDiagnostic> {
+    Ok(match operation(name, args, granted) {
         Ok(value) => variant("Ok", vec![value]),
         Err(error) => {
             let (code, message) = error.diagnostic();

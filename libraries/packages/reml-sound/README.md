@@ -2,7 +2,7 @@
 
 [用途別の選び方と旧 API からの移行](../../../docs/guides/sound.md) ・ 実行環境別の確認結果
 
-[sound.reml](sound.reml) は [profile.audio](../../../runtime/profiles/audio/reference.md) の操作をまとめた Reml ライブラリ。`Frame` は絶対位置、`FrameCount` は長さを表す。`Clip` はセッションに登録した素材、`Voice` は一度の発音の ID。`Sound.cue` をレコード更新して定位や反復を指定できる。
+[sound.reml](sound.reml) は [std.audio](../../std/audio/reference.md) の操作をまとめた Reml ライブラリ。`Frame` は絶対位置、`FrameCount` は長さを表す。`Clip` はセッションに登録した素材、`Voice` は一度の発音の ID。`Sound.cue` をレコード更新して定位や反復を指定できる。
 
 ```reml
 let at = Sound.frame(63)
@@ -67,17 +67,18 @@ let recording = Sound.record_file("diary.wav", duration: Sound.sec(5))
 
 `Sound.offline` でセッションを作り、試聴時だけ `Sound.connect_output` を呼ぶ。[無音で出力を確かめる例](../../../tools/reml/tests/fixtures/audio/output.reml)では、先に128フレームを送ってから残りを待ち、切断と再接続を行う。音声を使わないアプリには機器の許可は不要。
 
-`gui_build --virtual-audio` を指定すると、実機を使わずに同じ処理を試せる。省略した場合は OS の既定機器を使い、実行時の `audio.output@stable` がなければ機器を開く前に失敗する。`pump` の戻り値は実際に送れた長さ。`wait_output` はその後に追加する長さを受け取るので、二重に数えない。
+起動時に `REML_AUDIO_DEVICE=virtual` を指定すると、実機を使わずに同じ処理を試せる。省略した場合は OS の既定機器を使い、実行時の `audio.output@stable` がなければ機器を開く前に失敗する。`pump` の戻り値は実際に送れた長さ。`wait_output` はその後に追加する長さを受け取るので、二重に数えない。
 
 [CLI の試聴例](examples/preview.reml)は、作業ディレクトリの `preview.wav` を読み、先頭2秒を振幅の倍率0.25で出力する。4 MiB 以下の PCM 16 bit WAV を用意する。短い素材は残りを無音で埋める。仮想出力を使う場合は次の手順で動かせる。
 
 ```sh
-tools/reml/target/debug/examples/gui_build --virtual-audio --capability io.fs.read \
+tools/reml/target/debug/examples/gui_build --capability io.fs.read \
   libraries/packages/reml-sound/examples/preview.reml "$work/preview" libraries/packages/reml-sound/sound.reml
-REML_LAUNCH_CAPABILITIES=io.fs.read@stable "$work/preview/build/reml/preview/native/program"
+REML_AUDIO_DEVICE=virtual REML_LAUNCH_CAPABILITIES=io.fs.read@stable \
+  "$work/preview/build/reml/preview/native/program"
 ```
 
-実機で試聴するにはビルド時に `--virtual-audio` を外し、新しい出力先を指定する。起動時は `REML_LAUNCH_CAPABILITIES=io.fs.read@stable,audio.output@stable` を指定する。録音や書き込みの権限は不要。
+実機で試聴するには、同じ実行物を `REML_AUDIO_DEVICE` なしで起動し、`REML_LAUNCH_CAPABILITIES=io.fs.read@stable,audio.output@stable` を指定する。録音や書き込みの権限は不要。
 
 ## 更新と通知
 
@@ -85,7 +86,7 @@ REML_LAUNCH_CAPABILITIES=io.fs.read@stable "$work/preview/build/reml/preview/nat
 
 ## 開発環境での準備
 
-1. [固定版の取得条件](../../native/tests/audio/README.md)に従い `miniaudio.h` と `LICENSE` が入ったディレクトリを `REML_AUDIO_MINIAUDIO_DIR` に指定する。ビルド中に外部から取得しない。
+1. [固定版の取得条件](../../vendor/miniaudio/README.md)に従い `miniaudio.h` と `LICENSE` が入ったディレクトリを `REML_AUDIO_MINIAUDIO_DIR` に指定する。ビルド中に外部から取得しない。
 2. [作業領域と成果物の管理](../../../dev/storage/README.md)を確認する。公開フロントエンド、LLVM バックエンド、CLI、音声対応の Rust 静的ランタイム、[パッケージ解決用の補助](../../../tools/reml/examples/gui_build.rs)を同じ版で構築する。ランタイムの静的ライブラリを既定の探索先以外に置く場合は `REML_RUST_RUNTIME_PATH` を指定する。
 3. 以下をリポジトリ直下で実行する。`work` は生成器の `pcm/` がある作業ディレクトリ。音声のみの例では GUI 権限、出力機器、マイクを使わない。
 
@@ -103,7 +104,7 @@ tools/reml/target/debug/examples/gui_build --capability io.fs.read --capability 
 )
 ```
 
-ビルド補助は `AudioProfile` と `Sound` の識別情報、ロック、公開成果物を作成し、`reml build --engine aot` を呼び出す。`--capability` によるファイル権限の指定は CLI から直接実行する場合に使う。上記のように実行物を直接起動する場合は `REML_LAUNCH_CAPABILITIES` で付与する。実行先ごとの確認状況は試験記録に記載する。
+ビルド補助は `Sound` などのパッケージの識別情報、ロック、公開成果物を作成し、`reml build --engine aot` を呼び出す。`--capability` によるファイル権限の指定は CLI から直接実行する場合に使う。上記のように実行物を直接起動する場合は `REML_LAUNCH_CAPABILITIES` で付与する。実行先ごとの確認状況は試験記録に記載する。
 
 譜面パッケージのビルドは、音声機器と音声対応ランタイムがなくても確かめられる。合成と保存を含む作例の試験には、上の手順 1・2 の準備と `orc-jit` 対応の CLI が必要になる。
 
@@ -116,7 +117,7 @@ cargo test --locked --manifest-path tools/reml/Cargo.toml --features orc-jit --e
 
 音声を使う画面だけ [SoundUi](sound_ui.reml) を追加する。出力接続済みのセッションを窓ごとに渡し、`window` が終了時に監視と出力を解除する。`SoundView.run` は更新で `{ model, command }` を返し、専用セッションで一度に一つ再生する。`Started` では待ち続け、終了・取消し・失敗で指定したメッセージを返す。取消しでも既に機器へ送った区間は変化しない。ゲームでは `Sound.buses` に列挙値の識別関数を渡す。識別値の重複、未登録、バス数の上限を検査し、宣言順に番号を割り当てる。
 
-[確定ボタン](examples/confirm.reml)は確定時に75 ms の音を予約する。再生中はボタンを無効にし、[窓の待機解除](../../../runtime/profiles/audio/reference.md#gui-の待機解除)で届いた通知を使って戻す。再描画だけでは再生しない。
+[確定ボタン](examples/confirm.reml)は確定時に75 ms の音を予約する。再生中はボタンを無効にし、[窓の待機解除](../../std/audio/reference.md#gui-の待機解除)で届いた通知を使って戻す。再描画だけでは再生しない。
 
 [星集め](examples/stars.reml)は空白キーで開始し、左右キーでかごを動かす。得点すると効果音を鳴らし、BGM を一時的に9 dB 下げる。3回取り逃すと曲をフェードアウトする。スピーカーで試す前に音量を確認する。
 
@@ -140,7 +141,7 @@ helper=tools/reml/target/debug/examples/gui_build
 )
 ```
 
-音を出さずに画面を操作するには、ビルド時に `--virtual-audio` を加え、起動時の `audio.output@stable` を外す。自動試験は仮想窓と仮想出力を組み合わせて `application(true)` を呼ぶ。画面の見た目や実機での遅延は別に確認する。
+音を出さずに画面を操作するには、起動時に `REML_AUDIO_DEVICE=virtual` を加える。このとき `audio.output@stable` は要らない。自動試験は仮想窓と仮想出力を組み合わせて `application(true)` を呼ぶ。画面の見た目や実機での遅延は別に確認する。
 
 ## 長い曲を扱う
 
@@ -155,18 +156,18 @@ helper=tools/reml/target/debug/examples/gui_build
 [diary.reml](examples/diary.reml) は空白キーで録音を開始する。5秒経過するか、もう一度空白キーを押すと保存する。C キーで取り消せる。既存の `diary.wav` は上書きしない。次の例は仮想入力の無音を使う。マイクとスピーカーは使わない。
 
 ```sh
-tools/reml/target/debug/examples/gui_build --virtual-audio --capability io.fs.write \
+tools/reml/target/debug/examples/gui_build --capability io.fs.write \
   libraries/packages/reml-sound/examples/diary.reml "$work/diary" \
   libraries/packages/reml-sound/sound.reml \
   libraries/packages/reml-sound/sound_ui.reml
 (
   cd "$work" || exit 1
-  REML_LAUNCH_CAPABILITIES=gui@experimental,io.fs.write@stable \
+  REML_AUDIO_DEVICE=virtual REML_LAUNCH_CAPABILITIES=gui@experimental,io.fs.write@stable \
     ./diary/build/reml/diary/native/program
 )
 ```
 
-`Sound.level` は直前の照会からの最大振幅と録音開始からのフレーム数を返す。`Sound.recording` に `.Check`、`.Finish`、`.Discard` のいずれかを渡し、完了時に返った `take` を `Sound.save` と `Sound.waveform` に使う。実入力の条件と検証範囲は[音声プロファイル](../../../runtime/profiles/audio/reference.md)を参照。
+`Sound.level` は直前の照会からの最大振幅と録音開始からのフレーム数を返す。`Sound.recording` に `.Check`、`.Finish`、`.Discard` のいずれかを渡し、完了時に返った `take` を `Sound.save` と `Sound.waveform` に使う。実入力の条件と検証範囲は[`std.audio`](../../std/audio/reference.md)を参照。
 
 ## 譜面を二つの音色で演奏する
 

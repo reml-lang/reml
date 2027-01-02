@@ -204,8 +204,6 @@ struct MirModuleSpec {
     #[serde(skip)]
     envelope_header: MirEnvelopeHeader,
     #[serde(default)]
-    graphics_profiles: BTreeMap<String, reml_contracts::stdlib::v3::GraphicsProfileProvider>,
-    #[serde(default)]
     run_config: Option<Value>,
     #[serde(default)]
     debug: Option<SharedDebugInfo>,
@@ -993,7 +991,6 @@ pub fn generate_snapshot(
             source_map: None,
             logging_witnesses: Default::default(),
             native_test_harness: false,
-            graphics_provider_mask: 0,
         },
     )
 }
@@ -1010,7 +1007,6 @@ struct SnapshotRunConfigOptions {
     source_map: Option<SharedDebugInfo>,
     logging_witnesses: crate::codegen::LoggingWitnesses,
     native_test_harness: bool,
-    graphics_provider_mask: u64,
 }
 
 /// Helper for generating a diff snapshot from MIR JSON.

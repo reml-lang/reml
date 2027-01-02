@@ -34,6 +34,7 @@ pub(in super::super::super) fn apply_stdlib_contract_all(
     apply_stdlib_contract_observability(env, var_gen)?;
     apply_stdlib_contract_gpu(env, var_gen)?;
     apply_stdlib_contract_gui(env, var_gen)?;
+    apply_stdlib_contract_audio(env, var_gen)?;
     apply_stdlib_contract_image(env, var_gen)?;
     apply_stdlib_contract_encode(env, var_gen)?;
     apply_stdlib_contract_random_crypto_identity(env, var_gen)?;
@@ -316,12 +317,12 @@ pub(in super::super::super) fn apply_profile_package_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    apply_runtime_profile_contract(
-        env,
-        var_gen,
-        stdlib::v3::profile_package_catalog_contract(),
-        stdlib::v3::PROFILE_PACKAGE_NAMESPACE,
-    )
+    let contract = stdlib::v3::profile_package_catalog_contract();
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(&contract, &mut registry, |_| false) {
+        registry.register_package_public(path, stdlib::v3::PROFILE_PACKAGE_NAMESPACE, scheme)?;
+    }
+    Ok(())
 }
 
 pub(in super::super::super) fn apply_profile_service_contract(
@@ -370,32 +371,6 @@ pub(in super::super::super) fn apply_profile_service_contract(
             stdlib::v3::PROFILE_SERVICE_NAMESPACE,
             scheme,
         )?;
-    }
-    Ok(())
-}
-
-pub(in super::super::super) fn apply_profile_audio_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_runtime_profile_contract(
-        env,
-        var_gen,
-        stdlib::v3::profile_audio_catalog_contract(),
-        stdlib::v3::PROFILE_AUDIO_NAMESPACE,
-    )
-}
-
-fn apply_runtime_profile_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-    contract: stdlib::v3::StdlibContractV3,
-    namespace: &str,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let references = namespace == stdlib::v3::PROFILE_AUDIO_NAMESPACE;
-    for (path, scheme) in borrowing_schemes(&contract, &mut registry, |_| references) {
-        registry.register_package_public(path, namespace, scheme)?;
     }
     Ok(())
 }
@@ -574,6 +549,19 @@ pub(in super::super::super) fn apply_stdlib_contract_gui(
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
     let contract = stdlib::v3::catalog_ref(stdlib::v3::gui_catalog_contract);
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(contract, &mut registry, |_| true) {
+        registry.register(path, scheme)?;
+    }
+    Ok(())
+}
+
+/// `std.audio` の操作も、借用する引数をすべて参照として受け取る。
+pub(in super::super::super) fn apply_stdlib_contract_audio(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::audio_catalog_contract);
     let mut registry = ValueRegistryContext::new(env, var_gen);
     for (path, scheme) in borrowing_schemes(contract, &mut registry, |_| true) {
         registry.register(path, scheme)?;

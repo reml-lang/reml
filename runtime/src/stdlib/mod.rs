@@ -4,6 +4,9 @@
 //! and checks exported symbols against generated expectations.
 
 #[cfg(test)]
+#[path = "generated/v3/audio.rs"]
+mod generated_v3_audio;
+#[cfg(test)]
 #[path = "generated/v3/builtin.rs"]
 mod generated_v3_builtin;
 #[cfg(test)]
@@ -170,6 +173,16 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
         )
         .chain(
             generated_v3_net::EXPORTS
+                .iter()
+                .map(|export| GeneratedExpectedExport {
+                    canonical_path: export.canonical_path,
+                    symbol: export.symbol,
+                    abi_kind: export.abi_kind,
+                    checked_symbol: export.checked_symbol,
+                }),
+        )
+        .chain(
+            generated_v3_audio::EXPORTS
                 .iter()
                 .map(|export| GeneratedExpectedExport {
                     canonical_path: export.canonical_path,
@@ -389,6 +402,7 @@ mod tests {
                 || super::observability::abi::owns(&export)
                 || super::errors::abi::owns(&export)
                 || super::cli::abi::owns(&export)
+                || crate::std_audio::owns(&export)
                 || crate::std_gpu::owns(&export)
                 || crate::std_gui::owns(&export)
                 || crate::std_image::owns(&export)

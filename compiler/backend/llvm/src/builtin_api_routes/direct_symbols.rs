@@ -1,11 +1,11 @@
 //! Prefers generated direct symbols and classifies canonical official package and profile symbols.
 use super::{
-    generated_v3_builtin, generated_v3_cli, generated_v3_collections, generated_v3_concurrency,
-    generated_v3_encode, generated_v3_errors, generated_v3_gpu, generated_v3_gui,
-    generated_v3_image, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
-    generated_v3_log, generated_v3_math, generated_v3_net, generated_v3_os, generated_v3_parse,
-    generated_v3_path, generated_v3_random_crypto_identity, generated_v3_testing_tooling,
-    generated_v3_text, generated_v3_time,
+    generated_v3_audio, generated_v3_builtin, generated_v3_cli, generated_v3_collections,
+    generated_v3_concurrency, generated_v3_encode, generated_v3_errors, generated_v3_gpu,
+    generated_v3_gui, generated_v3_image, generated_v3_interop, generated_v3_interop_platform,
+    generated_v3_io, generated_v3_log, generated_v3_math, generated_v3_net, generated_v3_os,
+    generated_v3_parse, generated_v3_path, generated_v3_random_crypto_identity,
+    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 use reml_api_ids::StdApiId;
 
@@ -72,6 +72,7 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
         .or_else(|| generated_v3_errors::resolve_direct_symbol(id.0))
         .or_else(|| resolve_io_direct_symbol(id))
         .or_else(|| generated_v3_gpu::resolve_direct_symbol(id.0))
+        .or_else(|| generated_v3_audio::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_gui::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_image::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_interop::resolve_direct_symbol(id.0))
@@ -130,7 +131,6 @@ pub(super) fn resolve_runtime_profile_direct_symbol(id: StdApiId) -> Option<&'st
         reml_contracts::stdlib::v3::profile_host_direct_symbol(path)
             .or_else(|| reml_contracts::stdlib::v3::profile_package_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_service_direct_symbol(path))
-            .or_else(|| reml_contracts::stdlib::v3::profile_audio_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_platform_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_web_direct_symbol(path))
     })
@@ -341,42 +341,6 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.service.supervisor.status",
     "profile.service.supervisor.stop_child",
     "profile.service.supervisor.supervisor",
-    "profile.audio.apply_mix",
-    "profile.audio.adjust",
-    "profile.audio.control",
-    "profile.audio.read_block",
-    "profile.audio.block_clip",
-    "profile.audio.check_graph",
-    "profile.audio.synth",
-    "profile.audio.bus_gain",
-    "profile.audio.close",
-    "profile.audio.connect_output",
-    "profile.audio.decode",
-    "profile.audio.disconnect_output",
-    "profile.audio.duck",
-    "profile.audio.start_input",
-    "profile.audio.input_level",
-    "profile.audio.finish_input",
-    "profile.audio.save_take",
-    "profile.audio.write_chunk",
-    "profile.audio.queue_output",
-    "profile.audio.waveform",
-    "profile.audio.next_frame",
-    "profile.audio.offline",
-    "profile.audio.open_track",
-    "profile.audio.pause_track",
-    "profile.audio.remove_track",
-    "profile.audio.seek_track",
-    "profile.audio.track_position",
-    "profile.audio.play",
-    "profile.audio.poll",
-    "profile.audio.pump",
-    "profile.audio.release",
-    "profile.audio.render_wav",
-    "profile.audio.stop",
-    "profile.audio.stop_all",
-    "profile.audio.wait_output",
-    "profile.audio.wake_at_remaining",
     "profile.web.abort",
     "profile.web.body_stream",
     "profile.web.clone",

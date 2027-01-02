@@ -23,7 +23,7 @@ Prepare the [workspace](../storage/README.md) and [tools](../guide/reorganizatio
 | `mir`, `jit` | Build the CLI and install jq. Set `REML_CLI` to select a binary. JIT also requires LLVM 19, an ORC-enabled CLI and executor, and both runtimes. |
 | `language` | Language implementation example registration, runners, engine differences, and additional tests. Use the same ORC setup as `jit`. |
 | `reliability` | Combined examples, resource limits, and verification records. Build the frontend, backend, MIR interpreter, CLI, and both runtimes in their standard debug output directories. |
-| `audio` | Set `REML_AUDIO_MINIAUDIO_DIR` for the [audio SDK](../../libraries/native/tests/audio/README.md) and point `REML_FRONTEND` to a built frontend. Tests synthesis, WAV, and GUI integration without opening an audio device. |
+| `audio` | Set `REML_AUDIO_MINIAUDIO_DIR` for the [audio SDK](../../libraries/vendor/miniaudio/README.md) and point `REML_FRONTEND` to a built frontend. Tests synthesis, WAV, and GUI integration without opening an audio device. |
 | `ide` | Run `npm ci --prefix tools/ide/desktop` before first use and after dependency updates. Checks types and startup. |
 
 ## Checks to run directly

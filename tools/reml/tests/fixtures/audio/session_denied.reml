@@ -1,6 +1,6 @@
 module Tests.Sound.SessionDenied
 use package(Sound).sound as Sound
-use package(AudioProfile).profile.audio as Audio
+use std.audio as Audio
 
 fn main() -> int {
   let write = Sound.with_offline(Sound.mono()) <| s => { Audio.write_chunk(s, "denied.wav", 1, true) }

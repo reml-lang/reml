@@ -29,6 +29,30 @@ pub const C_BORROW_REQUIRED_STAGE: reml_mir::CapabilityStage =
 /// ネイティブ実行ファイルの起動元が権限属性向けの付与を渡す環境変数。
 pub const NATIVE_LAUNCH_CAPABILITIES_ENV: &str = "REML_LAUNCH_CAPABILITIES";
 
+/// 音声の入出力先を選ぶ環境変数。値は `system`（既定）か `virtual`。
+pub const AUDIO_DEVICE_ENV: &str = "REML_AUDIO_DEVICE";
+
+/// 音声の入出力先。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AudioDevice {
+    /// OS の既定の機器。権限が要る。
+    System,
+    /// 音を出さず、無音を録る試験用の機器。権限は要らない。
+    Virtual,
+}
+
+impl AudioDevice {
+    /// 起動元が指定した入出力先。知らない値なら `None` を返し、実機に切り替えない。
+    pub fn from_env() -> Option<Self> {
+        match std::env::var_os(AUDIO_DEVICE_ENV) {
+            None => Some(Self::System),
+            Some(name) if name.is_empty() || name == "system" => Some(Self::System),
+            Some(name) if name == "virtual" => Some(Self::Virtual),
+            Some(_) => None,
+        }
+    }
+}
+
 /// 実行要求の正準IDを、ネイティブ起動境界が受け取る `ID@STAGE` の列にする。
 pub fn native_launch_capabilities(capabilities: &[String]) -> String {
     capabilities
@@ -2155,7 +2179,7 @@ mod tests {
 
     #[test]
     fn direct_native_symbols_cover_parse_apis_used_by_language_samples() {
-        assert_eq!(contract_direct_native_symbols().len(), 760);
+        assert_eq!(contract_direct_native_symbols().len(), 796);
         for path in ["std.parse.parse_f64", "std.parse.parse_i64"] {
             assert!(
                 direct_native_symbol(StdApiId::from_canonical_path(path)).is_some(),

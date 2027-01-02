@@ -1,5 +1,5 @@
 //! Constrains ordinary arguments first and passes the expected signature to lambda arguments.
-use reml_contracts::stdlib::{v3::graphics_parameter_ownership, Ownership};
+use reml_contracts::stdlib::{v3::native_parameter_ownership, Ownership};
 
 use super::super::super::{
     coerce_array_literal_to_expected_list, coerce_numeric_literal, decode_limits,
@@ -634,7 +634,7 @@ fn shared_ref_borrow_target<'a>(
     else {
         return None;
     };
-    let graphics_borrow = id.and_then(|id| graphics_parameter_ownership(id, index))
+    let graphics_borrow = id.and_then(|id| native_parameter_ownership(id, index))
         == Some(Ownership::Borrowed)
         || (id.is_none() && graphics_handle(target, state));
     if !(graphics_borrow
@@ -684,9 +684,9 @@ fn mutable_local_borrow_target<'a>(
     else {
         return None;
     };
-    let graphics_borrow =
-        id.and_then(|id| graphics_parameter_ownership(id, index)) == Some(Ownership::BorrowedMut)
-            || (id.is_none() && graphics_handle(target, state));
+    let graphics_borrow = id.and_then(|id| native_parameter_ownership(id, index))
+        == Some(Ownership::BorrowedMut)
+        || (id.is_none() && graphics_handle(target, state));
     let mutable_receiver = index == 0 && id.is_some_and(|id| MUTABLE_RECEIVER_APIS.contains(&id));
     const DATABASE_RECEIVER_APIS: &[StdApiId] = &[
         StdApiId::from_canonical_path("official.db.query.prepare"),

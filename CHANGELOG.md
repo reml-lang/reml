@@ -4,6 +4,13 @@
 
 ## 未リリース
 
+- **互換性のない変更:** 音声の実行プロファイル `profile.audio` を標準ライブラリの `std.audio` に移しました。[書き換え方](libraries/std/audio/reference.md#以前の名前からの書き換え)
+  - `use std.audio as Audio` と書くだけで使えます。パッケージ `reml-profile-audio` の依存と、提供元の指定は要りません。古い名前を使うと、新しい名前を案内します。
+  - 音を出さずに試すときは、起動時に環境変数 `REML_AUDIO_DEVICE=virtual` を指定します。ビルドをやり直さずに切り替えられます。`gui_build` の `--virtual-audio` はなくしました。
+  - 実行時の権限は今までどおり必要です。例えば、音を出すには `--capability audio.output` を渡します。
+  - `AudioError.code` は `std.audio.invalid` のように `std.audio.` で始まります。
+  - `AudioErrorKind.ProviderMissing` は `Unavailable` になりました。miniaudio を組み込んでいないランタイムで返ります。以前はリンクに失敗していました。
+- ビルドの成果物の情報から、`runtime_profiles` の `environment` をなくしました。音声だけが使っていたためです。
 - **互換性のない変更:** TCP と UDP の操作を `std.net.tcp` と `std.net.udp` にまとめました。`std.net.socket` と実行プロファイル `profile.net` はなくなりました。[書き換え方](libraries/std/net/reference.md#std-net-socket-migration)
   - 接続先は URL ではなく `SocketAddress` で渡します。待つ操作には、期限と取消しを指定できます。
   - `Tcp.listen` は `Tcp.bind`、`Udp.recv_from` は `Udp.receive_from`、`TcpListener.close` は `Tcp.close_listener` になりました。型 `SocketAddr` は `SocketAddress`、`ShutdownMode` は `ShutdownDirection` です。
@@ -36,6 +43,14 @@
   - `Time.duration.seconds` は `Time.duration.from_seconds` になりました。
   - `Time.timer` と型 `Timer` をなくしました。作った値で待つ操作がなかったためです。`Time.deadline.after` と `Time.sleep_until` を使います。
 - **互換性のない変更:** `std.net.http.client` は設定を調べ、`Result<Client, HttpError>` を返すようにしました。以前は設定が誤っていても `Client` を返し、送信で失敗しました。同じ働きの `try_client` はなくしました。
+- AOT で、`var` から読んだ値を使い終わる前に、同じ `var` へ代入すると、値が壊れたり異常終了したりする不具合を直しました。次の形が当てはまります。
+  - `match p with | Some(a) -> { p = None; a }` のように、取り出した値を代入の後で使う形。`if let` と `while let` も同じです。
+  - `a + { a = next(); a }` や `f(a, { a = next(); a })` のように、後に続く式の中で代入する形。組、配列、レコード、添字も同じです。
+- AOT で、総称関数の中の `var` に、分岐の結果や別の変数から `Option<T>`、`(T, int)`、`List<T>`、`T` を使う自作の型を入れると、古い値が解放されずに残る不具合を直しました。`T` がクロージャのときなどに起きました。
+- AOT で、`match f(1) with | g -> …` のように、関数が返したクロージャを `match` で受けると、解放されずに残る不具合を直しました。
+- AOT で、総称関数が返したレコードを変数に入れずに `make(v).field` のように読むと、レコードが解放されずに残る不具合を直しました。`match make(v).field with …` や `make(v).a.b` のように続けて読む形も同じです。
+- AOT で、変数に入れていない組やレコードから、`File` や `Rng` のように複製できない値を取り出すと、解放されずに残る不具合を直しました。その場で書いたリストから総称のレコードを取り出す形も同じです。
+- AOT で、`fn id<M>(v: M) -> M = v` のような総称関数に、`File`、`Rng`、`TextBuilder` のように複製できない値を渡すと、解放されずに残る不具合を直しました。`File` は、プログラムが終わるまで閉じられないことがありました。
 - AOT で、標準のレコード（`RegexError`、`SocketAddr` など）と同じ名前で、別の項目を持つ型を作ると、違う項目を読むことがある不具合を直しました。
 - AOT で、関数の引数にした標準のレコードを `let { kind, .. } = error` と分解し、取り出した値を返すと、解放済みの値を返すことがある不具合を直しました。
 - AOT で、標準のレコードを `var { message, .. } = …` と分解し、取り出した文字列に代入すると、ビルドに失敗する不具合を直しました。
@@ -59,6 +74,7 @@
 - AOT で、`ExitStatus`、`ProcessId`、`ParserId`、`IdentifierProfile` の `==` が、中身が同じでも `false` になることがある不具合を直しました。
 - AOT で、`std.os.signal.send` と `std.os.daemon.write_pid_file` が、渡した `ProcessId` と違う番号を使う不具合を直しました。
 - AOT で、ファイルの操作が失敗するたびに、`IoError` の文字列が解放されずに残る不具合を直しました。
+- AOT で、関数を持つレコードを総称関数から別の総称関数へ渡すと、`backend.generic_layout.binding_unresolved` でビルドに失敗する不具合を直しました。
 - AOT で、総称関数の中で `let items = [value]` のように一覧を変数に入れると、解放されずに残る不具合を直しました。
 - AOT で、`Http.client` を関数の値として呼ぶと、プログラムが止まる不具合を直しました。
 - AOT で、`Tcp.connect` や `Http.request` などを関数の値として呼ぶと、失敗の `kind` を正しく比べられない不具合を直しました。

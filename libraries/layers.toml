@@ -45,6 +45,7 @@ builtin_names = [
 "std.io" = "std.os"
 "std.net" = "std.os"
 "std.os" = "std.os"
+"std.audio" = "std.app"
 "std.draw" = "std.app"
 "std.gpu" = "std.app"
 "std.gui" = "std.app"
@@ -113,12 +114,15 @@ xkbcommon = "vendor.xkbcommon"
 "accesskit.h" = "vendor.accesskit"
 "capi/" = "vendor.skia"
 "handles/" = "vendor.skia"
+"miniaudio.h" = "vendor.miniaudio"
 "pango/" = "vendor.pango"
 "xkbcommon/" = "vendor.xkbcommon"
 
 # 上のヘッダーを使う自作の C ライブラリ（`native/libraries`）と、それを使う標準モジュール。
 [native_libraries]
 libaccessibilitybridge = "std.gui"
+libaudiohost = "std.audio"
+libaudiomix = "std.audio"
 libdraw = "std.gui"
 libgpusurface = "std.gui"
 libtextlayout = "std.gui"
@@ -158,15 +162,15 @@ libc = [
   "runtime/src/system_terminal_abi.rs",
   "runtime/src/testing.rs",
 ]
-libloading = ["runtime/profiles/audio", "runtime/src/runtime"]
+libloading = ["libraries/std/audio", "runtime/src/runtime"]
 notify = ["runtime/hosts/io"]
 num-bigint = ["libraries/std/numeric"]
 num-rational = ["libraries/std/numeric"]
-objc2 = ["runtime/profiles/audio", "libraries/std/gpu", "libraries/std/gui"]
+objc2 = ["libraries/std/audio", "libraries/std/gpu", "libraries/std/gui"]
 objc2-app-kit = ["libraries/std/gui"]
 objc2-core-foundation = ["libraries/std/gui", "libraries/std/image"]
 objc2-core-graphics = ["libraries/std/gui", "libraries/std/image"]
-objc2-foundation = ["runtime/profiles/audio", "libraries/std/gpu", "libraries/std/gui"]
+objc2-foundation = ["libraries/std/audio", "libraries/std/gpu", "libraries/std/gui"]
 objc2-metal = ["libraries/std/gpu"]
 once_cell = ["*"]
 ordered-float = ["libraries/std/numeric"]
@@ -196,7 +200,7 @@ sha2 = [
 smallvec = ["libraries/std/parse"]
 tempfile = [
   "libraries/std/io",
-  "runtime/profiles/audio",
+  "libraries/std/audio",
   "libraries/std/gui",
   "runtime/profiles/package",
   "runtime/src/platform",
@@ -250,6 +254,7 @@ Collector = ["IntoDiagnostic"]
 "official.encode.mime.reader" = ["Reader"]
 "official.encode.mime.write_part" = ["Writer", "!{io}"]
 
-# GUI を外部ライブラリなしで作り直すまでの間だけ認める。ほかの `std` は `vendor` を使えない。
+# 音声と GUI を外部ライブラリなしで作り直すまでの間だけ認める。ほかの `std` は `vendor` を使えない。
 [exceptions.vendor]
+"std.audio" = ["vendor.miniaudio"]
 "std.gui" = ["vendor.accesskit", "vendor.angle", "vendor.pango", "vendor.skia", "vendor.xkbcommon"]

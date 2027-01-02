@@ -161,7 +161,7 @@ pub(super) fn generate_snapshot_with_run_config(
     codegen.own_storage_temporaries(&mut functions);
     emit_registered_functions(
         &mut codegen,
-        &functions,
+        &mut functions,
         &sum_types,
         sync_owner_types,
         metadata,
@@ -234,12 +234,6 @@ pub(super) fn generate_snapshot_from_spec(
     let native_test_harness = !target_machine.is_wasm()
         && spec.test_descriptors.len() == 1
         && spec.test_descriptors[0].harness_symbol == "main";
-    let graphics_provider_mask =
-        spec.graphics_profiles
-            .iter()
-            .fold(0, |mask, (package, provider)| {
-                mask | reml_contracts::stdlib::v3::graphics_provider_mask(package, *provider)
-            });
     let mut functions = spec.into_functions()?;
     crate::codegen::omit_unused_factory_layouts(&mut functions);
     crate::codegen::module_binding::mark_assigned(&mut module_bindings, &functions);
@@ -260,7 +254,6 @@ pub(super) fn generate_snapshot_from_spec(
             source_map: debug.clone(),
             logging_witnesses,
             native_test_harness,
-            graphics_provider_mask,
         },
     );
     snapshot.c_abi_source = c_abi_source;
@@ -314,7 +307,6 @@ fn initialize_codegen(
         source_map,
         logging_witnesses,
         native_test_harness,
-        graphics_provider_mask,
         ..
     } = options;
     let mut codegen = CodegenContext::new(target_machine.clone(), runtime_symbols);
@@ -322,7 +314,6 @@ fn initialize_codegen(
     codegen.set_source_map(source_map);
     codegen.set_logging_witnesses(logging_witnesses);
     codegen.set_native_test_harness(native_test_harness);
-    codegen.set_graphics_provider_mask(graphics_provider_mask);
     if let Some(run_config) = run_config {
         let context = codegen.target_context().clone().with_run_config(run_config);
         codegen.set_target_context(context);
@@ -341,7 +332,7 @@ fn initialize_codegen(
 
 fn emit_registered_functions(
     codegen: &mut CodegenContext,
-    functions: &[MirFunction],
+    functions: &mut [MirFunction],
     sum_types: &[MirSumType],
     sync_owner_types: Vec<String>,
     metadata: Vec<String>,
@@ -361,6 +352,7 @@ fn emit_registered_functions(
     codegen.set_capture_c_borrow_grant(captures_c_borrow_grant);
     codegen.preload_declared_ctor_registry(functions, sum_types);
     codegen.register_sync_owner_types(sync_owner_types);
+    codegen.hold_replaced_operands(functions);
     codegen.preload_function_names(functions);
     codegen.preload_function_signatures(functions);
     codegen.preload_record_layouts(functions);

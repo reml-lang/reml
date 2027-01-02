@@ -11,14 +11,9 @@ use std::sync::RwLock;
 
 type Grants = BTreeMap<String, CapabilityStage>;
 
-struct LaunchGrant {
-    capabilities: Grants,
-    graphics_providers: u64,
-}
-
 struct Launches {
     last_id: u64,
-    grants: BTreeMap<u64, LaunchGrant>,
+    grants: BTreeMap<u64, Grants>,
 }
 
 static LAUNCHES: RwLock<Launches> = RwLock::new(Launches {
@@ -61,12 +56,6 @@ fn parse_launch_grants(input: &str) -> Option<Grants> {
 /// 利用者コードに入る前に付与を取り込み、ワーカーとも共有できる実行IDを返す。
 #[no_mangle]
 pub extern "C" fn reml_capture_launch_capabilities_v1() -> u64 {
-    reml_capture_graphics_launch_v5(0)
-}
-
-/// 検証済み成果物が選んだ音声の提供元を、起動時の付与とともに固定する。
-#[no_mangle]
-pub extern "C" fn reml_capture_graphics_launch_v5(graphics_providers: u64) -> u64 {
     let input = HOST_INPUT
         .with(|input| input.borrow().clone())
         .or_else(|| std::env::var(NATIVE_LAUNCH_CAPABILITIES_ENV).ok());
@@ -82,31 +71,14 @@ pub extern "C" fn reml_capture_graphics_launch_v5(graphics_providers: u64) -> u6
         return 0;
     };
     launches.last_id = launch;
-    launches.grants.insert(
-        launch,
-        LaunchGrant {
-            capabilities: grants,
-            graphics_providers,
-        },
-    );
+    launches.grants.insert(launch, grants);
     launch
 }
 
 /// `None` は実行の情報不足、`Some(None)` は実行に付与がないことを表す。
 pub(crate) fn native_launch_grant(launch: u64, id: &str) -> Option<Option<CapabilityStage>> {
-    native_graphics_launch(launch, id).map(|(_, grant)| grant)
-}
-
-pub(crate) fn native_graphics_launch(
-    launch: u64,
-    id: &str,
-) -> Option<(u64, Option<CapabilityStage>)> {
     let launches = LAUNCHES.read().expect("起動時の権限を参照できる");
-    let state = launches.grants.get(&launch)?;
-    Some((
-        state.graphics_providers,
-        state.capabilities.get(id).copied(),
-    ))
+    Some(launches.grants.get(&launch)?.get(id).copied())
 }
 
 #[no_mangle]
@@ -266,16 +238,10 @@ mod tests {
             assert_ne!(first, second);
             let launches = LAUNCHES.read().unwrap();
             let grants = &launches.grants;
-            assert_eq!(
-                grants[&first].capabilities["test.one"],
-                CapabilityStage::Stable
-            );
-            assert!(!grants[&first].capabilities.contains_key("test.two"));
-            assert_eq!(
-                grants[&second].capabilities["test.one"],
-                CapabilityStage::Experimental
-            );
-            assert_eq!(grants[&first].capabilities, grants[&third].capabilities);
+            assert_eq!(grants[&first]["test.one"], CapabilityStage::Stable);
+            assert!(!grants[&first].contains_key("test.two"));
+            assert_eq!(grants[&second]["test.one"], CapabilityStage::Experimental);
+            assert_eq!(grants[&first], grants[&third]);
             drop(launches);
             for launch in [first, second, third] {
                 reml_release_launch_capabilities_v1(launch);
@@ -311,26 +277,5 @@ mod tests {
         assert_eq!(native_launch_grant(launch, "test.one"), Some(None));
         reml_release_launch_capabilities_v1(launch);
         assert_eq!(native_launch_grant(launch, "test.one"), None);
-    }
-
-    #[test]
-    fn launches_keep_the_selected_provider_apart_from_the_grants() {
-        use reml_contracts::stdlib::v3::AUDIO_SYSTEM_MASK;
-
-        with_native_launch_capabilities("audio.output@stable".into(), || {
-            for (launch, provider) in [
-                (reml_capture_launch_capabilities_v1(), 0),
-                (
-                    reml_capture_graphics_launch_v5(AUDIO_SYSTEM_MASK),
-                    AUDIO_SYSTEM_MASK,
-                ),
-            ] {
-                assert_eq!(
-                    native_graphics_launch(launch, "audio.output"),
-                    Some((provider, Some(CapabilityStage::Stable))),
-                );
-                reml_release_launch_capabilities_v1(launch);
-            }
-        });
     }
 }

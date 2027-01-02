@@ -304,7 +304,6 @@ fn user_constructor(
 
 fn profile_symbol(name: &str) -> Option<&'static str> {
     reml_contracts::stdlib::v3::profile_host_direct_symbol(name)
-        .or_else(|| reml_contracts::stdlib::v3::profile_audio_direct_symbol(name))
         .or_else(|| reml_contracts::stdlib::v3::profile_platform_direct_symbol(name))
         .or_else(|| reml_contracts::stdlib::v3::profile_service_direct_symbol(name))
         .or_else(|| reml_contracts::stdlib::v3::profile_web_direct_symbol(name))

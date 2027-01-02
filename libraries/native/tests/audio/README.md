@@ -2,7 +2,7 @@
 
 ## S1 の候補比較
 
-[miniaudio 0.11.26](https://github.com/mackron/miniaudio/releases/tag/0.11.26) の [ヘッダー](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/miniaudio.h) と [LICENSE](https://raw.githubusercontent.com/mackron/miniaudio/0.11.26/LICENSE) を外部の同じディレクトリに置く。利用条件は MIT-0 を選択した。両ファイルを [共通の CMake 設定](../../audio/CMakeLists.txt) の SHA-256 で照合する。取得物をリポジトリに含めず、ビルド中の自動取得は行わない。
+miniaudio 0.11.26 のヘッダーと LICENSE を、[vendor.miniaudio](../../../vendor/miniaudio/README.md) に従ってリポジトリの外の同じディレクトリに置く。
 
 ```sh
 cmake -S libraries/native/tests/audio -B "$out" -DMINIAUDIO_DIR="$sdk" -DCMAKE_BUILD_TYPE=Release

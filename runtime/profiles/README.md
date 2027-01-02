@@ -4,23 +4,22 @@
 
 | 分野 | 契約・実装・試験 |
 | --- | --- |
-| 音声 | [音声](audio/README.md) |
 | 実行環境 | [ホスト](host/README.md)、[プラットフォーム](platform/README.md)、[パッケージ](package/README.md) |
 | 通信 | [サービス](service/README.md)、[Web](web/README.md) |
 
-各プロファイルの実体と解放処理は個別の `src/` に置く。GPU、画像、GUI は標準ライブラリの [`std.gpu`](../../libraries/std/gpu/README.md)、[`std.image`](../../libraries/std/image/README.md)、[`std.gui`](../../libraries/std/gui/README.md) に移した。
+各プロファイルの実体と解放処理は個別の `src/` に置く。音声、GPU、画像、GUI は標準ライブラリの [`std.audio`](../../libraries/std/audio/README.md)、[`std.gpu`](../../libraries/std/gpu/README.md)、[`std.image`](../../libraries/std/image/README.md)、[`std.gui`](../../libraries/std/gui/README.md) に移した。
 
 <a name="artifact-identity"></a>
 
 ## パッケージの照合
 
-プロファイルの名前を使うには、対応するパッケージをロックで解決する。フロントエンドは、解決したパッケージの識別情報、対応する版、チェックサム、成果物の SHA-256、ABI の名前を確かめた後に、型と関数を登録する。合わなければ、パッケージ名、期待した条件、実際の値を診断に書く。
+プロファイルの名前を使うには、対応するパッケージをロックで解決する。フロントエンドは、解決したパッケージの識別情報、チェックサム、成果物の SHA-256 を確かめた後に、型と関数を登録する。成果物がなければ `profile.artifact.required` を返す。
 
-公開するときは `reml_frontend --emit-trait-artifact` の `--package-identity` に、識別情報と `runtime_profile` を渡す。例えば、音声の仮想の機器を選ぶ場合は `{"abi_variant":"reml-profile-audio-0.1-v1","provider":"conformance"}` とする。ロックには、この宣言を含む成果物の SHA-256 を書く。別のプロファイルや仮想の提供元に黙って切り替えることはない。
+公開するときは `reml_frontend --emit-trait-artifact` の `--package-identity` に識別情報を渡す。ロックには成果物の SHA-256 を書く。
 
 ## 機器を使わない確認
 
-[定義元の試験](../../compiler/contracts/tests/jit_runtime_symbol_providers.rs)は権限の既定値、公開操作と ABI 経路の一対一対応、シンボルと実装ディレクトリを照合する。各プロファイルの型検査、計算と所有権の単体試験も個別に実行できる。音声には [専用の準備](audio/README.md)がある。
+[定義元の試験](../../compiler/contracts/tests/jit_runtime_symbol_providers.rs)は権限の既定値、公開操作と ABI 経路の一対一対応、シンボルと実装ディレクトリを照合する。各プロファイルの型検査、計算と所有権の単体試験も個別に実行できる。
 
 ```sh
 cargo test --locked -p reml_contracts --test jit_runtime_symbol_providers

@@ -1,4 +1,4 @@
-//! 関数の戻り値から標準のレコードの欄を直接読んだり、その場で分解したりしても、値が壊れず、元のレコードが残らないことを確かめる。
+//! 関数の戻り値からレコードの欄を直接読んだり、その場で分解したりしても、値が壊れず、元のレコードが残らないことを確かめる。
 #![cfg(all(target_os = "macos", target_arch = "aarch64"))]
 
 use std::path::{Path, PathBuf};
@@ -10,10 +10,14 @@ const FIELDS: &str = "message 1/message 1/4.0.0/message 0/message 1/error/1/0/me
 const PATTERNS: &str = "message 1/message 0/message 1!/error/syntax/message 1/message 1/early/true/true/true/1/label 1/message 1\n\
     message 12/message 12/message 12!/error/syntax/message 12/message 12/early/true/true/true/12/label 12/message 12\n\
     23120\n";
+const GENERIC_FIELDS: &str = "value 1/value 1/value 1,inner,value 1/value 1,value 2,value 3/value 1,value 1/value 2,value 1/value 1/value 1/1/same\n\
+    value 12/value 12/value 12,inner,value 12/value 12,value 13,value 14/value 12,value 12/value 13,value 12/value 12/value 12/1/same\n\
+    26978\n";
 /// 調べるプログラムと、その出力。
-const PROGRAMS: [(&str, &str); 2] = [
+const PROGRAMS: [(&str, &str); 3] = [
     ("temporary_fields.reml", FIELDS),
     ("temporary_patterns.reml", PATTERNS),
+    ("temporary_generic_fields.reml", GENERIC_FIELDS),
 ];
 /// 200回の繰り返しで、1回に1個でも残れば超える数。何も残らなければ約200個になる。
 const LIVE_ALLOCATIONS: usize = 350;

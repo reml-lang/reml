@@ -1307,11 +1307,6 @@ impl TypecheckDriver {
                 .iter()
                 .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_SERVICE_ID)
         });
-        let has_profile_audio = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .graphics_profiles
-                .contains_key(reml_contracts::stdlib::v3::PROFILE_AUDIO_ID)
-        });
         let has_profile_platform = imported_snapshot.is_some_and(|snapshot| {
             snapshot
                 .packages
@@ -1365,9 +1360,6 @@ impl TypecheckDriver {
         }
         if has_profile_service {
             stdlib_surface::types::apply_profile_service_types(&mut module_env);
-        }
-        if has_profile_audio {
-            stdlib_surface::types::apply_profile_audio_types(&mut module_env);
         }
         if has_profile_platform {
             stdlib_surface::types::apply_profile_platform_types(&mut module_env);
@@ -1519,10 +1511,6 @@ impl TypecheckDriver {
         if has_profile_service {
             stdlib_surface::values::apply_profile_service_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-service contract");
-        }
-        if has_profile_audio {
-            stdlib_surface::values::apply_profile_audio_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-audio contract");
         }
         if has_profile_platform {
             stdlib_surface::values::apply_profile_platform_contract(&mut module_env, &mut var_gen)
@@ -3608,13 +3596,6 @@ impl TypecheckDriver {
             &local_value_sources,
         ));
         let mut mir_module = mir::MirModule::lower_without_allocation_contracts(&typed_module);
-        if let Some(snapshot) = imported_snapshot {
-            mir_module.graphics_profiles = snapshot
-                .graphics_profiles
-                .iter()
-                .map(|(id, artifact)| (id.clone(), artifact.provider))
-                .collect();
-        }
         mir_module.c_structs = c_structs::collect(runtime_type_decls.clone(), &module_env);
         c_structs::mark_constructions(&mut mir_module, &module_env);
         c_structs::validate_pointer_callees(&mir_module, &mut violations);

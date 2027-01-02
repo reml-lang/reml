@@ -1572,6 +1572,66 @@
       "releaseSymbol": "reml_std_gpu_value_release_v1"
     },
     {
+      "surfaceKey": "type:AudioClip",
+      "canonicalName": "std.audio.AudioClip",
+      "typeToken": "AudioClip",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:AudioSession",
+      "canonicalName": "std.audio.AudioSession",
+      "typeToken": "AudioSession",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_audio_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:AudioTake",
+      "canonicalName": "std.audio.AudioTake",
+      "typeToken": "AudioTake",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:AudioTakeId",
+      "canonicalName": "std.audio.AudioTakeId",
+      "typeToken": "AudioTakeId",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:AudioTrack",
+      "canonicalName": "std.audio.AudioTrack",
+      "typeToken": "AudioTrack",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:AudioVoice",
+      "canonicalName": "std.audio.AudioVoice",
+      "typeToken": "AudioVoice",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_audio_value_release_v1"
+    },
+    {
       "surfaceKey": "type:Application",
       "canonicalName": "std.gui.native.Application",
       "typeToken": "Application",

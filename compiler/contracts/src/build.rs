@@ -26,36 +26,6 @@ pub struct RuntimeProfileSelection {
     pub profile: String,
     pub provider: String,
     pub execution_target: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub environment: Option<RuntimeProfileEnvironment>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RuntimeProfileEnvironment {
-    pub os: String,
-    pub cpu: String,
-    pub execution_mode: String,
-    pub support: RuntimeProfileSupport,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RuntimeProfileSupport {
-    ConformanceVerified,
-    RealOsVerified,
-    NotAudited,
-    Unsupported,
-}
-
-impl RuntimeProfileSupport {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::ConformanceVerified => "conformance_verified",
-            Self::RealOsVerified => "real_os_verified",
-            Self::NotAudited => "not_audited",
-            Self::Unsupported => "unsupported",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -192,9 +162,6 @@ impl RunArtifactMetadata {
             selection.profile.is_empty()
                 || selection.provider.is_empty()
                 || selection.execution_target.is_empty()
-                || selection.environment.as_ref().is_some_and(|env| {
-                    env.os.is_empty() || env.cpu.is_empty() || env.execution_mode.is_empty()
-                })
                 || !profiles.insert(&selection.profile)
         }) {
             return Err("build.metadata.runtime_profile_invalid");

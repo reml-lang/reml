@@ -26,8 +26,8 @@ mod typeck_p50_profile_web_boundaries;
 mod typeck_p50_random_crypto_identity_third;
 #[path = "../typeck_p50_testing_portable_boundaries.rs"]
 mod typeck_p50_testing_portable_boundaries;
-#[path = "../typeck_profile_audio.rs"]
-mod typeck_profile_audio;
+#[path = "../typeck_std_audio.rs"]
+mod typeck_std_audio;
 #[path = "../typeck_std_gpu.rs"]
 mod typeck_std_gpu;
 #[path = "../typeck_std_gui.rs"]

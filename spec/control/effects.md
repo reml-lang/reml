@@ -407,7 +407,7 @@ API名やlog levelが `debug` だから `debug` 効果を持つ、といった�
 
 タグの綴り、Capability ID、descriptorのscopeは同じ識別子とは限らず、名前だけで相互の別名関係やgrantを推測しません。
 
-たとえば、解決済みの [音声プロファイル](../../runtime/profiles/audio/reference.md)の操作は `audio` 効果を持ちます。機器なしの波形処理もこの効果を持ちますが、機器への出力には `audio.output`、入力には `audio.input` の許可を別々に検査します。ファイルから曲を開くときと録音を保存するときには `io` と `io.blocking`、窓の待機を解除する予約には `gui` も加わります。
+たとえば、[`std.audio`](../../libraries/std/audio/reference.md)の操作は `audio` 効果を持ちます。機器なしの波形処理もこの効果を持ちますが、機器への出力には `audio.output`、入力には `audio.input` の許可を別々に検査します。ファイルから曲を開くときと録音を保存するときには `io` と `io.blocking`、窓の待機を解除する予約には `gui` も加わります。
 
 構文と語彙の対応はF27・F87、登録・Stage・grantはF34で照合します。
 

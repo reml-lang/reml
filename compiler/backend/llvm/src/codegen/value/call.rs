@@ -2052,9 +2052,6 @@ fn normalize_direct_name(mut call_name: String, ssa: &LlvmBuilder) -> String {
     if let Some(symbol) = reml_contracts::stdlib::v3::official_text_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
-    if let Some(symbol) = reml_contracts::stdlib::v3::profile_audio_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
     if let Some(symbol) = reml_contracts::stdlib::v3::profile_service_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
@@ -2342,7 +2339,7 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         || call_name.starts_with("reml_profile_host_")
         || call_name.starts_with("reml_std_gpu_")
         || call_name.starts_with("reml_std_gui_")
-        || call_name.starts_with("reml_profile_audio_")
+        || call_name.starts_with("reml_std_audio_")
         || call_name.starts_with("reml_std_image_")
         || call_name.starts_with("reml_profile_package_")
         || call_name.starts_with("reml_profile_service_")
@@ -2531,6 +2528,13 @@ fn prepare_direct_argument(
         && !unique_argument_is_borrowed
         && direct_local_name(*arg, expr_map)
             .is_some_and(|name| ssa.relinquish_unique_local(&name, &mut value.instrs));
+    // 型引数のまま動く本体は値を借り、残す分だけ参照を足す。渡した分は呼び出しの後に解放する。
+    if value.ty == ssa.pointer_type()
+        && !argument_is_owned
+        && formal.is_some_and(|token| super::super::is_erased_type_variable(token))
+    {
+        super::super::note_lent_to_type_variable(*arg, &value.operand, moved, expr_map, ssa);
+    }
     let transfers_callback_temporary = argument_is_owned
         && native_result_callback_error(call_name, index).is_some()
         && ssa.owned_closure_temporaries.remove(&value.operand);

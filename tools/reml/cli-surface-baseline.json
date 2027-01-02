@@ -19,7 +19,7 @@
     "docs/reference/execution/README.md",
     "compiler/execution/reference/execution-modes.md",
     "compiler/execution/reference/language-implementation.md",
-    "runtime/profiles/audio/reference.md",
+    "libraries/std/audio/reference.md",
     "runtime/profiles/host/reference.md",
     "runtime/profiles/package/reference.md",
     "runtime/profiles/service/reference.md",

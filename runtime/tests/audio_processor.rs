@@ -1,7 +1,7 @@
 //! S8 の隔離試験。生成直後の純粋な積だけを専用プロセスで実行し、実機には接続しない。
 #![cfg(all(reml_audio, unix))]
 
-use reml_runtime::profile_audio::{
+use reml_runtime::std_audio::{
     graph::Node,
     processor::{check::inspect, Block, Offline, Processor},
     Cue, Error, Session,

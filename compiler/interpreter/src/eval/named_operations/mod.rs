@@ -143,19 +143,24 @@ impl Machine<'_> {
                 &args,
             );
         }
-        if name.starts_with("profile.audio.") {
-            let (provider, op) = self.program.audio_operation.ok_or_else(|| self.expr_error(
-                function, expr.id, "execution.mir.operation_unsupported", "音声提供元がありません",
-            ))?;
+        if name.starts_with("std.audio.") {
+            let op = self.program.audio_operation.ok_or_else(|| {
+                self.expr_error(
+                    function,
+                    expr.id,
+                    "execution.mir.operation_unsupported",
+                    "この実行環境は音声を組み込んでいません",
+                )
+            })?;
             if self.options.profile == reml_contracts::execution::ExecutionProfileId::Const {
                 return Err(self.expr_error(function, expr.id, "execution.mir.operation_unsupported",
                     "定数式から音声セッションは開けません"));
             }
             let capability = match name {
-                "profile.audio.open_track" => "io.fs.read",
-                "profile.audio.start_input" => "audio.input",
-                "profile.audio.save_take" | "profile.audio.write_chunk" => "io.fs.write",
-                "profile.audio.connect_output" => "audio.output",
+                "std.audio.open_track" => "io.fs.read",
+                "std.audio.start_input" => "audio.input",
+                "std.audio.save_take" | "std.audio.write_chunk" => "io.fs.write",
+                "std.audio.connect_output" => "audio.output",
                 _ => "",
             };
             let granted = !capability.is_empty()
@@ -165,14 +170,13 @@ impl Machine<'_> {
             if granted
                 && (matches!(
                     name,
-                    "profile.audio.open_track"
-                        | "profile.audio.save_take"
-                        | "profile.audio.write_chunk"
-                ) || provider == reml_contracts::stdlib::v3::GraphicsProfileProvider::System)
+                    "std.audio.open_track" | "std.audio.save_take" | "std.audio.write_chunk"
+                ) || reml_contracts::execution::AudioDevice::from_env()
+                    == Some(reml_contracts::execution::AudioDevice::System))
             {
                 self.record_external_effect(name, None);
             }
-            return self.allocate(op(name, &args, provider, granted)?);
+            return self.allocate(op(name, &args, granted)?);
         }
         let filesystem_operation = name.starts_with("std.io.");
         let fixture_file_operation =

@@ -2,8 +2,8 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1942,
-    "packages": 732,
+    "library": 2026,
+    "packages": 648,
     "total": 2674
   },
   "entries": [
@@ -858,528 +858,528 @@
       "canonicalName": "AudioBlock",
       "sourcePath": "AudioBlock",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioChange",
       "sourcePath": "AudioChange",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioClip",
       "sourcePath": "AudioClip",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioCue",
       "sourcePath": "AudioCue",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioDuck",
       "sourcePath": "AudioDuck",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioError",
       "sourcePath": "AudioError",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind",
       "sourcePath": "AudioErrorKind",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Capacity",
       "sourcePath": "AudioErrorKind.Capacity",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Denied",
       "sourcePath": "AudioErrorKind.Denied",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Engine",
       "sourcePath": "AudioErrorKind.Engine",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::File",
       "sourcePath": "AudioErrorKind.File",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Interrupted",
       "sourcePath": "AudioErrorKind.Interrupted",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Invalid",
       "sourcePath": "AudioErrorKind.Invalid",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Malformed",
       "sourcePath": "AudioErrorKind.Malformed",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::NoDevice",
       "sourcePath": "AudioErrorKind.NoDevice",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
-      }
-    },
-    {
-      "canonicalName": "AudioErrorKind::ProviderMissing",
-      "sourcePath": "AudioErrorKind.ProviderMissing",
-      "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::StaleId",
       "sourcePath": "AudioErrorKind.StaleId",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::TooLate",
       "sourcePath": "AudioErrorKind.TooLate",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Truncated",
       "sourcePath": "AudioErrorKind.Truncated",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
+      }
+    },
+    {
+      "canonicalName": "AudioErrorKind::Unavailable",
+      "sourcePath": "AudioErrorKind.Unavailable",
+      "kind": "constructor",
+      "namespace": "std.audio.AudioErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Unbounded",
       "sourcePath": "AudioErrorKind.Unbounded",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioErrorKind::Unsupported",
       "sourcePath": "AudioErrorKind.Unsupported",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioErrorKind",
+      "namespace": "std.audio.AudioErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioEventKind",
       "sourcePath": "AudioEventKind",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioEventKind::Cancelled",
       "sourcePath": "AudioEventKind.Cancelled",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioEventKind",
+      "namespace": "std.audio.AudioEventKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioEventKind::Ended",
       "sourcePath": "AudioEventKind.Ended",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioEventKind",
+      "namespace": "std.audio.AudioEventKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioEventKind::Started",
       "sourcePath": "AudioEventKind.Started",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioEventKind",
+      "namespace": "std.audio.AudioEventKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioEventKind::Stopped",
       "sourcePath": "AudioEventKind.Stopped",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioEventKind",
+      "namespace": "std.audio.AudioEventKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioFormat",
       "sourcePath": "AudioFormat",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioGap",
       "sourcePath": "AudioGap",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioLevel",
       "sourcePath": "AudioLevel",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioLoop",
       "sourcePath": "AudioLoop",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioNode",
       "sourcePath": "AudioNode",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioNotice",
       "sourcePath": "AudioNotice",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioPosition",
       "sourcePath": "AudioPosition",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioRange",
       "sourcePath": "AudioRange",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioRender",
       "sourcePath": "AudioRender",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioSavedTake",
       "sourcePath": "AudioSavedTake",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioSession",
       "sourcePath": "AudioSession",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTake",
       "sourcePath": "AudioTake",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeId",
       "sourcePath": "AudioTakeId",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeReason",
       "sourcePath": "AudioTakeReason",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeReason::Cancelled",
       "sourcePath": "AudioTakeReason.Cancelled",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioTakeReason",
+      "namespace": "std.audio.AudioTakeReason",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeReason::Interrupted",
       "sourcePath": "AudioTakeReason.Interrupted",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioTakeReason",
+      "namespace": "std.audio.AudioTakeReason",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeReason::Limit",
       "sourcePath": "AudioTakeReason.Limit",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioTakeReason",
+      "namespace": "std.audio.AudioTakeReason",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeReason::Manual",
       "sourcePath": "AudioTakeReason.Manual",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioTakeReason",
+      "namespace": "std.audio.AudioTakeReason",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeReason::Missing",
       "sourcePath": "AudioTakeReason.Missing",
       "kind": "constructor",
-      "namespace": "profile.audio.AudioTakeReason",
+      "namespace": "std.audio.AudioTakeReason",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTakeResult",
       "sourcePath": "AudioTakeResult",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioTrack",
       "sourcePath": "AudioTrack",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
       "canonicalName": "AudioVoice",
       "sourcePath": "AudioVoice",
       "kind": "type",
-      "namespace": "profile.audio",
+      "namespace": "std.audio",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md"
+        "definition": "../../../libraries/std/audio/reference.md"
       }
     },
     {
@@ -21382,870 +21382,6 @@
       }
     },
     {
-      "canonicalName": "profile.audio.adjust",
-      "sourcePath": "profile.audio.adjust",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.apply_mix",
-      "sourcePath": "profile.audio.apply_mix",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.block_clip",
-      "sourcePath": "profile.audio.block_clip",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.bus_gain",
-      "sourcePath": "profile.audio.bus_gain",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.check_graph",
-      "sourcePath": "profile.audio.check_graph",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.close",
-      "sourcePath": "profile.audio.close",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.connect_output",
-      "sourcePath": "profile.audio.connect_output",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.control",
-      "sourcePath": "profile.audio.control",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.decode",
-      "sourcePath": "profile.audio.decode",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.disconnect_output",
-      "sourcePath": "profile.audio.disconnect_output",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.duck",
-      "sourcePath": "profile.audio.duck",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.finish_input",
-      "sourcePath": "profile.audio.finish_input",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.input_level",
-      "sourcePath": "profile.audio.input_level",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.next_frame",
-      "sourcePath": "profile.audio.next_frame",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.offline",
-      "sourcePath": "profile.audio.offline",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.open_track",
-      "sourcePath": "profile.audio.open_track",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.pause_track",
-      "sourcePath": "profile.audio.pause_track",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.play",
-      "sourcePath": "profile.audio.play",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.poll",
-      "sourcePath": "profile.audio.poll",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.pump",
-      "sourcePath": "profile.audio.pump",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.queue_output",
-      "sourcePath": "profile.audio.queue_output",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.read_block",
-      "sourcePath": "profile.audio.read_block",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.release",
-      "sourcePath": "profile.audio.release",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.remove_track",
-      "sourcePath": "profile.audio.remove_track",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.render_wav",
-      "sourcePath": "profile.audio.render_wav",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.save_take",
-      "sourcePath": "profile.audio.save_take",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.seek_track",
-      "sourcePath": "profile.audio.seek_track",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.start_input",
-      "sourcePath": "profile.audio.start_input",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.stop",
-      "sourcePath": "profile.audio.stop",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.stop_all",
-      "sourcePath": "profile.audio.stop_all",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.synth",
-      "sourcePath": "profile.audio.synth",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.track_position",
-      "sourcePath": "profile.audio.track_position",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.wait_output",
-      "sourcePath": "profile.audio.wait_output",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.wake_at_remaining",
-      "sourcePath": "profile.audio.wake_at_remaining",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.waveform",
-      "sourcePath": "profile.audio.waveform",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.audio.write_chunk",
-      "sourcePath": "profile.audio.write_chunk",
-      "kind": "value",
-      "namespace": "profile.audio",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/audio/reference.md",
-        "module": "profile.audio",
-        "alias": "AudioApi",
-        "use": "use package(Audio).profile.audio as AudioApi",
-        "package": "reml-profile-audio",
-        "dependencyAlias": "Audio"
-      }
-    },
-    {
       "canonicalName": "profile.host.capability.instantiate",
       "sourcePath": "profile.host.capability.instantiate",
       "kind": "value",
@@ -24146,6 +23282,798 @@
         "use": "use package(Web).profile.web as WebApi",
         "package": "reml-profile-web",
         "dependencyAlias": "Web"
+      }
+    },
+    {
+      "canonicalName": "std.audio.adjust",
+      "sourcePath": "std.audio.adjust",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.apply_mix",
+      "sourcePath": "std.audio.apply_mix",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.block_clip",
+      "sourcePath": "std.audio.block_clip",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.bus_gain",
+      "sourcePath": "std.audio.bus_gain",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.check_graph",
+      "sourcePath": "std.audio.check_graph",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.close",
+      "sourcePath": "std.audio.close",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.connect_output",
+      "sourcePath": "std.audio.connect_output",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.control",
+      "sourcePath": "std.audio.control",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.decode",
+      "sourcePath": "std.audio.decode",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.disconnect_output",
+      "sourcePath": "std.audio.disconnect_output",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.duck",
+      "sourcePath": "std.audio.duck",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.finish_input",
+      "sourcePath": "std.audio.finish_input",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.input_level",
+      "sourcePath": "std.audio.input_level",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.next_frame",
+      "sourcePath": "std.audio.next_frame",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.offline",
+      "sourcePath": "std.audio.offline",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.open_track",
+      "sourcePath": "std.audio.open_track",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.pause_track",
+      "sourcePath": "std.audio.pause_track",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.play",
+      "sourcePath": "std.audio.play",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.poll",
+      "sourcePath": "std.audio.poll",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.pump",
+      "sourcePath": "std.audio.pump",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.queue_output",
+      "sourcePath": "std.audio.queue_output",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.read_block",
+      "sourcePath": "std.audio.read_block",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.release",
+      "sourcePath": "std.audio.release",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.remove_track",
+      "sourcePath": "std.audio.remove_track",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.render_wav",
+      "sourcePath": "std.audio.render_wav",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.save_take",
+      "sourcePath": "std.audio.save_take",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.seek_track",
+      "sourcePath": "std.audio.seek_track",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.start_input",
+      "sourcePath": "std.audio.start_input",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.stop",
+      "sourcePath": "std.audio.stop",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.stop_all",
+      "sourcePath": "std.audio.stop_all",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.synth",
+      "sourcePath": "std.audio.synth",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.track_position",
+      "sourcePath": "std.audio.track_position",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.wait_output",
+      "sourcePath": "std.audio.wait_output",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.wake_at_remaining",
+      "sourcePath": "std.audio.wake_at_remaining",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "unsupported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.waveform",
+      "sourcePath": "std.audio.waveform",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
+      }
+    },
+    {
+      "canonicalName": "std.audio.write_chunk",
+      "sourcePath": "std.audio.write_chunk",
+      "kind": "value",
+      "namespace": "std.audio",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "supported",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/audio/reference.md",
+        "module": "std.audio",
+        "alias": "Audio",
+        "use": "use std.audio as Audio"
       }
     },
     {

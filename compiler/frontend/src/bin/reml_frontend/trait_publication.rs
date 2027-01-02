@@ -47,13 +47,7 @@ fn build_environment(
             "package module AST is unavailable",
         )
     })?;
-    let mut identity: serde_json::Map<String, serde_json::Value> =
-        serde_json::from_slice(&fs::read(identity_path)?)?;
-    let runtime_profile = identity
-        .remove("runtime_profile")
-        .map(serde_json::from_value)
-        .transpose()?;
-    let package: PackageIdentity = serde_json::from_value(serde_json::Value::Object(identity))?;
+    let package: PackageIdentity = serde_json::from_slice(&fs::read(identity_path)?)?;
     let dependency_context = report.resolved_package();
     if dependency_context.is_some_and(|context| context.identity != package) {
         return Err(io::Error::new(
@@ -75,7 +69,7 @@ fn build_environment(
         source_fingerprints(&manifest)
     };
     let dependencies = dependency_context.map(|context| &context.dependencies);
-    let mut artifact = if report.source_set_exports().is_some() {
+    let artifact = if report.source_set_exports().is_some() {
         export_checked_source_trait_environment(report, package, fingerprints, dependencies)
     } else {
         export_checked_trait_environment(
@@ -89,7 +83,6 @@ fn build_environment(
         )
     }
     .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?;
-    artifact.runtime_profile = runtime_profile;
     Ok(artifact)
 }
 

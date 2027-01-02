@@ -93,10 +93,7 @@ pub(super) fn infer_from_package_lock(
             }
         });
         match contract_error {
-            Some(
-                error @ (TraitEnvironmentError::ProfileArtifactMismatch { .. }
-                | TraitEnvironmentError::ProfileArtifactRequired(_)),
-            ) => {
+            Some(error @ TraitEnvironmentError::ProfileArtifactRequired(_)) => {
                 let mut report = TypecheckReport::default();
                 report.status = TypecheckStatus::Failed;
                 report

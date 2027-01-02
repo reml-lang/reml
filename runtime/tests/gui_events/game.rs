@@ -12,7 +12,7 @@ use super::wav;
 use game::Sound;
 
 #[cfg(reml_audio)]
-use reml_runtime::profile_audio::{
+use reml_runtime::std_audio::{
     output::{Device, Output},
     Cue, Session,
 };
@@ -27,20 +27,10 @@ struct Sound {
 #[cfg(reml_audio)]
 impl Sound {
     fn new(bytes: &[u8]) -> Option<Self> {
-        use reml_contracts::stdlib::v3::AUDIO_SYSTEM_MASK;
-        use reml_runtime::with_native_launch_capabilities;
-        extern "C" {
-            fn reml_capture_graphics_launch_v5(mask: u64) -> u64;
-            fn reml_release_launch_capabilities_v1(launch: u64);
-        }
         let mut session = Session::offline(48000, 1, 1, 1, 1).ok()?;
         let clip = session.decode_wav(bytes).ok()?;
         session.play(clip, Cue::at(0)).ok()?;
-        let launch = with_native_launch_capabilities("audio.output@stable".into(), || unsafe {
-            reml_capture_graphics_launch_v5(AUDIO_SYSTEM_MASK)
-        });
-        let output = Output::open(&session, Device::System, launch, 48000);
-        unsafe { reml_release_launch_capabilities_v1(launch) };
+        let output = Output::open(&session, Device::System, true, 48000);
         Some(Self {
             session,
             output: output.ok()?,

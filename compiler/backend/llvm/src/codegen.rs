@@ -48,6 +48,7 @@ pub(crate) mod extern_declarations;
 mod generic_instances;
 mod handle_escape;
 mod handler_cells;
+mod held_operands;
 pub(crate) use generic_instances::omit_unused_factory_layouts;
 mod fixed_array;
 mod inline_value;
@@ -694,7 +695,6 @@ fn native_artifact_shape(symbol: &str) -> Option<&'static reml_contracts::stdlib
             .chain(reml_contracts::stdlib::v3::official_testing_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_text_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_host_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_audio_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_package_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_service_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_platform_catalog_contract().artifact_abis)
@@ -740,7 +740,7 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
     let runtime_profile_abi = symbol.starts_with("reml_profile_host_")
         || symbol.starts_with("reml_std_gpu_")
         || symbol.starts_with("reml_std_gui_")
-        || symbol.starts_with("reml_profile_audio_")
+        || symbol.starts_with("reml_std_audio_")
         || symbol.starts_with("reml_std_image_")
         || symbol.starts_with("reml_profile_package_")
         || symbol.starts_with("reml_profile_service_")
@@ -3889,7 +3889,6 @@ pub struct CodegenContext {
     plugin_bootstrap_json: Vec<String>,
     capture_c_borrow_grant: bool,
     capture_launch_capabilities: bool,
-    graphics_provider_mask: u64,
     inline_lambda_functions: Rc<RefCell<Vec<LlvmFunction>>>,
     ctor_registry: Rc<CtorRegistry>,
     function_names: Rc<HashSet<String>>,
@@ -3954,6 +3953,13 @@ impl CodegenContext {
         }
     }
 
+    /// 読んだ後の代入で解放される値を、使い終わるまで保持する。
+    pub(crate) fn hold_replaced_operands(&self, functions: &mut [MirFunction]) {
+        for function in functions {
+            held_operands::hold(function, &self.ctor_registry);
+        }
+    }
+
     /// 借用する引数に書いた一時値を、`&Table<K, V>` ではなく `Table<K, V>` として扱う。
     ///
     /// フロントエンドは引数の式に仮引数と同じ借用の型を付ける。変数とその欄は借用のままだが、
@@ -3990,10 +3996,6 @@ impl CodegenContext {
 
     pub(crate) fn set_native_test_harness(&mut self, native_test_harness: bool) {
         self.native_test_harness = native_test_harness;
-    }
-
-    pub(crate) fn set_graphics_provider_mask(&mut self, mask: u64) {
-        self.graphics_provider_mask = mask;
     }
 
     pub(crate) fn set_logging_witnesses(&mut self, witnesses: LoggingWitnesses) {
@@ -4101,7 +4103,6 @@ impl CodegenContext {
             plugin_bootstrap_json: Vec::new(),
             capture_c_borrow_grant: false,
             capture_launch_capabilities: false,
-            graphics_provider_mask: 0,
             inline_lambda_functions,
             ctor_registry,
             function_names,
@@ -4674,7 +4675,6 @@ impl CodegenContext {
                     &self.plugin_bootstrap_json,
                     self.capture_c_borrow_grant,
                     self.capture_launch_capabilities,
-                    self.graphics_provider_mask,
                     &self.llvm_shared_context(),
                 )
             };
@@ -4809,7 +4809,7 @@ impl CodegenContext {
                             || builtin_api_routes::resolve_direct_symbol(id)
                                 .is_some_and(platform_resource_uses_native_launch_id)
                             || builtin_api_routes::resolve_direct_symbol(id)
-                                .is_some_and(reml_contracts::stdlib::v3::graphics_launch_route)
+                                .is_some_and(reml_contracts::stdlib::v3::takes_launch_id)
                             || builtin_api_routes::resolve_direct_symbol(id)
                                 == Some(reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL)
                             || reml_contracts::stdlib::v3::NET_LAUNCH_ROUTES
@@ -7421,7 +7421,7 @@ fn uses_native_launch_id(symbol: &str) -> bool {
         .chain(&reml_contracts::stdlib::v3::NET_LAUNCH_ROUTES)
         .any(|(_, guarded)| symbol == *guarded)
         || platform_resource_uses_native_launch_id(symbol)
-        || reml_contracts::stdlib::v3::graphics_launch_route(symbol)
+        || reml_contracts::stdlib::v3::takes_launch_id(symbol)
         || matches!(
             symbol,
             reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL
@@ -7550,7 +7550,6 @@ fn build_c_main_wrapper(
     plugin_bootstrap_json: &[String],
     capture_c_borrow_grant: bool,
     capture_launch_capabilities: bool,
-    graphics_provider_mask: u64,
     shared: &LlvmSharedContext,
 ) -> LlvmFunction {
     let mut ssa = LlvmBuilder::new(shared, "main");
@@ -7588,29 +7587,16 @@ fn build_c_main_wrapper(
         });
     }
     let release_launch_capabilities = if capture_launch_capabilities || has_native_plugins {
-        let (capture, args) = if graphics_provider_mask == 0 {
-            let symbol = "@reml_capture_launch_capabilities_v1";
-            ssa.register_decl(format!("declare i64 {symbol}()"));
-            (symbol.to_owned(), Vec::new())
-        } else {
-            let symbol = format!(
-                "@{}",
-                reml_contracts::stdlib::v3::SYSTEM_AUDIO_LAUNCH_SYMBOL
-            );
-            ssa.register_decl(format!("declare i64 {symbol}(i64)"));
-            (
-                symbol,
-                vec![("i64".into(), graphics_provider_mask.to_string())],
-            )
-        };
+        let capture = "@reml_capture_launch_capabilities_v1";
+        ssa.register_decl(format!("declare i64 {capture}()"));
         let release = "@reml_release_launch_capabilities_v1";
         ssa.register_decl(format!("declare void {release}(i64)"));
         let launch = "%launch_capabilities".to_string();
         entry_instrs.push(LlvmInstr::Call {
             result: Some(launch.clone()),
             ret_ty: "i64".into(),
-            callee: capture,
-            args,
+            callee: capture.into(),
+            args: Vec::new(),
         });
         if capture_launch_capabilities {
             entry_instrs.push(LlvmInstr::Raw(format!(
@@ -13717,6 +13703,10 @@ fn lower_match_to_operand_blocks(
                 _ => false,
             }
     });
+    let arc_target = expr_map.get(target).is_some_and(|value| {
+        is_closure_type_token(&value.ty)
+            || target_reml_ty.is_none() && is_erased_type_variable(&value.ty)
+    });
     let scalar_match_result = matches!(match_result_type.as_str(), "i64" | "i32" | "i1" | "double");
     if !owns_target
         && expr_map.get(target).is_some_and(|value| {
@@ -13731,6 +13721,7 @@ fn lower_match_to_operand_blocks(
             ssa,
         ));
     } else if !owns_target
+        && !arc_target
         && target_is_owned_temporary
         && (scalar_match_result
             || match_result_type == ssa.string_type()
@@ -13741,6 +13732,14 @@ fn lower_match_to_operand_blocks(
         end_instrs.extend(ssa.release_discarded_owned_value(
             &target_operand,
             target_reml_ty.as_deref().map(projected_owner_type),
+        ));
+    } else if !owns_target && arc_target {
+        // 途中で抜ける経路と同じように、クロージャと、型引数のままの値も解放する。
+        end_instrs.extend(release_borrowed_call_temporary(
+            *target,
+            &target_operand,
+            expr_map,
+            ssa,
         ));
     }
     end_instrs.push(LlvmInstr::Load {
@@ -17973,7 +17972,7 @@ fn uses_generic_refcount_for_type(token: &str) -> bool {
     is_reml_rc_aggregate_type_token(token)
         // 入力レコードは利用側で構造型として作成され、出力専用の ABI 配置表には載らない。
         || matches!(
-            token.strip_prefix("profile.audio.").unwrap_or(token),
+            token.strip_prefix("std.audio.").unwrap_or(token),
             "AudioNode" | "AudioFormat" | "AudioCue" | "AudioDuck" | "AudioLoop"
         )
         || is_package_arc_type_token(token)
@@ -18194,17 +18193,46 @@ fn note_borrowed_unique_temporary(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) {
-    let release = expr_map
+    let release = unique_owner_release(expr_id, expr_map, ssa);
+    if let Some(symbol) = release.filter(|_| produces_unique_owner(expr_id, expr_map, ssa)) {
+        ssa.borrowed_unique_temporaries
+            .insert(operand.to_owned(), symbol);
+    }
+}
+
+/// Records a uniquely owned argument that a type-erased callee borrows.
+///
+/// `moved` tells that a variable already gave up the value for this call. The callee adds
+/// a reference for each owner it keeps, so the caller drops only its own reference. A release
+/// function of the type may end the resource even when the callee returned it.
+fn note_lent_to_type_variable(
+    expr_id: MirExprId,
+    operand: &str,
+    moved: bool,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) {
+    if unique_owner_release(expr_id, expr_map, ssa).is_some()
+        && (moved || produces_unique_owner(expr_id, expr_map, ssa))
+    {
+        ssa.borrowed_unique_temporaries
+            .insert(operand.to_owned(), "dec_ref");
+    }
+}
+
+/// Returns the release function when the expression has a uniquely owned type.
+fn unique_owner_release(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<&'static str> {
+    expr_map
         .get(&expr_id)
         .map(|expr| borrow_target(&expr.ty))
         .filter(|ty| !ssa.ctor_registry.owns_storage(ty))
         .and_then(|ty| type_lifecycle(ty, ssa))
         .filter(|lifecycle| lifecycle.is_declared_unique_pointer())
-        .and_then(|lifecycle| lifecycle.release_symbol);
-    if let Some(symbol) = release.filter(|_| produces_unique_owner(expr_id, expr_map, ssa)) {
-        ssa.borrowed_unique_temporaries
-            .insert(operand.to_owned(), symbol);
-    }
+        .and_then(|lifecycle| lifecycle.release_symbol)
 }
 
 /// Returns the type behind a borrow. An argument passed to a `&write T` parameter has that type.
@@ -18264,6 +18292,12 @@ fn produces_unique_owner(
         }
         MirExprKind::Propagate { .. } | MirExprKind::Panic { .. } => true,
         MirExprKind::Block { tail, .. } => tail.is_some_and(branch),
+        // 一時値から取り出した値は、取り出し元を解放する前に参照を増やしてある。
+        MirExprKind::FieldAccess { .. }
+        | MirExprKind::TupleAccess { .. }
+        | MirExprKind::Index { .. } => {
+            is_resource && aggregate_projection_is_owned(expr, expr_map, ssa)
+        }
         MirExprKind::IfElse {
             then_branch,
             else_branch,
@@ -20225,6 +20259,8 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
     let mut angle = 0usize;
     let mut paren = 0usize;
     let mut bracket = 0usize;
+    // レコードのフィールドが持つ関数型の矢印を、全体の矢印と取り違えない。
+    let mut brace = 0usize;
     let bytes = function_type.as_bytes();
     let mut arrow = None;
     for index in 0..bytes.len().saturating_sub(1) {
@@ -20236,7 +20272,9 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
             ')' => paren = paren.saturating_sub(1),
             '[' => bracket += 1,
             ']' => bracket = bracket.saturating_sub(1),
-            '-' if bytes[index + 1] == b'>' && angle == 0 && paren == 0 && bracket == 0 => {
+            '{' => brace += 1,
+            '}' => brace = brace.saturating_sub(1),
+            '-' if bytes[index + 1] == b'>' && [angle, paren, bracket, brace] == [0; 4] => {
                 arrow = Some(index);
                 break;
             }
@@ -20260,7 +20298,7 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
     angle = 0;
     paren = 0;
     bracket = 0;
-    let mut brace = 0usize;
+    brace = 0;
     for (index, ch) in parameters.char_indices() {
         match ch {
             '>' if parameters[..index].ends_with('-') => {}
@@ -20804,11 +20842,11 @@ fn aggregate_projection_is_owned(
         steps.push((current, *target));
         current = target;
     }
-    let mut temporary = storage_loans::makes_temporary(current, expr_map);
+    let mut temporary = makes_projection_source(current, expr_map);
     let mut owned = false;
     for (step, target) in steps.into_iter().rev() {
         owned = projection_step_is_owned(step, target, temporary, expr_map, ssa);
-        temporary = owned || storage_loans::makes_temporary(step, expr_map);
+        temporary = owned || makes_projection_source(step, expr_map);
     }
     owned
 }
@@ -20842,8 +20880,15 @@ fn is_projection_temporary(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> bool {
-    storage_loans::makes_temporary(expr, expr_map)
-        || aggregate_projection_is_owned(expr, expr_map, ssa)
+    makes_projection_source(expr, expr_map) || aggregate_projection_is_owned(expr, expr_map, ssa)
+}
+
+/// 変数を指さず、取り出し元になる新しい値を作る式か。その場で書いた配列を含む。
+fn makes_projection_source(expr: &MirExpr, expr_map: &HashMap<MirExprId, &MirExpr>) -> bool {
+    matches!(
+        expr.kind,
+        MirExprKind::Array { .. } | MirExprKind::ArrayRepeat { .. }
+    ) || storage_loans::makes_temporary(expr, expr_map)
 }
 
 /// 変数に入れていないレコードから、欄を直接読むか。
@@ -20888,8 +20933,12 @@ fn reads_record_owner(
     let Some(record) = expr_map.get(&target) else {
         return false;
     };
-    // 続けて読む途中の欄の型は、借用か、項目を並べた構造型で記録される。
-    if is_shared_reference(&record.ty) || record.ty.starts_with('{') {
+    // 総称関数が返すレコードは、型引数を決めた構造型になり、レコードの一覧にない。
+    if record.ty.starts_with('{') {
+        return ssa.uses_generic_refcount(&record.ty);
+    }
+    // 続けて読む途中の欄の型は、借用で記録されることがある。
+    if is_shared_reference(&record.ty) {
         return matches!(
             record.kind,
             MirExprKind::FieldAccess { .. }
@@ -20938,6 +20987,7 @@ fn projection_type_is_owned(
             && (ssa.uses_generic_refcount(ty)
                 || is_closure_type_token(ty)
                 || ssa.is_parse_parser(ty)
+                || ssa.ctor_registry.owns_resource(ty)
                 || type_lifecycle(ty, ssa).is_some_and(|lifecycle| {
                     lifecycle.is_declared_managed_pointer() && lifecycle.retain_symbol.is_some()
                 })))
@@ -23231,7 +23281,7 @@ fn emit_value_expr_unlocated(
             if (direct_native_value || expr.std_api_id.is_some_and(|id| {
                 builtin_api_routes::resolve_direct_symbol(id).is_some_and(|symbol| {
                     platform_resource_uses_native_launch_id(symbol)
-                        || reml_contracts::stdlib::v3::graphics_launch_route(symbol)
+                        || reml_contracts::stdlib::v3::takes_launch_id(symbol)
                         || symbol.starts_with("reml_official_testing_")
                         || matches!(symbol,
                             reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL
@@ -23992,13 +24042,13 @@ fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
     static RECORDS: std::sync::OnceLock<HashSet<Vec<String>>> = std::sync::OnceLock::new();
     RECORDS.get_or_init(|| {
         use reml_contracts::stdlib::v3::{
-            gpu_catalog_contract, gui_catalog_contract, profile_audio_catalog_contract,
-            SurfaceDeclaration, TypeDeclarationKind,
+            audio_catalog_contract, gpu_catalog_contract, gui_catalog_contract, SurfaceDeclaration,
+            TypeDeclarationKind,
         };
 
         // `GuiMessage` のように提供元と利用者の両方が作るレコードは、配置の一覧にない。
         let profiles = [
-            profile_audio_catalog_contract(),
+            audio_catalog_contract(),
             gpu_catalog_contract(),
             gui_catalog_contract(),
         ]
@@ -24030,9 +24080,9 @@ fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
 use reml_contracts::stdlib::v3::declaration_order_record as is_graphics_abi_record;
 
 /// ランタイムとの受け渡しで並べ替えないレコードか調べる。
-/// 宣言順で作るレコードと、ランタイムがフィールド名で読む `std.gui.native` のレコードが当たる。
+/// 宣言順で作るレコードと、ランタイムがフィールド名で読む `std.audio` と `std.gui.native` のレコードが当たる。
 fn keeps_record_layout(name: &str) -> bool {
-    is_graphics_abi_record(name) || reml_contracts::stdlib::v3::is_gui_record(name)
+    is_graphics_abi_record(name) || reml_contracts::stdlib::v3::reads_fields_by_name(name)
 }
 
 /// Public functions and resource method bridges that return a native IoError.
@@ -25402,9 +25452,8 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         official_encode_catalog_contract, official_locale_catalog_contract,
         official_math_catalog_contract, official_parse_catalog_contract,
         official_testing_catalog_contract, official_text_catalog_contract,
-        official_time_catalog_contract, profile_audio_catalog_contract,
-        profile_host_catalog_contract, profile_service_catalog_contract, RecordLayout,
-        SurfaceDeclaration, TypeDeclarationKind,
+        official_time_catalog_contract, profile_host_catalog_contract,
+        profile_service_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
     };
 
     let mut layouts = HashMap::new();
@@ -25422,15 +25471,7 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         profile_host_catalog_contract(),
         profile_service_catalog_contract(),
     ];
-    let audio_abi_records = profile_audio_catalog_contract()
-        .surfaces
-        .into_iter()
-        .filter(|surface| !uses_structural_record_layout(&surface.canonical_path));
-    for surface in contracts
-        .into_iter()
-        .flat_map(|contract| contract.surfaces)
-        .chain(audio_abi_records)
-    {
+    for surface in contracts.into_iter().flat_map(|contract| contract.surfaces) {
         let SurfaceDeclaration::Type(declaration) = surface.declaration else {
             continue;
         };
@@ -25752,8 +25793,8 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             | "AudioTakeReason"
     ) {
         use reml_contracts::stdlib::v3::{
-            gpu_catalog_contract, gui_catalog_contract, interop_declarations_catalog_contract,
-            official_archive_catalog_contract, profile_audio_catalog_contract,
+            audio_catalog_contract, gpu_catalog_contract, gui_catalog_contract,
+            interop_declarations_catalog_contract, official_archive_catalog_contract,
             profile_host_catalog_contract, profile_service_catalog_contract,
             profile_web_catalog_contract, SurfaceDeclaration,
         };
@@ -25765,9 +25806,7 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             "GuiErrorKind" | "GuiEvent" | "GuiMessageKind" | "GuiRenderer" => {
                 gui_catalog_contract()
             }
-            "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => {
-                profile_audio_catalog_contract()
-            }
+            "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => audio_catalog_contract(),
             "FfiErrorKind" => interop_declarations_catalog_contract(),
             "ResponseStatus" | "ServeReason" | "ServiceErrorKind" => {
                 profile_service_catalog_contract()
@@ -31681,7 +31720,8 @@ fn infer_binding_source_type(
     ssa: &LlvmBuilder,
 ) -> Option<String> {
     let inferred = infer_expr_source_type(expr_id, expr_map, ssa)
-        .or_else(|| generic_aggregate_literal_type(expr_id, expr_map));
+        .or_else(|| generic_aggregate_literal_type(expr_id, expr_map))
+        .or_else(|| generic_container_type(expr_id, expr_map, ssa));
     let Some(expr) = expr_map
         .get(&expr_id)
         .filter(|expr| is_erased_type_variable(&expr.ty) && !calls_standard_api(expr, expr_map))
@@ -31718,6 +31758,20 @@ fn generic_aggregate_literal_type(
         _ => false,
     };
     (fresh_aggregate && is_reml_rc_aggregate_type_token(&expr.ty)).then(|| expr.ty.clone())
+}
+
+/// 総称関数の中の `Option<'t>` や `('t, int)` など、型変数を含む入れ物の型。分岐の結果や別の
+/// 変数から束縛しても、参照を保持し、代入で古い値を解放するために使う。
+fn generic_container_type(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<String> {
+    let expr = expr_map.get(&expr_id)?;
+    (!is_erased_type_variable(&expr.ty)
+        && managed_retain_callee(&expr.ty, ssa).is_some()
+        && !calls_standard_api(expr, expr_map))
+    .then(|| expr.ty.clone())
 }
 
 /// 利用者の関数以外を呼ぶ式か。`p.map(f)` は、型変数のままでも専用の解放が要るパーサーを返す。

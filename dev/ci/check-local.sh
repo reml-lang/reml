@@ -131,10 +131,10 @@ case "${1:---help}" in
     cargo test --locked --manifest-path compiler/contracts/Cargo.toml --lib audio_catalog_covers_every_operation
     mkdir -p reports/local-review
     cargo test --locked --manifest-path runtime/Cargo.toml --lib -- \
-      profile_audio::tests:: profile_audio::graph::tests:: profile_audio::processor::check::tests:: \
+      std_audio::tests:: std_audio::graph::tests:: std_audio::processor::check::tests:: \
       | tee reports/local-review/audio.log
     grep -F 'wav_pair_round_trips_without_device_or_files ... ok' reports/local-review/audio.log
-    cargo test --locked --manifest-path tools/reml/Cargo.toml --example gui_build -- --ignored --nocapture sound_gui_profile_matrix
+    cargo test --locked --manifest-path tools/reml/Cargo.toml --example gui_build -- --ignored --nocapture sound_gui_package_matrix
     cargo test --locked --manifest-path tools/reml/Cargo.toml --test propagation_scope
     ;;
   ide)

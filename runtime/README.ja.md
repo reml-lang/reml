@@ -12,7 +12,7 @@
 - [ffi](ffi/README.md) は Rust から C ランタイムを呼び出す独立クレート `reml_runtime_ffi` です。
 - [abi/wit](abi/wit/) は WebAssembly コンポーネントの境界を定めます。[wasm](wasm/) に C の支援コードと観測用の Rust クレートを置きます。
 - [hosts/adapter](hosts/adapter/README.md) は環境変数、ファイル、ネットワークなどのホスト操作を扱います。
-- [profiles](profiles/README.md) には実行プロファイルごとの契約と実装を置きます。[音声](profiles/audio/README.md) は入出力機器なしで動作を検証できます。
+- [profiles](profiles/README.md) には実行プロファイルごとの契約と実装を置きます。音声は標準ライブラリの [`std.audio`](../libraries/std/audio/README.md) にあります。
 - [third_party](third_party/README.md) に依存パッケージのローカル版と、現在のビルドで使う版との違いを記録します。
 - `examples/`、`benches/`、`tests/` には実行例、ベンチマーク、結合試験を置きます。
 

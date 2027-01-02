@@ -62,6 +62,7 @@ mod key;
 mod math_complex_catalog;
 #[path = "../../../../../libraries/std/math/api/scalar.rs"]
 mod math_scalar_catalog;
+mod native_handles;
 mod native_operation;
 #[path = "../../../../../libraries/std/math/api/values.rs"]
 mod math_values_catalog;
@@ -77,6 +78,8 @@ mod os_system_types_catalog;
 mod net_declarations_catalog;
 #[path = "../../../../../libraries/std/net/api/values.rs"]
 mod net_values_catalog;
+#[path = "../../../../../libraries/std/audio/api/values.rs"]
+mod audio_catalog;
 #[path = "../../../../../libraries/std/gpu/api/values.rs"]
 mod gpu_catalog;
 #[path = "../../../../../libraries/std/gui/api/values.rs"]
@@ -109,8 +112,6 @@ mod official_time_catalog;
 mod parse_values_catalog;
 #[path = "../../../../../libraries/std/path/api/values.rs"]
 mod path_catalog;
-#[path = "../../../../../runtime/profiles/audio/api/catalog.rs"]
-mod profile_audio_catalog;
 #[path = "../../../../../runtime/profiles/host/api/catalog.rs"]
 mod profile_host_catalog;
 #[path = "../../../../../runtime/profiles/package/api/catalog.rs"]
@@ -195,6 +196,8 @@ pub use encode_catalog::catalog_contract as encode_catalog_contract;
 pub use errors_catalog::catalog_contract as errors_catalog_contract;
 pub use execution::*;
 pub use frontend::*;
+pub use audio_catalog::{audio_interpreter_operation, catalog_contract as audio_catalog_contract};
+pub use native_handles::{native_parameter_ownership, takes_launch_id};
 pub use gpu_catalog::catalog_contract as gpu_catalog_contract;
 pub use gui_catalog::{catalog_contract as gui_catalog_contract, gui_target_supported};
 pub use image_catalog::catalog_contract as image_catalog_contract;
@@ -286,18 +289,6 @@ pub use parse_values_catalog::{
 };
 pub use path_catalog::catalog_contract as path_catalog_contract;
 pub use path_catalog::PATH_RELATIVE_TO_PARAMETER_NAMES;
-pub use profile_audio_catalog::{
-    audio_contract as profile_audio_catalog_contract,
-    AUDIO_ABI_VARIANT as PROFILE_AUDIO_ABI_VARIANT, AUDIO_CONFORMANCE_MASK,
-    AUDIO_NAMESPACE as PROFILE_AUDIO_NAMESPACE, AUDIO_PROFILE_ID as PROFILE_AUDIO_ID,
-    AUDIO_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL,
-};
-pub use profile_audio_catalog::{
-    direct_symbol as profile_audio_direct_symbol, graphics_conformance_mask, graphics_launch_route,
-    graphics_parameter_ownership, graphics_profile_abi, graphics_profile_version_supported,
-    graphics_provider_mask, graphics_target_supported, GraphicsProfileArtifact,
-    GraphicsProfileProvider, GRAPHICS_PROFILE_VERSION,
-};
 pub use profile_host_catalog::catalog_contract as profile_host_catalog_contract;
 pub use profile_host_catalog::{
     direct_symbol as profile_host_direct_symbol, ABI_VARIANT as PROFILE_HOST_ABI_VARIANT,
@@ -458,6 +449,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     net_declarations_catalog_contract,
     net_values_catalog_contract,
     observability_catalog_contract,
+    audio_catalog_contract,
     gpu_catalog_contract,
     gui_catalog_contract,
     image_catalog_contract,
@@ -526,6 +518,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let net_declarations = catalog_ref(net_declarations_catalog_contract).clone();
     let net_values = catalog_ref(net_values_catalog_contract).clone();
     let observability = catalog_ref(observability_catalog_contract).clone();
+    let audio = catalog_ref(audio_catalog_contract).clone();
     let gpu = catalog_ref(gpu_catalog_contract).clone();
     let gui = catalog_ref(gui_catalog_contract).clone();
     let image = catalog_ref(image_catalog_contract).clone();
@@ -596,6 +589,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(observability.frontend);
     contract.execution.extend(observability.execution);
     contract.artifact_abis.extend(observability.artifact_abis);
+    contract.surfaces.extend(audio.surfaces);
+    contract.frontend.extend(audio.frontend);
+    contract.execution.extend(audio.execution);
+    contract.artifact_abis.extend(audio.artifact_abis);
     contract.surfaces.extend(gpu.surfaces);
     contract.frontend.extend(gpu.frontend);
     contract.execution.extend(gpu.execution);

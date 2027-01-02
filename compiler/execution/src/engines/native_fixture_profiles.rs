@@ -4,19 +4,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use reml_api_ids::StdApiId;
-use reml_contracts::build::{
-    RuntimeProfileEnvironment, RuntimeProfileSelection, RuntimeProfileSupport,
-};
+use reml_contracts::build::RuntimeProfileSelection;
 use reml_contracts::execution::ExecutionDiagnostic;
-use reml_contracts::stdlib::v3::{
-    graphics_profile_abi, graphics_target_supported, runtime_profile_operation,
-    GraphicsProfileProvider, AUDIO_SYSTEM_MASK, NATIVE_FIXTURE_PROVIDER, PROFILE_AUDIO_ID,
-    SYSTEM_AUDIO_LAUNCH_SYMBOL,
-};
+use reml_contracts::stdlib::v3::{runtime_profile_operation, NATIVE_FIXTURE_PROVIDER};
 use reml_mir::MirDebugInfo;
 use serde_json::{json, Value};
-
-use crate::native_aot::{NativeAotTarget, NativeBackend};
 
 struct Reference<'a> {
     profile: &'static str,
@@ -50,161 +42,19 @@ fn references(module: &Value) -> impl Iterator<Item = Reference<'_>> {
         })
 }
 
-fn graphics_provider(module: &Value, profile: &str) -> Option<GraphicsProfileProvider> {
-    serde_json::from_value(module["graphics_profiles"][profile].clone()).ok()
-}
-
-// 仮想機器の試験から、同じ OS の実機録音や出力の確認を推定しない。
-fn audio_support(
-    os: &str,
-    arch: &str,
-    gnu: bool,
-    provider: Option<GraphicsProfileProvider>,
-    system_launch: bool,
-    captures: bool,
-) -> RuntimeProfileSupport {
-    let mac = graphics_target_supported(PROFILE_AUDIO_ID, os, arch);
-    let linux = (os, arch, gnu) == ("linux", "aarch64", true);
-    if !mac && !linux {
-        return RuntimeProfileSupport::Unsupported;
-    }
-    match provider {
-        Some(GraphicsProfileProvider::Conformance) => RuntimeProfileSupport::ConformanceVerified,
-        Some(GraphicsProfileProvider::System) if mac && system_launch && !captures => {
-            RuntimeProfileSupport::RealOsVerified
-        }
-        _ => RuntimeProfileSupport::NotAudited,
-    }
-}
-
-fn provider_name(profile: &str, provider: Option<GraphicsProfileProvider>) -> &'static str {
-    if graphics_profile_abi(profile).is_some() {
-        provider.map_or("unresolved", GraphicsProfileProvider::name)
-    } else {
-        NATIVE_FIXTURE_PROVIDER
-    }
-}
-
-pub(crate) fn selection_audit(
-    mir: &Path,
-    llvm: Option<&Path>,
-    execution_target: &str,
-    backend: NativeBackend,
-) -> Option<Value> {
+pub(crate) fn selection_audit(mir: &Path, execution_target: &str) -> Option<Value> {
     let module: Value = serde_json::from_slice(&std::fs::read(mir).ok()?).ok()?;
     let profiles = references(&module)
         .map(|reference| reference.profile)
         .collect::<BTreeSet<_>>()
         .into_iter()
-        .map(|profile| {
-            let provider = graphics_provider(&module, profile);
-            let environment = graphics_profile_abi(profile).map(|_| {
-                let os = std::env::consts::OS;
-                let arch = std::env::consts::ARCH;
-                let support = if NativeAotTarget::host().is_none() || backend != NativeBackend::Llvm
-                {
-                    RuntimeProfileSupport::Unsupported
-                } else if profile == PROFILE_AUDIO_ID {
-                    audio_support(
-                        os,
-                        arch,
-                        cfg!(target_env = "gnu"),
-                        provider,
-                        has_system_graphics_launch(llvm, profile),
-                        references(&module).any(|r| r.api == "profile.audio.start_input"),
-                    )
-                } else if graphics_target_supported(profile, os, arch) {
-                    match provider {
-                        Some(GraphicsProfileProvider::Conformance) => {
-                            RuntimeProfileSupport::ConformanceVerified
-                        }
-                        Some(GraphicsProfileProvider::System)
-                            if has_system_graphics_launch(llvm, profile) =>
-                        {
-                            RuntimeProfileSupport::RealOsVerified
-                        }
-                        _ => RuntimeProfileSupport::NotAudited,
-                    }
-                } else {
-                    RuntimeProfileSupport::Unsupported
-                };
-                RuntimeProfileEnvironment {
-                    os: os.into(),
-                    cpu: arch.into(),
-                    execution_mode: format!("{}-aot", backend.as_str()),
-                    support,
-                }
-            });
-            RuntimeProfileSelection {
-                profile: profile.into(),
-                provider: provider_name(profile, provider).into(),
-                execution_target: execution_target.into(),
-                environment,
-            }
+        .map(|profile| RuntimeProfileSelection {
+            profile: profile.into(),
+            provider: NATIVE_FIXTURE_PROVIDER.into(),
+            execution_target: execution_target.into(),
         })
         .collect::<Vec<_>>();
     audit_event(&profiles)
-}
-
-fn has_system_graphics_launch(llvm: Option<&Path>, profile: &str) -> bool {
-    if profile != PROFILE_AUDIO_ID {
-        return false;
-    }
-    let Some(llvm) = llvm.and_then(|path| std::fs::read_to_string(path).ok()) else {
-        return false;
-    };
-    let call = format!("call i64 @{SYSTEM_AUDIO_LAUNCH_SYMBOL}(i64 ");
-    llvm.lines().any(|line| {
-        line.split_once(&call)
-            .and_then(|(_, arguments)| arguments.split_once(')'))
-            .and_then(|(value, _)| value.trim().parse::<u64>().ok())
-            .is_some_and(|value| value & AUDIO_SYSTEM_MASK != 0)
-    })
-}
-
-#[cfg(test)]
-mod graphics_launch_tests {
-    use super::*;
-
-    #[test]
-    fn audio_reports_only_checked_devices_and_targets() {
-        use GraphicsProfileProvider::{Conformance, System};
-        use RuntimeProfileSupport::{ConformanceVerified, NotAudited, RealOsVerified, Unsupported};
-        let mac = |capture, launch| {
-            audio_support("macos", "aarch64", false, Some(System), launch, capture)
-        };
-        assert_eq!(mac(false, true), RealOsVerified);
-        assert_eq!(mac(true, true), NotAudited);
-        assert_eq!(mac(false, false), NotAudited);
-        let linux = |gnu, p| audio_support("linux", "aarch64", gnu, Some(p), true, false);
-        assert_eq!(linux(true, System), NotAudited);
-        assert_eq!(linux(true, Conformance), ConformanceVerified);
-        assert_eq!(linux(false, Conformance), Unsupported);
-        assert_eq!(
-            audio_support("windows", "x86_64", false, Some(Conformance), false, false),
-            Unsupported
-        );
-    }
-
-    #[test]
-    fn identifies_only_system_profiles_selected_by_a_compatible_launch_abi() {
-        let ir = tempfile::NamedTempFile::new().unwrap();
-        let launch = |symbol, mask| format!("  %id = call i64 @{symbol}(i64 {mask})");
-        for (contents, selected) in [
-            (
-                launch("reml_capture_launch_capabilities_v1", AUDIO_SYSTEM_MASK),
-                false,
-            ),
-            (launch(SYSTEM_AUDIO_LAUNCH_SYMBOL, 2), false),
-            (launch(SYSTEM_AUDIO_LAUNCH_SYMBOL, AUDIO_SYSTEM_MASK), true),
-        ] {
-            std::fs::write(ir.path(), contents).unwrap();
-            assert_eq!(
-                has_system_graphics_launch(Some(ir.path()), PROFILE_AUDIO_ID),
-                selected
-            );
-        }
-    }
 }
 
 pub(crate) fn audit_event(profiles: &[RuntimeProfileSelection]) -> Option<Value> {
@@ -240,19 +90,13 @@ pub(super) fn wasm_diagnostics(mir: &Path, target: &str) -> Vec<ExecutionDiagnos
     }
     uses.into_values()
         .map(|reference| {
-            let provider = provider_name(
-                reference.profile,
-                graphics_provider(&module, reference.profile),
-            );
+            let provider = NATIVE_FIXTURE_PROVIDER;
             let mut details = BTreeMap::from([
                 ("api".into(), json!(reference.api)),
                 ("package".into(), json!(reference.profile)),
                 ("provider".into(), json!(provider)),
                 ("target".into(), json!(target)),
             ]);
-            if graphics_profile_abi(reference.profile).is_some() {
-                details.insert("support".into(), json!(RuntimeProfileSupport::Unsupported));
-            }
             let mut message = format!(
                 "対象 `{target}` では `{}` を利用できません。選択した提供元は `{provider}` です。",
                 reference.api,

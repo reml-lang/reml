@@ -1,5 +1,4 @@
-//! 公開 CLI だけを使い、音声プロファイル、任意の Reml ライブラリ、アプリを順に解決する。
-use reml_contracts::stdlib::v3::graphics_profile_abi;
+//! 公開 CLI だけを使い、任意の Reml ライブラリとアプリを順に解決する。
 use reml_contracts::trait_environment::{
     trait_artifact_sha256, PackageIdentity, PackageResolutionLock, ResolvedDependencyEdge,
     ResolvedPackageNode, TraitEnvironmentArtifact, PACKAGE_RESOLUTION_LOCK_SCHEMA,
@@ -45,7 +44,6 @@ fn execute(command: &mut Command) -> Result<()> {
 
 #[derive(Default)]
 struct Packages {
-    virtual_audio: bool,
     nodes: Vec<ResolvedPackageNode>,
     imports: Vec<ResolvedDependencyEdge>,
     environments: Vec<PathBuf>,
@@ -77,7 +75,6 @@ impl Packages {
         let package = identity(name, source)?;
         let id = work.join(format!("{name}.identity.json"));
         let env = work.join(format!("{name}.traits.json"));
-        let mut declaration = serde_json::to_value(&package)?;
         let mut command =
             Command::new(tool("REML_FRONTEND", "compiler/frontend", "reml_frontend")?);
         command
@@ -86,21 +83,11 @@ impl Packages {
             .arg(&id)
             .arg("--emit-trait-artifact")
             .arg(&env);
-        if let Some(abi) = graphics_profile_abi(name) {
-            let provider = if self.virtual_audio {
-                "conformance"
-            } else {
-                "system"
-            };
-            declaration["runtime_profile"] =
-                serde_json::json!({"provider": provider, "abi_variant": abi});
-        } else {
-            self.resolve(work, package.clone(), &mut command)?;
-            let code = work.join(format!("{name}.code.json"));
-            command.arg("--emit-trait-code-artifact").arg(&code);
-            self.code.push(code);
-        }
-        fs::write(id, serde_json::to_vec_pretty(&declaration)?)?;
+        self.resolve(work, package.clone(), &mut command)?;
+        let code = work.join(format!("{name}.code.json"));
+        command.arg("--emit-trait-code-artifact").arg(&code);
+        self.code.push(code);
+        fs::write(id, serde_json::to_vec_pretty(&package)?)?;
         let diagnostics = work.join(format!("{name}.diagnostics.json"));
         let result = execute(
             command
@@ -147,33 +134,26 @@ impl Packages {
 
 fn main() -> Result<()> {
     let mut input = env::args_os().skip(1).peekable();
-    const USAGE: &str = "使い方: gui_build [--virtual-audio] [--capability ID] アプリ.reml 新しい出力先 [music.reml] [sound.reml] [graph.reml] [performance.reml] [processor.reml] [scene3d.reml] [game.reml] [sound_ui.reml] [sound_view.reml]";
+    const USAGE: &str = "使い方: gui_build [--capability ID] アプリ.reml 新しい出力先 [music.reml] [sound.reml] [graph.reml] [performance.reml] [processor.reml] [scene3d.reml] [game.reml] [sound_ui.reml] [sound_view.reml]";
     if input.peek().is_some_and(|s| s == "--help") {
         println!("{USAGE}");
         return Ok(());
     }
-    let mut virtual_audio = false;
     let mut grants = Vec::new();
-    loop {
-        if input.next_if(|s| s == "--virtual-audio").is_some() {
-            virtual_audio = true;
-        } else if input.next_if(|s| s == "--capability").is_some() {
-            grants.push(
-                input
-                    .next()
-                    .and_then(|s| s.into_string().ok())
-                    .ok_or("権限の ID が必要です")?,
-            );
-        } else {
-            break;
-        }
+    while input.next_if(|s| s == "--capability").is_some() {
+        grants.push(
+            input
+                .next()
+                .and_then(|s| s.into_string().ok())
+                .ok_or("権限の ID が必要です")?,
+        );
     }
     let args: Vec<_> = input.map(PathBuf::from).collect();
     if args.len() < 2 {
         return Err(USAGE.into());
     }
     let grants: Vec<_> = grants.iter().map(String::as_str).collect();
-    let binary = build_with_provider(&args[0], &args[1], &args[2..], &grants, virtual_audio)?;
+    let binary = build_with_grants(&args[0], &args[1], &args[2..], &grants)?;
     println!("{}", binary.display());
     Ok(())
 }
@@ -183,27 +163,16 @@ fn build(app: &Path, directory: &Path, libraries: &[PathBuf]) -> Result<PathBuf>
     build_with_grants(app, directory, libraries, &[])
 }
 
-#[cfg(test)]
 fn build_with_grants(
     app: &Path,
     directory: &Path,
     libraries: &[PathBuf],
     grants: &[&str],
 ) -> Result<PathBuf> {
-    build_with_provider(app, directory, libraries, grants, false)
-}
-
-fn build_with_provider(
-    app: &Path,
-    directory: &Path,
-    libraries: &[PathBuf],
-    grants: &[&str],
-    virtual_audio: bool,
-) -> Result<PathBuf> {
     let app = app.canonicalize()?;
     fs::create_dir(directory)?;
     let work = directory.canonicalize()?;
-    let packages = prepare_packages(&work, libraries, virtual_audio)?;
+    let packages = prepare_packages(&work, libraries)?;
     let mut command = Command::new(tool("REML", "tools/reml", "reml")?);
     command
         .current_dir(&work)
@@ -238,22 +207,8 @@ fn uses_gui(app: &Path, libraries: &[PathBuf]) -> Result<bool> {
     Ok(false)
 }
 
-fn prepare_packages(work: &Path, libraries: &[PathBuf], virtual_audio: bool) -> Result<Packages> {
-    let mut packages = Packages {
-        virtual_audio,
-        ..Packages::default()
-    };
-    let sound = libraries.iter().any(|path| {
-        matches!(
-            path.file_stem().and_then(|s| s.to_str()),
-            Some("sound" | "graph" | "processor" | "performance" | "sound_ui" | "sound_view")
-        )
-    });
-    if sound {
-        let profile = work.join("audio.reml");
-        fs::write(&profile, "module Profile.Audio\n")?;
-        packages.add(work, "AudioProfile", "reml-profile-audio", &profile)?;
-    }
+fn prepare_packages(work: &Path, libraries: &[PathBuf]) -> Result<Packages> {
+    let mut packages = Packages::default();
     let named = |name: &str| {
         libraries
             .iter()

@@ -2,10 +2,6 @@
 //!
 //! Uses canonical JSON to keep ordering and hashes independent of source and import order.
 
-use crate::stdlib::v3::{
-    graphics_profile_abi, graphics_profile_version_supported, GraphicsProfileArtifact,
-    GRAPHICS_PROFILE_VERSION,
-};
 use reml_analysis_model::TRAIT_WITNESS_SCHEMA;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -70,12 +66,6 @@ pub enum TraitEnvironmentError {
     LockInvalid(String),
     DependencyMissing(String),
     ProfileArtifactRequired(String),
-    ProfileArtifactMismatch {
-        package: String,
-        condition: &'static str,
-        expected: String,
-        actual: String,
-    },
 }
 
 impl TraitEnvironmentError {
@@ -96,13 +86,6 @@ impl TraitEnvironmentError {
             Self::LockInvalid(_) => "typeclass.artifact.lock_invalid",
             Self::DependencyMissing(_) => "typeclass.artifact.dependency_missing",
             Self::ProfileArtifactRequired(_) => "profile.artifact.required",
-            Self::ProfileArtifactMismatch { condition, .. } => match *condition {
-                "version" => "profile.artifact.version_mismatch",
-                "abi" => "profile.artifact.abi_mismatch",
-                "checksum" => "profile.artifact.checksum_mismatch",
-                "provider" => "profile.artifact.provider_conflict",
-                _ => "profile.artifact.identity_mismatch",
-            },
         }
     }
 }
@@ -112,8 +95,6 @@ impl TraitEnvironmentError {
 pub struct TraitEnvironmentSnapshot {
     pub schema: String,
     pub packages: Vec<PackageIdentity>,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub graphics_profiles: BTreeMap<String, GraphicsProfileArtifact>,
     pub type_constructors: Vec<TypeConstructorIdentity>,
     pub traits: Vec<TraitExport>,
     pub impls: Vec<ImplExport>,
@@ -785,36 +766,6 @@ pub fn resolve_trait_artifact_graph(
             .copied()
             .ok_or_else(|| {
                 use crate::stdlib::v3::{PROFILE_HOST_ID, PROFILE_PLATFORM_ID};
-                if graphics_profile_abi(&node.identity.name).is_some() {
-                    for artifact in artifacts {
-                        let actual = &artifact.package;
-                        if actual.source_identity != node.identity.source_identity
-                            || actual.resolved_version != node.identity.resolved_version
-                        {
-                            continue;
-                        }
-                        let (condition, expected, actual) = if actual.name == node.identity.name {
-                            (
-                                "checksum",
-                                &node.identity.checksum_sha256,
-                                &actual.checksum_sha256,
-                            )
-                        } else if actual.checksum_sha256 == node.identity.checksum_sha256 {
-                            ("identity", &node.identity.name, &actual.name)
-                        } else {
-                            continue;
-                        };
-                        return TraitEnvironmentError::ProfileArtifactMismatch {
-                            package: node.identity.name.clone(),
-                            condition,
-                            expected: expected.clone(),
-                            actual: actual.clone(),
-                        };
-                    }
-                    return TraitEnvironmentError::ProfileArtifactRequired(
-                        node.identity.name.clone(),
-                    );
-                }
                 match node.identity.name.as_str() {
                     PROFILE_HOST_ID | PROFILE_PLATFORM_ID => {
                         TraitEnvironmentError::ProfileArtifactRequired(node.identity.name.clone())
@@ -824,20 +775,11 @@ pub fn resolve_trait_artifact_graph(
             })?;
         let actual = trait_artifact_sha256(artifact)?;
         if actual != node.artifact_sha256 {
-            if graphics_profile_abi(&node.identity.name).is_some() {
-                return Err(TraitEnvironmentError::ProfileArtifactMismatch {
-                    package: node.identity.name.clone(),
-                    condition: "checksum",
-                    expected: node.artifact_sha256.clone(),
-                    actual,
-                });
-            }
             return Err(TraitEnvironmentError::HashMismatch {
                 expected: node.artifact_sha256.clone(),
                 actual,
             });
         }
-        artifact.verified_graphics_profile()?;
         if !artifact.dependency_package_identities.is_empty() {
             let mut reachable = BTreeSet::new();
             let mut traversal = Vec::new();
@@ -932,26 +874,11 @@ fn merge_trait_environments_inner(
     }
 
     let mut packages = Vec::new();
-    let mut graphics_profiles = BTreeMap::new();
     let mut constructors = std::collections::BTreeMap::new();
     let mut traits = std::collections::BTreeMap::new();
     let mut impls = std::collections::BTreeMap::new();
     for artifact in by_package.values() {
         packages.push(artifact.package.clone());
-        if let Some(profile) = artifact.verified_graphics_profile()? {
-            if let Some(previous) =
-                graphics_profiles.insert(artifact.package.name.clone(), profile.clone())
-            {
-                if previous.provider != profile.provider {
-                    return Err(TraitEnvironmentError::ProfileArtifactMismatch {
-                        package: artifact.package.name.clone(),
-                        condition: "provider",
-                        expected: previous.provider.name().into(),
-                        actual: profile.provider.name().into(),
-                    });
-                }
-            }
-        }
         for constructor in &artifact.type_constructors {
             insert_consistent(
                 &mut constructors,
@@ -1136,19 +1063,9 @@ fn merge_trait_environments_inner(
         .map_err(|error| TraitEnvironmentError::InvalidJson(error.to_string()))?;
         environment_sha256 = format!("{:x}", Sha256::digest(bytes));
     }
-    if !graphics_profiles.is_empty() {
-        let bytes = serde_json::to_vec(&(
-            "reml.package.graphics_profiles/1",
-            &environment_sha256,
-            &graphics_profiles,
-        ))
-        .map_err(|error| TraitEnvironmentError::InvalidJson(error.to_string()))?;
-        environment_sha256 = format!("{:x}", Sha256::digest(bytes));
-    }
     let snapshot = TraitEnvironmentSnapshot {
         schema: TRAIT_ENVIRONMENT_SCHEMA.into(),
         packages,
-        graphics_profiles,
         type_constructors,
         traits,
         impls,
@@ -1647,19 +1564,6 @@ impl fmt::Display for TraitEnvironmentError {
             return write!(
                 formatter,
                 "{}: 依存パッケージ `{package}` の成果物を依存ロックとともに指定してください。",
-                self.diagnostic_code(),
-            );
-        }
-        if let Self::ProfileArtifactMismatch {
-            package,
-            condition,
-            expected,
-            actual,
-        } = self
-        {
-            return write!(
-                formatter,
-                "{}: パッケージ `{package}` の {condition} が一致しません（要求 `{expected}`、実際 `{actual}`）。",
                 self.diagnostic_code(),
             );
         }
@@ -2512,8 +2416,6 @@ pub struct PackageTypeDeclaration {
 pub struct TraitEnvironmentArtifact {
     pub schema: String,
     pub package: PackageIdentity,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub runtime_profile: Option<GraphicsProfileArtifact>,
     pub orphan_policy_version: String,
     pub witness_abi_version: String,
     pub solver_policy_version: String,
@@ -2555,44 +2457,6 @@ pub struct TraitEnvironmentArtifact {
 }
 
 impl TraitEnvironmentArtifact {
-    fn verified_graphics_profile(
-        &self,
-    ) -> Result<Option<&GraphicsProfileArtifact>, TraitEnvironmentError> {
-        let mismatch = |condition, expected: &str, actual: &str| {
-            TraitEnvironmentError::ProfileArtifactMismatch {
-                package: self.package.name.clone(),
-                condition,
-                expected: expected.into(),
-                actual: actual.into(),
-            }
-        };
-        let Some(expected_abi) = graphics_profile_abi(&self.package.name) else {
-            if self.runtime_profile.is_some() {
-                return Err(mismatch(
-                    "identity",
-                    "reml-profile-audio",
-                    &self.package.name,
-                ));
-            }
-            return Ok(None);
-        };
-        if !graphics_profile_version_supported(&self.package.resolved_version) {
-            return Err(mismatch(
-                "version",
-                GRAPHICS_PROFILE_VERSION,
-                &self.package.resolved_version,
-            ));
-        }
-        let profile = self
-            .runtime_profile
-            .as_ref()
-            .ok_or_else(|| mismatch("abi", expected_abi, "未指定"))?;
-        if profile.abi_variant != expected_abi {
-            return Err(mismatch("abi", expected_abi, &profile.abi_variant));
-        }
-        Ok(Some(profile))
-    }
-
     pub fn canonicalize(&mut self) {
         self.type_constructors
             .sort_by_key(TypeConstructorIdentity::canonical_id);
@@ -3826,7 +3690,6 @@ mod tests {
         let mut artifact = TraitEnvironmentArtifact {
             schema: TRAIT_ENVIRONMENT_SCHEMA.into(),
             package: owner.clone(),
-            runtime_profile: None,
             orphan_policy_version: ORPHAN_POLICY_VERSION.into(),
             witness_abi_version: TRAIT_WITNESS_SCHEMA.into(),
             solver_policy_version: TRAIT_SOLVER_SCHEMA.into(),
@@ -4163,60 +4026,6 @@ mod tests {
         artifact.proof_bindings.clear();
         artifact.refresh_impl_set_sha256().unwrap();
         artifact
-    }
-
-    #[test]
-    fn audio_profile_checks_artifact_before_enabling_operations() {
-        use crate::stdlib::v3::{GraphicsProfileProvider, PROFILE_AUDIO_ID};
-        let id = package(PROFILE_AUDIO_ID, "0.1.0", 'a');
-        let mut profile = empty_artifact(id.clone());
-        profile.runtime_profile = Some(GraphicsProfileArtifact {
-            provider: GraphicsProfileProvider::System,
-            abi_variant: graphics_profile_abi(PROFILE_AUDIO_ID).unwrap().into(),
-        });
-        let mut lock = PackageResolutionLock {
-            schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
-            root: package("player", "0.1.0", 'b'),
-            packages: vec![ResolvedPackageNode {
-                identity: id.clone(),
-                artifact_sha256: trait_artifact_sha256(&profile).unwrap(),
-                dependencies: vec![],
-                reexported_packages: vec![],
-            }],
-            direct_dependencies: vec![ResolvedDependencyEdge {
-                import_alias: "AudioProfile".into(),
-                package_id: id.canonical_id(),
-            }],
-        };
-        assert!(matches!(
-            resolve_trait_artifact_graph(&lock, &[]),
-            Err(TraitEnvironmentError::ProfileArtifactRequired(_))
-        ));
-        let resolve = |lock: &PackageResolutionLock, item: &TraitEnvironmentArtifact| {
-            resolve_trait_artifact_graph(lock, std::slice::from_ref(item))
-        };
-        resolve(&lock, &profile).unwrap();
-        profile.runtime_profile.as_mut().unwrap().provider = GraphicsProfileProvider::Conformance;
-        assert!(matches!(
-            resolve(&lock, &profile),
-            Err(TraitEnvironmentError::ProfileArtifactMismatch {
-                condition: "checksum",
-                ..
-            })
-        ));
-        lock.packages[0].artifact_sha256 = trait_artifact_sha256(&profile).unwrap();
-        resolve(&lock, &profile).unwrap();
-        profile.runtime_profile.as_mut().unwrap().abi_variant = "other-v1".into();
-        lock.packages[0].artifact_sha256 = trait_artifact_sha256(&profile).unwrap();
-        assert!(matches!(
-            resolve(&lock, &profile),
-            Err(TraitEnvironmentError::ProfileArtifactMismatch {
-                condition: "abi",
-                ..
-            })
-        ));
-        profile.runtime_profile = None;
-        assert!(profile.verified_graphics_profile().is_err());
     }
 
     fn retain_codegen_for_current_impls(artifact: &mut TraitEnvironmentArtifact) {

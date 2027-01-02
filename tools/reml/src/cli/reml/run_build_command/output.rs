@@ -238,23 +238,13 @@ pub(super) fn finish(
         let kind = build.policy.artifact_kind.expect("build artifact kind");
         let artifact_kind = serde_json::to_value(kind).expect("artifact kind must serialize");
         for selection in &runtime_profiles {
-            print!(
-                "{}（提供元 {}、実行対象 {}、成果物 {}",
+            println!(
+                "{}（提供元 {}、実行対象 {}、成果物 {}）",
                 selection.profile,
                 selection.provider,
                 selection.execution_target,
                 artifact_kind.as_str().unwrap_or_default(),
             );
-            if let Some(environment) = &selection.environment {
-                print!(
-                    "、OS {}、CPU {}、実行方式 {}、検証状況 {}",
-                    environment.os,
-                    environment.cpu,
-                    environment.execution_mode,
-                    environment.support.as_str(),
-                );
-            }
-            println!("）");
         }
         metadata(
             &outcome,

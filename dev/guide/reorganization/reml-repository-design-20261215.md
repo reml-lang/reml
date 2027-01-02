@@ -105,13 +105,13 @@ Reml の文法を変える人は `compiler/syntax/`、利用者が作るパー�
 
 ### 実行環境とライブラリの境界を明確にする
 
-例えば[音声機能](../../../runtime/profiles/audio/reference.md)を開発する場合は、扱う問いによって場所が決まる。
+例えば[音声機能](../../../libraries/std/audio/reference.md)を開発する場合は、扱う問いによって場所が決まる。
 
 | 変更したいこと | 主な場所 |
 | --- | --- |
 | 楽譜や演奏を Reml でどう記述するか | `libraries/packages/reml-sound/` |
 | 機器なしで音を合成するときの計算 | `libraries/native/libaudiomix/` |
-| 実機の入出力にどの権限が必要か | `runtime/profiles/audio/` |
+| 実機の入出力にどの権限が必要か | `libraries/std/audio/` |
 | CLI で必要な権限をどう指定するか | `tools/reml/` |
 | GUI のボタンを押して音を鳴らす教材 | `docs/examples/gui-sound/` |
 

@@ -23,7 +23,7 @@ bash dev/ci/check-local.sh --help
 | `mir`、`jit` | ビルド済みの CLI と jq を使う。CLI は `REML_CLI` で指定できる。後者には LLVM 19 と ORC 対応の CLI・実行器、両ランタイムが必要 |
 | `language` | 言語実装例の登録、実行器、方式間の差分と追加試験。ORC の準備は `jit` と同じ |
 | `reliability` | 複合例、資源上限、検証記録。各クレートの通常の debug 出力にフロントエンド、バックエンド、MIR インタープリター、CLI、両ランタイムを用意する |
-| `audio` | [音声 SDK](../../libraries/native/tests/audio/README.md)の `REML_AUDIO_MINIAUDIO_DIR` とビルド済みの `REML_FRONTEND` を用意する。機器を開かずに合成・WAV と GUI の組合せを確認する |
+| `audio` | [音声 SDK](../../libraries/vendor/miniaudio/README.md)の `REML_AUDIO_MINIAUDIO_DIR` とビルド済みの `REML_FRONTEND` を用意する。機器を開かずに合成・WAV と GUI の組合せを確認する |
 | `ide` | 初回と依存更新時に `npm ci --prefix tools/ide/desktop` で準備し、型と起動を確認する |
 
 ## 既存コマンドを直接使う検査

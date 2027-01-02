@@ -1,0 +1,93 @@
+// 所有者を一人に限る値を総称関数へ渡す。返された値は使い続けられ、残らない値は呼び出しの後に解放される。
+
+use std.io as IO
+use std.path as Path
+use std.random as Random
+use std.text as Text
+
+type Box<M> = { value: M, size: int }
+
+fn same<M>(value: M) -> M = value
+fn nested<M>(value: M) -> M = same(same(value))
+fn count<M>(_value: M) -> int = 1
+fn second<M>(_first: M, other: M) -> M = other
+fn wrap<M>(value: M) -> Box<M> = { value, size: 1 }
+fn some<M>(value: M) -> Option<M> = Some(value)
+fn paired<M>(value: M) -> (M, int) = (value, 1)
+fn stored<M>(value: M) -> Option<M> = {
+  var held = value
+  var found = Some(held)
+  found
+}
+fn repeated<M>(value: M, times: int) -> M = if times == 0 then value else repeated(value, times - 1)
+fn apply<A, B>(f: (A) -> B, value: A) -> B = f(value)
+fn checked<M>(value: M, fail: bool) -> Result<M, string> = if fail then Err("failed") else Ok(value)
+
+fn rng() -> Rng = Random.seeded(42, RandomAlgorithm.Stable)
+fn plain(value: Rng) -> Rng = value
+
+// 同じ種からは同じ並びになる。途中で解放されていれば、並びが変わる。
+fn usable(value: Rng) -> bool = {
+  var left = value
+  var right = rng()
+  Random.next_u64(left) == Random.next_u64(right) && Random.next_u64(left) == Random.next_u64(right)
+}
+
+fn rng_returned(index: int) -> bool = {
+  let held = rng()
+  let chosen = rng()
+  var replaced = rng()
+  replaced = same(replaced)
+  usable(same(rng())) && usable(nested(held)) && usable(replaced) && usable(second(rng(), rng())) &&
+    usable(same(if index % 2 == 0 then chosen else rng())) && usable(repeated(rng(), 3)) &&
+    usable(apply(plain, rng())) && usable(wrap(rng()).value)
+}
+
+fn rng_stored() -> bool = {
+  let first = match some(rng()) with
+    | Some(value) -> usable(value)
+    | Option.None -> false
+  let second = match stored(rng()) with
+    | Some(value) -> usable(value)
+    | Option.None -> false
+  let (third, _) = paired(rng())
+  let fourth = match checked(rng(), false) with
+    | Ok(value) -> usable(value)
+    | Err(_) -> false
+  first && second && usable(third) && fourth
+}
+
+fn rng_dropped() -> bool = {
+  let held = rng()
+  let named = count
+  let failed = match checked(rng(), true) with
+    | Ok(_) -> false
+    | Err(message) -> message == "failed"
+  count(rng()) + count(held) + named(rng()) == 3 && failed
+}
+
+fn file() -> File = match IO.open(Path.from_string("owned.txt")) with
+  | Ok(value) -> value
+  | Err(_) -> panic("file")
+
+fn file_ok() -> bool = {
+  let held = file()
+  Result.is_ok(IO.sync_all(same(file()))) && Result.is_ok(IO.sync_all(nested(held))) &&
+    Result.is_ok(IO.sync_all(wrap(file()).value)) && count(file()) == 1
+}
+
+fn builder_ok() -> bool = {
+  let held = Text.builder.new()
+  Text.builder.finish(same(held)) == "" && count(Text.builder.new()) == 1
+}
+
+fn main() -> int = {
+  for index in 0..200 {
+    if !rng_returned(index) { return 1 }
+    if !rng_stored() { return 2 }
+    if !rng_dropped() { return 3 }
+    if !file_ok() { return 4 }
+    if !builder_ok() { return 5 }
+  }
+  0
+}

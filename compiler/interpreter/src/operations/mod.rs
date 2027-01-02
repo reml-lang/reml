@@ -2072,14 +2072,8 @@ pub fn mir_std_operation_availability(name: &str) -> MirStdOperationAvailability
 }
 
 pub(super) fn is_registered_std_operation(name: &str) -> bool {
-    if name.starts_with("profile.audio.") {
-        // GUI の窓を受け取る操作には公開 MIR のウィンドウ提供元が必要。
-        if name == "profile.audio.wake_at_remaining" {
-            return false;
-        }
-        let id = reml_api_ids::StdApiId::from_canonical_path(name);
-        return reml_contracts::stdlib::v3::runtime_profile_operation(id)
-            .is_some_and(|(profile, path)| profile == reml_contracts::stdlib::v3::PROFILE_AUDIO_ID && path == name);
+    if name.starts_with("std.audio.") {
+        return reml_contracts::stdlib::v3::audio_interpreter_operation(name);
     }
     if reml_contracts::stdlib::v3::is_text_position_operation(name)
         || reml_contracts::stdlib::v3::is_text_regex_operation(name)

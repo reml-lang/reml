@@ -6,7 +6,7 @@ use super::{
 };
 use crate::typeck::env::TypeDeclBinding;
 use reml_analysis_model::semantic_query::SemanticDefinitionIdentity;
-use reml_contracts::stdlib::{v3::graphics_parameter_ownership, Ownership};
+use reml_contracts::stdlib::{v3::native_parameter_ownership, Ownership};
 use reml_contracts::trait_environment::PackageSyncOwnershipFunction;
 use std::cell::RefCell;
 use typed::{
@@ -496,7 +496,7 @@ fn stream_borrows_first_argument(id: Option<StdApiId>) -> bool {
 fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
     super::io_borrows_first_argument(id)
         || id
-            .and_then(|id| graphics_parameter_ownership(id, 0))
+            .and_then(|id| native_parameter_ownership(id, 0))
             .is_some_and(|mode| matches!(mode, Ownership::Borrowed | Ownership::BorrowedMut))
         || [
             "base.builtin.list.is_empty",
@@ -1670,7 +1670,7 @@ impl<'module> Checker<'module> {
                         return;
                     }
                     let borrows_graphics = api_id
-                        .and_then(|id| graphics_parameter_ownership(id, index))
+                        .and_then(|id| native_parameter_ownership(id, index))
                         .is_some_and(|mode| {
                             matches!(mode, Ownership::Borrowed | Ownership::BorrowedMut)
                         })

@@ -1,7 +1,7 @@
 module processor
 use std.io as IO
 use std.path as Paths
-use package(AudioProfile).profile.audio as Low
+use std.audio as Low
 
 // オフラインのコピー。samples はフレームごとにチャンネル順で並ぶ。
 pub type alias Block = AudioBlock

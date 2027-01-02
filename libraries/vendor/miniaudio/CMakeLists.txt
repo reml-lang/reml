@@ -1,0 +1,32 @@
+# 固定版の miniaudio を、機器とミキサーで共有する一つの静的ライブラリにする。
+# AUDIO_HOST は機器の入出力、AUDIO_MIX はミキサーを組み込むか。指定しなければ両方を組み込む。
+cmake_minimum_required(VERSION 3.24)
+project(reml_miniaudio LANGUAGES C)
+set(MINIAUDIO_DIR "" CACHE PATH "固定版 miniaudio のヘッダーと利用条件の置き場所")
+
+function(check_input name expected)
+    if(NOT EXISTS "${MINIAUDIO_DIR}/${name}")
+        message(FATAL_ERROR "MINIAUDIO_DIR に ${name} がありません")
+    endif()
+    file(SHA256 "${MINIAUDIO_DIR}/${name}" actual)
+    if(NOT actual STREQUAL expected)
+        message(FATAL_ERROR "${name} が miniaudio 0.11.26 と一致しません")
+    endif()
+endfunction()
+check_input(miniaudio.h 6b376c7fbb1352ba1e0e432ab66069b335ea9405e45cb6c30b97ef0f3c9c3e0e)
+check_input(LICENSE 457f1b500e0adf6bc059edddfa78a2f62012e7c3bb43476c20e0bd23b25ba0eb)
+
+add_library(audio_miniaudio STATIC miniaudio.c)
+target_include_directories(audio_miniaudio SYSTEM PUBLIC "${MINIAUDIO_DIR}")
+target_compile_definitions(audio_miniaudio PUBLIC
+    MA_NO_RESOURCE_MANAGER MA_NO_DECODING MA_NO_ENCODING MA_NO_GENERATION)
+if(DEFINED AUDIO_HOST AND NOT AUDIO_HOST)
+    target_compile_definitions(audio_miniaudio PUBLIC MA_NO_DEVICE_IO)
+endif()
+if(DEFINED AUDIO_MIX AND NOT AUDIO_MIX)
+    target_compile_definitions(audio_miniaudio PUBLIC MA_NO_ENGINE)
+endif()
+if(UNIX)
+    find_package(Threads REQUIRED)
+    target_link_libraries(audio_miniaudio PUBLIC Threads::Threads ${CMAKE_DL_LIBS} m)
+endif()

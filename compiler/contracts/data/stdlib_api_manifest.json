@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1002,
-    "types": 447,
-    "constructors": 493,
-    "total": 1942
+    "values": 1038,
+    "types": 472,
+    "constructors": 516,
+    "total": 2026
   },
   "entries": [
     {
@@ -216,6 +216,167 @@
       "sourcePath": "AtomicWriteError.BeforeReplace",
       "identityPath": "AtomicWriteError::BeforeReplace",
       "ownerNamespace": "std.io",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Capacity",
+      "identityPath": "AudioErrorKind::Capacity",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Denied",
+      "identityPath": "AudioErrorKind::Denied",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Engine",
+      "identityPath": "AudioErrorKind::Engine",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.File",
+      "identityPath": "AudioErrorKind::File",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Interrupted",
+      "identityPath": "AudioErrorKind::Interrupted",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Invalid",
+      "identityPath": "AudioErrorKind::Invalid",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Malformed",
+      "identityPath": "AudioErrorKind::Malformed",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.NoDevice",
+      "identityPath": "AudioErrorKind::NoDevice",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.StaleId",
+      "identityPath": "AudioErrorKind::StaleId",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.TooLate",
+      "identityPath": "AudioErrorKind::TooLate",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Truncated",
+      "identityPath": "AudioErrorKind::Truncated",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Unavailable",
+      "identityPath": "AudioErrorKind::Unavailable",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Unbounded",
+      "identityPath": "AudioErrorKind::Unbounded",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioErrorKind.Unsupported",
+      "identityPath": "AudioErrorKind::Unsupported",
+      "ownerNamespace": "std.audio.AudioErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Cancelled",
+      "identityPath": "AudioEventKind::Cancelled",
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Ended",
+      "identityPath": "AudioEventKind::Ended",
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Started",
+      "identityPath": "AudioEventKind::Started",
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioEventKind.Stopped",
+      "identityPath": "AudioEventKind::Stopped",
+      "ownerNamespace": "std.audio.AudioEventKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Cancelled",
+      "identityPath": "AudioTakeReason::Cancelled",
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Interrupted",
+      "identityPath": "AudioTakeReason::Interrupted",
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Limit",
+      "identityPath": "AudioTakeReason::Limit",
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Manual",
+      "identityPath": "AudioTakeReason::Manual",
+      "ownerNamespace": "std.audio.AudioTakeReason",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "AudioTakeReason.Missing",
+      "identityPath": "AudioTakeReason::Missing",
+      "ownerNamespace": "std.audio.AudioTakeReason",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3547,6 +3708,156 @@
       "category": "type",
       "sourcePath": "AtomicWriteError",
       "ownerNamespace": "std.io",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioBlock",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioChange",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioClip",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioCue",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioDuck",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioError",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioErrorKind",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioEventKind",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioFormat",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioGap",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioLevel",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioLoop",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioNode",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioNotice",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioPosition",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioRange",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioRender",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioSavedTake",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioSession",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTake",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTakeId",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTakeReason",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTakeResult",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioTrack",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "AudioVoice",
+      "ownerNamespace": "std.audio",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -7064,6 +7375,222 @@
       "sourcePath": "base.intrinsics.wrapping.add",
       "ownerNamespace": "base.intrinsics.wrapping",
       "runtimeOwner": "base.intrinsics.wrapping"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.adjust",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.adjust"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.apply_mix",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.apply_mix"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.block_clip",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.block_clip"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.bus_gain",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.bus_gain"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.check_graph",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.check_graph"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.close",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.close"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.connect_output",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.connect_output"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.control",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.control"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.decode",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.decode"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.disconnect_output",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.disconnect_output"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.duck",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.duck"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.finish_input",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.finish_input"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.input_level",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.input_level"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.next_frame",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.next_frame"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.offline",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.offline"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.open_track",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.open_track"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.pause_track",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.pause_track"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.play",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.play"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.poll",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.poll"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.pump",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.pump"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.queue_output",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.queue_output"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.read_block",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.read_block"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.release",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.release"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.remove_track",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.remove_track"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.render_wav",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.render_wav"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.save_take",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.save_take"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.seek_track",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.seek_track"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.start_input",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.start_input"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.stop",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.stop"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.stop_all",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.stop_all"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.synth",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.synth"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.track_position",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.track_position"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.wait_output",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.wait_output"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.wake_at_remaining",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.wake_at_remaining"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.waveform",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.waveform"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.audio.write_chunk",
+      "ownerNamespace": "std.audio",
+      "runtimeOwner": "std.audio.write_chunk"
     },
     {
       "category": "value",

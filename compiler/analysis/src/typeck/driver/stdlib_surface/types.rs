@@ -552,14 +552,6 @@ pub(in super::super) fn apply_profile_service_types(env: &mut TypeEnv) {
     );
 }
 
-pub(in super::super) fn apply_profile_audio_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_audio_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_profile_platform_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
@@ -967,6 +959,7 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     );
     apply_contract_types(env, span, &catalog_ref(v3::declaration_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::observability_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::audio_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::gpu_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::gui_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::image_catalog_contract));

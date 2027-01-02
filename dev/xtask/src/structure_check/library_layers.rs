@@ -411,7 +411,6 @@ fn contracts() -> Vec<StdlibContractV3> {
         official_testing_catalog_contract,
         official_text_catalog_contract,
         official_time_catalog_contract,
-        profile_audio_catalog_contract,
         profile_host_catalog_contract,
         profile_package_catalog_contract,
         profile_platform_catalog_contract,

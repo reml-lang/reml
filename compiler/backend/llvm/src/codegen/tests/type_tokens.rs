@@ -8,6 +8,7 @@ fn record_fields_bind_type_variables_at_any_depth() {
         ("List<{value: 't1}>", "List<{value: 't2}>"),
         ("{v: List<{value: 't1}>}", "{v: List<{value: 't2}>}"),
         ("{n: i64, v: 't1}", "{n: i64, v: 't2}"),
+        ("{f: (i64) -> 't1, v: 't1}", "{f: (i64) -> 't2, v: 't2}"),
     ] {
         assert_eq!(
             infer_type_variable_binding(template, actual, "'t1").as_deref(),

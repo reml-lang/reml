@@ -12,7 +12,7 @@ The runtime manages values, memory ownership, and communication with external sy
 - [ffi](ffi/README.md) is the independent `reml_runtime_ffi` crate for calling the C runtime from Rust.
 - [abi/wit](abi/wit/) defines WebAssembly component boundaries. [wasm](wasm/) contains C support code and Rust crates for observing behavior.
 - [hosts/adapter](hosts/adapter/README.md) handles host operations such as environment variables, files, and networking.
-- [profiles](profiles/README.md) contains contracts and implementations for each execution profile. You can test [audio](profiles/audio/README.md) without input or output devices.
+- [profiles](profiles/README.md) contains contracts and implementations for each execution profile. Audio is in the standard library as [`std.audio`](../libraries/std/audio/README.md).
 - [third_party](third_party/README.md) records differences between local dependency versions and those used by the current build.
 - `examples/`, `benches/`, and `tests/` contain runnable examples, benchmarks, and integration tests respectively.
 

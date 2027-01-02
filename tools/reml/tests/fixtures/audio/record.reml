@@ -1,6 +1,6 @@
 module Examples.Audio.Record
 use package(Sound).sound as Sound
-use package(AudioProfile).profile.audio as Low
+use std.audio as Low
 
 fn capture(s: &write AudioSession) -> Result<int, AudioError> {
   try let first = Sound.record(s, Sound.frames(240000))

@@ -69,8 +69,6 @@ pub struct MirModule {
     pub producer: MirProducer,
     /// The target contract passed to the backend reader.
     pub target_contract: MirTargetContract,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub graphics_profiles: BTreeMap<String, reml_contracts::stdlib::v3::GraphicsProfileProvider>,
     /// The module name, omitted when unknown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub module: Option<String>,
@@ -458,7 +456,6 @@ impl MirModule {
             schema_version: MIR_SCHEMA_VERSION,
             producer: MirProducer::frontend(env!("CARGO_PKG_VERSION")),
             target_contract: MirTargetContract::current(),
-            graphics_profiles: BTreeMap::new(),
             module: None,
             diagnostics_metadata: BTreeMap::new(),
             run_config: None,
@@ -866,7 +863,6 @@ impl Default for MirModule {
             schema_version: MIR_SCHEMA_VERSION,
             producer: MirProducer::frontend(env!("CARGO_PKG_VERSION")),
             target_contract: MirTargetContract::current(),
-            graphics_profiles: BTreeMap::new(),
             module: None,
             diagnostics_metadata: BTreeMap::new(),
             run_config: None,

@@ -1,7 +1,7 @@
 module performance
 use package(Music).music as Score
 use package(Music).music.{Pitch, Transport}
-use package(AudioProfile).profile.audio as Low
+use std.audio as Low
 use package(Sound).sound as Sound
 use package(Graph).graph as Graph
 

@@ -2660,7 +2660,6 @@ fn export_trait_modules(
     let mut artifact = TraitEnvironmentArtifact {
         schema: TRAIT_ENVIRONMENT_SCHEMA.into(),
         package,
-        runtime_profile: None,
         orphan_policy_version: ORPHAN_POLICY_VERSION.into(),
         witness_abi_version: TRAIT_WITNESS_SCHEMA.into(),
         solver_policy_version: TRAIT_SOLVER_SCHEMA.into(),

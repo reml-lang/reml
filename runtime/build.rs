@@ -282,6 +282,7 @@ fn build_audio(manifest: &Path, output: &Path, generator: &str, profile: &str, t
         sdk.join("miniaudio.h"),
         sdk.join("LICENSE"),
         native.join("audio"),
+        manifest.join("../libraries/vendor/miniaudio"),
         native.join("libraries/libaudiomix"),
         native.join("libraries/libaudiohost"),
     ] {

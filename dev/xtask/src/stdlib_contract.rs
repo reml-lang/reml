@@ -108,7 +108,7 @@ where
             for contract in [
                 reml_contracts::stdlib::v3::gpu_catalog_contract(),
                 reml_contracts::stdlib::v3::gui_catalog_contract(),
-                reml_contracts::stdlib::v3::profile_audio_catalog_contract(),
+                reml_contracts::stdlib::v3::audio_catalog_contract(),
             ] {
                 reml_contracts::stdlib::v3::validate_native_record_order(&contract)?;
             }
