@@ -53,3 +53,28 @@ HTTP のエラーには、その試行の要求が未送信と確認できた状
 Reml の標準 `request` は既に構築した値を借用して送信する。公式 `request` は値を新たに構築し、`send` がその要求を消費する。標準入口で同じ値から2回送信でき、公式入口では送信後の再使用を型検査が拒否した。Go の `NewRequest` と `Client.Do` も構築と送信を分け、`Do` は HTTP の非 2xx 応答を転送エラーにしない。Reml の標準入口でもループバックの 404 は `Ok` となった。 [Reml の標準 HTTP](../reference.md#6-stdnethttp) [Reml の公式 HTTP](../reference.md#6-stdnethttp) 検証 [Go `NewRequest`](https://pkg.go.dev/net/http#NewRequest) [Go `Client.Do`](https://pkg.go.dev/net/http#Client.Do)
 
 構築と送信に別名を付ける方式は副作用の入口を見つけやすく、両パッケージが共存するコードで旧呼出しを段階的に移行できる。要求全体を消費する方式は使用済みの値を型検査で追跡できる。再試行にはファクトリーや再構築の契約が要る。再使用可能な要求データと一回だけ読める本文を型で分ける方式なら両用途を表現できるが、既存の `Request` と本文の所持・再生条件を見直す必要がある。
+
+## HTTP サーバーを `std.net.http.server` に移す
+
+2027-01-02 採用。実行プロファイル `profile.service.http` と `profile.service.form` を `std.net.http.server` にまとめた。OS のソケットだけで動き、外部ライブラリを使わないので、標準ライブラリの規則に合う。要求と応答の型は、もともと `std.net.http` のものだった。
+
+- `form` の操作は `require_one` だけで、`query` と `form` の結果に使う。モジュールを分けずに、同じ場所へ置いた。
+- `listen` と `serve_at` は、`std.net.tcp.bind` と同じ `net.tcp.listen` の許可を確かめる。標準ライブラリにある以上、許可なしで待ち受ける抜け道にしてはならない。以前は確かめていなかった。
+- 型の名前 `ServiceError` などは変えていない。使っていなかった `ProviderMissing` と `Unsupported` だけをなくした。
+- 古い成果物のために残していた `text`、`json`、`serve` の初版の ABI をなくした。
+
+## N23 HTTPサービスの接続・読取り上限と停止
+
+2026-12-03 JST 採用。`max_connections` は同時に開いている接続数の上限とする。上限に達したら新規受付を待ち、接続が閉じて枠が空いたら次を受け付ける。`max_header_bytes` と `max_body_bytes` は一件の要求に適用する。`read_timeout_ms` は、ヘッダーと本文を合わせた一件の要求の読取り総時間を制限する。要求のサイズ上限超過や読取り期限切れでは、該当する要求・接続を終了し、サービスは待ち受けを続ける。 [現行の上限](../http-server.md#型と上限) [Go の同時接続上限](https://pkg.go.dev/golang.org/x/net/netutil#LimitListener) [Go の読取り期限](https://pkg.go.dev/net/http#Server) [Node.js の要求受信期限](https://nodejs.org/api/http.html#serverrequesttimeout) [NGINX の本文読取り期限](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_body_timeout)
+
+`ServerOptions` は明示的に渡し、よく使う有限の上限値は名前付きのプリセットで選べるようにする。`max_requests` は `Some(n)` で総要求数の上限を指定し、`None` で明示的な停止要求まで待ち受ける。総要求数は受理した HTTP 要求を数え、接続数とは別に扱う。件数上限への到達や停止要求では新規受付を止め、処理中の要求を停止用の期限まで待つ。`ServeReport` で件数上限への到達と明示的な停止要求を区別できるようにする。 [現行の明示 options](../http-server.md#公開api) [Go の停止処理](https://pkg.go.dev/net/http#Server.Shutdown)
+
+反映時には、`max_connections = 1` で同時に二件目の接続を受け付けず、一件目を閉じれば二件目を処理できることを確認する。読取り期限が 500 ms の場合に、接続後 10 ms で届く要求、ヘッダーと本文の読取り総時間が期限を超える要求、接続が来ないまま 500 ms を超える待ち受けを対照する。サイズ上限超過後の待ち受け継続と、`Some(2)` での件数到達、`None` での停止要求、処理中の要求を待つ期限と終了理由を公開経路で確認する。 [現行実装との差](../http-server.md#providerとtarget) F184・F187の実行台帳
+
+## N24 HTTP応答のステータス検証
+
+2026-12-03 JST 採用。`std.net.http.server`（当時は `profile.service.http`）の `text` と `json` は共通の検証済み `ResponseStatus` を受け取る。最終応答用の値域は `200..=599` とし、`1xx` は HTTP の中間応答として扱う。よく使う値は `ResponseStatus::Created` などの名前付き定数で指定できる。実行時に得た整数は `ResponseStatus::from_int` で検証し、範囲外なら型付きエラーを返す。 [HTTP ステータスの範囲と中間応答](https://www.rfc-editor.org/rfc/rfc9110.html#section-15) [Rust のステータス型と定数](https://docs.rs/http/latest/http/status/struct.StatusCode.html) [ASP.NET Core のテキスト応答](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.typedresults.text?view=aspnetcore-10.0) [ASP.NET Core の JSON 応答](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.typedresults.json?view=aspnetcore-10.0)
+
+有効なステータスを受けた `text` は `Response` を直接返す。`json` は `Result<Response, ServiceError>` を返し、エンコード失敗と本文のサイズ超過を扱う。例えば設定のステータスが `700` なら、テキスト・JSON とも応答生成前の `from_int` で失敗する。 [変更前の応答生成契約](../http-server.md#resource-lifecycle)
+
+反映時には、整数からの変換で `199`、`200`、`599`、`600`、`700` を対照し、範囲外の値に対して呼び出し元が型付きエラーを処理できることを確認する。同じ有効なステータスを `text` と `json` に渡し、構築された応答値と実際に送出されたステータスを照合する。有効なステータスでの JSON エンコード失敗とサイズ超過も、ステータス検証と区別して確認する。 [現行の公開署名](../http-server.md#公開api)

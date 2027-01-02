@@ -471,40 +471,6 @@ fn main() -> int {
 }
 
 #[test]
-fn std_text_template_extension_bindings_are_typechecked() {
-    let report = typecheck_source(
-        r#"
-use base.builtin.map as Map
-use std.text.template as Template
-
-fn main() -> int {
-  let registry = Template.filter_registry.empty()
-  let context: Map<string, string> = Map.empty_map()
-  match Template.compile("hello reml", registry) with
-  | Ok(program) -> {
-      let _ = Template.render_to_string(program, context)
-      0
-    }
-  | Err(err) -> {
-      let _ = Template.to_diagnostic(err)
-      1
-    }
-}
-"#,
-    );
-
-    assert!(
-        report.violations.is_empty(),
-        "Text.template extension binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_text_regex_retired_run_names_its_replacements() {
     let report = typecheck_source(
         r#"

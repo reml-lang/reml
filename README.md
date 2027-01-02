@@ -36,7 +36,7 @@ reml run --engine mir docs/examples/parsing/template_expansion/main.reml
 | --- | --- |
 | [spec/](spec/README.md) | Language rules and conformance examples |
 | [compiler/](compiler/README.md) | Parsing, type checking, MIR, code generation, and engine selection |
-| [runtime/](runtime/README.md) | Runtime values, ABI, hosts, and profiles |
+| [runtime/](runtime/README.md) | Runtime values, ABI, and hosts |
 | [libraries/](libraries/README.md) | Standard APIs, packages, and native libraries |
 | [tools/](tools/README.md) | CLI, language server, formatter, IDE, and binding generator |
 | [docs/](docs/README.md) | Guides, examples, books, and website |

@@ -63,30 +63,6 @@ fn official_locale_resolves_to_versioned_symbols_outside_generated_core_routes()
 }
 
 #[test]
-fn official_math_resolves_to_versioned_symbols_outside_generated_core_routes() {
-    for (path, symbol) in [
-        (
-            "official.math.array.broadcast",
-            "reml_official_math_array_broadcast_v1",
-        ),
-        (
-            "official.math.correlation",
-            "reml_official_math_correlation_v1",
-        ),
-        ("official.math.map", "reml_official_math_map_v1"),
-        ("official.math.mean", "reml_official_math_mean_v1"),
-        ("official.math.quantile", "reml_official_math_quantile_v1"),
-        ("official.math.reduce", "reml_official_math_reduce_v1"),
-        ("official.math.variance", "reml_official_math_variance_v1"),
-    ] {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol)
-        );
-    }
-}
-
-#[test]
 fn official_testing_resolves_to_seven_versioned_symbols() {
     for (path, symbol) in [
         (
@@ -143,57 +119,54 @@ fn official_testing_resolves_to_seven_versioned_symbols() {
 }
 
 #[test]
-fn official_text_resolves_to_versioned_symbols() {
-    for (path, symbol) in [
-        (
-            "official.text.template.compile",
-            "reml_official_text_template_compile_v1",
-        ),
-        (
-            "official.text.template.compile_with_filters",
-            "reml_official_text_template_compile_with_filters_v1",
-        ),
-        (
-            "official.text.template.filters.empty",
-            "reml_official_text_template_filters_empty_v1",
-        ),
-        (
-            "official.text.template.filters.register_pure",
-            "reml_official_text_template_filters_register_pure_v1",
-        ),
-        (
-            "official.text.template.render",
-            "reml_official_text_template_render_v1",
-        ),
-        (
-            "official.text.template.render_to_sink",
-            "reml_official_text_template_render_to_sink_v1",
-        ),
-        (
-            "official.text.template.to_diagnostic",
-            "reml_official_text_template_to_diagnostic_v1",
-        ),
+fn array_operations_resolve_symbols_and_share_their_records() {
+    for name in [
+        "broadcast",
+        "correlation",
+        "map",
+        "mean",
+        "quantile",
+        "reduce",
+        "variance",
     ] {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol)
-        );
+        let id = StdApiId::from_canonical_path(&format!("std.math.array.{name}"));
+        let symbol = format!("reml_std_math_array_{name}_v1");
+        assert_eq!(resolve_direct_symbol(id), Some(symbol.as_str()));
     }
-    for ty in ["Template", "TemplateFilters"] {
+    for ty in ["NdArray", "Reducer", "VarianceOptions"] {
         let lifecycle = resolve_type_lifecycle(ty).expect(ty);
         assert!(lifecycle.is_declared_shared_pointer(), "{ty}");
+    }
+}
+
+#[test]
+fn template_operations_resolve_symbols_and_share_their_values() {
+    for name in [
+        "compile",
+        "compile_with_filters",
+        "filters.empty",
+        "filters.register_pure",
+        "render",
+        "render_to_sink",
+        "to_diagnostic",
+    ] {
+        let path = format!("std.text.template.{name}");
+        let symbol = format!("reml_std_text_template_{}_v1", name.replace('.', "_"));
         assert_eq!(
-            lifecycle.retain_symbol,
-            Some("reml_official_text_value_retain_v1")
-        );
-        assert_eq!(
-            lifecycle.release_symbol,
-            Some("reml_official_text_value_release_v1")
+            resolve_direct_symbol(StdApiId::from_canonical_path(&path)),
+            Some(symbol.as_str())
         );
     }
-    let ty = "Result<Str, TemplateError>";
-    let lifecycle = resolve_type_lifecycle(ty).expect(ty);
-    assert!(lifecycle.is_declared_unique_pointer());
+    for ty in [
+        "Template",
+        "TemplateError",
+        "TemplateFilters",
+        "TemplateValue",
+    ] {
+        let lifecycle = resolve_type_lifecycle(ty).expect(ty);
+        assert!(lifecycle.is_declared_shared_pointer(), "{ty}");
+        assert_eq!(lifecycle.release_symbol, Some("dec_ref"), "{ty}");
+    }
 }
 
 #[test]

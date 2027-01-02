@@ -215,9 +215,9 @@ fn decoder_ok() -> bool = {
   reuse_memory() && Result.is_ok(Utf8.finish(value))
 }
 
-fn make_registry() -> Result<TemplateFilterRegistry, string> = Ok(Template.filter_registry.empty())
+fn make_registry() -> Result<TemplateFilters, string> = Ok(Template.filters.empty())
 
-fn take_registry() -> TemplateFilterRegistry = match make_registry() with
+fn take_registry() -> TemplateFilters = match make_registry() with
   | Ok(value) -> value
   | Err(_) -> panic("registry")
 

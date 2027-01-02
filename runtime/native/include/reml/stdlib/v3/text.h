@@ -6,6 +6,20 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_COMPILE_0 "reml_std_text_template_compile_v1"
+void* reml_std_text_template_compile_v1(void* source, void* limits);
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_COMPILE_WITH_FILTERS_0 "reml_std_text_template_compile_with_filters_v1"
+void* reml_std_text_template_compile_with_filters_v1(void* source, void* limits, void* filters);
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_FILTERS_EMPTY_0 "reml_std_text_template_filters_empty_v1"
+void* reml_std_text_template_filters_empty_v1(void);
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_FILTERS_REGISTER_PURE_0 "reml_std_text_template_filters_register_pure_v1"
+void* reml_std_text_template_filters_register_pure_v1(void* registry, void* name, void* filter);
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_RENDER_0 "reml_std_text_template_render_v1"
+void* reml_std_text_template_render_v1(void* template, void* values, void* options);
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_RENDER_TO_SINK_0 "reml_std_text_template_render_to_sink_v1"
+void* reml_std_text_template_render_to_sink_v1(void* template, void* values, void* options, void* sink);
+#define REML_V3_SYMBOL_TEXT_ABI_STD_TEXT_VALUE_STD_TEXT_TEMPLATE_TO_DIAGNOSTIC_0 "reml_std_text_template_to_diagnostic_v1"
+void* reml_std_text_template_to_diagnostic_v1(void* error);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_APPEND_0 "reml_std_text_append_v1"
 reml_string_t reml_std_text_append_v1(reml_string_t left, reml_string_t right);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BUILDER_FINISH_0 "reml_std_text_builder_finish_v1"
@@ -154,8 +168,6 @@ reml_string_t reml_std_text_string_to_lowercase_v1(reml_string_t value);
 reml_string_t reml_std_text_string_to_uppercase_v1(reml_string_t value);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_STRING_TRIM_0 "reml_std_text_trim"
 reml_string_t reml_std_text_trim(reml_string_t value);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_TEMPLATE_FILTER_REGISTRY_EMPTY_0 "reml_std_text_template_filter_registry_empty_v1"
-void* reml_std_text_template_filter_registry_empty_v1(void);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_TRIM_0 "reml_std_text_trim_v1"
 reml_string_t reml_std_text_trim_v1(reml_string_t text);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_UNICODE_CHARS_0 "reml_std_text_unicode_chars_v1"

@@ -416,13 +416,13 @@ fn implicit_imports_are_rejected_independently_of_associated_type_projections() 
 
 #[test]
 fn provider_surface_imports_require_an_explicit_origin() {
-    let source = "use official.math as Math\npub use profile.service.{http}\nfn main() = 0";
+    let source = "use official.time as Time\npub use official.testing.{doctest}\nfn main() = 0";
     let result = ParserDriver::parse(source);
     assert_eq!(result.diagnostics.len(), 2, "{:?}", result.diagnostics);
     for (diagnostic, path) in result
         .diagnostics
         .iter()
-        .zip(["official.math", "profile.service"])
+        .zip(["official.time", "official.testing"])
     {
         assert_eq!(
             diagnostic.code.as_deref(),
@@ -434,7 +434,7 @@ fn provider_surface_imports_require_an_explicit_origin() {
         assert!(diagnostic.fixits.is_empty());
     }
     let result = ParserDriver::parse(
-        "use package(Math).official.math as Math\npub use package(Service).profile.service.{http}\nfn main() = 0",
+        "use package(Time).official.time as Time\npub use package(Testing).official.testing.{doctest}\nfn main() = 0",
     );
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
 }

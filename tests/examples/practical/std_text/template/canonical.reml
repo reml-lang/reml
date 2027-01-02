@@ -1,16 +1,31 @@
 use base.builtin.map as Map
 use std.text.template as Template
+use std.text.template.filters as Filters
 
-fn main() -> int {
-  let registry = Template.filter_registry.empty()
-  let context: Map<string, string> = Map.empty_map()
-  match Template.compile("hello reml", registry) with
-  | Ok(program) -> {
-      let _ = Template.render_to_string(program, context)
-      0
-    }
-  | Err(err) -> {
-      let _ = Template.to_diagnostic(err)
-      1
-    }
+fn quote(value: TemplateValue, _: List<TemplateValue>) -> Result<TemplateValue, TemplateError> =
+  match value with
+  | TemplateValue.Str(text) -> Ok(TemplateValue.Str("「{text}」"))
+  | other -> Ok(other)
+
+fn page(name: string, items: List<TemplateValue>) -> Result<string, TemplateError> = {
+  let limits = { max_source_bytes: 4096 as uint, max_nodes: 64 as uint, max_depth: 4 as uint }
+  let filters = try Filters.register_pure(Filters.empty(), "quote", quote)
+  let source = r"<h1>{{ name | quote }}</h1>{% if show %}<ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}"
+  let template = try Template.compile_with_filters(source, limits, filters)
+  let values = Map.empty_map()
+    |> Map.insert("name", TemplateValue.Str(name))
+    |> Map.insert("show", TemplateValue.Bool(true))
+    |> Map.insert("items", TemplateValue.List(items))
+  Template.render(template, values, { escape_html: true, max_output_bytes: 4096 as uint })
 }
+
+fn main() -> int =
+  match page("A & B", [TemplateValue.Str("<駅>"), TemplateValue.Int(-3)]) with
+  | Ok(text) -> {
+    println(text)
+    0
+  }
+  | Err(error) -> {
+    println(Template.to_diagnostic(error).message)
+    1
+  }

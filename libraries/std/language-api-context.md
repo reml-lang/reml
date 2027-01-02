@@ -474,33 +474,17 @@ conductor宣言への主診断は全profile共通の `language.conductor.retired
 
 ### テンプレート DSL に向けた安全設計
 
-テンプレートAPIの構造と返値は[std.text §11.3〜§11.7](text/reference.md#113-セグメント構造と抽象構文)、互換入口とpackageの境界は[§11.8](text/reference.md#118-officialtext-product境界)を参照してください。
+テンプレートAPIの構造と返値は[std.text §11.2〜§11.7](text/reference.md#112-型と操作)、使える環境は[§11.8](text/reference.md#118-対応する環境)を参照してください。
 
-- **テンプレートの構造と出力方針。** テンプレート構文を提供する際は、対応する実行経路を確認したうえで[std.text.template](text/reference.md#11-stdtexttemplate)の契約を活用することを推奨します。
+- **テンプレートの構造と出力方針。** 文字列に値を差し込むときは、[std.text.template](text/reference.md#11-stdtexttemplate)を使うことを推奨します。
 
-  compile/render APIはsegment構造、filter registry、escape policyを扱います。
+  大きな出力には `render_to_sink` で分けて出力する方法があり、文字列へまとめる `render` と使い分けます。
 
-  大きな出力にはstreamingのrender経路があり、文字列へまとめる経路とは使い分けます。
+  コンパイルと描画の上限は、どちらも必ず指定します。[^purpose-perf]
+- **フィルター。** 効果のない関数を `filters.register_pure` で登録します。登録と描画の失敗は `Result` の `TemplateError` で扱います。[^purpose-safe]
+- **診断と監査。** 失敗を `to_diagnostic` で診断へ変換し、監査の記録などへ渡す際は、公開イベントと秘匿の規則に従います。
 
-  利用するだけで全入力・全targetの性能と安全性を保証するという意味にはしません。[^purpose-perf]
-- **filter。** 純粋なfilterを `register_pure` で登録します。
-
-  登録・renderの失敗は各APIの `Result` と `TemplateFilterError` / `TemplateError` で扱います。
-
-  エスケープや文字列置換を、一律に副作用として分類しません。[^purpose-safe]
-- **診断と監査。** 失敗を `to_diagnostic` で診断へ変換し、監査の記録などへ渡す際は公開eventと秘匿規則に従います。
-
-  LSP/CIで観測する情報はその診断・監査契約に基づきます。
-
-  入力のcontext snapshotに個人情報が含まれる場合は、転送前にマスクします。
-
-**実装注記。** templateのextension契約と、各実行経路の対応状態は区別します。
-
-[`std.text`](text/reference.md) §11.8のproduct/compatibility境界、target packageとproviderを確認してください。
-
-2026-10-30の補助MIR検証では `std.text.template.filter_registry.empty` が未対応でした。
-
-検証した経路と結果は改稿台帳F08に記録しています。
+**実装注記。** `std.text.template` はネイティブの実行ファイルで使えます。MIR と Wasm では使えません。
 
 [^purpose-perf]: [設計指針 §1.1「実用に耐える性能」](../../docs/reference/project/project-purpose.md#11-実用に耐える性能)は設計上の目標である。個別APIの計算量・上限・実行経路は、そのAPIの契約と検証範囲に従う。
 [^purpose-safe]: [設計指針 §1.2「安全性の確保」](../../docs/reference/project/project-purpose.md#12-安全性の確保)は設計指針である。templateの具体的な失敗・権限・escape policyは[std.text §11](text/reference.md#11-stdtexttemplate)で確認する。

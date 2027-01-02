@@ -6,7 +6,7 @@ AOT（事前コンパイル）、LLVM JIT（実行時コンパイル）、型付
 - 実行前の照会や実行後の監査には、[実行結果の形式](#10-descriptor--outcome-v2)、[診断カタログ](#8-実行診断カタログ)、[有界測定](#11-有界測定report)を使う。
 - 方式ごとの制約は、[AOT](#4-aot基準レーン)、[LLVM JIT](#7-llvm-jit境界)、[型付き MIR インタープリタ](#9-typed-mir-interpreter契約)を参照する。Wasm の成果物とホストの組み合わせは[WebAssembly ターゲット](../../backend/wasm/reference.md)に従う。
 
-配布構成で選べるエンジンと、選んだエンジンで使える機能は、それぞれの対応範囲を確認する。独立パッケージが提供する `profile.*` の API は[ランタイムプロファイルの一覧](../../../docs/reference/execution/README.ja.md#ランタイムプロファイル)から参照できる。
+配布構成で選べるエンジンと、選んだエンジンで使える機能は、それぞれの対応範囲を確認する。
 
 <a name="2-engineとprofile"></a>
 
@@ -27,7 +27,7 @@ engineは実行方式、execution profileは実行時の条件を選ぶ。正準
 
 Phase 1の検証入口 `reml_execution_aot` は内部toolとしての位置付けであり、現在の公開入口は `reml run` である（実行モード拡張closeout）。
 
-`reml run` の正準 execution profile ID は `normal`、`deterministic`、`debug`、`const` とする。パッケージの公開 API を有効にする `profile.*` の条件は、[ランタイムプロファイルの各文書](../../../docs/reference/execution/README.ja.md#ランタイムプロファイル)に従う。
+`reml run` の正準 execution profile ID は `normal`、`deterministic`、`debug`、`const` とする。
 
 package buildの `--profile dev|release|custom` はビルド設定を選ぶ別の型である。同じ `--profile` というoption名でも、異なるcommand contextの値へ暗黙変換してはならない。
 

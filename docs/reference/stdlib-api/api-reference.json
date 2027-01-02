@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 2033,
-    "packages": 257,
-    "total": 2290
+    "library": 2136,
+    "packages": 147,
+    "total": 2283
   },
   "entries": [
     {
@@ -379,28 +379,6 @@
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/base/intrinsics/reference.md"
-      }
-    },
-    {
-      "canonicalName": "Array",
-      "sourcePath": "Array",
-      "kind": "type",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ArrayView",
-      "sourcePath": "ArrayView",
-      "kind": "type",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
       }
     },
     {
@@ -5225,11 +5203,11 @@
       "canonicalName": "InputError",
       "sourcePath": "InputError",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
@@ -6828,6 +6806,17 @@
       }
     },
     {
+      "canonicalName": "NdArray",
+      "sourcePath": "NdArray",
+      "kind": "type",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md"
+      }
+    },
+    {
       "canonicalName": "NetError",
       "sourcePath": "NetError",
       "kind": "type",
@@ -8030,66 +8019,66 @@
       "canonicalName": "QuantileMethod",
       "sourcePath": "QuantileMethod",
       "kind": "type",
-      "namespace": "official.math",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "QuantileMethod::Higher",
       "sourcePath": "QuantileMethod.Higher",
       "kind": "constructor",
-      "namespace": "official.math.QuantileMethod",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "QuantileMethod::Linear",
       "sourcePath": "QuantileMethod.Linear",
       "kind": "constructor",
-      "namespace": "official.math.QuantileMethod",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "QuantileMethod::Lower",
       "sourcePath": "QuantileMethod.Lower",
       "kind": "constructor",
-      "namespace": "official.math.QuantileMethod",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "QuantileMethod::Midpoint",
       "sourcePath": "QuantileMethod.Midpoint",
       "kind": "constructor",
-      "namespace": "official.math.QuantileMethod",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "QuantileMethod::Nearest",
       "sourcePath": "QuantileMethod.Nearest",
       "kind": "constructor",
-      "namespace": "official.math.QuantileMethod",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
@@ -8360,11 +8349,11 @@
       "canonicalName": "Reducer",
       "sourcePath": "Reducer",
       "kind": "type",
-      "namespace": "official.math",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
@@ -8459,7 +8448,7 @@
       "canonicalName": "RenderOptions",
       "sourcePath": "RenderOptions",
       "kind": "type",
-      "namespace": "official.text",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -8624,110 +8613,110 @@
       "canonicalName": "ResponseStatus",
       "sourcePath": "ResponseStatus",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::BadRequest",
       "sourcePath": "ResponseStatus.BadRequest",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::Created",
       "sourcePath": "ResponseStatus.Created",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::InternalServerError",
       "sourcePath": "ResponseStatus.InternalServerError",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::NoContent",
       "sourcePath": "ResponseStatus.NoContent",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::NotFound",
       "sourcePath": "ResponseStatus.NotFound",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::Ok",
       "sourcePath": "ResponseStatus.Ok",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::Other",
       "sourcePath": "ResponseStatus.Other",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatus::SeeOther",
       "sourcePath": "ResponseStatus.SeeOther",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ResponseStatusCode",
       "sourcePath": "ResponseStatusCode",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
@@ -8877,22 +8866,22 @@
       "canonicalName": "Route",
       "sourcePath": "Route",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "Router",
       "sourcePath": "Router",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
@@ -9086,209 +9075,198 @@
       "canonicalName": "ServeReason",
       "sourcePath": "ServeReason",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServeReason::RequestLimitReached",
       "sourcePath": "ServeReason.RequestLimitReached",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServeReason::ShutdownRequested",
       "sourcePath": "ServeReason.ShutdownRequested",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServeReport",
       "sourcePath": "ServeReport",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "Server",
       "sourcePath": "Server",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServerOptions",
       "sourcePath": "ServerOptions",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceError",
       "sourcePath": "ServiceError",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind",
       "sourcePath": "ServiceErrorKind",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::BodyTooLarge",
       "sourcePath": "ServiceErrorKind.BodyTooLarge",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::Closed",
       "sourcePath": "ServiceErrorKind.Closed",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::InvalidAddress",
       "sourcePath": "ServiceErrorKind.InvalidAddress",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::InvalidOptions",
       "sourcePath": "ServiceErrorKind.InvalidOptions",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::InvalidRoute",
       "sourcePath": "ServiceErrorKind.InvalidRoute",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::InvalidStatus",
       "sourcePath": "ServiceErrorKind.InvalidStatus",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::JsonEncodeFailed",
       "sourcePath": "ServiceErrorKind.JsonEncodeFailed",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::LimitExceeded",
       "sourcePath": "ServiceErrorKind.LimitExceeded",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
+      }
+    },
+    {
+      "canonicalName": "ServiceErrorKind::PermissionDenied",
+      "sourcePath": "ServiceErrorKind.PermissionDenied",
+      "kind": "constructor",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
       "canonicalName": "ServiceErrorKind::ProviderFailure",
       "sourcePath": "ServiceErrorKind.ProviderFailure",
       "kind": "constructor",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ServiceErrorKind::ProviderMissing",
-      "sourcePath": "ServiceErrorKind.ProviderMissing",
-      "kind": "constructor",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ServiceErrorKind::Unsupported",
-      "sourcePath": "ServiceErrorKind.Unsupported",
-      "kind": "constructor",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
@@ -9416,55 +9394,55 @@
       "canonicalName": "ShapeError",
       "sourcePath": "ShapeError",
       "kind": "type",
-      "namespace": "official.math",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "ShapeError::DimensionMismatch",
       "sourcePath": "ShapeError.DimensionMismatch",
       "kind": "constructor",
-      "namespace": "official.math.ShapeError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "ShapeError::ElementCountMismatch",
       "sourcePath": "ShapeError.ElementCountMismatch",
       "kind": "constructor",
-      "namespace": "official.math.ShapeError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "ShapeError::LimitExceeded",
       "sourcePath": "ShapeError.LimitExceeded",
       "kind": "constructor",
-      "namespace": "official.math.ShapeError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "ShapeError::RankMismatch",
       "sourcePath": "ShapeError.RankMismatch",
       "kind": "constructor",
-      "namespace": "official.math.ShapeError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
@@ -9493,11 +9471,11 @@
       "canonicalName": "Shutdown",
       "sourcePath": "Shutdown",
       "kind": "type",
-      "namespace": "profile.service",
+      "namespace": "std.net.http.server",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md"
+        "definition": "../../../libraries/std/net/http-server.md"
       }
     },
     {
@@ -9889,132 +9867,132 @@
       "canonicalName": "StatsError",
       "sourcePath": "StatsError",
       "kind": "type",
-      "namespace": "official.math",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::CallbackFailure",
       "sourcePath": "StatsError.CallbackFailure",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::EmptyInput",
       "sourcePath": "StatsError.EmptyInput",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::InsufficientData",
       "sourcePath": "StatsError.InsufficientData",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::InvalidProbability",
       "sourcePath": "StatsError.InvalidProbability",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::InvalidShape",
       "sourcePath": "StatsError.InvalidShape",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::LengthMismatch",
       "sourcePath": "StatsError.LengthMismatch",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::LimitExceeded",
       "sourcePath": "StatsError.LimitExceeded",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::NonFiniteInput",
       "sourcePath": "StatsError.NonFiniteInput",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::NumericalInstability",
       "sourcePath": "StatsError.NumericalInstability",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsError::ZeroVariance",
       "sourcePath": "StatsError.ZeroVariance",
       "kind": "constructor",
-      "namespace": "official.math.StatsError",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
       "canonicalName": "StatsOptions",
       "sourcePath": "StatsOptions",
       "kind": "type",
-      "namespace": "official.math",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
@@ -10417,7 +10395,7 @@
       "canonicalName": "Template",
       "sourcePath": "Template",
       "kind": "type",
-      "namespace": "official.text",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10428,19 +10406,8 @@
       "canonicalName": "TemplateError",
       "sourcePath": "TemplateError",
       "kind": "type",
-      "namespace": "official.text",
+      "namespace": "std.text.template",
       "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md"
-      }
-    },
-    {
-      "canonicalName": "TemplateFilterRegistry",
-      "sourcePath": "TemplateFilterRegistry",
-      "kind": "type",
-      "namespace": "std.text",
-      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -10450,7 +10417,7 @@
       "canonicalName": "TemplateFilters",
       "sourcePath": "TemplateFilters",
       "kind": "type",
-      "namespace": "official.text",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10461,7 +10428,7 @@
       "canonicalName": "TemplateLimits",
       "sourcePath": "TemplateLimits",
       "kind": "type",
-      "namespace": "official.text",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10472,7 +10439,7 @@
       "canonicalName": "TemplateValue",
       "sourcePath": "TemplateValue",
       "kind": "type",
-      "namespace": "official.text",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10483,7 +10450,7 @@
       "canonicalName": "TemplateValue::Bool",
       "sourcePath": "TemplateValue.Bool",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10494,7 +10461,7 @@
       "canonicalName": "TemplateValue::Float",
       "sourcePath": "TemplateValue.Float",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10505,7 +10472,7 @@
       "canonicalName": "TemplateValue::Int",
       "sourcePath": "TemplateValue.Int",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10516,7 +10483,7 @@
       "canonicalName": "TemplateValue::List",
       "sourcePath": "TemplateValue.List",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10527,7 +10494,7 @@
       "canonicalName": "TemplateValue::Null",
       "sourcePath": "TemplateValue.Null",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10538,7 +10505,7 @@
       "canonicalName": "TemplateValue::Object",
       "sourcePath": "TemplateValue.Object",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10549,7 +10516,7 @@
       "canonicalName": "TemplateValue::Str",
       "sourcePath": "TemplateValue.Str",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -10560,7 +10527,7 @@
       "canonicalName": "TemplateValue::UInt",
       "sourcePath": "TemplateValue.UInt",
       "kind": "constructor",
-      "namespace": "official.text.TemplateValue",
+      "namespace": "std.text.template",
       "stability": "experimental",
       "availability": {},
       "discovery": {
@@ -11977,11 +11944,11 @@
       "canonicalName": "VarianceOptions",
       "sourcePath": "VarianceOptions",
       "kind": "type",
-      "namespace": "official.math",
+      "namespace": "std.math.array",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md"
+        "definition": "../../../libraries/std/math/array.md"
       }
     },
     {
@@ -15760,174 +15727,6 @@
       }
     },
     {
-      "canonicalName": "official.math.array.broadcast",
-      "sourcePath": "official.math.array.broadcast",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math.array",
-        "alias": "Array",
-        "use": "use package(Math).official.math.array as Array",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
-      "canonicalName": "official.math.correlation",
-      "sourcePath": "official.math.correlation",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math",
-        "alias": "MathApi",
-        "use": "use package(Math).official.math as MathApi",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
-      "canonicalName": "official.math.map",
-      "sourcePath": "official.math.map",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math",
-        "alias": "MathApi",
-        "use": "use package(Math).official.math as MathApi",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
-      "canonicalName": "official.math.mean",
-      "sourcePath": "official.math.mean",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math",
-        "alias": "MathApi",
-        "use": "use package(Math).official.math as MathApi",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
-      "canonicalName": "official.math.quantile",
-      "sourcePath": "official.math.quantile",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math",
-        "alias": "MathApi",
-        "use": "use package(Math).official.math as MathApi",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
-      "canonicalName": "official.math.reduce",
-      "sourcePath": "official.math.reduce",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math",
-        "alias": "MathApi",
-        "use": "use package(Math).official.math as MathApi",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
-      "canonicalName": "official.math.variance",
-      "sourcePath": "official.math.variance",
-      "kind": "value",
-      "namespace": "official.math",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/plugins/math/reference.md",
-        "module": "official.math",
-        "alias": "MathApi",
-        "use": "use package(Math).official.math as MathApi",
-        "package": "reml-official-math",
-        "dependencyAlias": "Math"
-      }
-    },
-    {
       "canonicalName": "official.parse.tooling.concrete_tree",
       "sourcePath": "official.parse.tooling.concrete_tree",
       "kind": "value",
@@ -16381,174 +16180,6 @@
       }
     },
     {
-      "canonicalName": "official.text.template.compile",
-      "sourcePath": "official.text.template.compile",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template",
-        "alias": "Template",
-        "use": "use package(Text).official.text.template as Template",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.template.compile_with_filters",
-      "sourcePath": "official.text.template.compile_with_filters",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template",
-        "alias": "Template",
-        "use": "use package(Text).official.text.template as Template",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.template.filters.empty",
-      "sourcePath": "official.text.template.filters.empty",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template.filters",
-        "alias": "Filters",
-        "use": "use package(Text).official.text.template.filters as Filters",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.template.filters.register_pure",
-      "sourcePath": "official.text.template.filters.register_pure",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template.filters",
-        "alias": "Filters",
-        "use": "use package(Text).official.text.template.filters as Filters",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.template.render",
-      "sourcePath": "official.text.template.render",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template",
-        "alias": "Template",
-        "use": "use package(Text).official.text.template as Template",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.template.render_to_sink",
-      "sourcePath": "official.text.template.render_to_sink",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template",
-        "alias": "Template",
-        "use": "use package(Text).official.text.template as Template",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.template.to_diagnostic",
-      "sourcePath": "official.text.template.to_diagnostic",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.template",
-        "alias": "Template",
-        "use": "use package(Text).official.text.template as Template",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
       "canonicalName": "official.time.civil.database_version",
       "sourcePath": "official.time.civil.database_version",
       "kind": "value",
@@ -16786,534 +16417,6 @@
         "use": "use package(Time).official.time.civil as Civil",
         "package": "reml-official-time",
         "dependencyAlias": "Time"
-      }
-    },
-    {
-      "canonicalName": "profile.service.form.require_one",
-      "sourcePath": "profile.service.form.require_one",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.form",
-        "alias": "Form",
-        "use": "use package(Service).profile.service.form as Form",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.ResponseStatus.from_int",
-      "sourcePath": "profile.service.http.ResponseStatus.from_int",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http.ResponseStatus",
-        "alias": "ResponseStatus",
-        "use": "use package(Service).profile.service.http.ResponseStatus as ResponseStatus",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.close",
-      "sourcePath": "profile.service.http.close",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.form",
-      "sourcePath": "profile.service.http.form",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.get",
-      "sourcePath": "profile.service.http.get",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.header",
-      "sourcePath": "profile.service.http.header",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.html",
-      "sourcePath": "profile.service.http.html",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.input_error",
-      "sourcePath": "profile.service.http.input_error",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.json",
-      "sourcePath": "profile.service.http.json",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.json_body",
-      "sourcePath": "profile.service.http.json_body",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.listen",
-      "sourcePath": "profile.service.http.listen",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.post",
-      "sourcePath": "profile.service.http.post",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.query",
-      "sourcePath": "profile.service.http.query",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.read_body",
-      "sourcePath": "profile.service.http.read_body",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.redirect",
-      "sourcePath": "profile.service.http.redirect",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.route",
-      "sourcePath": "profile.service.http.route",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.router",
-      "sourcePath": "profile.service.http.router",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.routes",
-      "sourcePath": "profile.service.http.routes",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.safe_options",
-      "sourcePath": "profile.service.http.safe_options",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.serve",
-      "sourcePath": "profile.service.http.serve",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.serve_at",
-      "sourcePath": "profile.service.http.serve_at",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.service.http.text",
-      "sourcePath": "profile.service.http.text",
-      "kind": "value",
-      "namespace": "profile.service",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/service/reference.md",
-        "module": "profile.service.http",
-        "alias": "Http",
-        "use": "use package(Service).profile.service.http as Http",
-        "package": "reml-profile-service",
-        "dependencyAlias": "Service"
       }
     },
     {
@@ -25801,6 +24904,160 @@
       }
     },
     {
+      "canonicalName": "std.math.array.broadcast",
+      "sourcePath": "std.math.array.broadcast",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
+      "canonicalName": "std.math.array.correlation",
+      "sourcePath": "std.math.array.correlation",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
+      "canonicalName": "std.math.array.map",
+      "sourcePath": "std.math.array.map",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
+      "canonicalName": "std.math.array.mean",
+      "sourcePath": "std.math.array.mean",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
+      "canonicalName": "std.math.array.quantile",
+      "sourcePath": "std.math.array.quantile",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
+      "canonicalName": "std.math.array.reduce",
+      "sourcePath": "std.math.array.reduce",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
+      "canonicalName": "std.math.array.variance",
+      "sourcePath": "std.math.array.variance",
+      "kind": "value",
+      "namespace": "std.math.array",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/math/array.md",
+        "module": "std.math.array",
+        "alias": "Array",
+        "use": "use std.math.array as Array"
+      }
+    },
+    {
       "canonicalName": "std.math.asin",
       "sourcePath": "std.math.asin",
       "kind": "value",
@@ -26981,6 +26238,490 @@
           "HTTP 送信",
           "HTTP 取消し"
         ]
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.ResponseStatus.from_int",
+      "sourcePath": "std.net.http.server.ResponseStatus.from_int",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server.ResponseStatus",
+        "alias": "ResponseStatus",
+        "use": "use std.net.http.server.ResponseStatus as ResponseStatus"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.close",
+      "sourcePath": "std.net.http.server.close",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.form",
+      "sourcePath": "std.net.http.server.form",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.get",
+      "sourcePath": "std.net.http.server.get",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.header",
+      "sourcePath": "std.net.http.server.header",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.html",
+      "sourcePath": "std.net.http.server.html",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.input_error",
+      "sourcePath": "std.net.http.server.input_error",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.json",
+      "sourcePath": "std.net.http.server.json",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.json_body",
+      "sourcePath": "std.net.http.server.json_body",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.listen",
+      "sourcePath": "std.net.http.server.listen",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.post",
+      "sourcePath": "std.net.http.server.post",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.query",
+      "sourcePath": "std.net.http.server.query",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.read_body",
+      "sourcePath": "std.net.http.server.read_body",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.redirect",
+      "sourcePath": "std.net.http.server.redirect",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.require_one",
+      "sourcePath": "std.net.http.server.require_one",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.route",
+      "sourcePath": "std.net.http.server.route",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.router",
+      "sourcePath": "std.net.http.server.router",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.routes",
+      "sourcePath": "std.net.http.server.routes",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.safe_options",
+      "sourcePath": "std.net.http.server.safe_options",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.serve",
+      "sourcePath": "std.net.http.server.serve",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.serve_at",
+      "sourcePath": "std.net.http.server.serve_at",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
+      }
+    },
+    {
+      "canonicalName": "std.net.http.server.text",
+      "sourcePath": "std.net.http.server.text",
+      "kind": "value",
+      "namespace": "std.net.http.server",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/http-server.md",
+        "module": "std.net.http.server",
+        "alias": "Server",
+        "use": "use std.net.http.server as Server"
       }
     },
     {
@@ -34793,16 +34534,15 @@
       "sourcePath": "std.text.template.compile",
       "kind": "value",
       "namespace": "std.text.template",
-      "stability": "stable",
+      "stability": "experimental",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
+        "direct_runtime": "supported",
         "frontend": "supported",
         "interpreter": "not_audited",
         "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
@@ -34812,43 +34552,107 @@
       }
     },
     {
-      "canonicalName": "std.text.template.filter_registry.empty",
-      "sourcePath": "std.text.template.filter_registry.empty",
+      "canonicalName": "std.text.template.compile_with_filters",
+      "sourcePath": "std.text.template.compile_with_filters",
       "kind": "value",
-      "namespace": "std.text.template.filter_registry",
-      "stability": "stable",
+      "namespace": "std.text.template",
+      "stability": "experimental",
       "availability": {
         "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
         "frontend": "supported",
         "interpreter": "not_audited",
         "jit": "not_audited",
         "llvm_aot": "supported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
-        "module": "std.text.template.filter_registry",
-        "alias": "FilterRegistry",
-        "use": "use std.text.template.filter_registry as FilterRegistry"
+        "module": "std.text.template",
+        "alias": "Template",
+        "use": "use std.text.template as Template"
       }
     },
     {
-      "canonicalName": "std.text.template.render_to_string",
-      "sourcePath": "std.text.template.render_to_string",
+      "canonicalName": "std.text.template.filters.empty",
+      "sourcePath": "std.text.template.filters.empty",
       "kind": "value",
       "namespace": "std.text.template",
-      "stability": "stable",
+      "stability": "experimental",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
+        "direct_runtime": "supported",
         "frontend": "supported",
         "interpreter": "not_audited",
         "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.template.filters",
+        "alias": "Filters",
+        "use": "use std.text.template.filters as Filters"
+      }
+    },
+    {
+      "canonicalName": "std.text.template.filters.register_pure",
+      "sourcePath": "std.text.template.filters.register_pure",
+      "kind": "value",
+      "namespace": "std.text.template",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.template.filters",
+        "alias": "Filters",
+        "use": "use std.text.template.filters as Filters"
+      }
+    },
+    {
+      "canonicalName": "std.text.template.render",
+      "sourcePath": "std.text.template.render",
+      "kind": "value",
+      "namespace": "std.text.template",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.template",
+        "alias": "Template",
+        "use": "use std.text.template as Template"
+      }
+    },
+    {
+      "canonicalName": "std.text.template.render_to_sink",
+      "sourcePath": "std.text.template.render_to_sink",
+      "kind": "value",
+      "namespace": "std.text.template",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
@@ -34862,16 +34666,15 @@
       "sourcePath": "std.text.template.to_diagnostic",
       "kind": "value",
       "namespace": "std.text.template",
-      "stability": "stable",
+      "stability": "experimental",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
+        "direct_runtime": "supported",
         "frontend": "supported",
         "interpreter": "not_audited",
         "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "unsupported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",

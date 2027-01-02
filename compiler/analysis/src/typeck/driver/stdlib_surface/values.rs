@@ -19,10 +19,8 @@ mod unsafe_memory;
 pub(in super::super) use concurrency_internal::apply_async_internal_helpers;
 pub(in super::super) use contract::{
     apply_official_archive_package_contract, apply_official_locale_package_contract,
-    apply_official_math_package_contract, apply_official_parse_package_contract,
-    apply_official_testing_package_contract, apply_official_text_package_contract,
-    apply_official_time_package_contract, apply_profile_service_contract,
-    apply_stdlib_contract_all,
+    apply_official_parse_package_contract, apply_official_testing_package_contract,
+    apply_official_time_package_contract, apply_stdlib_contract_all,
 };
 #[cfg(test)]
 use contract::{apply_stdlib_contract_io, apply_stdlib_contract_path, apply_stdlib_contract_time};

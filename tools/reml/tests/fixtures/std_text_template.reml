@@ -1,0 +1,97 @@
+// `std.text.template` の7操作を使い、描画した文字列と失敗の診断を順に出力する。
+
+use base.builtin.map as Map
+use std.text.template as Template
+use std.text.template.filters as Filters
+
+let limits = { max_source_bytes: 4096 as uint, max_nodes: 64 as uint, max_depth: 4 as uint }
+
+fn options(escape_html: bool, max_output_bytes: uint) -> RenderOptions =
+  { escape_html: escape_html, max_output_bytes: max_output_bytes }
+
+fn values() -> Map<string, TemplateValue> =
+  Map.empty_map()
+    |> Map.insert("name", TemplateValue.Str("<Re" + "ml>"))
+    |> Map.insert("low", TemplateValue.Int(-9223372036854775807))
+    |> Map.insert("high", TemplateValue.UInt(18446744073709551615))
+    |> Map.insert("half", TemplateValue.Float(0.5))
+    |> Map.insert("none", TemplateValue.Null)
+    |> Map.insert("show", TemplateValue.Bool(true))
+    |> Map.insert("rows", TemplateValue.List([TemplateValue.Str("a&"), TemplateValue.Int(2)]))
+    |> Map.insert("object", TemplateValue.Object(Map.empty_map() |> Map.insert("k", TemplateValue.Int(-1))))
+
+fn brackets(value: TemplateValue, arguments: List<TemplateValue>) -> Result<TemplateValue, TemplateError> =
+  match value with
+  | TemplateValue.Str(text) -> match arguments with
+    | [TemplateValue.Int(count), ..] -> Ok(TemplateValue.Str("[{text}:{count}]"))
+    | _ -> Ok(TemplateValue.Str("[{text}]"))
+  | other -> Ok(other)
+
+// 失敗を返すフィルター。中で別のテンプレートを作り、その失敗をそのまま渡す。
+fn refuse(value: TemplateValue, _: List<TemplateValue>) -> Result<TemplateValue, TemplateError> =
+  match Template.compile(r"{{", limits) with
+  | Ok(_) -> Ok(value)
+  | Err(error) -> Err(error)
+
+fn registry() -> Result<TemplateFilters, TemplateError> = {
+  let first = try Filters.register_pure(Filters.empty(), "brackets", brackets)
+  Filters.register_pure(first, "refuse", refuse)
+}
+
+fn code(error: TemplateError) -> string = {
+  let diagnostic = Template.to_diagnostic(error)
+  let text = if diagnostic.message == "" then "no message" else diagnostic.message
+  let place = match Map.get(diagnostic.extensions, "template.source_span") with
+    | .Some(_) -> " at source"
+    | .None -> ""
+  match diagnostic.code with
+  | .Some(code) -> "{code}: {text}{place}"
+  | .None -> text
+}
+
+fn show(source: string, escape_html: bool, limit: uint) -> Result<string, TemplateError> = {
+  let filters = try registry()
+  let template = try Template.compile_with_filters(source, limits, filters)
+  Template.render(template, values(), options(escape_html, limit))
+}
+
+fn line(source: string, escape_html: bool, limit: uint) -> string = match show(source, escape_html, limit) with
+  | Ok(text) -> text
+  | Err(error) -> "err " + code(error)
+
+fn reject(_chunk: string) -> Result<(), TemplateError> = match Template.compile(r"}}", limits) with
+  | Ok(_) -> Ok(())
+  | Err(error) -> Err(error)
+
+fn round() -> () !{io} {
+  println(line(r"hello {{ name }}", true, 256))
+  println(line(r"hello {{ name }}", false, 256))
+  println(line(r"{{ low }} {{ high }} {{ half }} {{ none }} {{ show }} {{ rows }} {{ object }}", false, 256))
+  println(line(r"{% if show %}{% for row in rows %}<{{ row }}>{% endfor %}{% else %}no{% endif %}", false, 256))
+  println(line(r"{{ name | brackets }} {{ name | brackets(low) | brackets }}", true, 256))
+  println(line(r"{{ name | missing }}", false, 256))
+  println(line(r"{{ name | refuse }}", false, 256))
+  println(line(r"{{ absent }}", false, 256))
+  println(line(r"{% if name %}{% endif %}", false, 256))
+  println(line(r"{{ name", false, 256))
+  println(line(r"{{ name }}", false, 4))
+  println(line(r#"<a href="{{ name }}">"#, true, 256))
+  match Filters.register_pure(Filters.empty(), "1", brackets) with
+  | Ok(_) -> println("registered")
+  | Err(error) -> println("err " + code(error))
+  match Template.compile(r"one {{ name }}", limits) with
+  | Ok(template) -> {
+    let written = Template.render_to_sink(template, values(), options(true, 64), chunk => { print("({chunk})"); Ok(()) })
+    println(if Result.is_ok(written) then " ok" else " err")
+    match Template.render_to_sink(template, values(), options(true, 64), reject) with
+    | Ok(_) -> println("written")
+    | Err(error) -> println("err " + code(error))
+  }
+  | Err(error) -> println("err " + code(error))
+}
+
+// 繰り返して、使い終わった値が残らないことも確かめる。
+fn main() -> int {
+  for _ in 0..200 { round() }
+  0
+}

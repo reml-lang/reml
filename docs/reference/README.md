@@ -22,7 +22,6 @@ Start with the overview to choose an execution mode. The individual references d
 - [How language features map to the implementation](../../compiler/execution/reference/language-implementation.md)
 - [WebAssembly targets, artifacts, and capabilities](../../compiler/backend/wasm/reference.md)
 - [WASI 0.3 asynchronous operations and release criteria](../../runtime/hosts/wasi/async-semantics.md)
-- [HTTP service profile](../../runtime/profiles/service/reference.md)
 
 ## Standard library
 
@@ -61,7 +60,7 @@ Each module documents its types, operations, effects, ownership rules, and error
 
 ## API index
 
-Look up a type or function to find its definition and visibility across the standard library, runtime profiles, and official packages.
+Look up a type or function to find its definition and visibility across the standard library and official packages.
 
 - [API index](stdlib-api/README.md)
 - [Search APIs](stdlib-api/index.html)
@@ -90,7 +89,6 @@ Find installation and execution instructions, required capabilities, and specifi
 - [Capabilities for virtual and shared memory](../../libraries/plugins/memory/reference.md)
 - [Package for archives](../../libraries/plugins/encoding/reference.md)
 - [Locale support in `official.locale`](../../libraries/plugins/locale/reference.md)
-- [Arrays and statistics in `official.math`](../../libraries/plugins/math/reference.md)
 - [Test execution and results in `official.testing`](../../libraries/plugins/testing/reference.md)
 - [Calendar dates and time conversions in `official.time`](../../libraries/plugins/time/reference.md)
 - [Process and thread capabilities](../../libraries/plugins/process/reference.md)
@@ -104,7 +102,7 @@ Find installation and execution instructions, required capabilities, and specifi
 | --- | --- |
 | Inputs, engines, and exit status for `reml run` | Start with the [CLI guide](../guides/tooling/reml-cli-current.md), then read about [execution requests and results](../../compiler/execution/reference/execution-modes.md). |
 | Adding dependencies, locating artifacts, and installing plugins | Start with [package management](../../tools/reml/reference/package-manager-cli.md), then see [registry and distribution](../../tools/reml/reference/registry-distribution.md) or the [extension plugin contract](../../libraries/plugins/extension-plugin-runtime.md). |
-| Available APIs and execution requirements | Choose among [standard modules](../../libraries/std/stdlib-overview.md#2-章ガイド), [optional runtime profiles](execution/README.md#runtime-profiles), and [separately distributed official packages](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ). |
+| Available APIs and execution requirements | Choose between [standard modules](../../libraries/std/stdlib-overview.md#2-章ガイド) and [separately distributed official packages](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ). |
 | Publishing DSLs, parsing, and registering extensions | See [DSL declarations](../../spec/boundaries/dsl.md), the [standard parser API](../../libraries/std/parse/reference.md#13-stdparseplugin), and [plugin registration requirements](../../libraries/plugins/core-parse/reference.md). |
 
 ## Language conformance examples

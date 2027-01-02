@@ -114,7 +114,7 @@ fn extern_function_value(
 ) -> Option<TypedExprKindDraft> {
     let metadata = env.lookup_surface_metadata(name)?;
     if metadata.canonical_name.as_deref()
-        == Some(reml_contracts::stdlib::v3::OFFICIAL_TEXT_REGISTER_PURE_FILTER)
+        == Some(reml_contracts::stdlib::v3::TEMPLATE_REGISTER_PURE)
     {
         let mut violation = super::TypecheckViolation::safety_contract_violation(
             span,

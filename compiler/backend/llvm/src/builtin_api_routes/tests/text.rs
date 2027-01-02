@@ -212,10 +212,6 @@ fn eight_text_test_only_routes_in_slice_seven_resolve_from_generated_projection(
             "std.text.string.to_uppercase",
             "reml_std_text_string_to_uppercase_v1",
         ),
-        (
-            "std.text.template.filter_registry.empty",
-            "reml_std_text_template_filter_registry_empty_v1",
-        ),
     ];
     for (path, symbol) in expected {
         let id = StdApiId::from_canonical_path(path);
@@ -282,30 +278,10 @@ fn unicode_text_routes_resolve_from_generated_projection() {
 }
 
 #[test]
-fn text_routes_classify_native_and_unsupported_operations() {
+fn text_routes_are_all_native() {
     let routes = generated_v3_text::ROUTES;
-    assert_eq!(routes.len(), 104);
-    assert_eq!(
-        routes
-            .iter()
-            .filter(|route| route.route == "direct_native")
-            .count(),
-        101
-    );
-    assert_eq!(
-        routes
-            .iter()
-            .filter(|route| route.route == "custom_llvm")
-            .count(),
-        0
-    );
-    assert_eq!(
-        routes
-            .iter()
-            .filter(|route| route.route == "unsupported")
-            .count(),
-        3
-    );
+    assert_eq!(routes.len(), 107);
+    assert!(routes.iter().all(|route| route.route == "direct_native"));
     for path in [
         "std.text.as_bytes",
         "std.text.bytes.decode_utf8",

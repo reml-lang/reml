@@ -115,10 +115,7 @@ pub(super) fn assign(
         "module binding assignment",
     );
     let mut instrs = value.instrs;
-    if !fresh
-        && !is_owned_url_string_projection(value_id, expr_map, ssa)
-        && prepare_binding_ownership(value_id, Some(&source_ty), expr_map, ssa, &mut instrs)
-    {
+    if !fresh && prepare_binding_ownership(value_id, Some(&source_ty), expr_map, ssa, &mut instrs) {
         instrs.extend(retain(&value.operand, &ty, &source_ty, ssa));
     }
     instrs.push(LlvmInstr::Call {

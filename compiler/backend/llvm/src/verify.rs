@@ -339,9 +339,6 @@ impl Verifier {
                     Some(code @ "official.parse.unsupported_target") => {
                         Some((code, "reml-official-parse"))
                     }
-                    Some(code @ "official.text.unsupported_target") => {
-                        Some((code, "reml-official-text"))
-                    }
                     _ => None,
                 };
                 if let Some((code, package)) = unavailable_package {
@@ -726,9 +723,6 @@ fn wasm_external_symbol_diagnostic(symbol: &str, triple: &Triple) -> Option<&'st
         {
             return Some("official.parse.unsupported_target");
         }
-        if symbol.starts_with("reml_official_text_") {
-            return Some("official.text.unsupported_target");
-        }
     }
     let Some(class) = runtime_symbol_target_class(symbol) else {
         return Some("target.wasm.native_ffi_unsupported");
@@ -1038,8 +1032,8 @@ mod native_constraint_tests {
                 Some("official.parse.unsupported_target")
             );
             assert_eq!(
-                wasm_external_symbol_diagnostic("reml_official_text_template_compile_v1", &triple),
-                Some("official.text.unsupported_target")
+                wasm_external_symbol_diagnostic("reml_std_text_template_compile_v1", &triple),
+                Some("target.wasm.runtime_symbol_unavailable")
             );
         }
         assert_eq!(

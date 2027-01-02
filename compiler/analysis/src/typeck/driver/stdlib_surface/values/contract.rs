@@ -72,18 +72,6 @@ pub(in super::super::super) fn apply_official_locale_package_contract(
     )
 }
 
-pub(in super::super::super) fn apply_official_math_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_official_package_contract(
-        env,
-        var_gen,
-        stdlib::v3::official_math_catalog_contract(),
-        stdlib::v3::OFFICIAL_MATH_PACKAGE_NAMESPACE,
-    )
-}
-
 pub(in super::super::super) fn apply_official_parse_package_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -105,18 +93,6 @@ pub(in super::super::super) fn apply_official_testing_package_contract(
         var_gen,
         stdlib::v3::official_testing_catalog_contract(),
         stdlib::v3::OFFICIAL_TESTING_PACKAGE_NAMESPACE,
-    )
-}
-
-pub(in super::super::super) fn apply_official_text_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_official_package_contract(
-        env,
-        var_gen,
-        stdlib::v3::official_text_catalog_contract(),
-        stdlib::v3::OFFICIAL_TEXT_PACKAGE_NAMESPACE,
     )
 }
 
@@ -158,9 +134,7 @@ fn apply_official_package_contract(
             parameter.constraints.clear();
         }
         let path = surface.canonical_path.as_str();
-        let streams_output = path == stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK;
-        let runs_doctests = path == "official.testing.doctest.run_cases";
-        if streams_output || runs_doctests {
+        if path == "official.testing.doctest.run_cases" {
             unconstrained.effects.open_row = None;
             let TypeExpr::Function { effects, .. } = &mut unconstrained.parameters[3].ty else {
                 unreachable!("official package callback signature");
@@ -178,56 +152,6 @@ fn apply_official_package_contract(
             }
         }
         registry.register_package_public(&surface.canonical_path, namespace, scheme)?;
-    }
-    Ok(())
-}
-
-pub(in super::super::super) fn apply_profile_service_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::profile_service_catalog_contract();
-    for frontend in contract
-        .frontend
-        .iter()
-        .filter(|item| item.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("profile service frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("profile service signature");
-        let mut unconstrained = signature.clone();
-        for parameter in &mut unconstrained.type_parameters {
-            parameter.constraints.clear();
-        }
-        let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
-            for constraint in &parameter.constraints {
-                scheme
-                    .constraints
-                    .insert(constraint.clone().into(), Type::var(*variable));
-            }
-        }
-        if surface.canonical_path == stdlib::v3::RESPONSE_STATUS_FROM_INT {
-            registry.register_package_public_name(
-                "ResponseStatus.from_int",
-                &surface.canonical_path,
-                stdlib::v3::PROFILE_SERVICE_NAMESPACE,
-                scheme.clone(),
-            )?;
-        }
-        registry.register_package_public(
-            &surface.canonical_path,
-            stdlib::v3::PROFILE_SERVICE_NAMESPACE,
-            scheme,
-        )?;
     }
     Ok(())
 }
@@ -251,7 +175,12 @@ fn borrowing_schemes<'a>(
                 .canonical_path
                 .as_str();
             let mut signature = signature.clone();
-            if matches!(path, "std.gpu.with_device" | "std.gui.native.with_frame") {
+            if matches!(
+                path,
+                "std.gpu.with_device"
+                    | "std.gui.native.with_frame"
+                    | stdlib::v3::TEMPLATE_RENDER_TO_SINK
+            ) {
                 signature.effects.open_row = None;
                 let TypeExpr::Function { effects, .. } =
                     &mut signature.parameters.last_mut().expect("本体の引数").ty
@@ -287,7 +216,15 @@ pub(in super::super::super) fn apply_stdlib_contract_math(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    apply_entries(env, var_gen, |path| path.starts_with("std.math."))
+    apply_entries(env, var_gen, |path| {
+        path.starts_with("std.math.") && !path.starts_with("std.math.array.")
+    })?;
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::math_array_catalog_contract);
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(contract, &mut registry, |_| false) {
+        registry.register(path, scheme)?;
+    }
+    Ok(())
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_observability(
@@ -499,12 +436,14 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
     let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| {
-            path.starts_with("std.text.") && !generated(path)
+            path.starts_with("std.text.")
+                && !path.starts_with("std.text.template.")
+                && !generated(path)
         })
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
-        93,
+        89,
         "std.text contract projection drift"
     );
     for (_, canonical_path, signature_id, binding, _) in registrations {
@@ -562,7 +501,6 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
                     | "std.text.string.slice_from_scalar"
                     | "std.text.string.to_lowercase"
                     | "std.text.string.to_uppercase"
-                    | "std.text.template.filter_registry.empty"
                     | "std.text.trim"
                     | "std.text.unicode.chars"
                     | "std.text.unicode.eq_bytes"
@@ -637,7 +575,21 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
     super::apply_std_text_pretty_doc(env, var_gen)?;
     super::apply_text_extensions(env, var_gen)?;
     super::apply_std_text_unicode(env, var_gen)?;
-    super::apply_text_bytes(env, var_gen)
+    super::apply_text_bytes(env, var_gen)?;
+    apply_stdlib_contract_template(env, var_gen)
+}
+
+/// `std.text.template` は、出力先の関数の効果を呼び出し側で調べる。
+fn apply_stdlib_contract_template(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::text_template_catalog_contract);
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(contract, &mut registry, |_| false) {
+        registry.register(path, scheme)?;
+    }
+    Ok(())
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_encode(
@@ -799,7 +751,32 @@ pub(in super::super::super) fn apply_stdlib_contract_net(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    apply_entries(env, var_gen, |path| path.starts_with("std.net."))
+    apply_entries(env, var_gen, |path| {
+        path.starts_with("std.net.") && !path.starts_with("std.net.http.server.")
+    })?;
+    apply_stdlib_contract_http_server(env, var_gen)
+}
+
+/// `std.net.http.server` は、消費する `Server` と `Router`、書き換える `Request` を所有権から決める。
+fn apply_stdlib_contract_http_server(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::net_http_server_catalog_contract);
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(contract, &mut registry, |_| false) {
+        if path == stdlib::v3::RESPONSE_STATUS_FROM_INT {
+            // 型の名前からも呼べるようにする。
+            registry.register_package_public_name(
+                "ResponseStatus.from_int",
+                path,
+                "std.net.http.server",
+                scheme.clone(),
+            )?;
+        }
+        registry.register(path, scheme)?;
+    }
+    Ok(())
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_intrinsics(

@@ -34,7 +34,7 @@
 | Unicodeの型、位置のcache、統計を確認する | [Unicode節§4](#4-unicode-型と基本契約)・[§4.2](#42-graphemeseq-の-index-cache--stats-契約) |
 | 正規化・ケース変換・幅、データ版、安全性、外部符号化を確認する | Unicode節の[§5](#5-正規化ケース変換幅調整)・[§5.2](#52-component別unicode-data)・[§7](#7-セキュリティと運用)・[§8](#8-エンコーディング境界-api) |
 | 正規表現で文字列を調べ、置き換える | [§10](#10-stdtextregex) |
-| templateと公式packageの契約を確認する | [§11](#11-stdtexttemplate)。移行関係は[§11.8](#118-officialtext-product境界)、package-nativeの型・制限は[§11.9](#119-reml-official-text-v01-contract)を読む |
+| テンプレートに値を差し込む | [§11](#11-stdtexttemplate)。以前の名前からの書き換えは[§11.9](#119-以前の名前からの書き換え)を読む |
 | 幅に応じた整形を行う | [§12](#12-stdtextpretty)。`Doc`の構成、レイアウト、例の順に読む |
 
 切り出しの位置単位は関数名に含まれる。[§5.2](#52-stdtextstring-の-scalar-index-契約)の `slice_by_scalar` はスカラ値、`slice_by_byte` はバイト、`slice_by_grapheme` は拡張書記素クラスタの位置を使う。[§5.3のdecoder](#53-ordinary-text-の反復分割変換契約)は、通常の入力を借用し、`feed` はデコーダを可変借用し、`finish` は消費する。
@@ -404,7 +404,6 @@ fn std.text.utf8.feed(decoder: &write Utf8Decoder, bytes: bytes) -> Result<strin
 fn std.text.utf8.finish(decoder: Utf8Decoder) -> Result<string, UnicodeError>
 fn std.text.string.to_lowercase(text: string) -> string
 fn std.text.string.to_uppercase(text: string) -> string
-fn std.text.template.filter_registry.empty() -> TemplateFilterRegistry
 ```
 
 返却する `string`、`Iter`、互換 `List` は、入力ストレージから独立した所有値である。
@@ -462,11 +461,9 @@ MIRとネイティブLLVMは同じ逐次デコーダを使用する。どちら�
 
 canonical draftの`LimitExceeded`と`Utf8Error`は、単独の公開型surfaceを持たない。current contractでは`std.text.UnicodeError`へ統合するpost-freeze型補正として扱い、診断化時も`kind`、`offset`、`phase`を失わない。
 
-**大小変換・registry・互換面:**
+**大小変換・互換面:**
 
 `to_lowercase`と`to_uppercase`は、locale非依存のUnicode default case mappingをスカラ値列全体へ適用する。1スカラ値から複数への展開を保持し、ASCII-only変換へ縮退しない。正規化、case folding、locale固有規則は暗黙に行わない。locale-aware変換の契約は`std.text.unicode.to_lower` / `to_upper`を参照する。
-
-`filter_registry.empty`はentryを持たないopaque `TemplateFilterRegistry`のowned ownerを返す。native layoutは非公開で、最後の`dec_ref`がpayloadを一度だけ解放する。既存template APIはregistryを借用し、所有権を消費しない。
 
 旧`std.text.string.chars`と`std.text.string.split`は、同じ要素列をeagerなowned `List`へ収集するcompatibility-forwarderである。旧`string.is_empty`と`string.trim`も、対応する正準入口へ意味を変えずforwardする。旧名をこの判断だけで削除しない。これらの入口はすべてdeep explicit-import面であり、preludeへ再exportしない。
 
@@ -1054,7 +1051,7 @@ let bytes = Unicode.utf16_range_to_utf8_bytes("界e\u{0301}🙂", emoji)
 | 担当節 | 扱う契約 |
 | --- | --- |
 | [`std.text.regex`](#10-stdtextregex) | パターンの変換、検索、グループ、置換 |
-| [`std.text.template`](#11-stdtexttemplate) | template segment、filter registry、render policy |
+| [`std.text.template`](#11-stdtexttemplate) | テンプレートの解析、フィルター、描画、HTML のエスケープ |
 | [`std.text.pretty`](#12-stdtextpretty) | `Doc` layout API、CST printer |
 
 これらの節と、共通契約の正本を読み分ける。
@@ -1182,195 +1179,35 @@ MIR 実行とネイティブ AOT は同じ照合の実装を使い、結果も�
 
 ## 11. `std.text.template`
 
-この節では、template segmentと式・制御の構造、filterの登録、compile / render、失敗と診断、`official.text`のproduct境界の順に説明する。メタデータと位置付けを確認してから、具体的な構造とAPIへ進む。
+`std.text.template` は、文字列のテンプレートを解析し、値を差し込んで描画する。条件分岐、繰り返し、自作のフィルター、HTML のエスケープを使える。文字列の中で式の値を埋めるだけなら、[文字列補間と`format`](#62-文字列補間と-format)で足りる。
 
-### 11.1 仕様メタデータ
-
-| 項目 | 内容 |
-| --- | --- |
-| ステータス | 正式仕様 |
-| 正準名 | `std.text.template` |
-| 効果タグ | `@pure`, `effect {mem}`, `effect {audit}` |
-| 契約参照モジュール | `std.text`, `std.errors.diagnostic` |
-| 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.os`](../os/reference.md) |
-
-「正式仕様」は文書の区分を示す。個々のAPI・filterについて、公開pathや型、効果、capability・Stage、engine・targetでの提供を別々に確認する。`@pure` / `effect {mem}` / `effect {audit}`のタグは、各操作やfilterの条件と対応付けて読む。契約参照モジュールの列挙と、利用者のimportやpackage artifactも区別する。
-
-### 11.2 位置付け
-
-`std.text.template`は、template segment構造、filter registry、compile / render APIの正本である。[文字列補間と`format`](#62-文字列補間と-format)などの基本整形APIは`std.text`前半に残し、本節は高度な埋め込み展開とrender policyを扱う。
-
-構造を確認する場合は[§11.3](#113-セグメント構造と抽象構文)、コンパイル後の実行や出力を確認する場合は[§11.5](#115-コンパイルとレンダリング-api)へ進む。filterの登録・権限条件は、その間の§11.4で読む。
-
-| 関心 | 正本・参照先 |
-| --- | --- |
-| filterのcapability・Stage条件 | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md) |
-| error code・severity | `std.errors.diagnostic`（[`std.errors`](../errors/reference.md)） |
-| 監査eventの命名 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
-
-**提供範囲と効果の照合（F105・F267）:** 本節が示す契約と、Rust helper・公開登録・各engineの実行、後続§11.8 / §11.9の`official.text`契約を実行台帳で対応付ける。分類タグ、操作やfilterの効果、capability検証、診断値の生成、実際の監査送出は、それぞれ確認する。内部実装や一部の検証結果に合わせて、公開契約の範囲・効果・失敗を変更しない。
-
-### 11.3 セグメント構造と抽象構文
-
-テンプレート全体のsegment、埋め込む式、制御ブロックを分けて定義する。次の宣言では、それぞれのvariantと保持する値を確認する。
+### 11.1 使い方
 
 ```reml
-pub type TemplateSegmentId = u32
+use base.builtin.map as Map
+use std.text.template as Template
 
-pub type TemplateSegment =
-  | Literal(str: string)
-  | Interpolate(expr: TemplateExpr, filters: List<TemplateFilterId>)
-  | Control(block: TemplateBlock, body: List<TemplateSegment>)
-  | Comment(str: string)
-
-pub type TemplateExpr =
-  | Path(IdentPath)
-  | Literal(TemplateLiteral)
-  | Call(IdentPath, args: List<TemplateExpr>)
-
-pub type TemplateBlock =
-  | If(condition: TemplateExpr, else_body: Option<List<TemplateSegment>>)
-  | For(bind: Ident, iter: TemplateExpr)
-  | Scoped(scope: Ident, params: List<TemplateExpr>)
-
-pub type TemplateLiteral = string | bool | int | float | Json
+fn greet(name: string) -> Result<string, TemplateError> = {
+  let limits = { max_source_bytes: 4096 as uint, max_nodes: 64 as uint, max_depth: 4 as uint }
+  let template = try Template.compile(r"<p>{{ name }} さん</p>", limits)
+  let values = Map.empty_map() |> Map.insert("name", TemplateValue.Str(name))
+  Template.render(template, values, { escape_html: true, max_output_bytes: 65536 as uint })
+}
 ```
 
-| 構造 | variant・役割 |
-| --- | --- |
-| `TemplateSegment` | `Literal`、`Interpolate`、`Control`、`Comment`で構成する。埋込み式のfilter列と、制御ブロックのsegment列は宣言の型に従う |
-| `TemplateExpr` | `Path`、`Literal`、`Call`で、参照・値・呼出しを表す |
-| `TemplateBlock` | `If`、`For`、`Scoped`で、制御ブロックを表す |
+通常の文字列リテラルでは `{` が文字列補間の始まりになるため、テンプレートは生文字列 `r"…"` で書く。引用符を含むときは `r#"…"#` を使う。[実行できる例](../../../tests/examples/practical/std_text/template/canonical.reml)
 
-`TemplateSegment`は`List`ベースで保持し、`TemplateProgram`生成時に共有構造を採用する。`Scoped`は`TemplateBlock`のvariantで、`Control` segmentへ渡す制御ブロックの1つである。template固有namespaceを表し、拡張余地を残す。旧説明では、この組合せを`Control::Scoped`と表記していた。
-
-値モデルは、config / dataの再編先と整合させる。`TemplateLiteral`の列挙、filterに渡す`Value`、後続の`official.text.TemplateValue`との対応は、型名の類似だけで同一とせず、下のF303で照合する。
-
-### 11.4 フィルター登録と capability 連携
-
-```reml
-pub type TemplateFilter = fn(Value, List<Value>, &TemplateRenderCtx) -> Result<Value, TemplateError>
-
-pub type TemplateFilterRegistry
-pub type TemplateFilterId = u32
-
-fn register_pure(registry: &write TemplateFilterRegistry, name: string, filter: TemplateFilter) -> Result<(), TemplateFilterError>
-fn lookup(registry: &TemplateFilterRegistry, id: TemplateFilterId) -> Option<(TemplateFilter, CapabilityId)>
-```
-
-| 操作 | 条件・結果 |
-| --- | --- |
-| `register_pure` | 純粋なfilterを登録する |
-| `lookup` | IDからfilterを調べる |
-
-`TemplateFilterId`は解析段階で解決し、render時の名前検索コストを避ける。宣言の固定幅型名は、[基本型](../../../spec/README.ja.md#値式型)に合わせて`u32`とする。
-
-宣言の返値`TemplateFilterError`と、上の未付与時の`TemplateError::CapabilityMissing`との接続は、下のF303で照合する。`register_pure`の対象となるfilterの純粋性と、registry更新の効果も分けて確認し、ここでは新しいエラー型やcapabilityの番兵を補わない。
-
-**公式パッケージのフィルター。** §11.9の `TemplateFilters` が関数値を保持する。例えば `{{ name | replace(other) | wrap }}` では、`replace` に `name` の値と引数 `other` の値を渡し、その結果を `wrap` に渡す。フィルターを左から順に適用してから描画形式に応じてエスケープする。権限付きフィルターは登録時と各呼び出しの直前に、実行開始時に保存した付与、提供元の現在の状態、要求Stageを照合する。 実装・検証記録
-
-### 11.5 コンパイルとレンダリング API
-
-解析して再利用するprogramを生成する段階と、contextを使って出力する段階を分ける。program・context・sink・escape policyの型を、各操作の署名と対応付けて読む。
-
-```reml
-pub type TemplateProgram
-pub type TemplateContext = Map<string, Value>
-pub type TemplateRenderCtx
-pub type TemplateSink = fn(Chunk) -> Result<(), TemplateError>
-pub enum EscapePolicy = HtmlStrict | Text | Custom(fn(string) -> Result<string, TemplateError>)
-
-fn compile(template: string, registry: &TemplateFilterRegistry) -> Result<TemplateProgram, TemplateError>
-fn render(program: &TemplateProgram, context: TemplateContext, sink: TemplateSink) -> Result<(), TemplateError>
-fn render_to_string(program: &TemplateProgram, context: TemplateContext) -> Result<string, TemplateError>
-fn with_escape_policy(program: &TemplateProgram, policy: EscapePolicy) -> TemplateProgram
-```
-
-| 操作 | 役割・結果 |
-| --- | --- |
-| `compile` | テンプレート構文を解析し、再利用可能な`TemplateProgram`を生成する |
-| `render` | `TemplateSink`へ逐次chunkを渡すstreaming経路 |
-| `render_to_string` | 単純な利用向けに、所有文字列を返す経路 |
-| `with_escape_policy` | `HtmlStrict`を既定とし、明示的な切替だけを許す |
-
-署名では、`compile`はregistryを、`render` / `render_to_string` / `with_escape_policy`はprogramを借用する。返値の所有・共有、contextやcallbackの保持、失敗時の後始末は、それぞれの契約との対応を確認する。
-
-**公開接続と個別契約の照合（F105・F267・F303）:** ASTと値モデル、filterのID解決・登録失敗、programの共有/所有・sinkとescapeの条件を実行台帳F303で追跡する。Rust最小helper、公開登録、各engine、後続の`official.text`契約を区別し、内部表現に合わせて宣言を縮めない。型受理だけを共有構造・capability検証・streaming・HTML escapeや全失敗情報の実証とは扱わない。
-
-### 11.6 エラーモデル
-
-次は、テンプレート処理の失敗値と診断変換のAPI宣言断片である。失敗値が保持する情報と、公開診断へ変換・提示する処理を分けて読む。
-
-```reml
-pub enum TemplateError =
-  | ParseError(Diagnostic)
-  | FilterMissing{name: string, available: List<string>}
-  | CapabilityMissing{id: CapabilityId, filter: string}
-  | RenderPanic{reason: string, backtrace: Option<TraceId>}
-  | SinkFailed{diagnostic: Diagnostic}
-
-fn to_diagnostic(err: TemplateError, span: Option<Span>) -> Diagnostic
-fn from_parse_error(parse: ParseError) -> TemplateError
-```
-
-| 失敗値 | 保持する情報・責務 |
-| --- | --- |
-| `ParseError` | 宣言の`Diagnostic`を保持する |
-| `FilterMissing` | filter名と修正候補の一覧を保持し、diagnosticsでの候補提示と整合させる |
-| `CapabilityMissing` | capability IDとfilter名を保持し、filter registryとruntime capability境界の失敗を表す |
-| `RenderPanic` | 理由と任意のbacktraceを、宣言の`string` / `Option<TraceId>`で保持する |
-| `SinkFailed` | IO / network出力失敗の`Diagnostic`を保持し、render処理と出力経路の責務を分ける |
-
-`from_parse_error`は`ParseError`を`TemplateError`へ、`to_diagnostic`は`TemplateError`と任意の`Span`を`Diagnostic`へ変換する宣言である。公開診断へ引き渡す条件は次節を参照する。
-
-**失敗値と診断変換の照合（F296・F303・F304）:** 5つのvariantとpayload、filter登録の失敗型、診断変換の引数・保存情報を実行台帳で対応付ける。Rust最小helperの2種類の失敗や、後続`official.text`のopaque errorを、この宣言の全variantへ対応済みとは扱わない。未記載のpanic捕捉範囲や、既存診断と引数`span`が競合した場合の優先順は、ここでは補わない。
-
-### 11.7 diagnostics・audit との接続
-
-template固有失敗の既定domainは`DiagnosticDomain::Template`とする。診断値のモデルは[`std.errors`](../errors/reference.md)の`std.errors.diagnostic`、公開診断の提示・transportと監査への正規化は[診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)を参照する。
-
-本節の正準コードは、`template.render.failure`、`template.filter.unknown`、`template.capability.missing`、`template.escape.bypassed`である。失敗値のvariantと診断コードは、それぞれの契約として対応を確認する。
-
-| 対象 | 条件・要件 |
-| --- | --- |
-| `Diagnostic.extensions["template"]` | `template_id`、`segment`、`filter`、`capability`、`escape_policy`、`context_snapshot`を保持してよい |
-| 個人情報を含む`context_snapshot` | CLI / LSP / auditへ渡す前にマスクする |
-
-追加情報の保持は任意であり、保持した`context_snapshot`に対する上記のマスク条件とは分けて読む。診断値を生成することと、CLI / LSPで提示したり監査sinkへ送出したりすることも別の処理である。情報の保存・正規化とマスクの適用順序はF296・F304、監査送出と効果はF267で照合し、未記載のfield型や全失敗への一律付与は補わない。
-
-### 11.8 `official.text` product境界
-
-この節は、`std.text`の互換入口と公式packageへの移行関係を定める。API IDの関係、物理的な配置の互換性、実行経路の提供状況を分けて確認する。
-
-| 移行対象 | API IDと互換性 |
-| --- | --- |
-| templateの`compile` / `render_to_string` | 別API IDを持つ`official.text.template.compile` / `render`へのcompatibility forwarderとして扱う。`render_to_string`から`render`への対応は、package移動と同時に生じる名称移行である |
-| templateの`to_diagnostic` | API IDを維持したまま`official.text`へpackage relocationする。現行`std.text`物理面はplacement compatibilityとして残る |
-
-移行先は、`reml-official-text` packageを明示的にimportする公開面である。preludeへ再exportしない。配布artifactとtarget frontend projectionがない段階では、core compilerへ`official.text`をbuiltin注入しない。package-nativeの型・署名・制限とartifactの条件は、次の§11.9で読む。
-
-**実装・移行記録。** 現在のv3 catalogでは、上の3つの`std.text`物理面は明示的`unsupported`である。`official.text`のcatalogは、解決済みartifactを前提に7つのpackage valueとversioned direct-native routeを持つ。この2つの経路を、互換関係やAPI IDだけから同じ提供状態とはみなさない。
-
-従来の「provider接続はP50 function driftで別途閉じる」という記述は、接続前の計画である。2026-09-17のofficial.text第1 sliceとtest-only sliceは、package側の7 APIと4 APIをそれぞれ閉じた記録として読む。Rustのtemplate extension moduleと過去の実行証拠だけを根拠に、旧`std.text`経路の接続済み化や、未監査engine・targetへの対応拡大を行わない。現在の提供範囲と再開条件は、[P80最終handoff](../maintenance.md)と各catalogを照合する。
-
-`std.text` sourceの削除は未承認である。移行先の先行提供、利用観測、deprecation、exact fix-it、移行期間、明示的なremoval authorizationが揃うまで保持する。上のslice完了だけで、削除条件を満たしたとは扱わない。
-
-### 11.9 `reml-official-text` v0.1 contract
-
-`official.text`は、`reml-official-text` artifactが解決されたときだけ有効にする。Reml coreへのbuiltin登録やpreludeへの再exportは行わない。現行`std.text.template`の公開identityは保持する。正規表現はパッケージに含めず、[`std.text.regex`](#10-stdtextregex)を使う。
-
-パッケージの7 valueは、パッケージ固有の6 valueと、API IDを維持して移転する`to_diagnostic`からなる。互換入口・名称移行・placement compatibilityの関係は、前の[§11.8](#118-officialtext-product境界)を参照する。
-
-次の宣言断片で、compiled owner、templateの値と制限、各APIの完全署名を確認する。宣言後の説明は、既定値、所有権、上限、templateの対応範囲、targetの順に読む。
+### 11.2 型と操作
 
 ```reml
 pub opaque type Template
 pub opaque type TemplateFilters
+pub opaque type TemplateError
 
 pub type TemplateLimits = {
-  max_source_bytes: USize,
-  max_nodes: USize,
-  max_depth: USize,
+  max_source_bytes: uint,
+  max_nodes: uint,
+  max_depth: uint,
 }
 
 pub enum TemplateValue =
@@ -1385,63 +1222,97 @@ pub enum TemplateValue =
 
 pub type RenderOptions = {
   escape_html: bool,
-  max_output_bytes: USize,
+  max_output_bytes: uint,
 }
 
-fn official.text.template.compile(source: string, limits: TemplateLimits) -> Result<Template, TemplateError>
-fn official.text.template.compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError>
-fn official.text.template.filters.empty() -> TemplateFilters
-fn official.text.template.filters.register_pure(registry: TemplateFilters, name: string, filter: (TemplateValue, List<TemplateValue>) -> Result<TemplateValue, TemplateError>) -> Result<TemplateFilters, TemplateError>
-fn official.text.template.render(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError>
-fn official.text.template.render_to_sink(template: Template, values: Map<string, TemplateValue>, options: RenderOptions, sink: (string) -> Result<(), TemplateError>) -> Result<(), TemplateError>
-fn official.text.template.to_diagnostic(error: TemplateError) -> Diagnostic
+fn std.text.template.compile(source: string, limits: TemplateLimits) -> Result<Template, TemplateError>
+fn std.text.template.compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError>
+fn std.text.template.filters.empty() -> TemplateFilters
+fn std.text.template.filters.register_pure(registry: TemplateFilters, name: string, filter: (TemplateValue, List<TemplateValue>) -> Result<TemplateValue, TemplateError>) -> Result<TemplateFilters, TemplateError>
+fn std.text.template.render(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError>
+fn std.text.template.render_to_sink(template: Template, values: Map<string, TemplateValue>, options: RenderOptions, sink: (string) -> Result<(), TemplateError>) -> Result<(), TemplateError>
+fn std.text.template.to_diagnostic(error: TemplateError) -> Diagnostic
 ```
 
-**公開署名と既定値。** `Text` / `usize`という仕様内別名に依存せず、公開署名では`string` / `USize`に正規化する。上の位置・上限・件数の型は、package catalogと既存の完全署名の決定に合わせて`USize`とする。
+どの操作も引数を借りるだけで、渡した値は呼び出しの後も使える。`Template` は変更できず、何度でも描画できる。上限と出力の設定に既定値はなく、必ず指定する。
 
-`TemplateLimits.safe()`、`RenderOptions.escaped()`のdefault引数はfrontendが暗黙合成しない。呼出しでは、完全署名に従って引数を明示する。
+| 上限 | 検査する時 | 数え方 |
+| --- | --- | --- |
+| `max_source_bytes` | コンパイル | テンプレートの UTF-8 のバイト数 |
+| `max_nodes` | コンパイル | 全体で1、埋め込み、`if`、`for`、フィルターの適用、フィルターの引数で各1 |
+| `max_depth` | コンパイルと描画 | コンパイル時は制御ブロックの入れ子、描画時は `List` と `Object` の入れ子 |
+| `max_output_bytes` | 描画 | エスケープした後の UTF-8 のバイト数 |
 
-**値と所有権。** `Template`は、変更不能なコンパイル済み構造を所有する値（immutable compiled owner）である。copy時は外側ownerをretainし、最後のdropでcompile graphを1回だけ解放する。実行APIはownerをconsumeせず、call中だけborrowする。
+どの上限も 1 以上にする。0 を渡すと失敗する。
 
-`to_diagnostic`はtyped errorをborrowし、`std.errors.diagnostic.Diagnostic`の21-field owned表現を返す。
+### 11.3 テンプレートの構文
 
-**上限の検査。** compile時の入力・構造の検査と、render時の出力の検査を分ける。
+`{{ name }}` は、名前に対応する値を表示する。リストは `[a, b]`、`Object` は `{key: value}` の形で表示する。`Int` と `UInt` は、表せる範囲のすべての値をそのまま表示する。
 
-| 処理 | 検査・維持する上限 |
-| --- | --- |
-| template compile | 実行前に`TemplateLimits`の3上限を検査する |
-| template render | compile済みprogramのnode / depth上限を維持し、`max_output_bytes`を超えるchunkを追加する前に失敗する |
-
-**templateの対応範囲。** `{{ name }}` は名前に対応する値を読み、scalarを表示し、list / objectは有限再帰で表示する。`escape_html = false` は平文モードで、置換する値をそのまま出力する。`escape_html = true` はHTMLモードで、本文のテキスト位置に埋め込む値の `& < > " '` をエスケープする。テンプレートに直接書かれた文字はそのまま出力する。
-
-| テンプレートの構文 | 評価と出力 |
+| 制御ブロック | 評価と出力 |
 | --- | --- |
 | `{% if visible %}…{% else %}…{% endif %}` | `visible` の `TemplateValue.Bool` に従い、一方のブロックだけを評価する。`else` は省略できる |
-| `{% for item in rows %}…{% endfor %}` | `rows` の `TemplateValue.List` を入力順に評価し、各要素をブロック内の `item` として扱う。空のリストは何も出力しない |
+| `{% for item in rows %}…{% endfor %}` | `rows` の `TemplateValue.List` を順に評価し、各要素をブロック内の `item` として扱う。空のリストは何も出力しない |
 
-制御ブロックの引数は名前で指定する。ループ中は内側の束縛を優先し、抜けると外側の束縛や `Map` の値が再び見える。参照した値がなければ `template.value.missing`、条件や反復対象の型が合わなければ `template.control.type` を返し、位置はブロックの開始タグを指す。`max_nodes` は全体で1、埋め込みと `if` / `for` は各1を数える。`max_depth` はコンパイル時に制御ブロックの入れ子を、描画時に値を表示する再帰の深さを制限する。
+制御ブロックの引数は名前で指定する。ループ中は内側の束縛を優先し、抜けると外側の束縛や `Map` の値が再び見える。それ以外の制御ブロックは、コンパイル時に失敗する。
 
-HTMLモードは、タグ・属性・コメントの途中や、`script`・`style` など本文以外の規則を持つ要素内での埋め込みと制御タグを拒否する。例えば、分岐やループの開始タグと終了タグは、どちらもHTML本文のテキスト位置に置く。解釈が実行環境によって変わる要素や、対応するマークアップを判定できない箇所の後に埋め込みや制御タグがある場合も、描画前に `template.html.unsupported_context` を返す。実行時に選ばれない分岐も検査する。位置はテンプレート内のUTF-8バイト範囲として、`to_diagnostic` の `extensions["template.source_span"]` に保持する。 [HTMLの字句解析](https://html.spec.whatwg.org/multipage/parsing.html#tokenization)
+### 11.4 HTML のエスケープ
 
-純粋フィルターは `filters.empty()` で登録表を作り、`filters.register_pure` が返す新しい登録表を `compile_with_filters` に渡す。元の登録表は再利用できる。フィルター関数の効果を登録時に検査するため、`register_pure` は直接呼び出す。関数の効果が空であることをコンパイラが確認できる場合に登録できる。通常の `compile` は空の登録表を使う。
+`escape_html = false` は、置換する値をそのまま出力する。`escape_html = true` は、HTML の本文に埋め込む値の `& < > " '` をエスケープする。どちらも、テンプレートに直接書いた文字はそのまま出力する。
 
-フィルター引数には埋め込み内から参照できる値の名前を並べる。フィルターの適用と引数は `max_nodes` にそれぞれ1個として数える。未対応の制御ブロックや未知のフィルターは、コンパイル時に位置付きの `TemplateError` を返す。`template.filter.unknown` の位置はフィルター名を指す。埋め込みの外に書いた `|` は通常の文字として扱う。描画時に、エスケープされた値とテンプレートの文字を合わせたUTF-8バイト数が `max_output_bytes` を超える場合は失敗する。
+`escape_html = true` のときは、タグ、属性、コメントの途中や、`script`、`style` など本文以外の規則を持つ要素の中への埋め込みと制御ブロックを断る。例えば、分岐やループの開始タグと終了タグは、どちらも本文の位置に置く。解釈が実行環境によって変わる要素や、対応するタグを判定できない箇所の後も同じである。描画の前に調べ、実行時に選ばれない分岐も対象にする。[HTML の字句解析](https://html.spec.whatwg.org/multipage/parsing.html#tokenization)
 
-**分割出力。** `render_to_sink` は、描画順に空でない `string` を出力先の関数へ渡す。成功時に各断片を連結した文字列は、`render` の結果と同じになる。UTF-8の文字の途中で断片を切らず、断片の境目は実装に任せる。バイト上限とHTML文脈の検査は両方の描画入口で共通である。
+### 11.5 フィルター
 
-出力先が `Err` を返すと `template.sink.failure`、panicを起こすと `template.sink.panic` を返し、残りの描画と出力を停止する。すでに出力先に書き込まれた部分は残り得る。出力先の関数は描画中に同期的に呼ばれる。分割出力の効果には出力先の効果が含まれる。
+`filters.empty()` で登録表を作り、`filters.register_pure` が返す新しい登録表を `compile_with_filters` に渡す。元の登録表はそのまま使える。`{{ name | replace(other) | wrap }}` では、`replace` に `name` の値と引数 `other` の値を渡し、その結果を `wrap` に渡す。エスケープは、最後のフィルターの結果に対して行う。
 
-**targetの条件。** target別の提供と検証は、次の条件に従う。
+フィルターの名前は識別子にする。引数には、値の名前を並べる。
 
-| target | 対応条件 |
+フィルターには、効果のない関数だけを登録できる。効果は登録時に調べるため、`register_pure` は直接呼び出す。変数に入れてから呼ぶと `template.filter.registration_requires_call` になる。
+
+### 11.6 分けて出力する
+
+`render_to_sink` は、描画した文字列を、できた順に出力先の関数へ渡す。つなげた結果は `render` と同じになる。文字の途中では分けない。分ける位置は決まっていない。
+
+出力先が `Err` を返すか panic を起こすと、残りの描画をやめて失敗を返す。それまでに渡した部分は取り消されない。`render_to_sink` を呼ぶ関数には、出力先の関数の効果が加わる。
+
+### 11.7 失敗と診断
+
+`TemplateError` の内容は `to_diagnostic` で `Diagnostic` にして調べる。診断の領域は `template` である。テンプレートの中の位置が分かるときは、`extensions["template.source_span"]` に UTF-8 のバイト範囲 `start` と `end` が入る。
+
+| コード | 原因 |
 | --- | --- |
-| `macos-arm64` | native conformance providerと独立artifact consumerがPASSした場合のみsupported |
-| Wasm / WASI | 専用providerとfixtureが追加されるまで、`official.text.unsupported_target`でfail closed |
-| その他 | nativeの証拠を外挿しない |
+| `template.parse` | 構文の誤り |
+| `template.value.missing` | 名前に対応する値がない |
+| `template.control.type` | `if` の値が `Bool` でない、または `for` の値が `List` でない |
+| `template.output.limit` | `max_output_bytes` を超えた |
+| `template.html.unsupported_context` | HTML の本文でない位置に埋め込みや制御ブロックがある |
+| `template.filter.unknown` | 登録されていないフィルター |
+| `template.filter.invalid` | フィルターの名前が識別子でない |
+| `template.filter.duplicate` | 同じ名前のフィルターを2回登録した |
+| `template.filter.failure`、`template.filter.panic` | フィルターが `Err` を返した、または panic を起こした |
+| `template.sink.failure`、`template.sink.panic` | 出力先が `Err` を返した、または panic を起こした |
+| `template.render.failure` | そのほかの失敗。コンパイル時の上限の超過と、対応していない制御ブロックを含む |
 
-**CLI検証記録。** 2026-12-02 JSTに試験用の解決済みartifactとlockを公開 `reml run` に渡し、macOS arm64のLLVM AOTでtemplateのコンパイル・描画を確認した。旧 `std.text` の未提供入口はLLVMのbackend段階で `backend.lowering.unsupported_std_text_api` を返す。同じ公式artifactを渡したWASIでは、名前解決後のbackend段階で表の未対応診断を返した。MIR interpreterでの公式入口はprelinkで `execution.mir.operation_unsupported` になった。 公開CLIの検証記録
+### 11.8 対応する環境
 
-**型・値・制限の照合（F105・F303〜F305）:** packageにおける`TemplateError`の定義、前節までの同名型とのidentity、値の所有・返値・失敗情報、node / depth / output上限の検査は、実行台帳F305で対応付ける。今回の型表記の同期は既存のpackage契約に基づく。未記載の負数・0・範囲外の扱いや、list / objectの表示順・区切り、panic・確保失敗・途中出力の新しい保証は、ここでは選択しない。catalogの登録、過去のfixture、今回読んだsourceを、全境界条件や全engine・targetの新しい実行証拠とは扱わない。
+macOS arm64 の LLVM AOT で使える。公開 MIR では `execution.mir.operation_unsupported`、Wasm では `target.wasm.runtime_symbol_unavailable` になる。ほかの環境では確かめていない。
+
+### 11.9 以前の名前からの書き換え
+
+<a id="std-text-template-migration"></a>
+
+パッケージ `reml-official-text` の `official.text.template` を `std.text.template` に移した。パッケージの依存と、`--trait-lock`、`--trait-artifact` の指定は要らない。
+
+| 以前の書き方 | 今の書き方 |
+| --- | --- |
+| `use package(Text).official.text.template as Template` | `use std.text.template as Template` |
+| `std.text.template.compile(source, registry)` | `Template.compile(source, limits)`。フィルターを使うときは `Template.compile_with_filters(source, limits, filters)` |
+| `std.text.template.render_to_string(program, context)` | `Template.render(template, values, options)` |
+| `std.text.template.filter_registry.empty()` | `Template.filters.empty()` |
+| 型 `TemplateProgram`、`TemplateFilterRegistry` | 型 `Template`、`TemplateFilters` |
+
+以前の `std.text.template` の `compile`、`render_to_string`、`to_diagnostic` は、ビルドしたプログラムでは使えず、値を差し込む処理もなかった。
 
 ## 12. `std.text.pretty`
 

@@ -101,8 +101,8 @@ fn guarded(operation: impl FnOnce() -> Checked<Value>) -> Value {
     }
 }
 
-/// Checks the grant captured at launch and records the decision.
-fn authorize(launch: u64, capability: &'static str) -> Result<(), (&'static str, Value)> {
+/// Checks the grant captured at launch, records the decision, and returns the code of a denial.
+pub(crate) fn launch_denial(launch: u64, capability: &'static str) -> Option<&'static str> {
     const STAGE: StageId = StageId::Stable;
     let verdict = check_capability_for_launch(launch, capability, STAGE, "native");
     let (actual, key) = match verdict {
@@ -116,7 +116,11 @@ fn authorize(launch: u64, capability: &'static str) -> Result<(), (&'static str,
         "native-operation",
         key,
     );
-    match key {
+    key
+}
+
+fn authorize(launch: u64, capability: &'static str) -> Result<(), (&'static str, Value)> {
+    match launch_denial(launch, capability) {
         None => Ok(()),
         Some(key) => Err((
             key,

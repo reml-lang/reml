@@ -14,10 +14,12 @@ const GENERIC_FIELDS: &str = "value 1/value 1/value 1,inner,value 1/value 1,valu
     value 12/value 12/value 12,inner,value 12/value 12,value 13,value 14/value 12,value 12/value 13,value 12/value 12/value 12/1/same\n\
     26978\n";
 /// 調べるプログラムと、その出力。
-const PROGRAMS: [(&str, &str); 3] = [
+const PROGRAMS: [(&str, &str); 4] = [
     ("temporary_fields.reml", FIELDS),
     ("temporary_patterns.reml", PATTERNS),
     ("temporary_generic_fields.reml", GENERIC_FIELDS),
+    // `Url` の欄は、読むたびにランタイムが新しい値を作る。
+    ("temporary_url_fields.reml", "200\n"),
 ];
 /// 200回の繰り返しで、1回に1個でも残れば超える数。何も残らなければ約200個になる。
 const LIVE_ALLOCATIONS: usize = 350;

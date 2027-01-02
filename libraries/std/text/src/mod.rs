@@ -48,9 +48,7 @@ pub use effects_lane::{
     take_text_effects_snapshot,
 };
 pub use extension_lane::{
-    concat, cst_doc, cst_printer, group, line, nest, render, softline, template_compile,
-    template_render_to_string, template_to_diagnostic, text, CstPrinter, Doc, TemplateError,
-    TemplateFilterRegistry, TemplateProgram,
+    concat, cst_doc, cst_printer, group, line, nest, render, softline, text, CstPrinter, Doc,
 };
 pub use grapheme_lane::{
     clear_grapheme_cache_for_tests, grapheme_stats, log_grapheme_stats, segment_graphemes,

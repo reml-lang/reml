@@ -48,7 +48,7 @@
   "runtime/hosts/wasi/async-semantics.md": 0,
   "libraries/std/audio/reference.md": 0,
   "libraries/std/gui/reference.md": 7,
-  "runtime/profiles/service/reference.md": 3,
+  "libraries/std/net/http-server.md": 3,
   "spec/boundaries/cases/README.md": 1,
   "spec/boundaries/dsl.md": 5,
   "spec/boundaries/native-interop.md": 10,

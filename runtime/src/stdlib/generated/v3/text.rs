@@ -12,6 +12,13 @@ pub(crate) struct GeneratedV3ExpectedExport {
 
 #[rustfmt::skip]
 pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.compile", symbol: "reml_std_text_template_compile_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.compile_with_filters", symbol: "reml_std_text_template_compile_with_filters_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.filters.empty", symbol: "reml_std_text_template_filters_empty_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.filters.register_pure", symbol: "reml_std_text_template_filters_register_pure_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.render", symbol: "reml_std_text_template_render_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.render_to_sink", symbol: "reml_std_text_template_render_to_sink_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.text.template.to_diagnostic", symbol: "reml_std_text_template_to_diagnostic_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.append", symbol: "reml_std_text_append_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.builder.finish", symbol: "reml_std_text_builder_finish_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.builder.new", symbol: "reml_std_text_builder_new_v1", abi_kind: "explicit", checked_symbol: None },
@@ -86,7 +93,6 @@ pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.text.string.to_lowercase", symbol: "reml_std_text_string_to_lowercase_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.string.to_uppercase", symbol: "reml_std_text_string_to_uppercase_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.string.trim", symbol: "reml_std_text_trim", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.text.template.filter_registry.empty", symbol: "reml_std_text_template_filter_registry_empty_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.trim", symbol: "reml_std_text_trim_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.unicode.chars", symbol: "reml_std_text_unicode_chars_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.text.unicode.display_column_to_utf8_byte", symbol: "reml_std_text_unicode_display_column_to_utf8_byte_v1", abi_kind: "explicit", checked_symbol: None },
@@ -128,6 +134,13 @@ pub(crate) struct GeneratedV3Provider {
 
 #[rustfmt::skip]
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.compile", logical_operation: "std.text.template.compile", symbol: "reml_std_text_template_compile_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.compile_with_filters", logical_operation: "std.text.template.compile_with_filters", symbol: "reml_std_text_template_compile_with_filters_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.filters.empty", logical_operation: "std.text.template.filters.empty", symbol: "reml_std_text_template_filters_empty_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.filters.register_pure", logical_operation: "std.text.template.filters.register_pure", symbol: "reml_std_text_template_filters_register_pure_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.render", logical_operation: "std.text.template.render", symbol: "reml_std_text_template_render_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.render_to_sink", logical_operation: "std.text.template.render_to_sink", symbol: "reml_std_text_template_render_to_sink_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:text:value:std.text.template.to_diagnostic", logical_operation: "std.text.template.to_diagnostic", symbol: "reml_std_text_template_to_diagnostic_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.append", logical_operation: "std.text.append", symbol: "reml_std_text_append_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.builder.finish", logical_operation: "std.text.builder.finish", symbol: "reml_std_text_builder_finish_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.builder.new", logical_operation: "std.text.builder.new", symbol: "reml_std_text_builder_new_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
@@ -202,7 +215,6 @@ pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.text.string.to_lowercase", logical_operation: "std.text.string.to_lowercase", symbol: "reml_std_text_string_to_lowercase_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.string.to_uppercase", logical_operation: "std.text.string.to_uppercase", symbol: "reml_std_text_string_to_uppercase_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.string.trim", logical_operation: "std.text.string.trim", symbol: "reml_std_text_trim", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.text.template.filter_registry.empty", logical_operation: "std.text.template.filter_registry.empty", symbol: "reml_std_text_template_filter_registry_empty_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.trim", logical_operation: "std.text.trim", symbol: "reml_std_text_trim_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.unicode.chars", logical_operation: "std.text.unicode.chars", symbol: "reml_std_text_unicode_chars_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.text.unicode.display_column_to_utf8_byte", logical_operation: "std.text.unicode.display_column_to_utf8_byte", symbol: "reml_std_text_unicode_display_column_to_utf8_byte_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },

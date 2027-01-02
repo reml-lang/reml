@@ -1239,12 +1239,6 @@ impl TypecheckDriver {
                 package.name == reml_contracts::stdlib::v3::OFFICIAL_LOCALE_PACKAGE_ID
             })
         });
-        let has_official_math_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::OFFICIAL_MATH_PACKAGE_ID)
-        });
         let has_official_time_package = imported_snapshot.is_some_and(|snapshot| {
             snapshot
                 .packages
@@ -1261,26 +1255,11 @@ impl TypecheckDriver {
                 package.name == reml_contracts::stdlib::v3::OFFICIAL_TESTING_PACKAGE_ID
             })
         });
-        let has_official_text_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::OFFICIAL_TEXT_PACKAGE_ID)
-        });
-        let has_profile_service = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_SERVICE_ID)
-        });
         if has_official_archive_package {
             stdlib_surface::types::apply_official_archive_package_types(&mut module_env);
         }
         if has_official_locale_package {
             stdlib_surface::types::apply_official_locale_package_types(&mut module_env);
-        }
-        if has_official_math_package {
-            stdlib_surface::types::apply_official_math_package_types(&mut module_env);
         }
         if has_official_time_package {
             stdlib_surface::types::apply_official_time_package_types(&mut module_env);
@@ -1291,12 +1270,6 @@ impl TypecheckDriver {
         if has_official_testing_package {
             stdlib_surface::types::apply_official_testing_package_types(&mut module_env);
         }
-        if has_official_text_package {
-            stdlib_surface::types::apply_official_text_package_types(&mut module_env);
-        }
-        if has_profile_service {
-            stdlib_surface::types::apply_profile_service_types(&mut module_env);
-        }
         for declaration in imported_traits {
             module_env
                 .insert_trait_arity(declaration.name.name.clone(), declaration.generics.len());
@@ -1305,10 +1278,7 @@ impl TypecheckDriver {
             for exported in &snapshot.traits {
                 let name = &exported.identity.declaration_name;
                 let identity = model_identity_from_artifact(&exported.identity);
-                let resolved_runtime_profile = exported.identity.definition_package.name
-                    == reml_contracts::stdlib::v3::PROFILE_SERVICE_ID;
-                if resolved_runtime_profile
-                    || imported_trait_identities.is_empty()
+                if imported_trait_identities.is_empty()
                     || imported_trait_identities.get(name) == Some(&identity)
                 {
                     module_env.insert_trait_identity(name.clone(), identity);
@@ -1357,13 +1327,6 @@ impl TypecheckDriver {
             )
             .expect("resolved reml-official-locale package contract");
         }
-        if has_official_math_package {
-            stdlib_surface::values::apply_official_math_package_contract(
-                &mut module_env,
-                &mut var_gen,
-            )
-            .expect("resolved reml-official-math package contract");
-        }
         if has_official_time_package {
             stdlib_surface::values::apply_official_time_package_contract(
                 &mut module_env,
@@ -1384,17 +1347,6 @@ impl TypecheckDriver {
                 &mut var_gen,
             )
             .expect("resolved reml-official-testing package contract");
-        }
-        if has_official_text_package {
-            stdlib_surface::values::apply_official_text_package_contract(
-                &mut module_env,
-                &mut var_gen,
-            )
-            .expect("resolved reml-official-text package contract");
-        }
-        if has_profile_service {
-            stdlib_surface::values::apply_profile_service_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-service contract");
         }
         for (name, origin) in source_imports.builtin_reexports.into_iter().flatten() {
             module_env.import_value_alias(origin, name.clone());
@@ -23124,22 +23076,12 @@ fn std_api_id_from_lowering_name(name: &str) -> Option<StdApiId> {
             is_library_path(name)
                 || name.starts_with("official.archive.")
                 || name.starts_with("official.locale.")
-                || name.starts_with("official.math.")
                 || name.starts_with("official.parse.")
                 || name.starts_with("official.testing.")
-                || name.starts_with("official.text.")
                 || name.starts_with("official.time.")
                 || name.starts_with("profile.")
         })
-        .map(|name| {
-            // P30 retained the stable ID of this relocated surface. Keep its official.text source
-            // name and use the original stable ID for MIR identity.
-            let logical_identity = match name {
-                "official.text.template.to_diagnostic" => "std.text.template.to_diagnostic",
-                _ => name,
-            };
-            StdApiId::from_canonical_path(logical_identity)
-        })
+        .map(StdApiId::from_canonical_path)
 }
 
 /// Finalizes a typed handler declaration.
@@ -29358,11 +29300,11 @@ fn collect_function_effect_facts_for_body(
                                     expr.std_api_id.is_some()
                                         || callee.std_api_id.is_some_and(|id| {
                                             [
-                                        reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK,
-                                        "official.testing.doctest.run_cases",
-                                    ]
-                                    .into_iter()
-                                    .any(|path| id == StdApiId::from_canonical_path(path))
+                                                reml_contracts::stdlib::v3::TEMPLATE_RENDER_TO_SINK,
+                                                "official.testing.doctest.run_cases",
+                                            ]
+                                            .into_iter()
+                                            .any(|path| id == StdApiId::from_canonical_path(path))
                                         })
                                         || env.lookup_surface_metadata(name).is_some_and(
                                             |surface| {

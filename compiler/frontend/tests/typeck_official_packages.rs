@@ -35,10 +35,8 @@ fn check(package: &str, alias: &str, consumer: &str) -> TypecheckReport {
     {
         "archive" => "Official.Archive",
         "locale" => "Official.Locale",
-        "math" => "Official.Math",
         "parse" => "Official.Parse",
         "testing" => "Official.Testing",
-        "text" => "Official.Text",
         "time" => "Official.Time",
         other => panic!("unknown package: {other}"),
     };
@@ -137,29 +135,6 @@ fn catalog(locale: LocaleId) -> MessageCatalog {
         ],
     },
     Surface {
-        package: "reml-official-math",
-        alias: "OfficialMath",
-        consumer: r#"use package(OfficialMath).official.math as Math
-use package(OfficialMath).official.math.array as ArrayMath
-fn broadcast(left: ArrayView<float>, right: ArrayView<float>) -> Result<(ArrayView<float>, ArrayView<float>), ShapeError> { ArrayMath.broadcast(left, right) }
-fn correlation(left: ArrayView<float>, right: ArrayView<float>, options: StatsOptions) -> Result<float, StatsError> { Math.correlation(left, right, options) }
-fn map(values: ArrayView<float>, f: (float) -> float) -> Result<Array<float>, StatsError> { Math.map(values, f) }
-fn mean(values: ArrayView<float>, options: StatsOptions) -> Result<float, StatsError> { Math.mean(values, options) }
-fn quantile(values: ArrayView<float>, probability: float, method: QuantileMethod) -> Result<float, StatsError> { Math.quantile(values, probability, method) }
-fn reduce(values: ArrayView<float>, reducer: Reducer<float, float>) -> Result<float, StatsError> { Math.reduce(values, reducer) }
-fn variance(values: ArrayView<float>, options: VarianceOptions) -> Result<float, StatsError> { Math.variance(values, options) }
-"#,
-        operations: &[
-            "official.math.correlation",
-            "official.math.map",
-            "official.math.mean",
-            "official.math.quantile",
-            "official.math.reduce",
-            "official.math.variance",
-            "official.math.array.broadcast",
-        ],
-    },
-    Surface {
         package: "reml-official-parse",
         alias: "OfficialParse",
         consumer: r#"use package(OfficialParse).official.parse.tooling as Tooling
@@ -199,34 +174,6 @@ fn literal_inputs() -> (SourceDocument, ToolingParseOptions, TextChange) {
             "official.testing.property.run",
             "official.testing.property.run_cases",
             "official.testing.snapshot.assert_snapshot",
-        ],
-    },
-    Surface {
-        package: "reml-official-text",
-        alias: "OfficialText",
-        consumer: r#"use package(OfficialText).official.text.template as TemplateApi
-fn compile_template(source: string, limits: TemplateLimits) -> Result<Template, TemplateError> { TemplateApi.compile(source, limits) }
-fn render_template(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> { TemplateApi.render(template, values, options) }
-fn compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError> { TemplateApi.compile_with_filters(source, limits, filters) }
-fn identity(value: TemplateValue, _args: List<TemplateValue>) -> Result<TemplateValue, TemplateError> { Ok(value) }
-fn register_identity() -> Result<TemplateFilters, TemplateError> {
-    let callback = identity
-    TemplateApi.filters.register_pure(TemplateApi.filters.empty(), "identity", callback)
-}
-fn discard(_chunk: string) -> Result<Unit, TemplateError> { Ok(()) }
-fn stream(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{} {
-    TemplateApi.render_to_sink(template, values, options, discard)
-}
-fn template_diagnostic(error: TemplateError) -> Diagnostic { TemplateApi.to_diagnostic(error) }
-"#,
-        operations: &[
-            "official.text.template.compile",
-            "official.text.template.compile_with_filters",
-            "official.text.template.filters.empty",
-            "official.text.template.filters.register_pure",
-            "official.text.template.render",
-            "official.text.template.render_to_sink",
-            "std.text.template.to_diagnostic",
         ],
     },
     Surface {
@@ -294,8 +241,8 @@ fn a_surface_resolves_only_through_its_own_package() {
         assert!(!builtin.is_success(), "{package} without a package");
 
         let other = match package {
-            "reml-official-math" => "reml-official-time",
-            _ => "reml-official-math",
+            "reml-official-time" => "reml-official-locale",
+            _ => "reml-official-time",
         };
         let unrelated = check(other, alias, surface.consumer);
         assert!(!unrelated.is_success(), "{package} through {other}");
@@ -358,38 +305,6 @@ fn bad(value: OffsetDateTime) -> string { Civil.format_iso8601(value) }
             "type.mismatch",
         ),
         (
-            "reml-official-math",
-            "OfficialMath",
-            r#"use package(OfficialMath).official.math as Math
-fn bad(values: ArrayView<float>) -> Result<float, StatsError> { Math.mean(values) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-math",
-            "OfficialMath",
-            r#"use package(OfficialMath).official.math.array as ArrayMath
-fn bad(values: ArrayView<float>, options: StatsOptions) -> Result<float, StatsError> { ArrayMath.mean(values, options) }
-"#,
-            "language.module.item_unresolved",
-        ),
-        (
-            "reml-official-math",
-            "OfficialMath",
-            r#"use package(OfficialMath).official.math as Math
-fn bad(values: ArrayView<float>) -> Result<float, StatsError> { Math.variance(values) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-math",
-            "OfficialMath",
-            r#"use package(OfficialMath).official.math.array as ArrayMath
-fn bad(values: ArrayView<float>, options: VarianceOptions) -> Result<float, StatsError> { ArrayMath.variance(values, options) }
-"#,
-            "language.module.item_unresolved",
-        ),
-        (
             "reml-official-time",
             "OfficialTime",
             r#"fn local(value: ZonedDateTime) -> LocalDateTime = value.local
@@ -409,22 +324,6 @@ fn bad_discover(paths: List<Path>) -> Result<List<DocTest>, official.testing.Tes
             "OfficialTesting",
             r#"use package(OfficialTesting).official.testing.snapshot as SnapshotApi
 fn bad_snapshot<T: Snapshot>(name: string, value: T) -> Result<Unit, official.testing.TestFailure> { SnapshotApi.assert_snapshot(name, value) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-text",
-            "OfficialText",
-            r#"use package(OfficialText).official.text.template as TemplateApi
-fn bad(source: string) -> Result<Template, TemplateError> { TemplateApi.compile(source) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-text",
-            "OfficialText",
-            r#"use package(OfficialText).official.text.template as TemplateApi
-fn bad(template: Template, values: Map<string, TemplateValue>) -> Result<string, TemplateError> { TemplateApi.render(template, values) }
 "#,
             "type.mismatch",
         ),
@@ -465,105 +364,4 @@ fn guarded(tests: List<DocTest>, options: official.testing.TestOptions, policy: 
         &source.replace("!{test, io}", "!{test}")
     )
     .is_success());
-}
-
-#[test]
-fn streaming_render_accounts_for_sink_effects() {
-    for call in [
-        "TemplateApi.render_to_sink(template, values, options, write)",
-        "let render = TemplateApi.render_to_sink\n    render(template, values, options, write)",
-    ] {
-        let consumer = format!(
-            r#"use package(OfficialText).official.text.template as TemplateApi
-fn write(chunk: string) -> Result<Unit, TemplateError> {{
-    println(chunk)
-    Ok(())
-}}
-fn wrongly_pure(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{{}} {{
-    {call}
-}}
-"#,
-        );
-        let report = check("reml-official-text", "OfficialText", &consumer);
-        assert!(!report.is_success(), "{call}");
-        assert!(
-            report
-                .violations
-                .iter()
-                .any(|violation| { violation.code == "effects.contract.mismatch" }),
-            "{:?}",
-            report.violations
-        );
-    }
-}
-
-#[test]
-fn pure_filter_registration_checks_the_callback_before_it_escapes() {
-    for (consumer, code) in [
-        (
-            r#"use package(OfficialText).official.text.template.filters as Filters
-fn noisy(value: TemplateValue, _args: List<TemplateValue>) -> Result<TemplateValue, TemplateError> {
-    println("side effect")
-    Ok(value)
-}
-
-fn register() -> Result<TemplateFilters, TemplateError> {
-    Filters.register_pure(Filters.empty(), "noisy", noisy)
-}
-"#,
-            "effects.purity.violated",
-        ),
-        (
-            r#"use package(OfficialText).official.text.template.filters as Filters
-fn register_dynamic(callback: (TemplateValue, List<TemplateValue>) -> Result<TemplateValue, TemplateError>) -> Result<TemplateFilters, TemplateError> {
-    Filters.register_pure(Filters.empty(), "dynamic", callback)
-}
-"#,
-            "effects.purity.violated",
-        ),
-        (
-            r#"use package(OfficialText).official.text.template.filters as Filters
-fn hold_registration() -> int {
-    let register = Filters.register_pure
-    0
-}
-"#,
-            "template.filter.registration_requires_call",
-        ),
-        (
-            r#"use package(OfficialText).official.text.template.filters as Filters
-fn identity(value: TemplateValue, _args: List<TemplateValue>) -> Result<TemplateValue, TemplateError> {
-    Ok(value)
-}
-let ill_effect = {
-    let identity = (value, _args) => { println("side effect"); Ok(value) }
-    Filters.register_pure(Filters.empty(), "side_effect", identity)
-}
-"#,
-            "effects.purity.violated",
-        ),
-        (
-            r#"use package(OfficialText).official.text.template.filters as Filters
-fn identity(value: TemplateValue, _args: List<TemplateValue>) -> Result<TemplateValue, TemplateError> {
-    Ok(value)
-}
-test filter_shadowing {
-    let identity = (value, _args) => { println("side effect"); Ok(value) }
-    expect match Filters.register_pure(Filters.empty(), "side_effect", identity) {
-    | Ok(_) -> true
-    | Err(_) -> false
-    }
-}
-"#,
-            "effects.purity.violated",
-        ),
-    ] {
-        let report = check("reml-official-text", "OfficialText", consumer);
-        assert!(!report.can_publish_mir(), "{consumer}");
-        assert!(
-            report.violations.iter().any(|issue| issue.code == code),
-            "{:?}",
-            report.violations
-        );
-    }
 }

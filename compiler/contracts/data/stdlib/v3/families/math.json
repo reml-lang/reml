@@ -95,6 +95,168 @@
         "specificationOwner": "libraries/std/math/reference.md"
       },
       {
+        "key": "constructor:QuantileMethod::Higher",
+        "canonicalPath": "QuantileMethod::Higher",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:QuantileMethod",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:QuantileMethod::Linear",
+        "canonicalPath": "QuantileMethod::Linear",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:QuantileMethod",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:QuantileMethod::Lower",
+        "canonicalPath": "QuantileMethod::Lower",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:QuantileMethod",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:QuantileMethod::Midpoint",
+        "canonicalPath": "QuantileMethod::Midpoint",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:QuantileMethod",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:QuantileMethod::Nearest",
+        "canonicalPath": "QuantileMethod::Nearest",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:QuantileMethod",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:ShapeError::DimensionMismatch",
+        "canonicalPath": "ShapeError::DimensionMismatch",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ShapeError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:ShapeError::ElementCountMismatch",
+        "canonicalPath": "ShapeError::ElementCountMismatch",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ShapeError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:ShapeError::LimitExceeded",
+        "canonicalPath": "ShapeError::LimitExceeded",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ShapeError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:ShapeError::RankMismatch",
+        "canonicalPath": "ShapeError::RankMismatch",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ShapeError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
         "key": "constructor:StatisticsErrorKind::InsufficientData",
         "canonicalPath": "StatisticsErrorKind::InsufficientData",
         "category": "constructor",
@@ -201,6 +363,186 @@
           "explicitTag": 5
         },
         "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "constructor:StatsError::CallbackFailure",
+        "canonicalPath": "StatsError::CallbackFailure",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 5
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::EmptyInput",
+        "canonicalPath": "StatsError::EmptyInput",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::InsufficientData",
+        "canonicalPath": "StatsError::InsufficientData",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::InvalidProbability",
+        "canonicalPath": "StatsError::InvalidProbability",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::InvalidShape",
+        "canonicalPath": "StatsError::InvalidShape",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 7
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::LengthMismatch",
+        "canonicalPath": "StatsError::LengthMismatch",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 9
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::LimitExceeded",
+        "canonicalPath": "StatsError::LimitExceeded",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 6
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::NonFiniteInput",
+        "canonicalPath": "StatsError::NonFiniteInput",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::NumericalInstability",
+        "canonicalPath": "StatsError::NumericalInstability",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 8
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "constructor:StatsError::ZeroVariance",
+        "canonicalPath": "StatsError::ZeroVariance",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:StatsError",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/math/array.md"
       },
       {
         "key": "type:ClampError",
@@ -414,6 +756,182 @@
         "specificationOwner": "libraries/std/math/reference.md"
       },
       {
+        "key": "type:NdArray",
+        "canonicalPath": "NdArray",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "shape",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "UInt",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "values",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "T"
+                    }
+                  ]
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "type:QuantileMethod",
+        "canonicalPath": "QuantileMethod",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:QuantileMethod::Lower",
+              "constructor:QuantileMethod::Higher",
+              "constructor:QuantileMethod::Nearest",
+              "constructor:QuantileMethod::Midpoint",
+              "constructor:QuantileMethod::Linear"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "type:Reducer",
+        "canonicalPath": "Reducer",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "initial",
+                "ty": {
+                  "kind": "variable",
+                  "name": "U"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "step",
+                "ty": {
+                  "kind": "function",
+                  "parameters": [
+                    {
+                      "kind": "variable",
+                      "name": "U"
+                    },
+                    {
+                      "kind": "variable",
+                      "name": "T"
+                    }
+                  ],
+                  "result": {
+                    "kind": "named",
+                    "path": "Result",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "U"
+                      },
+                      {
+                        "kind": "named",
+                        "path": "StatsError",
+                        "arguments": []
+                      }
+                    ]
+                  },
+                  "effects": {
+                    "effects": [],
+                    "openRow": null
+                  }
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "type:ShapeError",
+        "canonicalPath": "ShapeError",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:ShapeError::RankMismatch",
+              "constructor:ShapeError::DimensionMismatch",
+              "constructor:ShapeError::ElementCountMismatch",
+              "constructor:ShapeError::LimitExceeded"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
         "key": "type:StatisticsError",
         "canonicalPath": "StatisticsError",
         "category": "type",
@@ -476,6 +994,119 @@
           }
         },
         "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "type:StatsError",
+        "canonicalPath": "StatsError",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:StatsError::EmptyInput",
+              "constructor:StatsError::InvalidProbability",
+              "constructor:StatsError::NonFiniteInput",
+              "constructor:StatsError::ZeroVariance",
+              "constructor:StatsError::InsufficientData",
+              "constructor:StatsError::CallbackFailure",
+              "constructor:StatsError::LimitExceeded",
+              "constructor:StatsError::InvalidShape",
+              "constructor:StatsError::NumericalInstability",
+              "constructor:StatsError::LengthMismatch"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "type:StatsOptions",
+        "canonicalPath": "StatsOptions",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "ignore_nan",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "min_count",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "type:VarianceOptions",
+        "canonicalPath": "VarianceOptions",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "ignore_nan",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "min_count",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "delta_degrees",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/math/array.md"
       },
       {
         "key": "type:std.math.complex.Complex",
@@ -570,6 +1201,104 @@
           "kind": "value_identity"
         },
         "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.array.broadcast",
+        "canonicalPath": "std.math.array.broadcast",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "value:std.math.array.correlation",
+        "canonicalPath": "std.math.array.correlation",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "value:std.math.array.map",
+        "canonicalPath": "std.math.array.map",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "value:std.math.array.mean",
+        "canonicalPath": "std.math.array.mean",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "value:std.math.array.quantile",
+        "canonicalPath": "std.math.array.quantile",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "value:std.math.array.reduce",
+        "canonicalPath": "std.math.array.reduce",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
+      },
+      {
+        "key": "value:std.math.array.variance",
+        "canonicalPath": "std.math.array.variance",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.math.array",
+        "catalogFamily": "math",
+        "subfamily": "array",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/array.md"
       },
       {
         "key": "value:std.math.asin",
@@ -1325,6 +2054,123 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
+        "surfaceKey": "constructor:QuantileMethod::Higher",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:QuantileMethod::Linear",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:QuantileMethod::Lower",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:QuantileMethod::Midpoint",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:QuantileMethod::Nearest",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:ShapeError::DimensionMismatch",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:ShapeError::ElementCountMismatch",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:ShapeError::LimitExceeded",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:ShapeError::RankMismatch",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
         "surfaceKey": "constructor:StatisticsErrorKind::InsufficientData",
         "signature": null,
         "binding": {
@@ -1401,6 +2247,136 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::CallbackFailure",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::EmptyInput",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::InsufficientData",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::InvalidProbability",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::InvalidShape",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::LengthMismatch",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::LimitExceeded",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::NonFiniteInput",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::NumericalInstability",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "constructor:StatsError::ZeroVariance",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
       },
       {
         "surfaceKey": "type:ClampError",
@@ -1481,6 +2457,58 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
+        "surfaceKey": "type:NdArray",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "type:QuantileMethod",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "type:Reducer",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "type:ShapeError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
         "surfaceKey": "type:StatisticsError",
         "signature": null,
         "binding": {
@@ -1505,6 +2533,45 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:StatsError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "type:StatsOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "type:VarianceOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
       },
       {
         "surfaceKey": "type:std.math.complex.Complex",
@@ -1664,6 +2731,560 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.broadcast",
+        "signature": {
+          "id": "std.math.array.broadcast",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "left",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "right",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Tuple",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "NdArray",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "T"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "named",
+                    "path": "NdArray",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "T"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "ShapeError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "value:std.math.array.correlation",
+        "signature": {
+          "id": "std.math.array.correlation",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "left",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "right",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "StatsOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              },
+              {
+                "kind": "named",
+                "path": "StatsError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "value:std.math.array.map",
+        "signature": {
+          "id": "std.math.array.map",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "f",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ],
+                "result": {
+                  "kind": "variable",
+                  "name": "U"
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "U"
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "StatsError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "value:std.math.array.mean",
+        "signature": {
+          "id": "std.math.array.mean",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "StatsOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              },
+              {
+                "kind": "named",
+                "path": "StatsError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "value:std.math.array.quantile",
+        "signature": {
+          "id": "std.math.array.quantile",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "probability",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            },
+            {
+              "name": "method",
+              "ty": {
+                "kind": "named",
+                "path": "QuantileMethod",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              },
+              {
+                "kind": "named",
+                "path": "StatsError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "value:std.math.array.reduce",
+        "signature": {
+          "id": "std.math.array.reduce",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "reducer",
+              "ty": {
+                "kind": "named",
+                "path": "Reducer",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "U"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "U"
+              },
+              {
+                "kind": "named",
+                "path": "StatsError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
+      },
+      {
+        "surfaceKey": "value:std.math.array.variance",
+        "signature": {
+          "id": "std.math.array.variance",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "NdArray",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "float"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "VarianceOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              },
+              {
+                "kind": "named",
+                "path": "StatsError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_math_array"
       },
       {
         "surfaceKey": "value:std.math.asin",
@@ -4482,6 +6103,825 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.array.broadcast",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.broadcast"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.correlation",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.correlation"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.map",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.map"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.mean",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.mean"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.quantile",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.quantile"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.reduce",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.reduce"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.array.variance",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:math:value:std.math.array.variance"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_math_array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが配列の形を確かめて計算する",
+                "owner": "std.math.array",
+                "evidence": [
+                  "libraries/std/numeric/src/array.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "配列の操作は LLVM AOT だけで確かめている",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.math.array",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_math_array.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに配列の実装がない",
+                "owner": "std.math.array",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/numeric/src/array.rs",
+            "tools/reml/tests/fixtures/std_math_array.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.math.array"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs"
       },
       {
         "surfaceKey": "value:std.math.asin",
@@ -9197,6 +11637,416 @@
       }
     ],
     "artifactAbis": [
+      {
+        "abiKey": "abi:std:math:value:std.math.array.broadcast",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.broadcast"
+        },
+        "logicalOperation": "std.math.array.broadcast",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "left",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "right",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_broadcast_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:math:value:std.math.array.correlation",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.correlation"
+        },
+        "logicalOperation": "std.math.array.correlation",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "left",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "right",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_correlation_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:math:value:std.math.array.map",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.map"
+        },
+        "logicalOperation": "std.math.array.map",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "f",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_map_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:math:value:std.math.array.mean",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.mean"
+        },
+        "logicalOperation": "std.math.array.mean",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_mean_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:math:value:std.math.array.quantile",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.quantile"
+        },
+        "logicalOperation": "std.math.array.quantile",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "probability",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "method",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_quantile_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:math:value:std.math.array.reduce",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.reduce"
+        },
+        "logicalOperation": "std.math.array.reduce",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "reducer",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_reduce_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:math:value:std.math.array.variance",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.array.variance"
+        },
+        "logicalOperation": "std.math.array.variance",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_array_variance_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-array-v1",
+            "sourceOwner": "libraries/std/numeric/src/array.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/numeric/src/array.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
       {
         "abiKey": "abi:value:std.math.abs:reml_std_math_abs_f64_v1",
         "owner": {

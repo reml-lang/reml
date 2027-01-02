@@ -8,11 +8,18 @@ use std::sync::OnceLock;
 /// The old names are not aliases. They exist only so that a diagnostic can name the replacement.
 const MOVED_MODULES: &[(&str, &str)] = &[
     ("official.net", "std.net"),
+    // `array` comes first: the other operations move next to it.
+    ("official.math.array", "std.math.array"),
+    ("official.math", "std.math.array"),
+    ("official.text", "std.text"),
     ("profile.audio", "std.audio"),
     ("profile.gpu", "std.gpu"),
     ("profile.gui", "std.gui.native"),
     ("profile.media", "std.image"),
     ("profile.net", "std.net"),
+    ("profile.service.form", "std.net.http.server"),
+    ("profile.service.http", "std.net.http.server"),
+    ("profile.service", "std.net.http.server"),
     ("profile.system", "std.os"),
     ("std.errors.option", "base.builtin.option"),
     ("std.errors.result", "base.builtin.result"),
@@ -66,6 +73,14 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.system.process", "std.os.process"),
     ("std.system.terminal", "std.os.terminal"),
     ("std.testing", "std.test"),
+    (
+        "std.text.template.filter_registry",
+        "std.text.template.filters",
+    ),
+    (
+        "std.text.template.render_to_string",
+        "std.text.template.render",
+    ),
 ];
 
 /// Names that stayed while most of their module moved.
@@ -736,7 +751,10 @@ impl StdApiTargetAvailability {
             || path.starts_with("std.gpu.")
             || path.starts_with("std.gui.native.")
             || path.starts_with("std.image.")
+            || path.starts_with("std.net.http.server.")
             || path.starts_with("std.net.tcp.")
+            || path.starts_with("std.math.array.")
+            || path.starts_with("std.text.template.")
             || path.starts_with("std.net.udp.")
             || matches!(
                 path,
@@ -866,7 +884,7 @@ fn canonical_value_paths() -> &'static HashMap<StdApiId, String> {
     })
 }
 
-/// Operations published by the official packages and runtime profiles.
+/// Operations published by the official packages.
 fn provider_value_paths() -> &'static HashMap<StdApiId, String> {
     static PATHS: OnceLock<HashMap<StdApiId, String>> = OnceLock::new();
     PATHS.get_or_init(|| {
@@ -985,10 +1003,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_044);
-        assert_eq!(manifest.counts.types, 473);
-        assert_eq!(manifest.counts.constructors, 516);
-        assert_eq!(manifest.counts.total, 2_033);
+        assert_eq!(manifest.counts.values, 1_076);
+        assert_eq!(manifest.counts.types, 497);
+        assert_eq!(manifest.counts.constructors, 563);
+        assert_eq!(manifest.counts.total, 2_136);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -1007,11 +1025,12 @@ mod tests {
         let authored = crate::stdlib::v3::math_values_catalog_contract()
             .surfaces
             .into_iter()
+            .chain(crate::stdlib::v3::math_array_catalog_contract().surfaces)
             .filter(|entry| entry.category == crate::stdlib::StdlibCategory::Value)
             .map(|entry| entry.canonical_path)
             .collect::<BTreeSet<_>>();
         assert_eq!(observed, authored);
-        assert_eq!(authored.len(), 53);
+        assert_eq!(authored.len(), 60);
     }
 
     #[test]
@@ -1052,9 +1071,9 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 476),
+                (StdApiTargetAvailability::Pure, 472),
                 (StdApiTargetAvailability::WasiP2, 52),
-                (StdApiTargetAvailability::NativeOnly, 231),
+                (StdApiTargetAvailability::NativeOnly, 267),
                 (StdApiTargetAvailability::UnsupportedInitial, 285),
             ])
         );

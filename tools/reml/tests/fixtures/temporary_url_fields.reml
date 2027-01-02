@@ -1,0 +1,54 @@
+module Tests.TemporaryUrlFields
+
+use std.net.url as Url
+
+type Holder = { url: Url, name: string }
+
+type Parts = { path: string, query: Option<string> }
+
+fn parse(index: int) -> Url {
+  match Url.parse("http://user@host:80/p{index}?q={index}#f") with
+    | Ok(url) -> url
+    | Err(_) -> panic("url")
+}
+
+// `Url` の欄は、読むたびに新しい値になる。使い終えた場所で1回だけ解放する。
+fn path_of(holder: Holder) -> string { holder.url.path }
+
+fn query_of(url: Url) -> Option<string> { url.query }
+
+fn either(url: Url, first: bool) -> string { if first then url.path else url.scheme }
+
+fn check(index: int) -> int {
+  let url = parse(index)
+  let path = "/p{index}"
+  let holder: Holder = { url, name: path }
+  let parts: Parts = { path: url.path, query: url.query }
+  let listed = [url.path, url.scheme]
+  let authority = url.authority
+  var last = "a"
+  last = url.path
+  last = url.scheme
+  let again = last
+  let query = match query_of(url) with | .Some(text) -> text | .None -> "-"
+  let user = match url.authority.user_info with | .Some(text) -> text | .None -> "-"
+  let port = match url.authority.port with | .Some(_) -> 1 | .None -> 0
+  let fragment = match url.fragment with | .Some(text) -> text | .None -> "-"
+  let fields = "{path_of(holder)} {parts.path} {listed[0]} {listed[1]} {authority.host} {url.authority.host}"
+  let bound = "{last} {again} {query} {user} {fragment}"
+  let results = "{parse(index).path} {either(url, true)} {either(url, false)}"
+  let seen = fields + " " + bound + " " + results
+  let expected = "{path} {path} {path} http host host http http q={index} user f {path} {path} http"
+  if seen == expected && url.path == path && port == 1 then 1 else 0
+}
+
+fn main() -> int {
+  var index = 0
+  var passed = 0
+  while index < 200 {
+    passed = passed + check(index)
+    index = index + 1
+  }
+  println("{passed}")
+  0
+}

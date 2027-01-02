@@ -624,7 +624,7 @@ fn direct_native_boundary_plan_checks_logical_signature_and_explicit_pointer_abi
 }
 
 #[test]
-fn official_text_compile_lowers_boxed_string_and_reorders_template_limits() {
+fn template_compile_lowers_boxed_string_and_reorders_template_limits() {
     let (codegen, mut builder) = test_builder();
     builder.register_param("limits".into(), "ptr".into());
     let identifier = |summary: &str| MirExprKind::Identifier {
@@ -638,11 +638,11 @@ fn official_text_compile_lowers_boxed_string_and_reorders_template_limits() {
         runtime_call_id: None,
         kind,
     };
-    let expressions = [
+    let mut expressions = [
         expr(
             0,
             "(Str, TemplateLimits) -> Result<Template, TemplateError>",
-            identifier("official.text.template.compile"),
+            identifier("std.text.template.compile"),
         ),
         expr(
             1,
@@ -661,6 +661,7 @@ fn official_text_compile_lowers_boxed_string_and_reorders_template_limits() {
             },
         ),
     ];
+    expressions[0].std_api_id = Some(StdApiId::from_canonical_path("std.text.template.compile"));
     let expr_map = expressions.iter().map(|value| (value.id, value)).collect();
     let emitted = emit_value_expr(3, &expr_map, &mut builder);
     let instructions = format!("{:?}", emitted.instrs);
@@ -676,7 +677,7 @@ fn official_text_compile_lowers_boxed_string_and_reorders_template_limits() {
                 instruction => instruction,
             };
             matches!(instruction, LlvmInstr::Call { callee, args, .. }
-            if callee == "@reml_official_text_template_compile_v1"
+            if callee == "@reml_std_text_template_compile_v1"
                 && args.len() == 2 && args.iter().all(|(ty, _)| ty == "ptr"))
         }),
         "{instructions}"

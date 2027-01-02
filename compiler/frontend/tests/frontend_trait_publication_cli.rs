@@ -440,15 +440,15 @@ fn provider_reexports_keep_the_original_api_and_type() {
         fs::rename(path, root.join(format!("{}.environment", package.name))).unwrap();
         artifact
     };
-    let provider = identity("reml-official-math");
+    let provider = identity("reml-official-time");
     let provider_id = provider.canonical_id();
-    let provider_artifact = publish(&provider, "module Official.Math\n", &[]);
+    let provider_artifact = publish(&provider, "module Official.Time\n", &[]);
     let bridge = identity("bridge");
     let mut lock = PackageResolutionLock {
         schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
         root: bridge.clone(),
         direct_dependencies: vec![ResolvedDependencyEdge {
-            import_alias: "Math".into(),
+            import_alias: "Time".into(),
             package_id: provider_id.clone(),
         }],
         packages: vec![ResolvedPackageNode {
@@ -466,14 +466,14 @@ fn provider_reexports_keep_the_original_api_and_type() {
         &bridge,
         concat!(
             "module Bridge.Api\n",
-            "pub use package(Math).official.math.{mean as average, StatsOptions as Options}\n",
+            "pub use package(Time).official.time.{civil.{parse_rfc3339 as parse}, OffsetDateTime as DateTime}\n",
             "pub fn marker(value: string = \"category::name\") -> string = value\n",
         ),
         &[
             "--trait-lock",
             "lock.json",
             "--trait-artifact",
-            "reml-official-math.environment",
+            "reml-official-time.environment",
         ],
     );
     let [function] = exported.public_function_aliases.as_slice() else {
@@ -501,11 +501,11 @@ fn provider_reexports_keep_the_original_api_and_type() {
             &*function.definition_module_path,
             &*function.definition_name
         ),
-        ("official.math", "mean")
+        ("official.time.civil", "parse_rfc3339")
     );
     assert_eq!(
         (&*ty.definition_module_path, &*ty.definition_name),
-        ("official.math", "StatsOptions")
+        ("official.time", "OffsetDateTime")
     );
     assert!(exported.public_functions[0]
         .signature
@@ -533,7 +533,7 @@ fn provider_reexports_keep_the_original_api_and_type() {
                 "--trait-lock",
                 "lock.json",
                 "--trait-artifact",
-                "reml-official-math.environment",
+                "reml-official-time.environment",
                 "--trait-artifact",
                 "bridge.environment",
                 "--emit-mir",
@@ -545,8 +545,8 @@ fn provider_reexports_keep_the_original_api_and_type() {
     };
     let output = consume(concat!(
         "module Consumer.Entry\n",
-        "use package(Bridge).Bridge.Api as Stats\n",
-        "fn call(values: Array<float>, opts: Stats.Options) = Stats.average(values, opts)\n"
+        "use package(Bridge).Bridge.Api as Clock\n",
+        "fn call(text: string) -> Result<Clock.DateTime, DateTimeParseError> = Clock.parse(text)\n"
     ));
     assert!(
         output.status.success(),
@@ -556,7 +556,7 @@ fn provider_reexports_keep_the_original_api_and_type() {
     );
     let mir: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("consumer.mir")).unwrap()).unwrap();
-    let expected = StdApiId::from_canonical_path("official.math.mean");
+    let expected = StdApiId::from_canonical_path("official.time.civil.parse_rfc3339");
     assert!(mir["functions"].as_array().unwrap().iter().any(|function| {
         function["exprs"]
             .as_array()
@@ -565,8 +565,9 @@ fn provider_reexports_keep_the_original_api_and_type() {
             .any(|expr| expr["std_api_id"].as_u64() == Some(expected.0))
     }));
     fs::remove_file(root.join("consumer.mir")).unwrap();
-    let hidden =
-        consume("module Consumer.Entry\nuse package(Bridge).Bridge.Api.variance\nfn main() = 0\n");
+    let hidden = consume(
+        "module Consumer.Entry\nuse package(Bridge).Bridge.Api.format_iso8601\nfn main() = 0\n",
+    );
     assert_eq!(hidden.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&hidden.stdout).contains("language.module.item_unresolved"));
     assert!(!root.join("consumer.mir").exists());

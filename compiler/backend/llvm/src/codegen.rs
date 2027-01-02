@@ -688,11 +688,8 @@ fn native_artifact_shape(symbol: &str) -> Option<&'static reml_contracts::stdlib
             .chain(reml_contracts::stdlib::v3::official_archive_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_locale_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_time_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::official_math_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_parse_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_testing_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::official_text_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_service_catalog_contract().artifact_abis)
         {
             for provider in abi.providers {
                 shapes
@@ -735,7 +732,7 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
         || symbol.starts_with("reml_std_gui_")
         || symbol.starts_with("reml_std_audio_")
         || symbol.starts_with("reml_std_image_")
-        || symbol.starts_with("reml_profile_service_");
+        || symbol.starts_with("reml_std_net_http_server_");
     let transfers_owned_parameter = runtime_profile_abi
         || symbol.starts_with("reml_official_testing_")
         || platform_resource_consumes_first_argument(symbol)
@@ -766,10 +763,8 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
                     pointee.as_str(),
                     "reml_value"
                         | "reml_official_locale_value_v1"
-                        | "reml_profile_service_value_v1"
                         | "reml_official_parse_value_v1"
                         | "reml_official_testing_value_v1"
-                        | "reml_official_text_value_v1"
                         | "reml_official_parse_descriptor_bundle_v1"
                 ) =>
             {
@@ -909,19 +904,15 @@ enum BoundaryCatalog {
     Authored,
     OfficialLocale,
     OfficialTime,
-    OfficialMath,
     OfficialParse,
-    OfficialText,
     OfficialTesting,
-    ProfileService,
 }
 
 impl BoundaryCatalog {
-    const BASE: [Self; 5] = [
+    const BASE: [Self; 4] = [
         Self::Authored,
         Self::OfficialLocale,
         Self::OfficialTime,
-        Self::OfficialMath,
         Self::OfficialParse,
     ];
 
@@ -938,11 +929,8 @@ impl BoundaryCatalog {
             Self::Authored => v3::authored_contract_ref(),
             Self::OfficialLocale => shared!(v3::official_locale_catalog_contract),
             Self::OfficialTime => shared!(v3::official_time_catalog_contract),
-            Self::OfficialMath => shared!(v3::official_math_catalog_contract),
             Self::OfficialParse => shared!(v3::official_parse_catalog_contract),
-            Self::OfficialText => shared!(v3::official_text_catalog_contract),
             Self::OfficialTesting => shared!(v3::official_testing_catalog_contract),
-            Self::ProfileService => shared!(v3::profile_service_catalog_contract),
         }
     }
 }
@@ -1003,14 +991,10 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
         return None;
     }
     native_artifact_shape(symbol)?;
-    let official_text = symbol.starts_with("reml_official_text_");
     let official_testing = symbol.starts_with("reml_official_testing_");
-    let profile_service_record = symbol.starts_with("reml_profile_service_http_");
     let catalogs = BoundaryCatalog::BASE
         .iter()
-        .chain(official_text.then_some(&BoundaryCatalog::OfficialText))
         .chain(official_testing.then_some(&BoundaryCatalog::OfficialTesting))
-        .chain(profile_service_record.then_some(&BoundaryCatalog::ProfileService))
         .map(|catalog| catalog.contract())
         .collect::<Vec<_>>();
     let abi = catalogs
@@ -1032,18 +1016,10 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
                 .then_some(frontend.signature.as_ref())
                 .flatten()
         })?;
-    let plan_type = if official_text {
-        RecordBoundaryConversion::for_official_text_type
-    } else if official_testing {
+    let plan_type = if official_testing {
         RecordBoundaryConversion::for_official_testing_type
-    } else if symbol == "reml_official_math_variance_v1" {
-        |path: &str| {
-            (path == "VarianceOptions").then(|| RecordBoundaryConversion::Record(path.into()))
-        }
     } else if symbol.starts_with("reml_official_locale_") {
         RecordBoundaryConversion::for_official_locale_type
-    } else if profile_service_record {
-        RecordBoundaryConversion::for_profile_service_type
     } else if matches!(
         symbol,
         "reml_official_time_parse_rfc3339_v1"
@@ -1102,7 +1078,7 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
                     .zip(&signature.parameters)
                     .map(|(abi, logical)| {
                         // read_body changes the caller's Request in place.
-                        if symbol == "reml_profile_service_http_read_body_v1"
+                        if symbol == "reml_std_net_http_server_read_body_v1"
                             && logical.name == "request"
                         {
                             None
@@ -1172,10 +1148,7 @@ fn authored_artifact_provider_uncached(symbol: &str) -> bool {
     }
     BoundaryCatalog::BASE
         .iter()
-        .chain([
-            &BoundaryCatalog::OfficialTesting,
-            &BoundaryCatalog::OfficialText,
-        ])
+        .chain([&BoundaryCatalog::OfficialTesting])
         .flat_map(|catalog| &catalog.contract().artifact_abis)
         .any(|abi| {
             abi.providers
@@ -13631,12 +13604,11 @@ fn lower_match_to_operand_blocks(
         ) || !ssa.is_wasm_target() && matches!(target_expr.kind, MirExprKind::Propagate { .. })
             || aggregate_projection_is_owned(target_expr, expr_map, ssa)
             || match &target_expr.kind {
-                MirExprKind::FieldAccess { target, field } => {
-                    url_projection_spec(*target, field, expr_map, ssa).is_some()
-                        || expr_map.get(target).is_some_and(|source| {
-                            ssa.is_parse_result(&source.ty)
-                                && matches!(source.kind, MirExprKind::Call { .. })
-                        })
+                MirExprKind::FieldAccess { target, .. } => {
+                    expr_map.get(target).is_some_and(|source| {
+                        ssa.is_parse_result(&source.ty)
+                            && matches!(source.kind, MirExprKind::Call { .. })
+                    })
                 }
                 _ => false,
             }
@@ -16294,20 +16266,6 @@ fn url_projection_spec(
     }
 }
 
-fn is_owned_url_string_projection(
-    expr_id: MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &LlvmBuilder,
-) -> bool {
-    expr_map.get(&expr_id).is_some_and(|expr| {
-        if let MirExprKind::FieldAccess { target, field } = &expr.kind {
-            return url_projection_spec(*target, field, expr_map, ssa)
-                .is_some_and(|(_, _, string_result)| string_result);
-        }
-        false
-    })
-}
-
 /// Lowers public fields of a `Url` with an opaque foreign owner to runtime projections.
 fn emit_url_field_access(
     target: MirExprId,
@@ -16319,6 +16277,7 @@ fn emit_url_field_access(
     let (url_target, index, string_result) = url_projection_spec(target, field, expr_map, ssa)?;
 
     let target_value = ensure_call_arg_pointer(emit_value_expr(url_target, expr_map, ssa), ssa);
+    let target_owner = target_value.operand.clone();
     let mut instrs = target_value.instrs;
     let result = ssa.new_tmp("url_field");
     let symbol = if string_result {
@@ -16345,6 +16304,12 @@ fn emit_url_field_access(
         callee: format!("@{symbol}"),
         args: call_args,
     });
+    instrs.extend(release_borrowed_call_temporary(
+        url_target,
+        &target_owner,
+        expr_map,
+        ssa,
+    ));
     let projected = EmittedValue {
         ty: ret_ty,
         operand: result,
@@ -20797,6 +20762,12 @@ fn projection_step_is_owned(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> bool {
+    // `Url` の欄は、ランタイムが読むたびに新しい値を作る。
+    if let MirExprKind::FieldAccess { target, field } = &expr.kind {
+        if url_projection_spec(*target, field, expr_map, ssa).is_some() {
+            return true;
+        }
+    }
     let takes_apart = match &expr.kind {
         MirExprKind::TupleAccess { .. } => true,
         MirExprKind::Index { .. } => {
@@ -22344,9 +22315,7 @@ fn assign_target_operand(
                     })
         })
     {
-        if expr_binding_requires_managed_retain(value_id, expr_map, ssa)
-            && !is_owned_url_string_projection(value_id, expr_map, ssa)
-        {
+        if expr_binding_requires_managed_retain(value_id, expr_map, ssa) {
             if is_string {
                 instrs.extend(emit_raw_string_owner_call(&operand, true, ssa));
             } else {
@@ -22743,8 +22712,6 @@ fn emit_bool_expr(
                     return (cond, instrs);
                 }
                 if is_string_compare && !is_path_equality {
-                    let release_lhs = is_owned_url_string_projection(*left, expr_map, ssa);
-                    let release_rhs = is_owned_url_string_projection(*right, expr_map, ssa);
                     let lhs_owner = lhs.operand.clone();
                     let rhs_owner = rhs.operand.clone();
                     let lhs = ensure_string_value(lhs, ssa, "guard compare lhs");
@@ -22800,15 +22767,9 @@ fn emit_bool_expr(
                         lhs: compare_result,
                         rhs: "0".into(),
                     });
-                    if release_lhs {
-                        cmp_instrs.extend(emit_raw_string_owner_call(&lhs_operand, false, ssa));
-                    }
                     cmp_instrs.extend(release_borrowed_call_temporary(
                         *left, &lhs_owner, expr_map, ssa,
                     ));
-                    if release_rhs {
-                        cmp_instrs.extend(emit_raw_string_owner_call(&rhs_operand, false, ssa));
-                    }
                     cmp_instrs.extend(release_borrowed_call_temporary(
                         *right, &rhs_owner, expr_map, ssa,
                     ));
@@ -23225,7 +23186,7 @@ fn emit_value_expr_unlocated(
                             "reml_std_system_process_exit_code_v1"
                                 | "reml_std_system_process_exit_signal_v1")
                 }) || [
-                    reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK,
+                    reml_contracts::stdlib::v3::TEMPLATE_RENDER_TO_SINK,
                     "std.net.http.client",
                     "std.test.render",
                 ]
@@ -24127,8 +24088,8 @@ fn native_callback_context_record(symbol: &str, index: usize) -> Option<&'static
 
 fn native_service_handler_index(symbol: &str) -> Option<usize> {
     match symbol {
-        "reml_profile_service_http_route_v1" => Some(3),
-        "reml_profile_service_http_get_v1" | "reml_profile_service_http_post_v1" => Some(1),
+        "reml_std_net_http_server_route_v1" => Some(3),
+        "reml_std_net_http_server_get_v1" | "reml_std_net_http_server_post_v1" => Some(1),
         _ => None,
     }
 }
@@ -24410,8 +24371,6 @@ fn emit_native_service_handler(operand: &str, ssa: &mut LlvmBuilder) -> EmittedV
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum RecordBoundaryConversion {
     Record(String),
-    ProfileServiceRecord(String),
-    OfficialTextRecord(String),
     OfficialTimeRecord(String),
     OfficialTimeTimestamp,
     Result {
@@ -24422,14 +24381,6 @@ enum RecordBoundaryConversion {
     List(Box<Self>),
     Tuple(Vec<Option<Self>>),
 }
-
-const PROFILE_SERVICE_RECORD_TYPES: &[&str] = &[
-    "ServerOptions",
-    "Shutdown",
-    "ServeReport",
-    "ServiceError",
-    "InputError",
-];
 
 impl RecordBoundaryConversion {
     fn for_type(ty: &str) -> Option<Self> {
@@ -24557,11 +24508,6 @@ impl RecordBoundaryConversion {
         Self::for_type_expr_with(ty, Self::for_type)
     }
 
-    fn for_official_text_type(path: &str) -> Option<Self> {
-        // The native fields of this package record have a different order.
-        (path == "TemplateLimits").then(|| Self::OfficialTextRecord(path.into()))
-    }
-
     fn for_official_testing_type(path: &str) -> Option<Self> {
         (is_official_testing_record(path) || matches!(path, "Diagnostic" | "Duration"))
             .then(|| Self::Record(path.into()))
@@ -24580,14 +24526,6 @@ impl RecordBoundaryConversion {
             return Some(Self::Record(path.into()));
         }
         Self::for_type(path)
-    }
-
-    fn for_profile_service_type(path: &str) -> Option<Self> {
-        if PROFILE_SERVICE_RECORD_TYPES.contains(&path) {
-            Some(Self::ProfileServiceRecord(path.into()))
-        } else {
-            Self::for_type(path)
-        }
     }
 
     fn for_type_expr_with(
@@ -24617,16 +24555,10 @@ impl RecordBoundaryConversion {
     /// Borrows the input and returns a retained owner even on a branch that needs no conversion.
     fn emit(&self, operand: &str, to_native: bool, ssa: &mut LlvmBuilder) -> EmittedValue {
         if let Self::Record(name) = self {
-            return emit_record_layout_leaf_conversion(operand, name, false, to_native, ssa);
-        }
-        if let Self::ProfileServiceRecord(name) = self {
-            return emit_record_layout_leaf_conversion(operand, name, false, to_native, ssa);
-        }
-        if let Self::OfficialTextRecord(name) = self {
-            return emit_record_layout_leaf_conversion(operand, name, true, to_native, ssa);
+            return emit_record_layout_leaf_conversion(operand, name, to_native, ssa);
         }
         if let Self::OfficialTimeRecord(name) = self {
-            return emit_record_layout_leaf_conversion(operand, name, false, to_native, ssa);
+            return emit_record_layout_leaf_conversion(operand, name, to_native, ssa);
         }
         if let Self::OfficialTimeTimestamp = self {
             debug_assert!(!to_native);
@@ -24666,8 +24598,6 @@ impl RecordBoundaryConversion {
                 rhs: "null".into(),
             }),
             Self::Record(_)
-            | Self::ProfileServiceRecord(_)
-            | Self::OfficialTextRecord(_)
             | Self::OfficialTimeRecord(_)
             | Self::OfficialTimeTimestamp
             | Self::List(_)
@@ -24693,8 +24623,6 @@ impl RecordBoundaryConversion {
                 }
                 Self::Option(payload) => first.then_some(payload.as_ref()),
                 Self::Record(_)
-                | Self::ProfileServiceRecord(_)
-                | Self::OfficialTextRecord(_)
                 | Self::OfficialTimeRecord(_)
                 | Self::OfficialTimeTimestamp
                 | Self::List(_)
@@ -25055,30 +24983,21 @@ fn authored_record_for_structural_type(ty: &str) -> Option<String> {
 fn emit_record_layout_leaf_conversion(
     operand: &str,
     name: &str,
-    official_text: bool,
     to_native: bool,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
     use reml_contracts::stdlib::v3::{
-        official_locale_catalog_contract, official_math_catalog_contract,
-        official_testing_catalog_contract, official_text_catalog_contract,
-        official_time_catalog_contract, profile_service_catalog_contract, RecordLayout,
-        SurfaceDeclaration, TypeDeclarationKind,
+        official_locale_catalog_contract, official_testing_catalog_contract,
+        official_time_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
     };
     let official_time = is_official_time_record(name);
     let official_testing = is_official_testing_record(name);
-    let surfaces = if official_text {
-        official_text_catalog_contract().surfaces
-    } else if official_testing {
+    let surfaces = if official_testing {
         official_testing_catalog_contract().surfaces
     } else if official_time {
         official_time_catalog_contract().surfaces
-    } else if name == "VarianceOptions" {
-        official_math_catalog_contract().surfaces
     } else if name == "LocaleError" {
         official_locale_catalog_contract().surfaces
-    } else if PROFILE_SERVICE_RECORD_TYPES.contains(&name) {
-        profile_service_catalog_contract().surfaces
     } else {
         reml_contracts::stdlib::v3::authored_contract_ref()
             .surfaces
@@ -25118,9 +25037,7 @@ fn emit_record_layout_leaf_conversion(
     ))];
     let mut fields = Vec::new();
     let mut converted_fields = Vec::new();
-    let plan_type = if official_text {
-        RecordBoundaryConversion::for_official_text_type
-    } else if official_testing {
+    let plan_type = if official_testing {
         RecordBoundaryConversion::for_official_testing_type
     } else if official_time {
         RecordBoundaryConversion::for_official_time_return_type
@@ -25371,10 +25288,8 @@ fn collect_stdlib_record_layouts() -> HashMap<String, Vec<String>> {
 fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
     use reml_contracts::stdlib::v3::{
         official_archive_catalog_contract, official_locale_catalog_contract,
-        official_math_catalog_contract, official_parse_catalog_contract,
-        official_testing_catalog_contract, official_text_catalog_contract,
-        official_time_catalog_contract, profile_service_catalog_contract, RecordLayout,
-        SurfaceDeclaration, TypeDeclarationKind,
+        official_parse_catalog_contract, official_testing_catalog_contract,
+        official_time_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
     };
 
     let mut layouts = HashMap::new();
@@ -25383,11 +25298,8 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         official_archive_catalog_contract(),
         official_locale_catalog_contract(),
         official_time_catalog_contract(),
-        official_math_catalog_contract(),
         official_parse_catalog_contract(),
         official_testing_catalog_contract(),
-        official_text_catalog_contract(),
-        profile_service_catalog_contract(),
     ];
     for surface in contracts.into_iter().flat_map(|contract| contract.surfaces) {
         let SurfaceDeclaration::Type(declaration) = surface.declaration else {
@@ -25710,8 +25622,8 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
     ) {
         use reml_contracts::stdlib::v3::{
             audio_catalog_contract, gpu_catalog_contract, gui_catalog_contract,
-            interop_declarations_catalog_contract, official_archive_catalog_contract,
-            profile_service_catalog_contract, SurfaceDeclaration,
+            interop_declarations_catalog_contract, net_http_server_catalog_contract,
+            official_archive_catalog_contract, SurfaceDeclaration,
         };
         let path = format!("{time_owner}::{ctor}");
         let contract = match time_owner {
@@ -25722,7 +25634,7 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => audio_catalog_contract(),
             "FfiErrorKind" => interop_declarations_catalog_contract(),
             "ResponseStatus" | "ServeReason" | "ServiceErrorKind" => {
-                profile_service_catalog_contract()
+                net_http_server_catalog_contract()
             }
             _ => official_archive_catalog_contract(),
         };
@@ -25771,19 +25683,8 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
                 _ => None,
             });
     }
-    if matches!(time_owner, "ShapeError" | "StatsError" | "QuantileMethod") {
-        use reml_contracts::stdlib::v3::{official_math_catalog_contract, SurfaceDeclaration};
-        let path = format!("{time_owner}::{ctor}");
-        return official_math_catalog_contract()
-            .surfaces
-            .iter()
-            .find(|surface| surface.canonical_path == path)
-            .and_then(|surface| match &surface.declaration {
-                SurfaceDeclaration::Constructor(declaration) => declaration
-                    .explicit_tag
-                    .and_then(|tag| i32::try_from(tag).ok()),
-                _ => None,
-            });
+    if let Some(tag) = reml_contracts::stdlib::v3::math_array_constructor_tag(time_owner, ctor) {
+        return i32::try_from(tag).ok();
     }
     if time_owner == "ToolingError" {
         use reml_contracts::stdlib::v3::{official_parse_catalog_contract, SurfaceDeclaration};
@@ -25814,9 +25715,9 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             });
     }
     if time_owner == "TemplateValue" {
-        use reml_contracts::stdlib::v3::{official_text_catalog_contract, SurfaceDeclaration};
+        use reml_contracts::stdlib::v3::{text_template_catalog_contract, SurfaceDeclaration};
         let path = format!("{time_owner}::{ctor}");
-        return official_text_catalog_contract()
+        return text_template_catalog_contract()
             .surfaces
             .iter()
             .find(|surface| surface.canonical_path == path)
@@ -26775,7 +26676,7 @@ fn emit_typed_record(
         if move_aggregate_component(field.value, &mut value, expr_map, ssa) {
             temporary_fields.push(value.operand.clone());
         } else if value.ty == ssa.string_type() {
-            if borrowed && !is_owned_url_string_projection(field.value, expr_map, ssa) {
+            if borrowed {
                 value
                     .instrs
                     .extend(emit_raw_string_owner_call(&value.operand, true, ssa));

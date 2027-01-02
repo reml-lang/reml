@@ -7,12 +7,11 @@ use super::{
 };
 use crate::semantics::typed::{TypedExpr, TypedExprKind, TypedModule};
 use reml_contracts::stdlib::v3::{
-    OFFICIAL_TEXT_REGISTER_PURE_FILTER, PARALLEL_GENERATE, PARALLEL_REDUCE_CHUNKS,
-    PARALLEL_REDUCE_RANGE,
+    PARALLEL_GENERATE, PARALLEL_REDUCE_CHUNKS, PARALLEL_REDUCE_RANGE, TEMPLATE_REGISTER_PURE,
 };
 use std::borrow::Cow;
 
-const REGISTER_PURE: StdApiId = StdApiId::from_canonical_path(OFFICIAL_TEXT_REGISTER_PURE_FILTER);
+const REGISTER_PURE: StdApiId = StdApiId::from_canonical_path(TEMPLATE_REGISTER_PURE);
 const WATCH: StdApiId = StdApiId::from_canonical_path("std.io.watch");
 const GENERATE: StdApiId = StdApiId::from_canonical_path(PARALLEL_GENERATE);
 const REDUCE_CHUNKS: StdApiId = StdApiId::from_canonical_path(PARALLEL_REDUCE_CHUNKS);

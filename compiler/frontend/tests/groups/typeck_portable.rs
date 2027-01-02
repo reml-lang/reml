@@ -12,8 +12,6 @@ mod typeck_p50_collections_function_gap_003;
 mod typeck_p50_errors_second_boundaries;
 #[path = "../typeck_p50_parse_portable_boundaries.rs"]
 mod typeck_p50_parse_portable_boundaries;
-#[path = "../typeck_p50_profile_service_boundaries.rs"]
-mod typeck_p50_profile_service_boundaries;
 #[path = "../typeck_p50_random_crypto_identity_third.rs"]
 mod typeck_p50_random_crypto_identity_third;
 #[path = "../typeck_p50_testing_portable_boundaries.rs"]
@@ -26,7 +24,13 @@ mod typeck_std_gpu;
 mod typeck_std_gui;
 #[path = "../typeck_std_image.rs"]
 mod typeck_std_image;
+#[path = "../typeck_std_math_array.rs"]
+mod typeck_std_math_array;
+#[path = "../typeck_std_net_http_server.rs"]
+mod typeck_std_net_http_server;
 #[path = "../typeck_std_net_sockets.rs"]
 mod typeck_std_net_sockets;
 #[path = "../typeck_std_os_signal.rs"]
 mod typeck_std_os_signal;
+#[path = "../typeck_std_text_template.rs"]
+mod typeck_std_text_template;

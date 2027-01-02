@@ -1,4 +1,4 @@
-use package(ServiceProfile).profile.service.http as Http
+use std.net.http.server as Http
 use std.concurrency.task as Task
 use std.net.addr as Addr
 use std.os.env as Env
@@ -42,7 +42,11 @@ fn report_exit(outcome: Result<ServeReport, ServiceError>) -> i64 {
     }
 }
 
-fn serve(address: SocketAddress, mode: string, jobs: TaskScope) -> i64 {
+fn has_request_limit(mode: string) -> bool {
+    mode == "quota" || mode == "limits" || mode == "invalid"
+}
+
+fn serve(address: SocketAddress, mode: string, cancellation: Cancellation) -> i64 {
     let connection_limit = if mode == "limits" { 2 as uint } else { 1 as uint }
     let options: ServerOptions = {
         max_connections: connection_limit,
@@ -50,14 +54,14 @@ fn serve(address: SocketAddress, mode: string, jobs: TaskScope) -> i64 {
         max_body_bytes: 4 as uint,
         read_timeout_ms: 500 as uint,
     }
-    let is_bounded = mode == "quota" || mode == "limits" || mode == "invalid"
+    let is_bounded = has_request_limit(mode)
     let request_limit: Option<uint> =
         if mode == "invalid" { Some(0 as uint) }
         else if is_bounded { Some(2 as uint) }
         else { None }
     let shutdown: Shutdown = {
         max_requests: request_limit,
-        cancellation: Task.cancellation(jobs),
+        cancellation,
         drain_timeout_ms: if mode == "force" || mode == "force-write" { 100 as uint } else { 300 as uint },
     }
     let callback = if mode == "force-write" { large_response } else { echo }
@@ -65,12 +69,6 @@ fn serve(address: SocketAddress, mode: string, jobs: TaskScope) -> i64 {
     | (Ok(server), Ok(router)) -> {
         if !mark_ready() { 4 }
         else {
-            let _ = jobs.spawn(() => {
-                if !is_bounded {
-                    while !marker_exists("stop") { () }
-                    jobs.cancel()
-                }
-            })
             report_exit(Http.serve(server, router, shutdown))
         }
     }
@@ -91,7 +89,18 @@ fn main() -> i64 {
         else {
             match Addr.parse_socket(address) with
             | Err(_) -> 2
-            | Ok(endpoint) -> scope jobs { serve(endpoint, mode, jobs) }
+            // 停止の通知だけを別のスコープに置き、サーバーのタスクは取り消さずに結果を受け取る。
+            | Ok(endpoint) -> scope jobs {
+                scope stopping {
+                    let cancellation = Task.cancellation(stopping)
+                    let server = jobs.spawn(() => serve(endpoint, mode, cancellation))
+                    if !has_request_limit(mode) {
+                        while !marker_exists("stop") { () }
+                        stopping.cancel()
+                    }
+                    join server
+                }
+            }
         }
     }
     | _ -> 1

@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use reml_api_ids::StdApiId;
 
-use super::{audio_catalog, gpu_catalog, gui_catalog};
+use super::{audio_catalog, gpu_catalog, gui_catalog, net_http_server_catalog};
 use crate::stdlib::Ownership;
 
 /// 引数の所有権。ほかの操作には `None` を返す。
@@ -31,4 +31,5 @@ pub fn takes_launch_id(symbol: &str) -> bool {
     audio_catalog::takes_launch_id(symbol)
         || gpu_catalog::takes_launch_id(symbol)
         || gui_catalog::takes_launch_id(symbol)
+        || net_http_server_catalog::takes_launch_id(symbol)
 }

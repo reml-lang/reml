@@ -182,7 +182,8 @@ mod tests {
         // `std.image` adds `Image` and `ImageError` in lexical order.
         // `std.gui.native` adds 18 records that native code builds in declaration order.
         // `std.audio` adds 16 records. Only `AudioLevel` is already in lexical order.
-        assert_eq!((total, changed), (163, 107));
+        // `std.net.http.server` adds 5 records that native code builds in declaration order.
+        assert_eq!((total, changed), (174, 114));
     }
 
     #[test]

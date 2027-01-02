@@ -1,13 +1,12 @@
-use package(ServiceProfile).profile.service.http as Http
-use package(ServiceProfile).profile.service.form as Form
 use std.io as IO
+use std.net.http.server as Http
 use std.os.env as Env
 
 fn inspect(request: Request) -> Result<Response, ServiceError> {
   let fields = match Http.query(request) with
   | Ok(fields) -> fields
   | Err(error) -> return Ok(Http.input_error(error))
-  let probe = match Form.require_one(fields, "probe") with
+  let probe = match Http.require_one(fields, "probe") with
   | Ok(probe) -> probe
   | Err(error) -> return Ok(Http.input_error(error))
   let payload = match Http.json_body(request) with
@@ -26,7 +25,7 @@ fn submit(request: Request) -> Result<Response, ServiceError> {
   let fields = match Http.form(request) with
   | Ok(fields) -> fields
   | Err(error) -> return Ok(Http.input_error(error))
-  match Form.require_one(fields, "title") with
+  match Http.require_one(fields, "title") with
   | Ok(title) -> Ok(Http.text(.Ok, title))
   | Err(error) -> Ok(Http.input_error(error))
 }

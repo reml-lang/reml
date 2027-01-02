@@ -106,7 +106,7 @@ pub(super) fn record_tcp_connect(
     record_network_envelope(envelope, "std.net.tcp", TCP_CONNECT_CAPABILITY);
 }
 
-pub(super) fn record_tcp_listen(port: u16) {
+pub(crate) fn record_tcp_listen(port: u16) {
     let mut envelope = crate::audit::AuditEnvelope::new();
     crate::audit::insert_net_tcp_listen_audit_metadata(&mut envelope, port);
     record_network_envelope(envelope, "std.net.tcp", TCP_LISTEN_CAPABILITY);

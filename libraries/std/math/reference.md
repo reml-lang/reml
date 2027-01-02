@@ -25,20 +25,7 @@
 | 数値型のidentityと組込み演算・cast | [A.1.1](../../../spec/values/values-and-types.md#a11-数値型identityとlayout型)・[A.6](../../../spec/values/values-and-types.md#a6-数値演算とキャスト型変換の挙動) |
 | 基本数値ユーティリティ、集計、統計API | 本章。公開する型・関数と条件を各節で確認する |
 | 時刻・時間のAPI | [`std.time`](../time/reference.md)。数値処理と章を分けて定める |
-| versioned official packageの配列・統計契約 | [Official Math Package](../../plugins/math/reference.md)。`official.math`はcore `std.*`とは別のpackage namespaceである |
-
-標準面とofficial packageの境界・移行上の位置付けは[§1.1](#11-official-math-packageへの境界投影)で扱う。移行先名・実装時点の注記の文書同期はF239、論理名と現行公開名の残る対応付けはF240で追跡する。packageの型・APIが定義されていることを、すべてのtargetやengineで利用できる証拠にしない。
-
-### 1.1 official math packageへの境界投影
-
-`std.math.mean` と `std.math.variance` は、標準ライブラリで `Iter<float>` を集計する。配列を集計する場合は、解決済みの公式パッケージ `reml-official-math` の `official.math.mean` と `official.math.variance` を、設定とともに呼び出す。 [標準の集計契約](#4-数値プリミティブと集計) [公式Mathの公開契約](../../plugins/math/reference.md#3-api)
-
-| 標準の公開名とAPI ID | 公式パッケージの公開名とAPI ID | P30の移行台帳に記録された公式論理名 |
-| --- | --- | --- |
-| `std.math.mean`（`IAPI-44C7D4401A0F`） | `official.math.mean`（`IAPI-24DE2F811A7D`） | `official.math.array.mean` |
-| `std.math.variance`（`IAPI-06781E31155B`） | `official.math.variance`（`IAPI-7A462A5661A2`） | `official.math.array.variance` |
-
-P30の台帳は当時の移行案と論理API IDを記録している。各APIの現在の公開名は、同じIDで[公開リファレンス](../../../docs/reference/stdlib-api/README.md)を参照できる。公式パッケージの解決・配布とネイティブの検証範囲は[公式Mathの対応環境](../../plugins/math/reference.md#7-availabilityとabi)に記録する。 [P30の判断](decisions/p30-004-official-package-math-reopen-judgment.md) F239・F240の実行台帳
+| 形を持つ配列の変換と集計 | [`std.math.array`](array.md) |
 
 ## 2. 初期 API 範囲
 
@@ -51,6 +38,7 @@ P30の台帳は当時の移行案と論理API IDを記録している。各API�
 | 基本演算・集計 | `lerp`, `floor`, `ceil`, `round`, `fract`, `mean`, `variance`, `percentile`, `median`, `mode`, `range` |
 | 三角関数・角度 | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sin_cos`, `radians`, `degrees` |
 | 複素数 | [`std.math.complex`](#43-複素数) |
+| 配列の変換と集計 | [`std.math.array`](array.md) |
 | 統計・系列処理 | `histogram`, `rolling_average`, `z_score`, `quantiles`, `correlation`, `linear_regression` |
 
 **実装追従の履歴としてのsubset:** 次は、当時のfirst gateやlane選定を説明する区分である。現在の作業指示や、本章全APIの実装・検証済み一覧としては扱わない。
@@ -119,7 +107,7 @@ generic宣言と現在の公開入口・組込みinstanceの接続はF242で照�
 
 空の入力は `InsufficientData`、NaN または正負の無限大を最初に見つけた時点で `NonFiniteInput` を返す。有限入力から有限な結果を計算できない場合は `NumericalInstability` を返す。反復元から読めない場合は `InvalidParameter` を返す。 [StatisticsErrorの種類](#5-統計データ品質サポート)
 
-公式Mathの母分散は `delta_degrees = 0` で指定する。標本分散やNaNの除外、最低件数を指定する場合は公式Mathの設定を使う。丸めは各実装の走査順と演算に従う。 [N51の採用仕様](decisions/rationale.md#n51-標準の逐次集計と公式の配列集計) [公式Mathの計算規則](../../plugins/math/reference.md#6-統計意味論)
+標本分散やNaNの除外、最低件数の指定が必要なら、[`std.math.array`](array.md#集計)を使う。丸めは各実装の走査順と演算に従う。 [N51の採用仕様](decisions/rationale.md#n51-標準の逐次集計と公式の配列集計)
 
 ### 4.1 最小パースと補助 API
 
@@ -511,4 +499,4 @@ fn net_present_value(cashflows: Iter<Decimal>, rate: float) -> Result<Decimal, N
 
 旧`Core.Numeric` / `Core.Math`は、移行期の互換aliasを説明するために保持する。新規の公開契約と利用案内は`std.math.*`の正準名で読む。旧名の記載だけを、すべての旧import形式が現在の処理系で受理・実行できる証拠にはしない。
 
-本章の前半は`Numeric` / `Floating`と基本集計、後半は統計・品質・精度管理・Decimalの契約へ進む。詳細への導線は冒頭、official packageへの移行は§1.1で確認する。
+本章の前半は`Numeric` / `Floating`と基本集計、後半は統計・品質・精度管理・Decimalの契約へ進む。詳細への導線は冒頭で確認する。

@@ -37,108 +37,33 @@ fn socket_operations_resolve_versioned_symbols_and_share_their_handles() {
 }
 
 #[test]
-fn profile_service_resolves_to_versioned_symbols_and_resource_releases() {
-    for (path, symbol) in [
-        (
-            "profile.service.form.require_one",
-            "reml_profile_service_http_form_require_one_v1",
-        ),
-        (
-            reml_contracts::stdlib::v3::RESPONSE_STATUS_FROM_INT,
-            "reml_profile_service_http_response_status_from_int_v1",
-        ),
-        (
-            "profile.service.http.close",
-            "reml_profile_service_http_close_v1",
-        ),
-        (
-            "profile.service.http.form",
-            "reml_profile_service_http_form_v1",
-        ),
-        (
-            "profile.service.http.get",
-            "reml_profile_service_http_get_v1",
-        ),
-        (
-            "profile.service.http.header",
-            "reml_profile_service_http_header_v1",
-        ),
-        (
-            "profile.service.http.html",
-            "reml_profile_service_http_html_v1",
-        ),
-        (
-            "profile.service.http.input_error",
-            "reml_profile_service_http_input_error_v1",
-        ),
-        (
-            "profile.service.http.json",
-            "reml_profile_service_http_json_v2",
-        ),
-        (
-            "profile.service.http.json_body",
-            "reml_profile_service_http_json_body_v1",
-        ),
-        (
-            "profile.service.http.listen",
-            "reml_profile_service_http_listen_v1",
-        ),
-        (
-            "profile.service.http.post",
-            "reml_profile_service_http_post_v1",
-        ),
-        (
-            "profile.service.http.query",
-            "reml_profile_service_http_query_v1",
-        ),
-        (
-            "profile.service.http.read_body",
-            "reml_profile_service_http_read_body_v1",
-        ),
-        (
-            "profile.service.http.redirect",
-            "reml_profile_service_http_redirect_v1",
-        ),
-        (
-            "profile.service.http.route",
-            "reml_profile_service_http_route_v1",
-        ),
-        (
-            "profile.service.http.routes",
-            "reml_profile_service_http_routes_v1",
-        ),
-        (
-            "profile.service.http.router",
-            "reml_profile_service_http_router_v1",
-        ),
-        (
-            "profile.service.http.safe_options",
-            "reml_profile_service_http_safe_options_v1",
-        ),
-        (
-            "profile.service.http.serve",
-            "reml_profile_service_http_serve_v2",
-        ),
-        (
-            "profile.service.http.serve_at",
-            "reml_profile_service_http_serve_at_v1",
-        ),
-        (
-            "profile.service.http.text",
-            "reml_profile_service_http_text_v2",
-        ),
+fn http_server_operations_resolve_symbols_and_release_their_handles() {
+    for name in [
+        "close",
+        "listen",
+        "require_one",
+        "route",
+        "serve",
+        "serve_at",
     ] {
+        let path = format!("std.net.http.server.{name}");
         assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol),
+            resolve_direct_symbol(StdApiId::from_canonical_path(&path)),
+            Some(format!("reml_std_net_http_server_{name}_v1").as_str()),
             "{path}"
         );
     }
-    for name in ["profile.service.Server", "profile.service.Router"] {
-        let lifecycle = resolve_type_lifecycle(name).expect("service resource lifecycle");
+    assert_eq!(
+        resolve_direct_symbol(StdApiId::from_canonical_path(
+            reml_contracts::stdlib::v3::RESPONSE_STATUS_FROM_INT
+        )),
+        Some("reml_std_net_http_server_response_status_from_int_v1")
+    );
+    for name in ["Server", "Router"] {
+        let lifecycle = resolve_type_lifecycle(name).expect(name);
         assert_eq!(
             lifecycle.release_symbol,
-            Some("reml_profile_service_value_release_v1")
+            Some("reml_std_net_http_server_value_release_v1")
         );
         assert_eq!(lifecycle.clone_strategy, "forbidden");
     }

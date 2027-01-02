@@ -1,4 +1,4 @@
-//! ロック済みの公式・プロファイルパッケージが提供する公開項目。
+//! ロック済みの公式パッケージが提供する公開項目。
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -19,11 +19,6 @@ const PROVIDERS: &[(&str, &str, fn() -> StdlibContractV3)] = &[
         official_locale_catalog_contract,
     ),
     (
-        OFFICIAL_MATH_PACKAGE_ID,
-        OFFICIAL_MATH_PACKAGE_NAMESPACE,
-        official_math_catalog_contract,
-    ),
-    (
         OFFICIAL_PARSE_PACKAGE_ID,
         OFFICIAL_PARSE_PACKAGE_NAMESPACE,
         official_parse_catalog_contract,
@@ -34,19 +29,9 @@ const PROVIDERS: &[(&str, &str, fn() -> StdlibContractV3)] = &[
         official_testing_catalog_contract,
     ),
     (
-        OFFICIAL_TEXT_PACKAGE_ID,
-        OFFICIAL_TEXT_PACKAGE_NAMESPACE,
-        official_text_catalog_contract,
-    ),
-    (
         OFFICIAL_TIME_PACKAGE_ID,
         OFFICIAL_TIME_PACKAGE_NAMESPACE,
         official_time_catalog_contract,
-    ),
-    (
-        PROFILE_SERVICE_ID,
-        PROFILE_SERVICE_NAMESPACE,
-        profile_service_catalog_contract,
     ),
 ];
 

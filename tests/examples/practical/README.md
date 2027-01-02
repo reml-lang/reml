@@ -8,7 +8,7 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 - `std_text/unicode/`: `std.text.unicode.*` の正規化 / grapheme pattern / width façadeの current practical representative と edge fixture
 - `std_text/pretty/`: `std.text.pretty.*` のレイアウト最小例（extension lane practical representative）
 - `std_text/regex/`: `std.text.regex.*` の検索、グループ、置換、失敗の例
-- `std_text/template/`: `std.text.template.*` の compile/render_to_string 最小例（extension lane practical representative）
+- `std_text/template/`: `std.text.template.*` の差し込み、分岐、繰り返し、フィルター、失敗の例
 - `std_collections/first_gate/`: `std.collections` の `Iter` + `List` / `Map` / `Set` basics を束ねる first gate practical representative
 - `std_collections/extension_lane/`: `std.collections.table` / `cell` / `ref` と `Box` helper を束ねる extension lane practical representative
 - [C 互換の連結リスト](../../../docs/examples/interop/c_linked_list/README.md)では、直接フィールド操作と `Option` の null 表現を使い、C 側が確保したノードを Reml で連結します。
@@ -51,7 +51,7 @@ static discoveryとstable ID再実行の第一級test最小例です。通常の
 
 `std_text/regex/` は `std.text.regex` extension cluster の execution-confirmed practical representative です。[canonical.reml](std_text/regex/canonical.reml) を全操作の representative として扱い、`std.text.pretty` lane とは分けて読みます。fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-regex-smoke` を正本とします。
 
-`std_text/template/` は `std.text.template` extension cluster の execution-confirmed practical representative です。[canonical.reml](std_text/template/canonical.reml) を `TemplateFilterRegistry.empty` / `compile` / `render_to_string` / `to_diagnostic` の最小 representative として扱い、`std.text.pretty` / `std.text.regex` lane とは分けて読みます。fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-template-smoke` を正本とします。
+`std_text/template/` は `std.text.template` の例です。[canonical.reml](std_text/template/canonical.reml) は、フィルターを登録し、分岐と繰り返しを含むテンプレートを HTML として描画します。MIR では使えないため、`--engine aot` で実行します。
 
 以上により、`std.text` extension cluster は 2026-04-04 時点で `pretty` / `doc` / `regex` / `template` の 4 lane すべてが execution-confirmed です。今後戻る場合は、既存 lane を reopen するのではなく richer extension surface を別 lane として切ります。
 

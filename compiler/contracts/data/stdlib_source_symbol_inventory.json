@@ -4,6 +4,7 @@
     "libraries/std/audio/src",
     "libraries/std/encode/src",
     "libraries/std/io/src",
+    "libraries/std/net/src",
     "libraries/std/numeric/src",
     "libraries/std/gpu/src",
     "libraries/std/gui/src",
@@ -14,24 +15,23 @@
     "libraries/std/text/src",
     "libraries/std/time/src",
     "runtime/hosts/io/src",
-    "runtime/profiles/service/src",
     "runtime/src",
     "runtime/native/src",
     "runtime/native/include"
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "total": 2797,
-    "rustExports": 1382,
+    "total": 2773,
+    "rustExports": 1358,
     "nativeDefinitions": 776,
     "nativePrototypes": 63,
     "headerPrototypes": 565,
     "functionLikeMacros": 11,
-    "contractProviders": 972,
+    "contractProviders": 1007,
     "legacyStdlibProviders": 0,
-    "legacyStdlibCandidates": 786,
+    "legacyStdlibCandidates": 783,
     "runtimePrimitives": 43,
-    "outOfStdlibScope": 996,
+    "outOfStdlibScope": 940,
     "unclassifiedStdlibCandidates": 0
   },
   "entries": [
@@ -1107,6 +1107,485 @@
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
         "std.image.decode"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_header_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 203,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.header"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_json_body_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 216,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.json_body"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_form_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 240,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.form"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_query_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 248,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.query"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_require_one_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 262,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.require_one"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_input_error_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 299,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.input_error"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_html_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 314,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.html"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_redirect_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/content.rs",
+      "line": 326,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.redirect"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_router_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 513,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.router"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_get_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 518,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.get"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_post_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 523,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.post"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_routes_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 543,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.routes"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_route_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 586,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.route"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_listen_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 631,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.listen"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 682,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.close"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_read_body_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 698,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.read_body"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_response_status_from_int_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 766,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.ResponseStatus.from_int"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_text_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 792,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.text"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_json_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 804,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.json"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_safe_options_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 837,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.safe_options"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_serve_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 887,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.serve"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_serve_at_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 909,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.http.server.serve_at"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_http_server_value_release_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/net/src/http_server/mod.rs",
+      "line": 962,
+      "cfgConditions": [],
+      "classification": "legacy_stdlib_candidate",
+      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_std_math_array_broadcast_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 539,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.broadcast"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_math_array_map_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 565,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.map"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_math_array_reduce_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 598,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.reduce"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_math_array_mean_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 655,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.mean"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_math_array_variance_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 660,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.variance"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_math_array_correlation_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 665,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.correlation"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_math_array_quantile_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/numeric/src/array.rs",
+      "line": 680,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.math.array.quantile"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_to_diagnostic_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 200,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.to_diagnostic"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_compile_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 205,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.compile"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_filters_empty_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 210,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.filters.empty"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_filters_register_pure_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 215,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.filters.register_pure"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_compile_with_filters_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 236,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.compile_with_filters"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_render_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 392,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.render"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_text_template_render_to_sink_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/text/src/template/mod.rs",
+      "line": 401,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.text.template.render_to_sink"
       ]
     },
     {
@@ -18595,292 +19074,6 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_profile_service_http_header_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 203,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_json_body_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 216,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_form_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 240,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_query_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 248,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_form_require_one_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 262,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_input_error_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 299,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_html_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 314,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_redirect_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/http_content.rs",
-      "line": 326,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_router_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 544,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_get_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 549,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_post_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 554,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_routes_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 574,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_route_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 617,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_listen_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 662,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_close_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 694,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_read_body_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 710,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_text_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 778,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_response_status_from_int_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 788,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_text_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 814,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_json_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 826,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_json_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 855,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_serve_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 888,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_safe_options_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 928,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_serve_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 978,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_http_serve_at_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 1000,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_service_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/service/src/mod.rs",
-      "line": 1051,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_internal_system_audit_emit_text_v1",
       "kind": "rust_export",
       "strength": "strong",
@@ -23387,7 +23580,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/lib.rs",
-      "line": 813,
+      "line": 804,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -23769,7 +23962,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 339,
+      "line": 343,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23782,7 +23975,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 410,
+      "line": 414,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23795,7 +23988,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 433,
+      "line": 437,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23808,7 +24001,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 443,
+      "line": 447,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23821,7 +24014,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 467,
+      "line": 471,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23834,7 +24027,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 497,
+      "line": 501,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23847,7 +24040,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 524,
+      "line": 528,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23860,7 +24053,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 545,
+      "line": 549,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23873,7 +24066,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 561,
+      "line": 565,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23886,7 +24079,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 588,
+      "line": 592,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23899,7 +24092,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 603,
+      "line": 607,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23912,7 +24105,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 613,
+      "line": 617,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23925,7 +24118,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 654,
+      "line": 658,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -23938,7 +24131,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 705,
+      "line": 709,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24788,94 +24981,6 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_official_math_array_broadcast_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 558,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_map_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 586,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_reduce_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 619,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_mean_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 678,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_variance_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 683,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_correlation_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 688,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_quantile_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 703,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_math_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_math.rs",
-      "line": 721,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_official_parse_descriptor_bundle_v1",
       "kind": "rust_export",
       "strength": "strong",
@@ -25277,248 +25382,6 @@
       "strength": "strong",
       "sourcePath": "runtime/src/official_testing/property_cases.rs",
       "line": 53,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_to_diagnostic_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 207,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_compile_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 212,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_filters_empty_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 217,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_filters_register_pure_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 222,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_compile_with_filters_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 243,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_render_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 400,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_render_to_sink_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 409,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_value_retain_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 488,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 502,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_string_fixture_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 518,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_usize_fixture_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 534,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_limits_fixture_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 539,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_render_options_fixture_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 554,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_template_values_fixture_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 567,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_result_is_ok_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 588,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_result_payload_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 593,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_record_int_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 601,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_record_bool_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 609,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_record_is_null_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 617,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_record_string_equals_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 622,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_string_equals_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 636,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_official_text_live_result_count_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/official_text.rs",
-      "line": 653,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -32917,63 +32780,6 @@
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
         "std.text.convert.parse_finite_float"
-      ]
-    },
-    {
-      "rawSymbol": "TemplateFilterRegistry_u002Eempty",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/text_extensions_abi.rs",
-      "line": 14,
-      "cfgConditions": [],
-      "classification": "legacy_stdlib_candidate",
-      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "Template_u002Ecompile",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/text_extensions_abi.rs",
-      "line": 19,
-      "cfgConditions": [],
-      "classification": "legacy_stdlib_candidate",
-      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "Template_u002Erender_to_string",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/text_extensions_abi.rs",
-      "line": 33,
-      "cfgConditions": [],
-      "classification": "legacy_stdlib_candidate",
-      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "Template_u002Eto_diagnostic",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/text_extensions_abi.rs",
-      "line": 50,
-      "cfgConditions": [],
-      "classification": "legacy_stdlib_candidate",
-      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_std_text_template_filter_registry_empty_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/text_extensions_abi.rs",
-      "line": 61,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.text.template.filter_registry.empty"
       ]
     },
     {

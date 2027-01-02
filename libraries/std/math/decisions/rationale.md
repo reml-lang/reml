@@ -14,6 +14,6 @@
 
 2026-12-03 JST 採用。平均と分散の基本集計は `std.math.mean` と `std.math.variance` で提供し、標準ライブラリだけで `Iter<Float>` を一度走査して集計できるようにする。初回リリース前に、現在の公開名と引数を使う `Result<Float, StatisticsError>` の署名へ移行する。空入力、非有限入力、演算上の失敗はN50の規則に従う。 [変更前の標準の集計API](../reference.md#4-数値プリミティブと集計) N50の設計判断
 
-`official.math.mean` と `official.math.variance` は、`ArrayView<Float>` と明示的な設定を受ける配列向けAPIとする。`NaN` の除外、最低件数、標本分散などは、用途に応じて設定で選ぶ。標準の分散と、公式側で母分散を選んだときの分散には、N50で定めた同じ計算規則を適用する。 [公式パッケージのAPI](../../../plugins/math/reference.md#3-api) [公式パッケージの統計規則](../../../plugins/math/reference.md#6-統計意味論)
+`official.math.mean` と `official.math.variance` は、`ArrayView<Float>` と明示的な設定を受ける配列向けAPIとする。`NaN` の除外、最低件数、標本分散などは、用途に応じて設定で選ぶ。標準の分散と、公式側で母分散を選んだときの分散には、N50で定めた同じ計算規則を適用する。 2027年1月2日に `std.math.array` へ移し、型の名前を `NdArray` にした。 [現在の契約](../array.md)
 
 標準APIを使う既存コードの `Some`・`None` の分岐は `Ok`・`Err` へ移し、失敗の伝播には前置 `try` を使える。公開名、利用箇所、仕様と処理系の同期、および標準と公式の両方の検証を実行計画に記録する。 D12の設計判断 実施項目と検証

@@ -402,12 +402,9 @@ fn contracts() -> Vec<StdlibContractV3> {
         authored_contract,
         official_archive_catalog_contract,
         official_locale_catalog_contract,
-        official_math_catalog_contract,
         official_parse_catalog_contract,
         official_testing_catalog_contract,
-        official_text_catalog_contract,
         official_time_catalog_contract,
-        profile_service_catalog_contract,
     ]
     .map(|build| build())
     .into()

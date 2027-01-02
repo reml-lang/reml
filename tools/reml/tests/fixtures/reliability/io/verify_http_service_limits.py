@@ -154,11 +154,11 @@ REPORTS = {
     "drain": ["1", "1", "0", "shutdown", "drained"],
     "force": ["0", "0", "1", "shutdown", "forced"],
     "force-write": ["1", "0", "1", "shutdown", "forced"],
-    "invalid": ["profile.service.invalid_shutdown"],
+    "invalid": ["net.http.server.invalid_shutdown"],
 }
 
 
-def run_case(cli, lock, artifact, output, mode):
+def run_case(cli, output, mode):
     output.mkdir()
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
@@ -166,8 +166,7 @@ def run_case(cli, lock, artifact, output, mode):
     source = Path(__file__).resolve().with_name("http_service_limits.reml")
     command = [
         str(cli), "run", "--engine", "aot", "--backend", "llvm", "--profile", "debug",
-        "--timeout-ms", "12000", "--capability", "net", "--capability", "filesystem",
-        "--trait-lock", str(lock), "--trait-artifact", str(artifact),
+        "--timeout-ms", "12000", "--capability", "net.tcp.listen", "--capability", "filesystem",
         "--outcome", "outcome.json", "--keep-artifacts", "artifacts",
         "--env", "REML_ASYNC_SCHEDULER=1", "--env", "REML_ASYNC_WORKERS=2",
         "--env", f"REML_SERVICE_ADDRESS={address[0]}:{address[1]}",
@@ -207,10 +206,10 @@ def run_case(cli, lock, artifact, output, mode):
 
 
 def main():
-    output, cli, lock, artifact = (Path(value).resolve() for value in sys.argv[1:5])
+    output, cli = (Path(value).resolve() for value in sys.argv[1:3])
     output.mkdir()
-    modes = sys.argv[5:] or list(REPORTS)
-    results = {mode: run_case(cli, lock, artifact, output / mode, mode) for mode in modes}
+    modes = sys.argv[3:] or list(REPORTS)
+    results = {mode: run_case(cli, output / mode, mode) for mode in modes}
     (output / "observations.json").write_text(json.dumps(results, indent=2) + "\n")
     print("HTTPサービスの同時接続数、読取り期限、要求数、停止時の終了理由を照合しました。")
 

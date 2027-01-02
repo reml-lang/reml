@@ -112,9 +112,7 @@ fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi
 pub(in crate::codegen) fn resolve_type_lifecycle(canonical_name: &str) -> Option<TypeLifecycleAbi> {
     resolve_official_archive_type_lifecycle(canonical_name)
         .or_else(|| resolve_official_time_type_lifecycle(canonical_name))
-        .or_else(|| resolve_official_text_type_lifecycle(canonical_name))
         .or_else(|| resolve_official_testing_type_lifecycle(canonical_name))
-        .or_else(|| resolve_service_profile_lifecycle(canonical_name))
         .or_else(|| resolve_type_lifecycle_exact(canonical_name))
         .or_else(|| {
             let base = canonical_name.split_once('<')?.0.trim();
@@ -154,30 +152,6 @@ fn resolve_official_time_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
     })
 }
 
-fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
-    let token = type_token.trim();
-    let nominal = token.strip_prefix("official.text.").unwrap_or(token);
-    if matches!(nominal, "Template" | "TemplateFilters") {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "official.text.compiled-owner",
-            carrier: "typed-arc",
-            clone_strategy: "retain",
-            drop_strategy: "last-owner-release",
-            retain_symbol: Some("reml_official_text_value_retain_v1"),
-            release_symbol: Some("reml_official_text_value_release_v1"),
-        });
-    }
-    let owned_result = nominal.starts_with("Result<") && nominal.contains("TemplateError");
-    owned_result.then_some(TypeLifecycleAbi {
-        canonical_name: "official.text.owned-value",
-        carrier: "unique-owned-handle",
-        clone_strategy: "forbidden",
-        drop_strategy: "scope-release",
-        retain_symbol: None,
-        release_symbol: Some("reml_official_text_value_release_v1"),
-    })
-}
-
 fn resolve_official_testing_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
     let token = type_token.trim();
     let nominal = token.strip_prefix("official.testing.").unwrap_or(token);
@@ -189,20 +163,4 @@ fn resolve_official_testing_type_lifecycle(type_token: &str) -> Option<TypeLifec
         retain_symbol: None,
         release_symbol: Some("reml_official_testing_value_release_v1"),
     })
-}
-
-fn resolve_service_profile_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
-    let token = type_token.trim();
-    let service_nominal = token.strip_prefix("profile.service.").unwrap_or(token);
-    if matches!(service_nominal, "Server" | "Router") {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.service.owned-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_service_value_release_v1"),
-        });
-    }
-    None
 }

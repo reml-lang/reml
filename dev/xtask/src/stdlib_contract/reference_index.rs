@@ -87,7 +87,7 @@ struct Reference {
 struct Counts {
     /// 標準ライブラリの契約にある公開面の数。
     library: usize,
-    /// 公式パッケージと実行プロファイルの公開面の数。
+    /// 公式パッケージの公開面の数。
     packages: usize,
     total: usize,
 }
@@ -349,7 +349,7 @@ fn readme(reference: &Reference) -> String {
     let mut text = format!(
         "# Reml standard library API reference\n\n\
          型名・関数名から定義元を探すための索引です。契約データから `{}` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)\n\n\
-         標準ライブラリ {} 件、公式パッケージと実行プロファイル {} 件を掲載しています。\n\n\
+         標準ライブラリ {} 件、公式パッケージ {} 件を掲載しています。\n\n\
          機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。\n\n\
          「名前」はソースに書く表記です。型と値の種類は、`use` で「場所」のモジュールを導入して使います。 [標準ライブラリの概要](../../../libraries/std/stdlib-overview.md)\n\n\
          | 名前 | 種類 | 場所 |\n| --- | --- | --- |\n",

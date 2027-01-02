@@ -10,7 +10,6 @@ mod lifecycle;
 pub(super) fn resolve_direct_symbol(id: StdApiId) -> Option<&'static str> {
     direct_symbols::resolve_generated_direct_symbol(id)
         .or_else(|| resolve_official_package_direct_symbol(id))
-        .or_else(|| resolve_runtime_profile_direct_symbol(id))
 }
 
 /// Adapter for official packages that preserves the owner in the authored contract.
@@ -18,10 +17,6 @@ fn resolve_official_package_direct_symbol(id: StdApiId) -> Option<&'static str> 
     direct_symbols::resolve_official_package_direct_symbol(id)
 }
 
-/// Adapter for profiles that preserves the owner in the authored contract.
-fn resolve_runtime_profile_direct_symbol(id: StdApiId) -> Option<&'static str> {
-    direct_symbols::resolve_runtime_profile_direct_symbol(id)
-}
 pub(super) use lifecycle::{resolve_type_lifecycle, TypeLifecycleAbi};
 
 use super::BuiltinCallKind;
@@ -96,14 +91,6 @@ pub(super) fn unsupported_time_api(id: StdApiId) -> Option<&'static str> {
     generated_v3_time::ROUTES
         .iter()
         .find(|route| route.id == id.0 && route.route == "unsupported")
-        .map(|route| route.canonical_path)
-}
-
-/// Uses the physical path because relocated official text functions share some legacy API IDs.
-pub(super) fn unsupported_text_path(path: &str) -> Option<&'static str> {
-    generated_v3_text::ROUTES
-        .iter()
-        .find(|route| route.canonical_path == path && route.route == "unsupported")
         .map(|route| route.canonical_path)
 }
 

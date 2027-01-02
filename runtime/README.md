@@ -12,7 +12,6 @@ The runtime manages values, memory ownership, and communication with external sy
 - [ffi](ffi/README.md) is the independent `reml_runtime_ffi` crate for calling the C runtime from Rust.
 - [abi/wit](abi/wit/) defines WebAssembly component boundaries. [wasm](wasm/) contains C support code and Rust crates for observing behavior.
 - [hosts/adapter](hosts/adapter/README.md) handles host operations such as environment variables, files, and networking.
-- [profiles](profiles/README.md) contains contracts and implementations for each execution profile. Audio is in the standard library as [`std.audio`](../libraries/std/audio/README.md).
 - [third_party](third_party/README.md) records differences between local dependency versions and those used by the current build.
 - `examples/`, `benches/`, and `tests/` contain runnable examples, benchmarks, and integration tests respectively.
 
@@ -33,7 +32,7 @@ If CMake still refers to an old source location, follow the [storage guide](../d
 
 ## Standard API responsibilities
 
-The [standard library](../libraries/std/README.md) handles declarations, composition, conversion, and computation. The runtime manages [execution state and scheduling](src/runtime/), [ABI and ownership](src/stdlib/), [file operations](hosts/io/src/), and [profile permissions](profiles/README.md).
+The [standard library](../libraries/std/README.md) handles declarations, composition, conversion, and computation. The runtime manages [execution state and scheduling](src/runtime/), [ABI and ownership](src/stdlib/), and [file operations](hosts/io/src/).
 
 - When including external Rust sources, add repository-relative paths to the [source list](rust-sources.txt). Contract generation, duplicate ABI symbol checks, and JIT definition checks use this list. Exclude test copies and declarations.
 - Generate `native/generated/` and `native/include/reml/stdlib/v3/` from contracts and track them in Git. Keep temporary build output in `native/build*`.

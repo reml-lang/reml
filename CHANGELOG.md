@@ -4,6 +4,23 @@
 
 ## 未リリース
 
+- **互換性のない変更:** パッケージ `reml-official-math` の配列の変換と集計 `official.math` を、標準ライブラリの `std.math.array` に移しました。[書き換え方](libraries/std/math/array.md#std-math-array-migration)
+  - `use std.math.array as Array` と書くだけで使えます。パッケージの依存と、`--trait-lock`、`--trait-artifact` の指定は要りません。古い名前を使うと、新しい名前を案内します。
+  - `official.math.array.broadcast` は `std.math.array.broadcast` になりました。ほかの6操作も `std.math.array` の直下にあります。
+  - 型 `Array<T>` と `ArrayView<T>` は `NdArray<T>` になりました。組み込みの配列 `[T; N]` が処理系の中で使う名前と重なるためです。
+  - `mean`、`variance`、`correlation`、`quantile` の要素の型は `float` です。
+  - Wasm で使ったときの診断 `target.wasm.native_ffi_unsupported` は `target.wasm.runtime_symbol_unavailable` になりました。
+- **互換性のない変更:** パッケージ `reml-official-text` のテンプレート `official.text.template` を、標準ライブラリの `std.text.template` に移しました。[書き換え方](libraries/std/text/reference.md#std-text-template-migration)
+  - `use std.text.template as Template` と書くだけで使えます。パッケージの依存と、`--trait-lock`、`--trait-artifact` の指定は要りません。古い名前を使うと、新しい名前を案内します。
+  - 以前の `std.text.template` の `compile`、`render_to_string`、`to_diagnostic`、`filter_registry.empty` は、ビルドしたプログラムでは使えないか、使い道がなかったため、置き換えました。`render_to_string` の代わりは `render` です。コンパイルの上限 `TemplateLimits` と描画の設定 `RenderOptions` を渡します。
+  - 負の `TemplateValue.Int` を描画すると失敗する不具合を直しました。`UInt` も、表せる範囲のすべての値を表示します。
+  - Wasm で使ったときの診断 `official.text.unsupported_target` は `target.wasm.runtime_symbol_unavailable` になりました。
+- **互換性のない変更:** HTTP サーバーの実行プロファイル `profile.service` を、標準ライブラリの `std.net.http.server` に移しました。[書き換え方](libraries/std/net/http-server.md#std-net-http-server-migration)
+  - `use std.net.http.server as Http` と書くだけで使えます。パッケージ `reml-profile-service` の依存と、`--trait-lock`、`--trait-artifact` の指定は要りません。古い名前を使うと、新しい名前を案内します。
+  - `profile.service.form` の `require_one` も `Http.require_one` になりました。
+  - `listen` と `serve_at` に、実行時の権限が必要になりました。`--capability net.tcp.listen` を渡します。ビルドしたプログラムを直接起動するときは `REML_LAUNCH_CAPABILITIES=net.tcp.listen@stable` を渡します。許可がないと `ServiceErrorKind.PermissionDenied` を返します。
+  - 診断コードは `profile.service.` ではなく `net.http.server.` で始まります。
+  - 使われていなかった `ServiceErrorKind.ProviderMissing` と `ServiceErrorKind.Unsupported` をなくしました。
 - **互換性のない変更:** HTTP の送信を `std.net.http` にまとめ、パッケージ `reml-official-net` をなくしました。[書き換え方](libraries/std/net/reference.md#std-net-http-migration)
   - 要求は `Http.request(method, url)` で作り、`Http.header`、`Http.query`、`Http.body` で内容を加え、`Http.send(client, request, options)` で送ります。GET には `Http.get` と `Http.get_json` も使えます。
   - 一回で送る以前の `Http.request(client, request)` はなくしました。送信には、本文の上限、JSON の深さの上限、取消しを持つ `RequestOptions` を渡します。
@@ -55,6 +72,7 @@
   - `Time.duration.seconds` は `Time.duration.from_seconds` になりました。
   - `Time.timer` と型 `Timer` をなくしました。作った値で待つ操作がなかったためです。`Time.deadline.after` と `Time.sleep_until` を使います。
 - **互換性のない変更:** `std.net.http.client` は設定を調べ、`Result<Client, HttpError>` を返すようにしました。以前は設定が誤っていても `Client` を返し、送信で失敗しました。同じ働きの `try_client` はなくしました。
+- AOT で、`Url` の `path`、`query` などの欄を読むと、書き方によっては、読むたびに文字列が1個残る不具合を直しました。
 - 長く動くプログラムで、通信や環境変数の変更、権限の検査を繰り返すと、メモリが増え続ける不具合を直しました。監査イベントの履歴を、直近256件までにしました。すべてを残すときは、環境変数 `REML_EFFECT_LOG_PATH` で効果ログを指定します。
 - AOT で、`var` から読んだ値を使い終わる前に、同じ `var` へ代入すると、値が壊れたり異常終了したりする不具合を直しました。次の形が当てはまります。
   - `match p with | Some(a) -> { p = None; a }` のように、取り出した値を代入の後で使う形。`if let` と `while let` も同じです。

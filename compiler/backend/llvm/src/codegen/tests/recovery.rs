@@ -2,23 +2,14 @@
 use super::*;
 
 #[test]
-fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
-    let api = StdApiId::from_canonical_path("std.text.template.to_diagnostic");
-    for (target, name, diagnostic) in [
-        (
-            Triple::AppleDarwinArm64,
-            "std.text.template.to_diagnostic",
-            Some("backend.lowering.unsupported_std_text_api"),
-        ),
-        (
-            Triple::AppleDarwinArm64,
-            "official.text.template.to_diagnostic",
-            None,
-        ),
+fn official_time_reports_the_missing_wasm_provider() {
+    let name = "official.time.civil.parse_rfc3339";
+    let api = StdApiId::from_canonical_path(name);
+    for (target, diagnostic) in [
+        (Triple::AppleDarwinArm64, None),
         (
             Triple::Wasm32WasiP2,
-            "official.text.template.to_diagnostic",
-            Some("official.text.unsupported_target"),
+            Some("official.time.unsupported_target"),
         ),
     ] {
         let target = TargetMachineBuilder::new().with_triple(target).build();
@@ -27,7 +18,7 @@ fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
         let callee = MirExpr {
             id: 1,
             span: None,
-            ty: "(TemplateError) -> Diagnostic".into(),
+            ty: "(Str) -> Result<OffsetDateTime, DateTimeParseError>".into(),
             std_api_id: Some(api),
             runtime_call_id: None,
             kind: MirExprKind::Identifier {
@@ -37,7 +28,7 @@ fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
         let call = MirExpr {
             id: 2,
             span: None,
-            ty: "Diagnostic".into(),
+            ty: "Result<OffsetDateTime, DateTimeParseError>".into(),
             std_api_id: Some(api),
             runtime_call_id: None,
             kind: MirExprKind::Call {

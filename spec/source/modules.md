@@ -156,14 +156,14 @@ pub fn main() -> int = 0
 
 `package(Alias)` の別名は依存ロックで解決し、そのパッケージが配布用データに記録した公開面を使います。異なるパッケージが同じモジュール名と公開関数名を持っていても、それぞれの定義に結び付きます。実行に必要な依存コードが欠けている場合は、実行可能MIRの発行時に診断します。 [公開CLIでの指定](../../tools/reml/reference/package-manager-cli.md#33-reml-build)
 
-公式・プロファイルパッケージの公開面は、`use package(OfficialMath).official.math as Math` のようにロック上の別名から導入します。指定したパッケージがその名前空間を提供している場合に、その公開項目を選べます。旧 `use official.math as Math` や `use profile.service as Service` では `language.path.explicit_origin_required` が依存ロックの別名を案内します。たとえば、中継パッケージの `Stats.Api` から関数と型を再公開できます。
+公式パッケージの公開面は、`use package(OfficialTime).official.time.civil as Civil` のようにロック上の別名から導入します。指定したパッケージがその名前空間を提供している場合に、その公開項目を選べます。旧 `use official.time.civil as Civil` では `language.path.explicit_origin_required` が依存ロックの別名を案内します。たとえば、中継パッケージの `Clock.Api` から関数と型を再公開できます。
 
 ```reml
-module Stats.Api
-pub use package(OfficialMath).official.math.{mean as average, StatsOptions as Options}
+module Clock.Api
+pub use package(OfficialTime).official.time.{civil.{parse_rfc3339 as parse}, OffsetDateTime as DateTime}
 ```
 
-下流のソースは `use package(Stats).Stats.Api.{average, Options}` のように、中継パッケージをロックで指定して導入します。再公開名からも元の関数・型へ解決します。依存ロックには中継パッケージが依存する提供元も含まれ、実行ターゲットごとの提供条件は元のAPIに従います。
+下流のソースは `use package(Clock).Clock.Api.{parse, DateTime}` のように、中継パッケージをロックで指定して導入します。再公開名からも元の関数・型へ解決します。依存ロックには中継パッケージが依存する提供元も含まれ、実行ターゲットごとの提供条件は元のAPIに従います。
 
 同じローカル名を複数回導入したり、既存宣言を上書きしたりすることはできません。衝突する場合は `as` で異なる別名を明示します。
 

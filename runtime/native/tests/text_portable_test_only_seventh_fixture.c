@@ -58,13 +58,6 @@ int main(void) {
   require(string_equals(lower, "i̇a"), "lowercase preserves full mapping expansion");
   require(string_equals(upper, "SSA"), "uppercase preserves full mapping expansion");
 
-  void *registry = reml_std_text_template_filter_registry_empty_v1();
-  require(registry != NULL &&
-              reml_get_type_tag(registry) == REML_TAG_FOREIGN_OWNER,
-          "empty registry returns a managed opaque owner");
-  inc_ref(registry);
-  dec_ref(registry);
-  dec_ref(registry);
   dec_ref(scalar);
 
   reml_string_t strings[] = {repeated, middle, tail, lower, upper};

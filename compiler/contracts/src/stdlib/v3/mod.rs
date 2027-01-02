@@ -64,6 +64,8 @@ mod math_complex_catalog;
 mod math_scalar_catalog;
 mod native_handles;
 mod native_operation;
+#[path = "../../../../../libraries/std/math/api/array.rs"]
+mod math_array_catalog;
 #[path = "../../../../../libraries/std/math/api/values.rs"]
 mod math_values_catalog;
 #[path = "../../../../../libraries/std/os/api/values.rs"]
@@ -76,6 +78,8 @@ mod os_system_catalog;
 mod os_system_types_catalog;
 #[path = "../../../../../libraries/std/net/api/declarations.rs"]
 mod net_declarations_catalog;
+#[path = "../../../../../libraries/std/net/api/http_server.rs"]
+mod net_http_server_catalog;
 #[path = "../../../../../libraries/std/net/api/values.rs"]
 mod net_values_catalog;
 #[path = "../../../../../libraries/std/audio/api/values.rs"]
@@ -92,22 +96,16 @@ mod observability_catalog;
 mod official_encoding_catalog;
 #[path = "../../../../../libraries/plugins/locale/api/catalog.rs"]
 mod official_locale_catalog;
-#[path = "../../../../../libraries/plugins/math/api/catalog.rs"]
-mod official_math_catalog;
 #[path = "../../../../../libraries/plugins/core-parse/api/catalog.rs"]
 mod official_parse_catalog;
 #[path = "../../../../../libraries/plugins/testing/api/catalog.rs"]
 mod official_testing_catalog;
-#[path = "../../../../../libraries/plugins/text/api/catalog.rs"]
-mod official_text_catalog;
 #[path = "../../../../../libraries/plugins/time/api/catalog.rs"]
 mod official_time_catalog;
 #[path = "../../../../../libraries/std/parse/api/values/mod.rs"]
 mod parse_values_catalog;
 #[path = "../../../../../libraries/std/path/api/values.rs"]
 mod path_catalog;
-#[path = "../../../../../runtime/profiles/service/api/catalog.rs"]
-mod profile_service_catalog;
 mod provider_members;
 #[path = "../../../../../libraries/std/crypto-identity/api/values.rs"]
 mod random_crypto_identity_catalog;
@@ -123,6 +121,8 @@ mod text_bytes_catalog;
 mod text_catalog;
 #[path = "../../../../../libraries/std/text/api/regex.rs"]
 mod text_regex_catalog;
+#[path = "../../../../../libraries/std/text/api/template.rs"]
+mod text_template_catalog;
 #[path = "../../../../../libraries/std/time/api/values.rs"]
 mod time_catalog;
 mod validation;
@@ -199,10 +199,18 @@ pub use io_catalog::catalog_contract as io_catalog_contract;
 pub use io_catalog::IO_READ_TEXT_PARAMETER_NAMES;
 pub use io_codecs_catalog::{is_generic_io_codec, IO_FS_EXISTS};
 pub use key::*;
+pub use math_array_catalog::{
+    catalog_contract as math_array_catalog_contract, math_array_constructor_tag,
+};
 pub use math_values_catalog::{
     catalog_contract as math_values_catalog_contract, math_angle_constant,
 };
 pub use net_declarations_catalog::catalog_contract as net_declarations_catalog_contract;
+pub use net_http_server_catalog::{
+    catalog_contract as net_http_server_catalog_contract, HTTP_SERVER_GET, HTTP_SERVER_POST,
+    HTTP_SERVER_ROUTE, HTTP_SERVER_SERVE_AT, NAMED_RESPONSE_STATUSES, RESPONSE_STATUS_FROM_INT,
+    RESPONSE_STATUS_OTHER_TAG,
+};
 pub use net_values_catalog::{
     catalog_contract as net_values_catalog_contract, LAUNCH_ROUTES as NET_LAUNCH_ROUTES,
 };
@@ -221,11 +229,6 @@ pub use official_locale_catalog::{
     PACKAGE_NAMESPACE as OFFICIAL_LOCALE_PACKAGE_NAMESPACE,
     PACKAGE_VERSION as OFFICIAL_LOCALE_PACKAGE_VERSION,
 };
-pub use official_math_catalog::catalog_contract as official_math_catalog_contract;
-pub use official_math_catalog::{
-    direct_symbol as official_math_direct_symbol, ABI_VARIANT as OFFICIAL_MATH_ABI_VARIANT,
-    PACKAGE_ID as OFFICIAL_MATH_PACKAGE_ID, PACKAGE_NAMESPACE as OFFICIAL_MATH_PACKAGE_NAMESPACE,
-};
 pub use official_parse_catalog::catalog_contract as official_parse_catalog_contract;
 pub use official_parse_catalog::{
     direct_symbol as official_parse_direct_symbol, ABI_VARIANT as OFFICIAL_PARSE_ABI_VARIANT,
@@ -237,13 +240,6 @@ pub use official_testing_catalog::{
     PACKAGE_ID as OFFICIAL_TESTING_PACKAGE_ID,
     PACKAGE_NAMESPACE as OFFICIAL_TESTING_PACKAGE_NAMESPACE,
 };
-pub use official_text_catalog::catalog_contract as official_text_catalog_contract;
-pub use official_text_catalog::REGISTER_PURE_FILTER as OFFICIAL_TEXT_REGISTER_PURE_FILTER;
-pub use official_text_catalog::{
-    direct_symbol as official_text_direct_symbol, ABI_VARIANT as OFFICIAL_TEXT_ABI_VARIANT,
-    PACKAGE_ID as OFFICIAL_TEXT_PACKAGE_ID, PACKAGE_NAMESPACE as OFFICIAL_TEXT_PACKAGE_NAMESPACE,
-};
-pub use official_text_catalog::RENDER_TO_SINK as OFFICIAL_TEXT_RENDER_TO_SINK;
 pub use official_time_catalog::catalog_contract as official_time_catalog_contract;
 pub use official_time_catalog::{
     direct_symbol as official_time_direct_symbol, ABI_VARIANT as OFFICIAL_TIME_ABI_VARIANT,
@@ -255,13 +251,6 @@ pub use parse_values_catalog::{
 };
 pub use path_catalog::catalog_contract as path_catalog_contract;
 pub use path_catalog::PATH_RELATIVE_TO_PARAMETER_NAMES;
-pub use profile_service_catalog::catalog_contract as profile_service_catalog_contract;
-pub use profile_service_catalog::{
-    direct_symbol as profile_service_direct_symbol, ABI_VARIANT as PROFILE_SERVICE_ABI_VARIANT,
-    NAMED_RESPONSE_STATUSES, PROFILE_ID as PROFILE_SERVICE_ID,
-    PROFILE_NAMESPACE as PROFILE_SERVICE_NAMESPACE, RESPONSE_STATUS_FROM_INT,
-    RESPONSE_STATUS_OTHER_TAG,
-};
 pub use provider_members::{
     provider_contract, provider_contracts, provider_members, ProviderMember,
 };
@@ -281,6 +270,10 @@ pub use text_catalog::catalog_contract as text_catalog_contract;
 pub use text_regex_catalog::{
     is_text_regex_operation, REGEX_CAPTURES, REGEX_COMPILE, REGEX_FIND, REGEX_IS_MATCH,
     REGEX_OPTIONS_DEFAULT, REGEX_REPLACE, REGEX_TO_DIAGNOSTIC,
+};
+pub use text_template_catalog::{
+    catalog_contract as text_template_catalog_contract, TEMPLATE_REGISTER_PURE,
+    TEMPLATE_RENDER_TO_SINK,
 };
 pub use text_catalog::{
     is_text_float_conversion_operation, is_text_position_operation,
@@ -389,9 +382,11 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     interop_platform_catalog_contract,
     interop_values_catalog_contract,
     intrinsics_catalog_contract,
+    math_array_catalog_contract,
     math_values_catalog_contract,
     net_declarations_catalog_contract,
     net_values_catalog_contract,
+    net_http_server_catalog_contract,
     observability_catalog_contract,
     audio_catalog_contract,
     gpu_catalog_contract,
@@ -414,6 +409,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     collections_queue_catalog_contract,
     collections_table_catalog_contract,
     text_catalog_contract,
+    text_template_catalog_contract,
     encode_catalog_contract,
     errors_catalog_contract,
     cli_catalog_contract,
@@ -458,9 +454,11 @@ pub fn authored_contract() -> StdlibContractV3 {
     let interop_platform = catalog_ref(interop_platform_catalog_contract).clone();
     let interop_values = catalog_ref(interop_values_catalog_contract).clone();
     let intrinsics = catalog_ref(intrinsics_catalog_contract).clone();
+    let math_array = catalog_ref(math_array_catalog_contract).clone();
     let math_values = catalog_ref(math_values_catalog_contract).clone();
     let net_declarations = catalog_ref(net_declarations_catalog_contract).clone();
     let net_values = catalog_ref(net_values_catalog_contract).clone();
+    let net_http_server = catalog_ref(net_http_server_catalog_contract).clone();
     let observability = catalog_ref(observability_catalog_contract).clone();
     let audio = catalog_ref(audio_catalog_contract).clone();
     let gpu = catalog_ref(gpu_catalog_contract).clone();
@@ -471,6 +469,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
     let time = catalog_ref(time_catalog_contract).clone();
     let text = catalog_ref(text_catalog_contract).clone();
+    let text_template = catalog_ref(text_template_catalog_contract).clone();
     let encode = catalog_ref(encode_catalog_contract).clone();
     let errors = catalog_ref(errors_catalog_contract).clone();
     let cli = catalog_ref(cli_catalog_contract).clone();
@@ -513,6 +512,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(intrinsics.frontend);
     contract.execution.extend(intrinsics.execution);
     contract.artifact_abis.extend(intrinsics.artifact_abis);
+    contract.surfaces.extend(math_array.surfaces);
+    contract.frontend.extend(math_array.frontend);
+    contract.execution.extend(math_array.execution);
+    contract.artifact_abis.extend(math_array.artifact_abis);
     contract.surfaces.extend(math_values.surfaces);
     contract.frontend.extend(math_values.frontend);
     contract.execution.extend(math_values.execution);
@@ -529,6 +532,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(net_values.frontend);
     contract.execution.extend(net_values.execution);
     contract.artifact_abis.extend(net_values.artifact_abis);
+    contract.surfaces.extend(net_http_server.surfaces);
+    contract.frontend.extend(net_http_server.frontend);
+    contract.execution.extend(net_http_server.execution);
+    contract.artifact_abis.extend(net_http_server.artifact_abis);
     contract.surfaces.extend(observability.surfaces);
     contract.frontend.extend(observability.frontend);
     contract.execution.extend(observability.execution);
@@ -580,6 +587,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(text.frontend);
     contract.execution.extend(text.execution);
     contract.artifact_abis.extend(text.artifact_abis);
+    contract.surfaces.extend(text_template.surfaces);
+    contract.frontend.extend(text_template.frontend);
+    contract.execution.extend(text_template.execution);
+    contract.artifact_abis.extend(text_template.artifact_abis);
     contract.surfaces.extend(encode.surfaces);
     contract.frontend.extend(encode.frontend);
     contract.execution.extend(encode.execution);

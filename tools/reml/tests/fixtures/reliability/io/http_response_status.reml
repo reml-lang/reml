@@ -1,4 +1,4 @@
-use package(ServiceProfile).profile.service.http as Http
+use std.net.http.server as Http
 use std.concurrency.task as Task
 use std.net.addr as Addr
 
@@ -79,7 +79,7 @@ fn main() -> i64 {
         let outcome = scope jobs { serve(address, Task.cancellation(jobs)) }
         match outcome with
         | Ok(report) -> if report.accepted == 4 as uint &&
-            report.served == 4 as uint && report.rejected == 0 as UInt { 42 } else { 4 }
+            report.served == 4 as uint && report.rejected == 0 as uint { 42 } else { 4 }
         | _ -> 3
       }
       | Err(_) -> 2

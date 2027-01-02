@@ -139,7 +139,6 @@
 
 - **実行エンジン** — 型付き MIR を入力に取る実行方式。公開 CLI の指定は `aot`、`llvm_jit`、`cranelift_jit`、`mir`。 [エンジンと実行条件](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)
 - **実行プロファイル** — `normal` や `deterministic` など、エンジンを動かす条件の指定。 [エンジンと実行条件](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)
-- **ランタイムプロファイル** — `profile.*` の API と提供元を利用するために解決する独立パッケージの契約。 [実行環境の概要](../execution/README.ja.md#ランタイムプロファイル)
 
 <a name="ランタイムと-capability"></a>
 <a name="実行時システムと-capability"></a>

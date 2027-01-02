@@ -6,6 +6,50 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_RESPONSESTATUS_FROM_INT_0 "reml_std_net_http_server_response_status_from_int_v1"
+void* reml_std_net_http_server_response_status_from_int_v1(void* status);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_CLOSE_0 "reml_std_net_http_server_close_v1"
+void* reml_std_net_http_server_close_v1(void* server);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_FORM_0 "reml_std_net_http_server_form_v1"
+void* reml_std_net_http_server_form_v1(void* request);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_GET_0 "reml_std_net_http_server_get_v1"
+void* reml_std_net_http_server_get_v1(void* path, void* handler);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_HEADER_0 "reml_std_net_http_server_header_v1"
+void* reml_std_net_http_server_header_v1(void* request, void* name);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_HTML_0 "reml_std_net_http_server_html_v1"
+void* reml_std_net_http_server_html_v1(void* status, void* value);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_INPUT_ERROR_0 "reml_std_net_http_server_input_error_v1"
+void* reml_std_net_http_server_input_error_v1(void* error);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_JSON_0 "reml_std_net_http_server_json_v1"
+void* reml_std_net_http_server_json_v1(void* status, void* value);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_JSON_BODY_0 "reml_std_net_http_server_json_body_v1"
+void* reml_std_net_http_server_json_body_v1(void* request);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_LISTEN_0 "reml_std_net_http_server_listen_v1"
+void* reml_std_net_http_server_listen_v1(void* address, void* options, uint64_t launch_id);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_POST_0 "reml_std_net_http_server_post_v1"
+void* reml_std_net_http_server_post_v1(void* path, void* handler);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_QUERY_0 "reml_std_net_http_server_query_v1"
+void* reml_std_net_http_server_query_v1(void* request);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_READ_BODY_0 "reml_std_net_http_server_read_body_v1"
+void* reml_std_net_http_server_read_body_v1(void* request, void* limit);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_REDIRECT_0 "reml_std_net_http_server_redirect_v1"
+void* reml_std_net_http_server_redirect_v1(void* status, void* location);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_REQUIRE_ONE_0 "reml_std_net_http_server_require_one_v1"
+void* reml_std_net_http_server_require_one_v1(void* fields, void* name);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_ROUTE_0 "reml_std_net_http_server_route_v1"
+void* reml_std_net_http_server_route_v1(void* router, void* method, void* pattern, void* handler);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_ROUTER_0 "reml_std_net_http_server_router_v1"
+void* reml_std_net_http_server_router_v1(void);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_ROUTES_0 "reml_std_net_http_server_routes_v1"
+void* reml_std_net_http_server_routes_v1(void* entries);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_SAFE_OPTIONS_0 "reml_std_net_http_server_safe_options_v1"
+void* reml_std_net_http_server_safe_options_v1(void);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_SERVE_0 "reml_std_net_http_server_serve_v1"
+void* reml_std_net_http_server_serve_v1(void* server, void* router, void* shutdown);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_SERVE_AT_0 "reml_std_net_http_server_serve_at_v1"
+void* reml_std_net_http_server_serve_at_v1(void* address, void* router, void* max_requests, void* drain_timeout_ms, uint64_t launch_id);
+#define REML_V3_SYMBOL_NET_ABI_STD_NET_VALUE_STD_NET_HTTP_SERVER_TEXT_0 "reml_std_net_http_server_text_v1"
+void* reml_std_net_http_server_text_v1(void* status, void* value);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_ADDR_FORMAT_SOCKET_0 "reml_std_net_addr_format_socket_v1"
 reml_string_t reml_std_net_addr_format_socket_v1(void* arg0);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_ADDR_PARSE_IP_0 "reml_std_net_addr_parse_ip_v1"

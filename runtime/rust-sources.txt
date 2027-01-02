@@ -1,6 +1,7 @@
 libraries/std/audio/src
 libraries/std/encode/src
 libraries/std/io/src
+libraries/std/net/src
 libraries/std/numeric/src
 libraries/std/gpu/src
 libraries/std/gui/src
@@ -11,5 +12,4 @@ libraries/std/path/src
 libraries/std/text/src
 libraries/std/time/src
 runtime/hosts/io/src
-runtime/profiles/service/src
 runtime/src

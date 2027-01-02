@@ -60,9 +60,8 @@ fn portable_text_test_only_third_checks_scalar_width_and_document_ownership() {
 }
 
 #[test]
-fn portable_text_test_only_seventh_checks_scalar_case_and_registry_ownership() {
+fn portable_text_test_only_seventh_checks_scalar_case() {
     let _guard = TEXT_OWNER_TEST_LOCK.lock().expect("text owner test lock");
-    let registry_releases = TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES.load(Ordering::SeqCst);
     let abi = |value: &'static str| crate::parse::ffi::reml_string_t {
         data: value.as_ptr(),
         length: value.len() as i64,
@@ -95,27 +94,12 @@ fn portable_text_test_only_seventh_checks_scalar_case_and_registry_ownership() {
     assert_eq!(unsafe { runtime_string_from_abi(lower) }, "i\u{307}a");
     assert_eq!(unsafe { runtime_string_from_abi(upper) }, "SSA");
 
-    let registry = reml_runtime_std_text_template_filter_registry_empty_v1();
-    assert_eq!(
-        unsafe { reml_get_type_tag(registry) },
-        REML_TAG_FOREIGN_OWNER
-    );
-    assert!(matches!(
-        unsafe { runtime_text_owner_payload(registry) },
-        Some(RuntimeTextOpaqueOwner::TemplateFilterRegistry(_))
-    ));
-
     unsafe {
         dec_ref(scalar);
         for value in [repeated, middle, tail, lower, upper] {
             reml_string_release(value);
         }
-        dec_ref(registry);
     }
-    assert_eq!(
-        TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES.load(Ordering::SeqCst),
-        registry_releases + 1
-    );
 }
 
 #[test]

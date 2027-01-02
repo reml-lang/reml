@@ -9,7 +9,7 @@ from verify_http_service_limits import expect_status, send, wait_ready
 
 
 def main():
-    cli, source, lock, provider, output = sys.argv[1:]
+    cli, source, output = sys.argv[1:]
     output = Path(output).resolve()
     output.mkdir()
     with socket.socket() as reservation:
@@ -17,8 +17,7 @@ def main():
         address = reservation.getsockname()
     command = [
         cli, "run", "--engine", "aot", "--backend", "llvm", "--profile", "debug",
-        "--timeout-ms", "12000", "--capability", "net", "--capability", "filesystem",
-        "--trait-lock", lock, "--trait-artifact", provider,
+        "--timeout-ms", "12000", "--capability", "net.tcp.listen", "--capability", "filesystem",
         "--outcome", "outcome.json", "--keep-artifacts", "artifacts",
         "--env", f"REML_STATUS_ADDRESS={address[0]}:{address[1]}", source,
     ]
@@ -47,15 +46,15 @@ def main():
             (output / "observation.json").write_text(json.dumps(result, indent=2) + "\n")
     assert status == 42, result
     assert result["stdout"] == [
-        "199 InvalidStatus profile.service.invalid_status",
+        "199 InvalidStatus net.http.server.invalid_status",
         "200 200 200",
         "599 599 599",
-        "600 InvalidStatus profile.service.invalid_status",
-        "700 InvalidStatus profile.service.invalid_status",
+        "600 InvalidStatus net.http.server.invalid_status",
+        "700 InvalidStatus net.http.server.invalid_status",
         "named 201 201",
         "literal 201",
         "limit 201",
-        "oversize BodyTooLarge profile.service.body_too_large",
+        "oversize BodyTooLarge net.http.server.body_too_large",
     ], result
     print(json.dumps(result))
 

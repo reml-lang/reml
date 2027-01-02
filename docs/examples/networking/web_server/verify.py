@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""開発用 ServiceProfile で Web サーバーを起動し、HTTP 応答を照合する。"""
+"""Web サーバーを起動し、HTTP 応答を照合する。"""
 
-import hashlib
 from http.client import HTTPConnection
-import json
 import os
 from pathlib import Path
 import socket
@@ -15,46 +13,6 @@ from time import monotonic, sleep
 
 EXAMPLE = Path(__file__).resolve().parent
 ROOT = EXAMPLE.parents[3]
-
-
-def setup_profile(work, frontend):
-    source = work / "service.reml"
-    source.write_text("module Profile.Service\npub trait ServiceProviderMarker {}\n")
-    identity = {
-        "name": "reml-profile-service",
-        "resolved_version": "0.1.0",
-        "source_identity": "fixture:web-server/service",
-        "checksum_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-    }
-    identity_file = work / "identity.json"
-    identity_file.write_text(json.dumps(identity))
-    artifact = work / "service.traits.json"
-    subprocess.run(
-        [frontend, "--emit-trait-artifact", str(artifact),
-         "--package-identity", str(identity_file), str(source)],
-        stdout=subprocess.DEVNULL, check=True, timeout=30,
-    )
-    lock = work / "resolution.json"
-    lock.write_text(json.dumps({
-        "schema": "reml.package-resolution/1",
-        "root": {
-            "name": "web-server-example",
-            "resolved_version": "0.1.0",
-            "source_identity": "fixture:web-server/example",
-            "checksum_sha256": "c" * 64,
-        },
-        "direct_dependencies": [{
-            "import_alias": "ServiceProfile",
-            "package_id": "{name}@{resolved_version}#{source_identity}:{checksum_sha256}".format(**identity),
-        }],
-        "packages": [{
-            "identity": identity,
-            "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
-            "dependencies": [],
-            "reexported_packages": [],
-        }],
-    }))
-    return lock, artifact
 
 
 def request(port, method, path, body=None, content_type=None):
@@ -82,16 +40,14 @@ def verify(work):
     }.items():
         env.setdefault(name, str(ROOT / path))
     cli = env.get("REML", str(ROOT / "tools/reml/target/debug/reml"))
-    lock, artifact = setup_profile(work, env["REML_FRONTEND"])
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
 
     log = work / "server.log"
     with log.open("wb") as output, subprocess.Popen(
-        [cli, "run", "--engine", "aot", "--capability", "net",
+        [cli, "run", "--engine", "aot", "--capability", "net.tcp.listen",
          "--timeout-ms", "30000", "--stage-timeout-ms", "60000",
-         "--trait-lock", str(lock), "--trait-artifact", str(artifact),
          "--env", f"REML_WEB_ADDRESS=127.0.0.1:{port}", str(EXAMPLE / "main.reml")],
         cwd=work, env=env, stdout=output, stderr=output,
     ) as server:

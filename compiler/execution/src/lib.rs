@@ -1492,12 +1492,6 @@ pub(crate) fn stdlib_backend_rejection(stderr: &str) -> Option<(&'static str, &s
         let (category, diagnostic) = line.trim().strip_prefix("- ")?.split_once('.')?;
         let (code, message) = diagnostic.split_once(": ")?;
         match (category, code) {
-            ("Backend", "backend.lowering.unsupported_std_text_api") => {
-                Some(("backend.lowering.unsupported_std_text_api", message))
-            }
-            ("Backend" | "Target", "official.text.unsupported_target") => {
-                Some(("official.text.unsupported_target", message))
-            }
             ("Backend" | "Target", "official.parse.unsupported_target") => {
                 Some(("official.parse.unsupported_target", message))
             }

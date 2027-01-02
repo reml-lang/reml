@@ -99,51 +99,28 @@ pub(in crate::codegen) fn reject(
     let MirExprKind::Identifier { summary } = &callee.kind else {
         return None;
     };
-    if !summary.contains("std.text.")
-        && !summary.contains("official.text.")
-        && !summary.contains("official.time.")
-    {
+    if !summary.contains("official.time.") {
         return None;
     }
     let name = extract_local_name_from_summary(summary)?;
-    if let Some(code) = ssa
-        .is_wasm_target()
-        .then(|| official_package_wasm_rejection(&name))
-        .flatten()
+    if !ssa.is_wasm_target()
+        || reml_contracts::stdlib::v3::official_time_direct_symbol(&name).is_none()
     {
-        ssa.record_recovery_error(
-            code,
-            "Wasm provider",
-            &name,
-            &format!("{name}はこのWasmターゲットでは未対応です"),
-        );
-        return Some(recover(
-            &name,
-            "official package",
-            Recovery::TypedDefault,
-            &expr.ty,
-            ssa,
-        ));
+        return None;
     }
-    let path = builtin_api_routes::unsupported_text_path(&name)?;
     ssa.record_recovery_error(
-        "backend.lowering.unsupported_std_text_api",
-        "LLVM AOT provider",
-        path,
-        &format!("{path}のLLVM AOT providerは未接続です"),
+        "official.time.unsupported_target",
+        "Wasm provider",
+        &name,
+        &format!("{name}はこのWasmターゲットでは未対応です"),
     );
-    Some(recover(path, "text", Recovery::TypedDefault, &expr.ty, ssa))
-}
-
-fn official_package_wasm_rejection(path: &str) -> Option<&'static str> {
-    use reml_contracts::stdlib::v3::{official_text_direct_symbol, official_time_direct_symbol};
-    if official_text_direct_symbol(path).is_some() {
-        Some("official.text.unsupported_target")
-    } else if official_time_direct_symbol(path).is_some() {
-        Some("official.time.unsupported_target")
-    } else {
-        None
-    }
+    Some(recover(
+        &name,
+        "official package",
+        Recovery::TypedDefault,
+        &expr.ty,
+        ssa,
+    ))
 }
 
 fn recover(

@@ -44,15 +44,15 @@
     "intrinsics": 73,
     "io": 135,
     "log": 29,
-    "math": 73,
-    "net": 102,
+    "math": 106,
+    "net": 156,
     "os": 119,
     "parse": 240,
     "path": 51,
     "prelude": 12,
     "random-crypto-identity": 76,
     "testing-tooling": 42,
-    "text": 157,
+    "text": 173,
     "time": 36
   },
   "migrationStages": {
@@ -82,5 +82,5 @@
     "text": "full_plane",
     "time": "full_plane"
   },
-  "totalSurfaces": 2033
+  "totalSurfaces": 2136
 }

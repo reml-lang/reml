@@ -102,7 +102,7 @@ pub(super) fn expand(
             "std.gpu.affine_into" => Some(&[
                 Some("device"), Some("dst"), Some("src"), Some("scale"), Some("offset"),
             ]),
-            "profile.service.http.serve_at" => Some(&[
+            reml_contracts::stdlib::v3::HTTP_SERVER_SERVE_AT => Some(&[
                 Some("address"),
                 Some("router"),
                 Some("max_requests"),

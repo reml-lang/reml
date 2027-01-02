@@ -1,0 +1,116 @@
+// `std.math.array` の7操作を使い、結果と失敗を順に出力する。
+
+use std.math.array as Array
+use base.builtin.list as List
+
+fn row(values: List<float>) -> NdArray<float> = { shape: [List.len(values) as uint], values: values }
+
+fn stats(ignore_nan: bool, min_count: uint) -> StatsOptions = { ignore_nan: ignore_nan, min_count: min_count }
+
+fn spread(delta_degrees: uint) -> VarianceOptions =
+  { ignore_nan: false, min_count: 1, delta_degrees: delta_degrees }
+
+fn reason(error: StatsError) -> string = match error with
+  | StatsError.EmptyInput -> "empty"
+  | StatsError.InvalidProbability -> "probability"
+  | StatsError.NonFiniteInput -> "non-finite"
+  | StatsError.ZeroVariance -> "zero variance"
+  | StatsError.InsufficientData -> "insufficient"
+  | StatsError.CallbackFailure -> "callback"
+  | StatsError.LimitExceeded -> "limit"
+  | StatsError.InvalidShape -> "shape"
+  | StatsError.NumericalInstability -> "unstable"
+  | StatsError.LengthMismatch -> "length"
+
+fn shown(result: Result<float, StatsError>) -> string = match result with
+  | Ok(value) -> "{value}"
+  | Err(error) -> "err " + reason(error)
+
+/// 途中の計算が大きくなる値は、丸めの差を除いて比べる。
+fn close(result: Result<float, StatsError>, expected: float) -> string = match result with
+  | Ok(value) -> if value > expected * 0.999 && value < expected * 1.001 then "close" else "far"
+  | Err(error) -> "err " + reason(error)
+
+fn numbers() -> string = {
+  let values = row([1.0, 3.0])
+  let nan = row([0.0 / 0.0, 3.0])
+  let large = row([-1e308, 1e308])
+  let infinity = 1.0 / 0.0
+  shown(Array.mean(values, stats(false, 1))) + " " +
+    shown(Array.mean(nan, stats(true, 1))) + " " +
+    shown(Array.mean(nan, stats(false, 1))) + " " +
+    shown(Array.mean(nan, stats(true, 2))) + " " +
+    shown(Array.mean(nan, stats(true, 18446744073709551615))) + " " +
+    shown(Array.mean(row([]), stats(true, 0))) + " " +
+    shown(Array.mean({ shape: [3], values: [1.0] }, stats(true, 0))) + " " +
+    shown(Array.mean({ shape: [18446744073709551615], values: [1.0] }, stats(true, 0))) + "\n" +
+    shown(Array.variance(values, spread(0))) + " " +
+    shown(Array.variance(values, spread(1))) + " " +
+    shown(Array.variance(values, spread(2))) + " " +
+    shown(Array.variance(large, spread(0))) + " " +
+    close(Array.variance(row([-1e154, 1e154]), spread(0)), 1e308) + " " +
+    close(Array.variance(row([-1.35e154, 1.35e154, 0.0, 0.0]), spread(0)), 9.1125e307) + "\n" +
+    shown(Array.correlation(values, row([2.0, 6.0]), stats(false, 1))) + " " +
+    shown(Array.correlation(values, row([2.0]), stats(false, 1))) + " " +
+    shown(Array.correlation(values, { shape: [1, 2], values: [2.0, 6.0] }, stats(false, 1))) + " " +
+    shown(Array.correlation(values, row([2.0, 2.0]), stats(false, 1))) + " " +
+    shown(Array.correlation(nan, row([infinity, 1.0]), stats(true, 1)))
+}
+
+fn quantiles() -> string = {
+  let values = row([20.0, 10.0])
+  shown(Array.quantile(values, 0.25, QuantileMethod.Lower)) + " " +
+    shown(Array.quantile(values, 0.25, QuantileMethod.Higher)) + " " +
+    shown(Array.quantile(values, 0.25, QuantileMethod.Nearest)) + " " +
+    shown(Array.quantile(values, 0.25, QuantileMethod.Midpoint)) + " " +
+    shown(Array.quantile(values, 0.25, QuantileMethod.Linear)) + " " +
+    shown(Array.quantile(values, 1.1, QuantileMethod.Linear)) + " " +
+    shown(Array.quantile(row([-1e308, 1e308]), 0.5, QuantileMethod.Linear))
+}
+
+fn listed<T>(array: NdArray<T>, show: (T) -> string) -> string = {
+  var text = ""
+  for size in array.shape { text = text + "{size}," }
+  text = text + ":"
+  for value in array.values { text = text + show(value) + "," }
+  text
+}
+
+fn widened(left: NdArray<int>, right: NdArray<int>) -> string = match Array.broadcast(left, right) with
+  | Ok((first, second)) -> listed(first, value => "{value}") + " " + listed(second, value => "{value}")
+  | Err(ShapeError.RankMismatch) -> "err rank"
+  | Err(ShapeError.DimensionMismatch) -> "err dimension"
+  | Err(ShapeError.ElementCountMismatch) -> "err count"
+  | Err(ShapeError.LimitExceeded) -> "err limit"
+
+fn append(text: string, value: string) -> Result<string, StatsError> =
+  if value == "stop" then Err(StatsError.ZeroVariance) else Ok(text + value)
+
+fn joined(values: List<string>) -> string = {
+  let reducer: Reducer<string, string> = { initial: "<", step: append }
+  match Array.reduce({ shape: [List.len(values) as uint], values: values }, reducer) with
+  | Ok(text) -> text
+  | Err(error) -> "err " + reason(error)
+}
+
+fn changed(values: NdArray<float>) -> string = match Array.map(values, value => "v{value}") with
+  | Ok(result) -> listed(result, value => value)
+  | Err(error) -> "err " + reason(error)
+
+fn round() -> () {
+  println(numbers())
+  println(quantiles())
+  println(widened({ shape: [2, 1], values: [1, 2] }, { shape: [3], values: [10, 20, 30] }))
+  println(widened({ shape: [2], values: [1, 2] }, { shape: [3], values: [10, 20, 30] }))
+  println(widened({ shape: [1, 1, 1, 1, 1, 1, 1, 1, 1], values: [1] }, { shape: [], values: [10] }))
+  println(widened({ shape: [2], values: [1] }, { shape: [], values: [10] }))
+  println(widened({ shape: [2000000], values: [1] }, { shape: [], values: [10] }))
+  println(joined(["a", "b", "c"]) + " " + joined(["a", "stop", "c"]))
+  println(changed({ shape: [1, 2], values: [1.5, 2.5] }) + " " + changed({ shape: [4], values: [1.5] }))
+}
+
+// 繰り返して、使い終わった値が残らないことも確かめる。
+fn main() -> int {
+  for _ in 0..200 { round() }
+  0
+}

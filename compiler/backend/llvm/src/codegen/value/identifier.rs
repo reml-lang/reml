@@ -422,27 +422,19 @@ fn is_direct_native_callee(name: &str, std_api_id: Option<StdApiId>) -> bool {
     // wrapper. A field access written as a first-class function value instead uses the
     // dedicated factory below to build a closure.
     let direct_native_callee = std_api_id
-        .or_else(|| {
-            name.starts_with("profile.service.")
-                .then(|| StdApiId::from_canonical_path(name))
-        })
         .and_then(builtin_api_routes::resolve_direct_symbol)
         .is_some()
         || std_api_id.and_then(builtin_api_routes::resolve).is_some()
         || (reml_contracts::stdlib_api::is_library_path(name)
-            && builtin_api_routes::resolve(StdApiId::from_canonical_path(name)).is_some())
-        || reml_contracts::stdlib::v3::profile_service_direct_symbol(name).is_some();
+            && builtin_api_routes::resolve(StdApiId::from_canonical_path(name)).is_some());
     let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_locale_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_time_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee
-        || reml_contracts::stdlib::v3::official_math_direct_symbol(name).is_some();
-    let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_parse_direct_symbol(name).is_some();
-    let direct_native_callee = direct_native_callee
-        || reml_contracts::stdlib::v3::official_testing_direct_symbol(name).is_some();
-    direct_native_callee || reml_contracts::stdlib::v3::official_text_direct_symbol(name).is_some()
+    direct_native_callee
+        || reml_contracts::stdlib::v3::official_testing_direct_symbol(name).is_some()
 }
 
 fn function_layout_bundle(name: &str, ty: &str, ssa: &mut LlvmBuilder) -> Option<EmittedValue> {

@@ -12,7 +12,6 @@
 - [ffi](ffi/README.md) は Rust から C ランタイムを呼び出す独立クレート `reml_runtime_ffi` です。
 - [abi/wit](abi/wit/) は WebAssembly コンポーネントの境界を定めます。[wasm](wasm/) に C の支援コードと観測用の Rust クレートを置きます。
 - [hosts/adapter](hosts/adapter/README.md) は環境変数、ファイル、ネットワークなどのホスト操作を扱います。
-- [profiles](profiles/README.md) には実行プロファイルごとの契約と実装を置きます。音声は標準ライブラリの [`std.audio`](../libraries/std/audio/README.md) にあります。
 - [third_party](third_party/README.md) に依存パッケージのローカル版と、現在のビルドで使う版との違いを記録します。
 - `examples/`、`benches/`、`tests/` には実行例、ベンチマーク、結合試験を置きます。
 
@@ -33,7 +32,7 @@ CMake が以前のソースの場所を参照している場合は、[作業領�
 
 ## 標準 API との境界
 
-[標準ライブラリ](../libraries/std/README.ja.md)が宣言、合成、変換、計算を担当します。ランタイムは[実行状態とスケジューラ](src/runtime/)、[ABI と所有権](src/stdlib/)、[ファイル操作](hosts/io/src/)、[プロファイルの権限](profiles/README.md)を管理します。
+[標準ライブラリ](../libraries/std/README.ja.md)が宣言、合成、変換、計算を担当します。ランタイムは[実行状態とスケジューラ](src/runtime/)、[ABI と所有権](src/stdlib/)、[ファイル操作](hosts/io/src/)を管理します。
 
 - 外部の Rust ソースを組み込むときは[ソース一覧](rust-sources.txt)にルートからの相対パスを追加します。契約の生成、ABI シンボルの重複検査、JIT の定義元の確認で使います。試験用のコピーや宣言は除きます。
 - `native/generated/` と `native/include/reml/stdlib/v3/` は契約から生成し、Git で管理します。一時的なビルド出力は `native/build*` に置きます。

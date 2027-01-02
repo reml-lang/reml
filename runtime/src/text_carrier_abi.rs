@@ -1,8 +1,7 @@
-//! Opaque text and pretty-printing ownership and clones, plus native payloads for documents and templates.
+//! Opaque text and pretty-printing ownership and clones, plus native payloads for documents.
 use crate::{
     reml_box_float, reml_box_i64, reml_foreign_owner_new, reml_foreign_owner_payload,
-    reml_get_type_tag, reml_record_from, runtime_box_string, runtime_owned_record,
-    REML_TAG_FOREIGN_OWNER,
+    reml_get_type_tag, runtime_box_string, runtime_owned_record, REML_TAG_FOREIGN_OWNER,
 };
 use once_cell::sync::Lazy;
 use std::collections::BTreeSet;
@@ -20,8 +19,6 @@ pub(crate) static TEXT_LOCALE_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
 #[cfg(test)]
 pub(crate) static TEXT_DOC_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
 #[cfg(test)]
-pub(crate) static TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
-#[cfg(test)]
 pub(crate) static TEXT_OWNER_TEST_LOCK: Mutex<()> = Mutex::new(());
 
 #[allow(dead_code)]
@@ -30,7 +27,6 @@ pub(crate) enum RuntimeTextOpaqueOwner {
     GraphemeSeq(crate::text::GraphemeSeq),
     Locale(crate::text::LocaleId),
     Doc(crate::text::Doc),
-    TemplateFilterRegistry(crate::text::TemplateFilterRegistry),
 }
 
 static TEXT_OPAQUE_PAYLOADS: Lazy<Mutex<BTreeSet<usize>>> =
@@ -59,9 +55,6 @@ pub(crate) extern "C" fn release_text_opaque_owner(payload: *mut c_void) {
         }
         RuntimeTextOpaqueOwner::Doc(_) => {
             TEXT_DOC_OWNER_RELEASES.fetch_add(1, Ordering::SeqCst);
-        }
-        RuntimeTextOpaqueOwner::TemplateFilterRegistry(_) => {
-            TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES.fetch_add(1, Ordering::SeqCst);
         }
     }
     drop(value);
@@ -100,12 +93,6 @@ pub(crate) fn runtime_pretty_doc_owner(value: crate::text::Doc) -> *mut c_void {
     runtime_text_opaque_owner(RuntimeTextOpaqueOwner::Doc(value))
 }
 
-pub(crate) fn runtime_template_filter_registry_owner(
-    value: crate::text::TemplateFilterRegistry,
-) -> *mut c_void {
-    runtime_text_opaque_owner(RuntimeTextOpaqueOwner::TemplateFilterRegistry(value))
-}
-
 pub(crate) unsafe fn runtime_text_owner_payload(
     owner: *mut c_void,
 ) -> Option<&'static RuntimeTextOpaqueOwner> {
@@ -132,26 +119,6 @@ pub(crate) unsafe fn runtime_pretty_doc_clone(doc_ptr: *mut c_void) -> Option<cr
     }
 }
 
-pub(crate) unsafe fn runtime_template_registry_clone(
-    registry_ptr: *mut c_void,
-) -> Option<crate::text::TemplateFilterRegistry> {
-    if registry_ptr.is_null() {
-        return None;
-    }
-    let registry = unsafe { &*(registry_ptr as *mut crate::text::TemplateFilterRegistry) };
-    Some(registry.clone())
-}
-
-pub(crate) unsafe fn runtime_template_program_clone(
-    program_ptr: *mut c_void,
-) -> Option<crate::text::TemplateProgram> {
-    if program_ptr.is_null() {
-        return None;
-    }
-    let program = unsafe { &*(program_ptr as *mut crate::text::TemplateProgram) };
-    Some(program.clone())
-}
-
 pub(crate) unsafe fn runtime_build_grapheme_stats_payload(
     stats: &crate::text::GraphemeStats,
 ) -> *mut c_void {
@@ -176,19 +143,6 @@ pub(crate) unsafe fn runtime_build_grapheme_stats_payload(
             uint(stats.version_mismatch_evictions),
         ])
     }
-}
-
-pub(crate) unsafe fn runtime_build_template_error_payload(
-    error: &crate::text::TemplateError,
-) -> *mut c_void {
-    let (kind_tag, message) = match error {
-        crate::text::TemplateError::ParseError(message) => (0_i64, message.as_str()),
-        crate::text::TemplateError::RenderFailure(message) => (1_i64, message.as_str()),
-    };
-    let kind = unsafe { reml_box_i64(kind_tag) };
-    let message = unsafe { runtime_box_string(message) };
-    let mut fields = [kind, message];
-    unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) }
 }
 
 pub(crate) unsafe fn clone_grapheme_sequence(

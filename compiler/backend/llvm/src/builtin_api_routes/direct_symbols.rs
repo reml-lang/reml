@@ -90,42 +90,19 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
         // Keep official package IDs separate from generated core routes. Use this catalog only for
         // `StdApiId` values that the frontend assigned from resolved package artifacts.
         .or_else(|| resolve_official_package_direct_symbol(id))
-        // Keep runtime-profile APIs separate from generated core routes. Connect only IDs issued
-        // from resolved provider artifacts to the versioned profile ABI.
-        .or_else(|| resolve_runtime_profile_direct_symbol(id))
 }
 
 pub(super) fn resolve_official_package_direct_symbol(id: StdApiId) -> Option<&'static str> {
-    for (logical_path, package_path) in [(
-        "std.text.template.to_diagnostic",
-        "official.text.template.to_diagnostic",
-    )] {
-        if id == StdApiId::from_canonical_path(logical_path) {
-            return reml_contracts::stdlib::v3::official_text_direct_symbol(package_path);
-        }
-    }
-
     OFFICIAL_PACKAGE_PATHS.iter().find_map(|path| {
         (id == StdApiId::from_canonical_path(path))
             .then(|| {
                 reml_contracts::stdlib::v3::official_encoding_direct_symbol(path)
                     .or_else(|| reml_contracts::stdlib::v3::official_locale_direct_symbol(path))
                     .or_else(|| reml_contracts::stdlib::v3::official_time_direct_symbol(path))
-                    .or_else(|| reml_contracts::stdlib::v3::official_math_direct_symbol(path))
                     .or_else(|| reml_contracts::stdlib::v3::official_parse_direct_symbol(path))
                     .or_else(|| reml_contracts::stdlib::v3::official_testing_direct_symbol(path))
-                    .or_else(|| reml_contracts::stdlib::v3::official_text_direct_symbol(path))
             })
             .flatten()
-    })
-}
-
-pub(super) fn resolve_runtime_profile_direct_symbol(id: StdApiId) -> Option<&'static str> {
-    RUNTIME_PROFILE_PATHS.iter().find_map(|path| {
-        if id != StdApiId::from_canonical_path(path) {
-            return None;
-        }
-        reml_contracts::stdlib::v3::profile_service_direct_symbol(path)
     })
 }
 
@@ -152,13 +129,6 @@ const OFFICIAL_PACKAGE_PATHS: &[&str] = &[
     "official.time.civil.parse_rfc3339",
     "official.time.civil.resolve_local",
     "official.time.civil.to_timestamp",
-    "official.math.array.broadcast",
-    "official.math.correlation",
-    "official.math.map",
-    "official.math.mean",
-    "official.math.quantile",
-    "official.math.reduce",
-    "official.math.variance",
     "official.parse.tooling.concrete_tree",
     "official.parse.tooling.diagnostics",
     "official.parse.tooling.encode_publish_diagnostics",
@@ -174,36 +144,4 @@ const OFFICIAL_PACKAGE_PATHS: &[&str] = &[
     "official.testing.property.run",
     "official.testing.property.run_cases",
     "official.testing.snapshot.assert_snapshot",
-    "official.text.template.compile",
-    "official.text.template.compile_with_filters",
-    "official.text.template.filters.empty",
-    "official.text.template.filters.register_pure",
-    "official.text.template.render",
-    "official.text.template.render_to_sink",
-    "official.text.template.to_diagnostic",
-];
-
-const RUNTIME_PROFILE_PATHS: &[&str] = &[
-    "profile.service.form.require_one",
-    reml_contracts::stdlib::v3::RESPONSE_STATUS_FROM_INT,
-    "profile.service.http.close",
-    "profile.service.http.form",
-    "profile.service.http.get",
-    "profile.service.http.header",
-    "profile.service.http.html",
-    "profile.service.http.input_error",
-    "profile.service.http.json",
-    "profile.service.http.json_body",
-    "profile.service.http.listen",
-    "profile.service.http.post",
-    "profile.service.http.query",
-    "profile.service.http.read_body",
-    "profile.service.http.redirect",
-    "profile.service.http.route",
-    "profile.service.http.routes",
-    "profile.service.http.router",
-    "profile.service.http.safe_options",
-    "profile.service.http.serve",
-    "profile.service.http.serve_at",
-    "profile.service.http.text",
 ];

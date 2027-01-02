@@ -19,7 +19,7 @@
     "compiler/execution/reference/execution-modes.md",
     "compiler/execution/reference/language-implementation.md",
     "libraries/std/audio/reference.md",
-    "runtime/profiles/service/reference.md",
+    "libraries/std/net/http-server.md",
     "libraries/std/gui/reference.md",
     "runtime/hosts/wasi/async-semantics.md",
     "compiler/backend/wasm/reference.md",
@@ -35,7 +35,7 @@
     "libraries/plugins/memory/reference.md",
     "libraries/plugins/encoding/reference.md",
     "libraries/plugins/locale/reference.md",
-    "libraries/plugins/math/reference.md",
+    "libraries/std/math/array.md",
     "libraries/plugins/official-plugins-overview.md",
     "libraries/plugins/testing/reference.md",
     "libraries/plugins/time/reference.md",
@@ -526,7 +526,7 @@
         },
         {
           "path": "docs/reference/project/glossary.md",
-          "line": 231
+          "line": 230
         },
         {
           "path": "libraries/plugins/official-plugins-overview.md",
@@ -1479,6 +1479,10 @@
         {
           "path": "compiler/execution/reference/execution-modes.md",
           "line": 334
+        },
+        {
+          "path": "libraries/std/net/http-server.md",
+          "line": 243
         }
       ]
     },
@@ -1606,11 +1610,11 @@
         },
         {
           "path": "docs/reference/README.ja.md",
-          "line": 110
+          "line": 108
         },
         {
           "path": "docs/reference/README.md",
-          "line": 105
+          "line": 103
         },
         {
           "path": "docs/reference/project/code-style-guide.md",
@@ -1631,10 +1635,6 @@
         {
           "path": "libraries/std/io/reference.md",
           "line": 1290
-        },
-        {
-          "path": "libraries/std/text/reference.md",
-          "line": 1442
         },
         {
           "path": "spec/boundaries/native-interop.md",
@@ -2150,7 +2150,7 @@
       "sources": [
         {
           "path": "libraries/std/text/reference.md",
-          "line": 930
+          "line": 927
         }
       ]
     },
@@ -2214,15 +2214,15 @@
         },
         {
           "path": "docs/reference/project/glossary.md",
+          "line": 230
+        },
+        {
+          "path": "docs/reference/project/glossary.md",
           "line": 231
         },
         {
           "path": "docs/reference/project/glossary.md",
-          "line": 232
-        },
-        {
-          "path": "docs/reference/project/glossary.md",
-          "line": 240
+          "line": 239
         },
         {
           "path": "libraries/plugins/core-parse/reference.md",

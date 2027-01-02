@@ -44,8 +44,6 @@
 | 書庫と圧縮 | `official.archive` | [書庫](encoding/reference.md#2-officialarchive-公開api) |
 | ロケール、照合、複数形 | `official.locale` | [ロケール](locale/reference.md) |
 | 暦とタイムゾーン | `official.time.civil` | [暦上の日時と時刻変換](time/reference.md) |
-| テキストの変換とテンプレート | `official.text` | [公式テキストパッケージの契約](../std/text/reference.md#119-reml-official-text-v01-contract) |
-| 多次元配列と統計 | `official.math` | [配列と統計](math/reference.md) |
 | プロパティテスト、スナップショット | `official.testing` | [高度なテスト](testing/reference.md) |
 | パーサーの診断と開発ツール | `official.parse.tooling` | [公式パーサー開発支援パッケージの契約](../std/parse/reference.md#18-reml-official-parse-tooling-package) |
 

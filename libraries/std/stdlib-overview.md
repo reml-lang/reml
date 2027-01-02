@@ -24,7 +24,7 @@
 
 標準ライブラリの機能と、契約を定める文書を案内する。個別 API の署名、入力条件、失敗、効果、所有権は各モジュール章で確認する。名前から探す場合は[API の索引](../../docs/reference/stdlib-api/README.md)、文字・パーサー・DSL・ポインタと処理系の接続を調べる場合は[言語機能から参照する API と実行契約](language-api-context.md)を参照する。
 
-依存として導入する API は[ランタイムプロファイル](../../docs/reference/execution/README.ja.md#ランタイムプロファイル)と[公式パッケージの一覧](../plugins/official-plugins-overview.md#独立配布の公式パッケージ)から探せる。この概要のモジュール一覧にも、標準の型や互換 API と併せて参照する契約がある。
+依存として導入する API は[公式パッケージの一覧](../plugins/official-plugins-overview.md#独立配布の公式パッケージ)から探せる。この概要のモジュール一覧にも、標準の型や互換 API と併せて参照する契約がある。
 
 ## 1. 標準ライブラリの読み方
 
@@ -51,7 +51,7 @@
 - [`std.parse`](parse/reference.md): パーサーの部品と実行
 - [`std.io`](io/reference.md): ファイル、標準入出力、`buffered`、`watcher`
 - [`std.path`](path/reference.md): パスの構築と検証
-- [`std.net`](net/reference.md): 通信と URL、HTTP の部品
+- [`std.net`](net/reference.md): 通信と URL、HTTP の送信と[サーバー](net/http-server.md)
 
 **必要になったら学ぶもの**
 

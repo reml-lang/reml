@@ -6,9 +6,9 @@ use super::{
 };
 use typed::{TypedExpr, TypedExprKind, TypedFunction};
 
-const ROUTE: &str = "profile.service.http.route";
-const GET: &str = "profile.service.http.get";
-const POST: &str = "profile.service.http.post";
+use reml_contracts::stdlib::v3::{
+    HTTP_SERVER_GET as GET, HTTP_SERVER_POST as POST, HTTP_SERVER_ROUTE as ROUTE,
+};
 
 fn registration(id: Option<StdApiId>) -> Option<&'static str> {
     const REGISTRATIONS: [(StdApiId, &str); 3] = [

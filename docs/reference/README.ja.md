@@ -22,7 +22,6 @@
 - [言語機能と処理系の接続](../../compiler/execution/reference/language-implementation.md)
 - [WebAssembly のターゲット・成果物・権限](../../compiler/backend/wasm/reference.md)
 - [WASI 0.3 の非同期処理と公開条件](../../runtime/hosts/wasi/async-semantics.md)
-- [HTTP サービスのランタイムプロファイル](../../runtime/profiles/service/reference.md)
 
 ## 標準ライブラリ
 
@@ -61,7 +60,7 @@
 
 ## API の索引
 
-型名や関数名から、定義元と公開範囲を探せます。標準ライブラリに加え、ランタイムプロファイルと公式パッケージも検索できます。
+型名や関数名から、定義元と公開範囲を探せます。標準ライブラリに加え、公式パッケージも検索できます。
 
 - [API 一覧](stdlib-api/README.md)
 - [API の検索画面](stdlib-api/index.html)
@@ -95,7 +94,6 @@
 - [仮想メモリと共有領域の Capability](../../libraries/plugins/memory/reference.md)
 - [書庫の公式パッケージ](../../libraries/plugins/encoding/reference.md)
 - [`official.locale` のロケール処理](../../libraries/plugins/locale/reference.md)
-- [`official.math` の配列と統計](../../libraries/plugins/math/reference.md)
 - [`official.testing` のテスト実行と結果](../../libraries/plugins/testing/reference.md)
 - [`official.time` の暦上の日時と時刻変換](../../libraries/plugins/time/reference.md)
 - [プロセスとスレッドの Capability](../../libraries/plugins/process/reference.md)
@@ -109,7 +107,7 @@
 | --- | --- |
 | `reml run` の入力、実行方式、終了値 | [現行 CLI の操作](../guides/tooling/reml-cli-current.ja.md)から[実行入力と結果の契約](../../compiler/execution/reference/execution-modes.md)へ進む。 |
 | 依存の追加、配布物の検索、プラグインの導入 | [パッケージ管理と CLI](../../tools/reml/reference/package-manager-cli.md)から、[レジストリと配布](../../tools/reml/reference/registry-distribution.md)や[拡張プラグインの共通契約](../../libraries/plugins/extension-plugin-runtime.md)へ進む。 |
-| ソースで使える API と実行条件 | [標準モジュール](../../libraries/std/stdlib-overview.md#2-章ガイド)、[明示的に導入するランタイムプロファイル](execution/README.ja.md#ランタイムプロファイル)、[独立配布の公式パッケージ](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ)から用途に合う契約を選ぶ。 |
+| ソースで使える API と実行条件 | [標準モジュール](../../libraries/std/stdlib-overview.md#2-章ガイド)、[独立配布の公式パッケージ](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ)から用途に合う契約を選ぶ。 |
 | DSL の公開、パーサーの API、拡張の登録 | [言語側の DSL 宣言](../../spec/boundaries/dsl.md)、[標準のパーサー API](../../libraries/std/parse/reference.md#13-stdparseplugin)、[プラグイン固有の登録条件](../../libraries/plugins/core-parse/reference.md)を参照する。 |
 
 ## 言語規則の適合例

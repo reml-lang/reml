@@ -308,40 +308,7 @@ pub(in super::super::super) fn apply_text_extensions(
     let bool_ty = Type::builtin(BuiltinType::Bool);
     let int_ty = Type::builtin(BuiltinType::Int);
     let diagnostic_ty = Type::app("Diagnostic", Vec::new());
-    let template_registry_ty = Type::app("TemplateFilterRegistry", Vec::new());
-    let template_program_ty = Type::app("TemplateProgram", Vec::new());
-    let template_error_ty = Type::app("TemplateError", Vec::new());
     let result_of = |ok, err| Type::app("Result", vec![ok, err]);
-
-    registry.register_poly(
-        "std.text.template.compile",
-        Vec::new(),
-        Type::arrow(
-            vec![str_ty.clone(), template_registry_ty.clone()],
-            result_of(template_program_ty.clone(), template_error_ty.clone()),
-        ),
-    )?;
-    registry.register_poly(
-        "std.text.template.render_to_string",
-        Vec::new(),
-        Type::arrow(
-            vec![
-                template_program_ty,
-                Type::app("Map", vec![str_ty.clone(), str_ty.clone()]),
-            ],
-            result_of(str_ty.clone(), template_error_ty.clone()),
-        ),
-    )?;
-    registry.register_poly(
-        "std.text.template.to_diagnostic",
-        Vec::new(),
-        Type::arrow(vec![template_error_ty], diagnostic_ty),
-    )?;
-    registry.register_poly(
-        "std.text.template.filter_registry.empty",
-        Vec::new(),
-        Type::arrow(Vec::new(), template_registry_ty),
-    )?;
 
     let text_builder_ty = Type::app("TextBuilder", Vec::new());
     registry.register_poly(

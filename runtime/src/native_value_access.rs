@@ -169,7 +169,9 @@ extern "C" fn drop_typed_payload<T>(context: *mut c_void) -> i32 {
 mod native_access_boundary_tests {
     use super::*;
     use crate::native_value_codec::{net_string_from_value, runtime_box_string};
-    use crate::{reml_array_from, reml_box_bool, reml_record_from};
+    use crate::{
+        inc_ref, ok_result, reml_adt_payload, reml_array_from, reml_box_bool, reml_record_from,
+    };
 
     #[test]
     fn native_field_access_oob_aborts() {
@@ -297,5 +299,138 @@ mod native_access_boundary_tests {
             dec_ref(integer);
             dec_ref(boolean);
         }
+    }
+
+    #[test]
+    fn typed_payload_keeps_typed_layout_and_drops_only_after_last_owner() {
+        use std::sync::{
+            atomic::{AtomicUsize, Ordering},
+            Arc,
+        };
+        struct Probe {
+            drops: Arc<AtomicUsize>,
+            value: u64,
+        }
+        impl Drop for Probe {
+            fn drop(&mut self) {
+                self.drops.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        for keep_payload in [false, true] {
+            for _ in 0..1000 {
+                let drops = Arc::new(AtomicUsize::new(0));
+                let result = ok_result(native_typed_payload(Probe {
+                    drops: drops.clone(),
+                    value: 42,
+                }));
+                let payload = unsafe { reml_adt_payload(result) }.cast::<Probe>();
+                assert_eq!(unsafe { crate::reml_get_type_tag(payload.cast()) }, 0);
+                assert_eq!(payload as usize % std::mem::align_of::<Probe>(), 0);
+                assert_eq!(unsafe { (*payload).value }, 42);
+                unsafe {
+                    inc_ref(result);
+                    dec_ref(result);
+                }
+                assert_eq!(drops.load(Ordering::SeqCst), 0);
+                if keep_payload {
+                    unsafe {
+                        inc_ref(payload.cast());
+                    }
+                }
+                unsafe {
+                    dec_ref(result);
+                }
+                if keep_payload {
+                    assert_eq!(drops.load(Ordering::SeqCst), 0);
+                    assert_eq!(unsafe { (*payload).value }, 42);
+                    unsafe {
+                        dec_ref(payload.cast());
+                    }
+                }
+                assert_eq!(drops.load(Ordering::SeqCst), 1);
+            }
+        }
+    }
+
+    #[test]
+    fn inline_and_regular_finalizers_enforce_unique_registration_and_final_release() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        extern "C" {
+            fn reml_object_run_finalizer(object: *mut c_void, registered: *mut bool) -> i32;
+        }
+        struct Probe(Arc<AtomicUsize>);
+        impl Drop for Probe {
+            fn drop(&mut self) {
+                self.0.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        extern "C" fn regular(context: *mut c_void) -> i32 {
+            unsafe { &*context.cast::<AtomicUsize>() }.fetch_add(1, Ordering::SeqCst);
+            23
+        }
+        let drops = Arc::new(AtomicUsize::new(0));
+        let inline = native_typed_payload(Probe(drops.clone()));
+        let separate = unsafe { crate::mem_alloc(8) };
+        let context = Arc::as_ptr(&drops).cast_mut().cast();
+        unsafe {
+            assert!(crate::reml_object_register_finalizer(
+                separate, context, regular
+            ));
+            assert!(!crate::reml_object_register_finalizer(
+                inline, context, regular
+            ));
+            assert!(!crate::reml_object_register_finalizer(
+                separate, context, regular
+            ));
+            let mut registered = false;
+            assert_eq!(reml_object_run_finalizer(inline, &mut registered), 0);
+            assert!(registered);
+            assert_eq!(drops.load(Ordering::SeqCst), 1);
+            assert_eq!(reml_object_run_finalizer(inline, &mut registered), 0);
+            assert!(!registered);
+            assert_eq!(reml_object_run_finalizer(separate, &mut registered), 23);
+            assert!(registered);
+            assert_eq!(drops.load(Ordering::SeqCst), 2);
+            dec_ref(inline);
+            dec_ref(separate);
+            assert_eq!(drops.load(Ordering::SeqCst), 2);
+        }
+    }
+
+    #[test]
+    fn inline_callback_reenters_registry_and_releases_256_levels_with_fixed_stack() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        struct Probe {
+            depth: u16,
+            drops: Arc<AtomicUsize>,
+        }
+        impl Drop for Probe {
+            fn drop(&mut self) {
+                self.drops.fetch_add(1, Ordering::SeqCst);
+                if self.depth != 0 {
+                    let child = native_typed_payload(Self {
+                        depth: self.depth - 1,
+                        drops: self.drops.clone(),
+                    });
+                    unsafe { dec_ref(child) };
+                }
+            }
+        }
+        std::thread::Builder::new()
+            .stack_size(512 * 1024)
+            .spawn(|| {
+                let drops = Arc::new(AtomicUsize::new(0));
+                let value = native_typed_payload(Probe {
+                    depth: 256,
+                    drops: drops.clone(),
+                });
+                unsafe { dec_ref(value) };
+                assert_eq!(drops.load(Ordering::SeqCst), 257);
+            })
+            .unwrap()
+            .join()
+            .unwrap();
     }
 }

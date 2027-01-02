@@ -4,6 +4,8 @@
 //! The `numeric` feature also enables the optional numeric ABI providers.
 //! The `decimal` feature adds the decimal and finance APIs.
 
+/// Arrays with a shape and their statistics.
+mod array;
 /// Numeric operations for arbitrary-precision decimals.
 #[cfg(feature = "decimal")]
 pub mod decimal;

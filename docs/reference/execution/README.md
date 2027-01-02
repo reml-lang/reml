@@ -16,14 +16,6 @@ Use this index to choose an execution mode and check which features your environ
 | Shipping Core Wasm to browsers | [Browser deployment](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile) |
 | Unreleased WASI 0.3 target | [Asynchronous operations and release criteria](../../../runtime/hosts/wasi/async-semantics.md) |
 
-## Runtime profiles
-
-[Execution profiles](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile) such as `normal` and `deterministic` control engine behavior. Runtime profiles package the HTTP service features. Check platform support and required capabilities before use.
-
-| Namespace | Features |
-| --- | --- |
-| [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP servers, shutdown, and child task management |
-
 Core Wasm for browsers does not import host Web APIs. See [browser deployment](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile).
 
 ## Inspecting the implementation

@@ -455,14 +455,6 @@ pub(in super::super) fn apply_official_locale_package_types(env: &mut TypeEnv) {
     );
 }
 
-pub(in super::super) fn apply_official_math_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::official_math_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_official_parse_package_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
@@ -479,27 +471,11 @@ pub(in super::super) fn apply_official_testing_package_types(env: &mut TypeEnv) 
     );
 }
 
-pub(in super::super) fn apply_official_text_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::official_text_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_official_time_package_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         Span::default(),
         &reml_contracts::stdlib::v3::official_time_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_service_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_service_catalog_contract(),
     );
 }
 
@@ -847,36 +823,13 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     for build in v3::COLLECTION_CATALOGS {
         apply_contract_types(env, span, catalog_ref(*build));
     }
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::time_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::text_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::encode_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::errors_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::cli_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::os_catalog_contract),
-    );
+    apply_contract_types(env, span, &catalog_ref(v3::time_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::text_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::text_template_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::encode_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::errors_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::cli_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::os_catalog_contract));
     apply_contract_types(
         env,
         span,
@@ -893,6 +846,7 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         &catalog_ref(v3::concurrency_channel_atomic_catalog_contract),
     );
     apply_contract_types(env, span, &catalog_ref(v3::declaration_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::math_array_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::observability_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::audio_catalog_contract));
     apply_contract_types(env, span, &catalog_ref(v3::gpu_catalog_contract));
@@ -913,6 +867,11 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         env,
         span,
         &catalog_ref(v3::net_declarations_catalog_contract),
+    );
+    apply_contract_types(
+        env,
+        span,
+        &catalog_ref(v3::net_http_server_catalog_contract),
     );
     env.mark_local_types_as_stdlib_prelude();
 }

@@ -674,6 +674,62 @@
   {
     "family": "generated_v3_math",
     "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.NdArray\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.NdArray",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.QuantileMethod\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.QuantileMethod",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.Reducer\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.Reducer",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.ShapeError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.ShapeError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.StatsError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.StatsError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.StatsOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.StatsOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.array.VarianceOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.math.array.VarianceOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_math",
+    "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.math.HistogramBucket\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
     "type": "std.math.HistogramBucket",
@@ -917,6 +973,102 @@
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.UdpSocket\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
     "type": "std.net.UdpSocket",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.InputError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.InputError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ResponseStatus\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ResponseStatus",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ResponseStatusCode\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ResponseStatusCode",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Route\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.Route",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Router\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_net_http_server_value_release_v1\") })",
+    "shared": false,
+    "type": "std.net.http.server.Router",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ServeReason\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ServeReason",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ServeReport\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ServeReport",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Server\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_net_http_server_value_release_v1\") })",
+    "shared": false,
+    "type": "std.net.http.server.Server",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ServerOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ServerOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ServiceError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ServiceError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.ServiceErrorKind\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.ServiceErrorKind",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Shutdown\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.http.server.Shutdown",
     "unique": false
   },
   {
@@ -1202,9 +1354,49 @@
   {
     "family": "generated_v3_text",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.TemplateFilterRegistry\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.template.RenderOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.text.TemplateFilterRegistry",
+    "type": "std.text.template.RenderOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_text",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.template.Template\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.text.template.Template",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_text",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.template.TemplateError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.text.template.TemplateError",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_text",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.template.TemplateFilters\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.text.template.TemplateFilters",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_text",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.template.TemplateLimits\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.text.template.TemplateLimits",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_text",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.template.TemplateValue\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.text.template.TemplateValue",
     "unique": false
   },
   {
@@ -1397,7 +1589,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.service.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_service_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Router\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_net_http_server_value_release_v1\") })",
     "token": "Router"
   },
   {
@@ -1407,7 +1599,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.service.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_service_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Server\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_net_http_server_value_release_v1\") })",
     "token": "Server"
   },
   {
@@ -1463,7 +1655,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.ServiceController"
+    "token": "std.net.http.server.ServiceController"
   },
   {
     "managed": true,
@@ -1523,82 +1715,82 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.Application"
+    "token": "std.net.http.server.Application"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.CapabilityStatus"
+    "token": "std.net.http.server.CapabilityStatus"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.Clipboard"
+    "token": "std.net.http.server.Clipboard"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.EventStream"
+    "token": "std.net.http.server.EventStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.GpuDevice"
+    "token": "std.net.http.server.GpuDevice"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.HostError"
+    "token": "std.net.http.server.HostError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.LocalListener"
+    "token": "std.net.http.server.LocalListener"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.LocalStream"
+    "token": "std.net.http.server.LocalStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.NetError"
+    "token": "std.net.http.server.NetError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.PackageError"
+    "token": "std.net.http.server.PackageError"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.service.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_service_value_release_v1\") })",
-    "token": "profile.service.Router"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Router\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_net_http_server_value_release_v1\") })",
+    "token": "std.net.http.server.Router"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.service.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_service_value_release_v1\") })",
-    "token": "profile.service.Server"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.http.server.Server\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_net_http_server_value_release_v1\") })",
+    "token": "std.net.http.server.Server"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.SignalError"
+    "token": "std.net.http.server.SignalError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.SignalSubscription"
+    "token": "std.net.http.server.SignalSubscription"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.Submission"
+    "token": "std.net.http.server.Submission"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.Window"
+    "token": "std.net.http.server.Window"
   },
   {
     "managed": null,

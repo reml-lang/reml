@@ -12,6 +12,13 @@ pub(crate) struct GeneratedV3ExpectedExport {
 
 #[rustfmt::skip]
 pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.broadcast", symbol: "reml_std_math_array_broadcast_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.correlation", symbol: "reml_std_math_array_correlation_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.map", symbol: "reml_std_math_array_map_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.mean", symbol: "reml_std_math_array_mean_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.quantile", symbol: "reml_std_math_array_quantile_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.reduce", symbol: "reml_std_math_array_reduce_v1", abi_kind: "explicit", checked_symbol: None },
+    GeneratedV3ExpectedExport { canonical_path: "std.math.array.variance", symbol: "reml_std_math_array_variance_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.math.abs", symbol: "reml_std_math_abs_f64_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.math.abs", symbol: "reml_std_math_abs_i64_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.math.acos", symbol: "reml_std_math_acos_f64_v1", abi_kind: "explicit", checked_symbol: None },
@@ -86,6 +93,13 @@ pub(crate) struct GeneratedV3Provider {
 
 #[rustfmt::skip]
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.broadcast", logical_operation: "std.math.array.broadcast", symbol: "reml_std_math_array_broadcast_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.correlation", logical_operation: "std.math.array.correlation", symbol: "reml_std_math_array_correlation_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.map", logical_operation: "std.math.array.map", symbol: "reml_std_math_array_map_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.mean", logical_operation: "std.math.array.mean", symbol: "reml_std_math_array_mean_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.quantile", logical_operation: "std.math.array.quantile", symbol: "reml_std_math_array_quantile_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.reduce", logical_operation: "std.math.array.reduce", symbol: "reml_std_math_array_reduce_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:std:math:value:std.math.array.variance", logical_operation: "std.math.array.variance", symbol: "reml_std_math_array_variance_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.math.abs:reml_std_math_abs_f64_v1", logical_operation: "std.math.abs", symbol: "reml_std_math_abs_f64_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.math.abs:reml_std_math_abs_f64_v1", logical_operation: "std.math.abs", symbol: "reml_std_math_abs_f64_v1", role: "canonical", strength: "strong_rust", target: "wasm32-wasip2", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.math.abs:reml_std_math_abs_i64_v1", logical_operation: "std.math.abs", symbol: "reml_std_math_abs_i64_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },

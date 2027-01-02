@@ -122,6 +122,76 @@
       "releaseSymbol": "dec_ref"
     },
     {
+      "surfaceKey": "type:NdArray",
+      "canonicalName": "std.math.array.NdArray",
+      "typeToken": "NdArray",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:QuantileMethod",
+      "canonicalName": "std.math.array.QuantileMethod",
+      "typeToken": "QuantileMethod",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Reducer",
+      "canonicalName": "std.math.array.Reducer",
+      "typeToken": "Reducer",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ShapeError",
+      "canonicalName": "std.math.array.ShapeError",
+      "typeToken": "ShapeError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:StatsError",
+      "canonicalName": "std.math.array.StatsError",
+      "typeToken": "StatsError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:StatsOptions",
+      "canonicalName": "std.math.array.StatsOptions",
+      "typeToken": "StatsOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:VarianceOptions",
+      "canonicalName": "std.math.array.VarianceOptions",
+      "typeToken": "VarianceOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
       "surfaceKey": "type:HistogramBucket",
       "canonicalName": "std.math.HistogramBucket",
       "typeToken": "HistogramBucket",
@@ -722,9 +792,59 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:TemplateFilterRegistry",
-      "canonicalName": "std.text.TemplateFilterRegistry",
-      "typeToken": "TemplateFilterRegistry",
+      "surfaceKey": "type:RenderOptions",
+      "canonicalName": "std.text.template.RenderOptions",
+      "typeToken": "RenderOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Template",
+      "canonicalName": "std.text.template.Template",
+      "typeToken": "Template",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:TemplateError",
+      "canonicalName": "std.text.template.TemplateError",
+      "typeToken": "TemplateError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:TemplateFilters",
+      "canonicalName": "std.text.template.TemplateFilters",
+      "typeToken": "TemplateFilters",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:TemplateLimits",
+      "canonicalName": "std.text.template.TemplateLimits",
+      "typeToken": "TemplateLimits",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:TemplateValue",
+      "canonicalName": "std.text.template.TemplateValue",
+      "typeToken": "TemplateValue",
       "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
@@ -1095,6 +1215,126 @@
       "surfaceKey": "type:UdpSocket",
       "canonicalName": "std.net.UdpSocket",
       "typeToken": "UdpSocket",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:InputError",
+      "canonicalName": "std.net.http.server.InputError",
+      "typeToken": "InputError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ResponseStatus",
+      "canonicalName": "std.net.http.server.ResponseStatus",
+      "typeToken": "ResponseStatus",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ResponseStatusCode",
+      "canonicalName": "std.net.http.server.ResponseStatusCode",
+      "typeToken": "ResponseStatusCode",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Route",
+      "canonicalName": "std.net.http.server.Route",
+      "typeToken": "Route",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Router",
+      "canonicalName": "std.net.http.server.Router",
+      "typeToken": "Router",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_net_http_server_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:ServeReason",
+      "canonicalName": "std.net.http.server.ServeReason",
+      "typeToken": "ServeReason",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ServeReport",
+      "canonicalName": "std.net.http.server.ServeReport",
+      "typeToken": "ServeReport",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Server",
+      "canonicalName": "std.net.http.server.Server",
+      "typeToken": "Server",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_net_http_server_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:ServerOptions",
+      "canonicalName": "std.net.http.server.ServerOptions",
+      "typeToken": "ServerOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ServiceError",
+      "canonicalName": "std.net.http.server.ServiceError",
+      "typeToken": "ServiceError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ServiceErrorKind",
+      "canonicalName": "std.net.http.server.ServiceErrorKind",
+      "typeToken": "ServiceErrorKind",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Shutdown",
+      "canonicalName": "std.net.http.server.Shutdown",
+      "typeToken": "Shutdown",
       "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",

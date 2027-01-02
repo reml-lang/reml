@@ -34,7 +34,7 @@
 - diagnostics の基本モデルは `std.errors.diagnostic`、report / transport は診断の出力、監査相関は監査の記録を参照する。
 - capability gate や実行環境への接続は能力の検査を参照し、async transport や timeout / retry 運用は `std.concurrency.*` を参照する。
 - socket や handle が platform と接続しても、移植的ネットワーク API の意味論自体は本章に残す。
-- HTTP サーバーや TLS の厚い抽象は後続段階で拡張する。
+- HTTP の待ち受けは [`std.net.http.server`](http-server.md) にまとめる。TLS の厚い抽象は後続段階で拡張する。
 
 | 確認したいこと | 担当する正本 | 読み合わせる範囲 |
 | --- | --- | --- |
@@ -64,6 +64,7 @@
 | 効果と通信に必要なcapability | [§4](#4-効果タグと-capability) |
 | URL、アドレス、名前解決 | [URL の解析と構築](#url-の解析と構築)・[アドレスと名前解決](#アドレスと名前解決) |
 | HTTPの基本型とclient | [§6](#6-stdnethttp) |
+| HTTP サーバー | [`std.net.http.server`](http-server.md) |
 | TCP / UDPの資源と操作 | [§7](#7-stdnettcp)・[§8](#8-stdnetudp) |
 | 共通の失敗・監査・診断キー | [§9](#9-neterror)・[§10](#10-監査ログと診断キー) |
 
@@ -74,7 +75,7 @@
 初期フェーズで扱うのは次である。
 
 - `std.net.url`
-- `std.net.http`
+- `std.net.http`、`std.net.http.server`
 - `std.net.tcp`
 - `std.net.udp`
 - `std.net.naming`
@@ -120,7 +121,7 @@
 - `effect {net}` を伴う操作は監査の記録の metadata に `net.*` キーを残す。
 - `std.net.url.parse` / `build` は `@pure` とし、URL 解析だけでは `effect {net}` を要求しない。
 - 初期 capability は `net.http.client`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.bind`, `net.udp.send`, `net.udp.receive` を対象とする。起動時に `--capability net --capability net.tcp.connect` のように渡す。ビルドしたプログラムを直接起動するときは、環境変数で `REML_LAUNCH_CAPABILITIES=net@stable,net.tcp.connect@stable` のように渡す。
-  - `Tcp.connect` は `net.tcp.connect`、`Tcp.bind` は `net.tcp.listen`、`Udp.bind`、`Udp.send_to`、`Udp.receive_from` は `net.udp.bind`、`net.udp.send`、`net.udp.receive` を確かめる。許可がないと `NetErrorKind.PermissionDenied` になり、診断キーは `execution.capability.denied` になる。
+  - `Tcp.connect` は `net.tcp.connect`、`Tcp.bind` と HTTP サーバーの `listen`、`serve_at` は `net.tcp.listen`、`Udp.bind`、`Udp.send_to`、`Udp.receive_from` は `net.udp.bind`、`net.udp.send`、`net.udp.receive` を確かめる。許可がないと `NetErrorKind.PermissionDenied` になり、診断キーは `execution.capability.denied` になる。
   - すでに開いているストリームの読み書き、`accept`、`local_address`、`shutdown`、`close` は新しく許可を求めない。
 - capability gate の詳細は能力の検査を参照し、本章はネットワーク側の最小 capability 語彙を定義する。
 

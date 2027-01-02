@@ -6,6 +6,20 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_BROADCAST_0 "reml_std_math_array_broadcast_v1"
+void* reml_std_math_array_broadcast_v1(void* left, void* right);
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_CORRELATION_0 "reml_std_math_array_correlation_v1"
+void* reml_std_math_array_correlation_v1(void* left, void* right, void* options);
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_MAP_0 "reml_std_math_array_map_v1"
+void* reml_std_math_array_map_v1(void* values, void* f);
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_MEAN_0 "reml_std_math_array_mean_v1"
+void* reml_std_math_array_mean_v1(void* values, void* options);
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_QUANTILE_0 "reml_std_math_array_quantile_v1"
+void* reml_std_math_array_quantile_v1(void* values, void* probability, void* method);
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_REDUCE_0 "reml_std_math_array_reduce_v1"
+void* reml_std_math_array_reduce_v1(void* values, void* reducer);
+#define REML_V3_SYMBOL_MATH_ABI_STD_MATH_VALUE_STD_MATH_ARRAY_VARIANCE_0 "reml_std_math_array_variance_v1"
+void* reml_std_math_array_variance_v1(void* values, void* options);
 #define REML_V3_SYMBOL_MATH_ABI_VALUE_STD_MATH_ABS_REML_STD_MATH_ABS_F64_V1_0 "reml_std_math_abs_f64_v1"
 #define REML_V3_SYMBOL_MATH_ABI_VALUE_STD_MATH_ABS_REML_STD_MATH_ABS_F64_V1_1 "reml_std_math_abs_f64_v1"
 double reml_std_math_abs_f64_v1(double value);

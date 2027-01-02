@@ -73,10 +73,6 @@ pub const VALUES: &[&str] = &[
     "std.text.string.to_lowercase",
     "std.text.string.to_uppercase",
     "std.text.string.trim",
-    "std.text.template.compile",
-    "std.text.template.filter_registry.empty",
-    "std.text.template.render_to_string",
-    "std.text.template.to_diagnostic",
     "std.text.trim",
     "std.text.unicode.chars",
     "std.text.unicode.grapheme.display_width",
@@ -105,7 +101,6 @@ const OPAQUE_TYPES: &[(&str, &str)] = &[
     ("GraphemeSeq", "grapheme"),
     ("LocaleId", "locale"),
     ("Regex", "regex"),
-    ("TemplateFilterRegistry", "template"),
     ("TextBuilder", "builder"),
     ("Utf8Decoder", "utf8"),
 ];
@@ -835,10 +830,6 @@ fn portable_conversion_signature(path: &str) -> Option<Signature> {
         "std.text.string.to_lowercase" | "std.text.string.to_uppercase" => {
             (vec![parameter("text", str_ty())], str_ty())
         }
-        "std.text.template.filter_registry.empty" => (
-            Vec::new(),
-            TypeExpr::named("TemplateFilterRegistry", Vec::new()),
-        ),
         "std.text.pretty.concat" => (
             vec![
                 parameter("left", TypeExpr::named("Doc", Vec::new())),
@@ -1137,9 +1128,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.text.string.to_lowercase" => "reml_std_text_string_to_lowercase_v1",
         "std.text.string.to_uppercase" => "reml_std_text_string_to_uppercase_v1",
         "std.text.string.trim" => "reml_std_text_trim",
-        "std.text.template.filter_registry.empty" => {
-            "reml_std_text_template_filter_registry_empty_v1"
-        }
         "std.text.trim" => "reml_std_text_trim_v1",
         "std.text.unicode.chars" => "reml_std_text_unicode_chars_v1",
         "std.text.unicode.eq_bytes" => "reml_std_text_unicode_eq_bytes_v1",
@@ -1240,7 +1228,6 @@ fn execution_source(path: &str) -> &'static str {
             | "std.text.string.to_lowercase"
             | "std.text.string.to_uppercase"
             | "std.text.string.trim"
-            | "std.text.template.filter_registry.empty"
             | "std.text.trim"
             | "std.text.unicode.chars"
             | "std.text.unicode.eq_bytes"
@@ -1763,7 +1750,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             str_result(),
             Ownership::Owned,
         ),
-        "std.text.template.filter_registry.empty" => (Vec::new(), ptr_result(), Ownership::Owned),
         _ => unreachable!("fixed direct text ABI"),
     };
     let rust = source.ends_with(".rs");
@@ -1846,17 +1832,17 @@ mod tests {
     fn text_contract_has_unique_values_and_native_routes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 157);
-        assert_eq!(contract.frontend.len(), 157);
-        assert_eq!(contract.execution.len(), 104);
-        assert_eq!(contract.artifact_abis.len(), 101);
+        assert_eq!(contract.surfaces.len(), 152);
+        assert_eq!(contract.frontend.len(), 152);
+        assert_eq!(contract.execution.len(), 100);
+        assert_eq!(contract.artifact_abis.len(), 100);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            101
+            100
         );
         assert_eq!(
             contract
@@ -1872,7 +1858,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::Unsupported { .. }))
                 .count(),
-            3
+            0
         );
         assert_eq!(
             contract
@@ -1880,7 +1866,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Type)
                 .count(),
-            28
+            27
         );
         assert_eq!(
             contract
@@ -2114,7 +2100,7 @@ mod tests {
     }
 
     #[test]
-    fn seventh_text_group_has_eight_full_signatures_and_versioned_direct_abi() {
+    fn seventh_text_group_has_seven_full_signatures_and_versioned_direct_abi() {
         let contract = catalog_contract();
         for path in [
             "std.text.string.char_at",
@@ -2124,7 +2110,6 @@ mod tests {
             "std.text.string.slice_from_scalar",
             "std.text.string.to_lowercase",
             "std.text.string.to_uppercase",
-            "std.text.template.filter_registry.empty",
         ] {
             let frontend = contract
                 .frontend
@@ -2146,11 +2131,6 @@ mod tests {
                 .iter()
                 .any(|abi| abi.logical_operation == path));
         }
-        assert!(contract.surfaces.iter().any(|surface| {
-            surface.key.as_str() == "type:TemplateFilterRegistry"
-                && matches!(&surface.declaration, SurfaceDeclaration::Type(declaration)
-                    if matches!(&declaration.declaration, TypeDeclarationKind::Opaque { .. }))
-        }));
     }
 
     #[test]

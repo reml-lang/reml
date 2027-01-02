@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1044,
-    "types": 473,
-    "constructors": 516,
-    "total": 2033
+    "values": 1076,
+    "types": 497,
+    "constructors": 563,
+    "total": 2136
   },
   "entries": [
     {
@@ -2579,6 +2579,41 @@
     },
     {
       "category": "constructor",
+      "sourcePath": "QuantileMethod.Higher",
+      "identityPath": "QuantileMethod::Higher",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "QuantileMethod.Linear",
+      "identityPath": "QuantileMethod::Linear",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "QuantileMethod.Lower",
+      "identityPath": "QuantileMethod::Lower",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "QuantileMethod.Midpoint",
+      "identityPath": "QuantileMethod::Midpoint",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "QuantileMethod.Nearest",
+      "identityPath": "QuantileMethod::Nearest",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
       "sourcePath": "RandomAlgorithm.Stable",
       "identityPath": "RandomAlgorithm::Stable",
       "ownerNamespace": "std.random",
@@ -2712,6 +2747,62 @@
     },
     {
       "category": "constructor",
+      "sourcePath": "ResponseStatus.BadRequest",
+      "identityPath": "ResponseStatus::BadRequest",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.Created",
+      "identityPath": "ResponseStatus::Created",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.InternalServerError",
+      "identityPath": "ResponseStatus::InternalServerError",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.NoContent",
+      "identityPath": "ResponseStatus::NoContent",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.NotFound",
+      "identityPath": "ResponseStatus::NotFound",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.Ok",
+      "identityPath": "ResponseStatus::Ok",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.Other",
+      "identityPath": "ResponseStatus::Other",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ResponseStatus.SeeOther",
+      "identityPath": "ResponseStatus::SeeOther",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
       "sourcePath": "RootOpenOptions.AllowWithinRoot",
       "identityPath": "RootOpenOptions::AllowWithinRoot",
       "ownerNamespace": "std.io",
@@ -2796,6 +2887,90 @@
     },
     {
       "category": "constructor",
+      "sourcePath": "ServeReason.RequestLimitReached",
+      "identityPath": "ServeReason::RequestLimitReached",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServeReason.ShutdownRequested",
+      "identityPath": "ServeReason::ShutdownRequested",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.BodyTooLarge",
+      "identityPath": "ServiceErrorKind::BodyTooLarge",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.Closed",
+      "identityPath": "ServiceErrorKind::Closed",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.InvalidAddress",
+      "identityPath": "ServiceErrorKind::InvalidAddress",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.InvalidOptions",
+      "identityPath": "ServiceErrorKind::InvalidOptions",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.InvalidRoute",
+      "identityPath": "ServiceErrorKind::InvalidRoute",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.InvalidStatus",
+      "identityPath": "ServiceErrorKind::InvalidStatus",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.JsonEncodeFailed",
+      "identityPath": "ServiceErrorKind::JsonEncodeFailed",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.LimitExceeded",
+      "identityPath": "ServiceErrorKind::LimitExceeded",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.PermissionDenied",
+      "identityPath": "ServiceErrorKind::PermissionDenied",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ServiceErrorKind.ProviderFailure",
+      "identityPath": "ServiceErrorKind::ProviderFailure",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
       "sourcePath": "Severity.Error",
       "identityPath": "Severity::Error",
       "ownerNamespace": "std.errors.diagnostic",
@@ -2848,6 +3023,34 @@
       "sourcePath": "SeverityHint.Rollback",
       "identityPath": "SeverityHint::Rollback",
       "ownerNamespace": "std.errors.diagnostic",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ShapeError.DimensionMismatch",
+      "identityPath": "ShapeError::DimensionMismatch",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ShapeError.ElementCountMismatch",
+      "identityPath": "ShapeError::ElementCountMismatch",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ShapeError.LimitExceeded",
+      "identityPath": "ShapeError::LimitExceeded",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ShapeError.RankMismatch",
+      "identityPath": "ShapeError::RankMismatch",
+      "ownerNamespace": "std.math.array",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2971,6 +3174,76 @@
     },
     {
       "category": "constructor",
+      "sourcePath": "StatsError.CallbackFailure",
+      "identityPath": "StatsError::CallbackFailure",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.EmptyInput",
+      "identityPath": "StatsError::EmptyInput",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.InsufficientData",
+      "identityPath": "StatsError::InsufficientData",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.InvalidProbability",
+      "identityPath": "StatsError::InvalidProbability",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.InvalidShape",
+      "identityPath": "StatsError::InvalidShape",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.LengthMismatch",
+      "identityPath": "StatsError::LengthMismatch",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.LimitExceeded",
+      "identityPath": "StatsError::LimitExceeded",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.NonFiniteInput",
+      "identityPath": "StatsError::NonFiniteInput",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.NumericalInstability",
+      "identityPath": "StatsError::NumericalInstability",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "StatsError.ZeroVariance",
+      "identityPath": "StatsError::ZeroVariance",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
       "sourcePath": "StreamAccessError.ContinuationAlreadyTaken",
       "identityPath": "StreamAccessError::ContinuationAlreadyTaken",
       "ownerNamespace": "parse",
@@ -3079,6 +3352,62 @@
       "sourcePath": "StreamState.NeedMore",
       "identityPath": "StreamState::NeedMore",
       "ownerNamespace": "parse",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.Bool",
+      "identityPath": "TemplateValue::Bool",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.Float",
+      "identityPath": "TemplateValue::Float",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.Int",
+      "identityPath": "TemplateValue::Int",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.List",
+      "identityPath": "TemplateValue::List",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.Null",
+      "identityPath": "TemplateValue::Null",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.Object",
+      "identityPath": "TemplateValue::Object",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.Str",
+      "identityPath": "TemplateValue::Str",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "TemplateValue.UInt",
+      "identityPath": "TemplateValue::UInt",
+      "ownerNamespace": "std.text.template",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4750,6 +5079,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "InputError",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "InputPort",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -5050,6 +5385,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "NdArray",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "NetError",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
@@ -5332,6 +5673,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "QuantileMethod",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Queue",
       "ownerNamespace": "std.collections.queue",
       "runtimeOwner": "language.prelude"
@@ -5422,6 +5769,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "Reducer",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Regex",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
@@ -5442,6 +5795,12 @@
       "category": "type",
       "sourcePath": "RegexOptions",
       "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "RenderOptions",
+      "ownerNamespace": "std.text.template",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5494,6 +5853,18 @@
     },
     {
       "category": "type",
+      "sourcePath": "ResponseStatus",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ResponseStatusCode",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "RestartStrategy",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -5526,6 +5897,18 @@
       "category": "type",
       "sourcePath": "RoundingMode",
       "ownerNamespace": "base.intrinsics.convert",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Route",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Router",
+      "ownerNamespace": "std.net.http.server",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5602,6 +5985,42 @@
     },
     {
       "category": "type",
+      "sourcePath": "ServeReason",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ServeReport",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Server",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ServerOptions",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ServiceError",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ServiceErrorKind",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Set",
       "ownerNamespace": "std.collections.set",
       "runtimeOwner": "language.prelude"
@@ -5620,6 +6039,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "ShapeError",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "SharedMemory",
       "ownerNamespace": "std.os.memory",
       "runtimeOwner": "language.prelude"
@@ -5628,6 +6053,12 @@
       "category": "type",
       "sourcePath": "SharedMemoryRequest",
       "ownerNamespace": "std.os.memory",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Shutdown",
+      "ownerNamespace": "std.net.http.server",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5700,6 +6131,18 @@
       "category": "type",
       "sourcePath": "StatisticsErrorKind",
       "ownerNamespace": "math",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "StatsError",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "StatsOptions",
+      "ownerNamespace": "std.math.array",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5824,8 +6267,32 @@
     },
     {
       "category": "type",
-      "sourcePath": "TemplateFilterRegistry",
-      "ownerNamespace": "std.text",
+      "sourcePath": "Template",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "TemplateError",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "TemplateFilters",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "TemplateLimits",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "TemplateValue",
+      "ownerNamespace": "std.text.template",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6132,6 +6599,12 @@
       "category": "type",
       "sourcePath": "ValueDecoder",
       "ownerNamespace": "std.cli",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "VarianceOptions",
+      "ownerNamespace": "std.math.array",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -9712,6 +10185,48 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.math.array.broadcast",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.array.correlation",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.array.map",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.array.mean",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.array.quantile",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.array.reduce",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.array.variance",
+      "ownerNamespace": "std.math.array",
+      "runtimeOwner": "std.math.array"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.math.asin",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.asin"
@@ -10068,6 +10583,138 @@
       "category": "value",
       "sourcePath": "std.net.http.send",
       "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.ResponseStatus.from_int",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.close",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.form",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.get",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.header",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.html",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.input_error",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.json",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.json_body",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.listen",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.post",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.query",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.read_body",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.redirect",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.require_one",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.route",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.router",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.routes",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.safe_options",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.serve",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.serve_at",
+      "ownerNamespace": "std.net.http.server",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.server.text",
+      "ownerNamespace": "std.net.http.server",
       "runtimeOwner": "std.net.http"
     },
     {
@@ -12418,13 +13065,31 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.text.template.filter_registry.empty",
-      "ownerNamespace": "std.text.template.filter_registry",
+      "sourcePath": "std.text.template.compile_with_filters",
+      "ownerNamespace": "std.text.template",
       "runtimeOwner": "std.text.template"
     },
     {
       "category": "value",
-      "sourcePath": "std.text.template.render_to_string",
+      "sourcePath": "std.text.template.filters.empty",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "std.text.template"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.text.template.filters.register_pure",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "std.text.template"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.text.template.render",
+      "ownerNamespace": "std.text.template",
+      "runtimeOwner": "std.text.template"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.text.template.render_to_sink",
       "ownerNamespace": "std.text.template",
       "runtimeOwner": "std.text.template"
     },

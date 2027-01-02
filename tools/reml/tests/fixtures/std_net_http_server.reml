@@ -1,0 +1,56 @@
+module Tests.StdNetHttpServer
+
+use std.net.addr as Addr
+use std.concurrency.task as Task
+use std.net.http.server as Http
+
+// 受け取った本文を一度だけ読み、2回目の読み取りが失敗することを応答で示す。
+fn echo(request: Request) -> Result<Response, ServiceError> {
+  let fields = match Http.query(request) with
+    | Ok(fields) -> fields
+    | Err(error) -> return Ok(Http.input_error(error))
+  let name = match Http.require_one(fields, "name") with
+    | Ok(name) -> name
+    | Err(error) -> return Ok(Http.input_error(error))
+  let tag = match Http.header(request, "X-Tag") with | .Some(tag) -> tag | .None -> "-"
+  Http.json(.Ok, { name, tag, path: request.url.path })
+}
+
+fn greeting(prefix: string) -> (Request) -> Result<Response, ServiceError> {
+  _ => Ok(Http.text(.Created, prefix + "!"))
+}
+
+fn register(router: Router) -> Result<Router, ServiceError> {
+  let router = try Http.route(router, HttpMethod.Post, "/echo", echo)
+  Http.route(router, HttpMethod.Get, "/hello", greeting("こんにちは"))
+}
+
+fn report(label: string, outcome: Result<ServeReport, ServiceError>) {
+  println(label + "=" + (match outcome with
+    | Ok(result) -> std.text.convert.format_int(result.accepted as int) + " "
+      + std.text.convert.format_int(result.served as int) + " "
+      + std.text.convert.format_int(result.rejected as int)
+    | Err(error) -> error.code))
+}
+
+fn serve(address: SocketAddress, cancellation: Cancellation) -> Result<ServeReport, ServiceError> {
+  let router = try register(Http.router())
+  let server = try Http.listen(address, Http.safe_options())
+  println("ready")
+  Http.serve(server, router, { max_requests: Some(@COUNT@ as uint), cancellation, drain_timeout_ms: 500 as uint })
+}
+
+fn main() -> int {
+  let address = match Addr.parse_socket("127.0.0.1:@PORT@") with
+    | Ok(address) -> address
+    | Err(_) -> panic("address")
+  report("serve", scope jobs { serve(address, Task.cancellation(jobs)) })
+  report("address", Http.serve_at("localhost:80", Http.router(), 1 as uint, 1 as uint))
+  report("requests", Http.serve_at("127.0.0.1:0", Http.router(), max_requests: 0 as uint, drain_timeout_ms: 1 as uint))
+  println("status=" + (match ResponseStatus.from_int(700) with | Ok(_) -> "ok" | Err(error) -> error.code))
+  println("redirect=" + (match Http.redirect(.Ok, "/") with | Ok(_) -> "ok" | Err(error) -> error.code))
+  println("duplicate=" + (match Http.routes([Http.get("/", echo), Http.get("/", echo)]) with
+    | Ok(_) -> "ok"
+    | Err(error) -> error.message))
+  0
+}

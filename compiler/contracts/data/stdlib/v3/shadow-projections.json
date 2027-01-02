@@ -153,7 +153,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/log.mk"
     },
     "math": {
-      "surfaceCount": 73,
+      "surfaceCount": 106,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/math.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs",
@@ -163,7 +163,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/math.mk"
     },
     "net": {
-      "surfaceCount": 102,
+      "surfaceCount": 156,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/net.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",
@@ -233,7 +233,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/testing-tooling.mk"
     },
     "text": {
-      "surfaceCount": 157,
+      "surfaceCount": 173,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs",

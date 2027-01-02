@@ -58,7 +58,6 @@ builtin_names = [
 "vendor" = "vendor"
 
 "official" = "package"
-"profile.service" = "package"
 
 "official.parse" = "tool"
 "official.testing" = "tool"
@@ -172,8 +171,8 @@ ordered-float = ["libraries/std/numeric"]
 regex = [
   "compiler/pattern-table/src",
   "libraries/std/parse",
+  "libraries/std/text",
   "runtime/src/audit",
-  "runtime/src/official_text/template/html.rs",
 ]
 regex-automata = ["compiler/pattern-table/src"]
 regex-syntax = ["compiler/pattern-table/src", "libraries/std/parse"]
@@ -208,7 +207,7 @@ toml = ["runtime/core/src"]
 unicode-ident = [
   "compiler/text-core/src",
   "libraries/std/parse",
-  "runtime/src/official_text/template/syntax.rs",
+  "libraries/std/text",
 ]
 unicode-normalization = [
   "compiler/text-core/src",

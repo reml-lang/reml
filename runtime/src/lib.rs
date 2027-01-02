@@ -116,11 +116,6 @@ pub use text_scalar_abi::{
     reml_runtime_std_text_string_to_lowercase_v1, reml_runtime_std_text_string_to_uppercase,
     reml_runtime_std_text_string_to_uppercase_v1,
 };
-mod text_extensions_abi;
-pub use text_extensions_abi::{
-    reml_runtime_std_text_template_filter_registry_empty_v1, TemplateFilterRegistry_u002Eempty,
-    Template_u002Ecompile, Template_u002Erender_to_string, Template_u002Eto_diagnostic,
-};
 mod text_pretty_abi;
 pub use text_pretty_abi::{
     reml_closure_pretty_concat, reml_closure_pretty_group, reml_closure_pretty_nest, reml_closure_pretty_render,
@@ -138,9 +133,8 @@ pub(crate) use text_carrier_abi::runtime_text_locale_owner;
 #[cfg(test)]
 use text_carrier_abi::{
     release_text_opaque_owner, runtime_text_grapheme_owner, runtime_text_owner_payload,
-    RuntimeTextOpaqueOwner, TEXT_DOC_OWNER_RELEASES,
-    TEXT_GRAPHEME_OWNER_RELEASES, TEXT_GRAPHEME_SEQ_OWNER_RELEASES, TEXT_LOCALE_OWNER_RELEASES,
-    TEXT_OWNER_TEST_LOCK, TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES,
+    RuntimeTextOpaqueOwner, TEXT_DOC_OWNER_RELEASES, TEXT_GRAPHEME_OWNER_RELEASES,
+    TEXT_GRAPHEME_SEQ_OWNER_RELEASES, TEXT_LOCALE_OWNER_RELEASES, TEXT_OWNER_TEST_LOCK,
 };
 
 #[cfg(test)]
@@ -530,13 +524,10 @@ pub mod observability;
 pub mod official_archive;
 /// Compiled ICU4X data provider for `reml-official-locale`.
 pub mod official_locale;
-/// Deterministic conformance provider for `reml-official-math`.
-pub mod official_math;
 /// Immutable tooling snapshot provider for `reml-official-parse`.
 pub mod official_parse;
 /// Bounded deterministic conformance provider for `reml-official-testing`.
 pub mod official_testing;
-pub mod official_text;
 pub mod official_time;
 /// Parser runtime.
 pub mod parse;
@@ -547,9 +538,6 @@ pub mod path;
 pub mod platform;
 /// Standard prelude.
 pub mod prelude;
-/// Bounded HTTP service provider for `reml-profile-service`.
-#[path = "../profiles/service/src/mod.rs"]
-pub mod profile_service;
 /// Runtime configuration.
 pub mod run_config;
 /// Core runtime execution.
@@ -572,6 +560,9 @@ pub mod std_gui;
 /// `std.image`: PNG and JPEG decoding backed by ImageIO.
 #[path = "../../libraries/std/image/src/mod.rs"]
 pub mod std_image;
+/// `std.net.http.server`: routing, request decoding, and bounded connections.
+#[path = "../../libraries/std/net/src/http_server/mod.rs"]
+pub mod std_net_http_server;
 /// Stage checks, implemented by a shared native-independent provider.
 pub mod stage {
     pub use reml_runtime_core::stage::*;

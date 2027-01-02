@@ -36,7 +36,7 @@ reml run --engine mir docs/examples/parsing/template_expansion/main.reml
 | --- | --- |
 | [spec/](spec/README.ja.md) | 言語規則と規則別の適合例 |
 | [compiler/](compiler/README.ja.md) | 構文解析、型検査、MIR、コード生成と実行方式の選択 |
-| [runtime/](runtime/README.ja.md) | 実行時の値、ABI、ホストとプロファイル |
+| [runtime/](runtime/README.ja.md) | 実行時の値、ABI、ホスト |
 | [libraries/](libraries/README.ja.md) | 標準 API、パッケージ、ネイティブライブラリ |
 | [tools/](tools/README.ja.md) | CLI、LSP、整形、IDE、バインディング生成 |
 | [docs/](docs/README.ja.md) | 実務ガイド、作例、書籍、公式サイト |

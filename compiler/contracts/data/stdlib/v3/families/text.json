@@ -231,6 +231,206 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
+        "key": "constructor:TemplateValue::Bool",
+        "canonicalPath": "TemplateValue::Bool",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "primitive",
+              "primitive": "bool"
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::Float",
+        "canonicalPath": "TemplateValue::Float",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "primitive",
+              "primitive": "float"
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::Int",
+        "canonicalPath": "TemplateValue::Int",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "primitive",
+              "primitive": "int"
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::List",
+        "canonicalPath": "TemplateValue::List",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "List",
+              "arguments": [
+                {
+                  "kind": "named",
+                  "path": "TemplateValue",
+                  "arguments": []
+                }
+              ]
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 6
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::Null",
+        "canonicalPath": "TemplateValue::Null",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::Object",
+        "canonicalPath": "TemplateValue::Object",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Map",
+              "arguments": [
+                {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                {
+                  "kind": "named",
+                  "path": "TemplateValue",
+                  "arguments": []
+                }
+              ]
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 7
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::Str",
+        "canonicalPath": "TemplateValue::Str",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "Str",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 5
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:TemplateValue::UInt",
+        "canonicalPath": "TemplateValue::UInt",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:TemplateValue",
+          "parameters": [
+            {
+              "kind": "named",
+              "path": "UInt",
+              "arguments": []
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
         "key": "constructor:TextPattern::GraphemeSeq",
         "canonicalPath": "TextPattern::GraphemeSeq",
         "category": "constructor",
@@ -1083,6 +1283,43 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
+        "key": "type:RenderOptions",
+        "canonicalPath": "RenderOptions",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "escape_html",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "max_output_bytes",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
         "key": "type:Replacement",
         "canonicalPath": "Replacement",
         "category": "type",
@@ -1150,11 +1387,11 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "type:TemplateFilterRegistry",
-        "canonicalPath": "TemplateFilterRegistry",
+        "key": "type:Template",
+        "canonicalPath": "Template",
         "category": "type",
-        "stability": "stable",
-        "namespace": "std.text",
+        "stability": "experimental",
+        "namespace": "std.text.template",
         "catalogFamily": "text",
         "subfamily": "template",
         "aliases": [],
@@ -1163,7 +1400,120 @@
           "typeParameters": [],
           "declaration": {
             "kind": "opaque",
-            "layout_owner": "libraries/std/text/src/template.rs"
+            "layout_owner": "libraries/std/text/src/template/mod.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:TemplateError",
+        "canonicalPath": "TemplateError",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "libraries/std/text/src/template/mod.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:TemplateFilters",
+        "canonicalPath": "TemplateFilters",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "libraries/std/text/src/template/mod.rs"
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:TemplateLimits",
+        "canonicalPath": "TemplateLimits",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "max_source_bytes",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "max_nodes",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "max_depth",
+                "ty": {
+                  "kind": "named",
+                  "path": "USize",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:TemplateValue",
+        "canonicalPath": "TemplateValue",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:TemplateValue::Null",
+              "constructor:TemplateValue::Bool",
+              "constructor:TemplateValue::Int",
+              "constructor:TemplateValue::UInt",
+              "constructor:TemplateValue::Float",
+              "constructor:TemplateValue::Str",
+              "constructor:TemplateValue::List",
+              "constructor:TemplateValue::Object"
+            ]
           }
         },
         "specificationOwner": "libraries/std/text/reference.md"
@@ -2492,7 +2842,7 @@
         "key": "value:std.text.template.compile",
         "canonicalPath": "std.text.template.compile",
         "category": "value",
-        "stability": "stable",
+        "stability": "experimental",
         "namespace": "std.text.template",
         "catalogFamily": "text",
         "subfamily": "template",
@@ -2503,11 +2853,11 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "value:std.text.template.filter_registry.empty",
-        "canonicalPath": "std.text.template.filter_registry.empty",
+        "key": "value:std.text.template.compile_with_filters",
+        "canonicalPath": "std.text.template.compile_with_filters",
         "category": "value",
-        "stability": "stable",
-        "namespace": "std.text.template.filter_registry",
+        "stability": "experimental",
+        "namespace": "std.text.template",
         "catalogFamily": "text",
         "subfamily": "template",
         "aliases": [],
@@ -2517,10 +2867,52 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "value:std.text.template.render_to_string",
-        "canonicalPath": "std.text.template.render_to_string",
+        "key": "value:std.text.template.filters.empty",
+        "canonicalPath": "std.text.template.filters.empty",
         "category": "value",
-        "stability": "stable",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "value:std.text.template.filters.register_pure",
+        "canonicalPath": "std.text.template.filters.register_pure",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "value:std.text.template.render",
+        "canonicalPath": "std.text.template.render",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.text.template",
+        "catalogFamily": "text",
+        "subfamily": "template",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "value:std.text.template.render_to_sink",
+        "canonicalPath": "std.text.template.render_to_sink",
+        "category": "value",
+        "stability": "experimental",
         "namespace": "std.text.template",
         "catalogFamily": "text",
         "subfamily": "template",
@@ -2534,7 +2926,7 @@
         "key": "value:std.text.template.to_diagnostic",
         "canonicalPath": "std.text.template.to_diagnostic",
         "category": "value",
-        "stability": "stable",
+        "stability": "experimental",
         "namespace": "std.text.template",
         "catalogFamily": "text",
         "subfamily": "template",
@@ -3067,6 +3459,110 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
+        "surfaceKey": "constructor:TemplateValue::Bool",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::Float",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::Int",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::List",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::Null",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::Object",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::Str",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "constructor:TemplateValue::UInt",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
         "surfaceKey": "constructor:TextPattern::GraphemeSeq",
         "signature": null,
         "binding": {
@@ -3444,6 +3940,19 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
+        "surfaceKey": "type:RenderOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
         "surfaceKey": "type:Replacement",
         "signature": null,
         "binding": {
@@ -3470,7 +3979,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
-        "surfaceKey": "type:TemplateFilterRegistry",
+        "surfaceKey": "type:Template",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -3480,7 +3989,59 @@
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "type:TemplateError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "type:TemplateFilters",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "type:TemplateLimits",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "type:TemplateValue",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
       },
       {
         "surfaceKey": "type:TextBuilder",
@@ -6784,27 +7345,144 @@
       },
       {
         "surfaceKey": "value:std.text.template.compile",
-        "signature": null,
+        "signature": {
+          "id": "std.text.template.compile",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "source",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "named",
+                "path": "TemplateLimits",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Template",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "TemplateError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
         "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.template.compile"
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
       },
       {
-        "surfaceKey": "value:std.text.template.filter_registry.empty",
+        "surfaceKey": "value:std.text.template.compile_with_filters",
         "signature": {
-          "id": "p50-text-portable-v1:std.text.template.filter_registry.empty",
+          "id": "std.text.template.compile_with_filters",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "source",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "named",
+                "path": "TemplateLimits",
+                "arguments": []
+              }
+            },
+            {
+              "name": "filters",
+              "ty": {
+                "kind": "named",
+                "path": "TemplateFilters",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Template",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "TemplateError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "value:std.text.template.filters.empty",
+        "signature": {
+          "id": "std.text.template.filters.empty",
           "typeParameters": [],
           "parameters": [],
           "result": {
             "kind": "named",
-            "path": "TemplateFilterRegistry",
+            "path": "TemplateFilters",
             "arguments": []
           },
           "effects": {
@@ -6817,43 +7495,355 @@
           }
         },
         "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.template.filter_registry.empty"
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
       },
       {
-        "surfaceKey": "value:std.text.template.render_to_string",
-        "signature": null,
+        "surfaceKey": "value:std.text.template.filters.register_pure",
+        "signature": {
+          "id": "std.text.template.filters.register_pure",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "registry",
+              "ty": {
+                "kind": "named",
+                "path": "TemplateFilters",
+                "arguments": []
+              }
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              }
+            },
+            {
+              "name": "filter",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "TemplateValue",
+                    "arguments": []
+                  },
+                  {
+                    "kind": "named",
+                    "path": "List",
+                    "arguments": [
+                      {
+                        "kind": "named",
+                        "path": "TemplateValue",
+                        "arguments": []
+                      }
+                    ]
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "TemplateValue",
+                      "arguments": []
+                    },
+                    {
+                      "kind": "named",
+                      "path": "TemplateError",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "TemplateFilters",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "TemplateError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
         "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.template.render_to_string"
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "value:std.text.template.render",
+        "signature": {
+          "id": "std.text.template.render",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "template",
+              "ty": {
+                "kind": "named",
+                "path": "Template",
+                "arguments": []
+              }
+            },
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "Map",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "Str",
+                    "arguments": []
+                  },
+                  {
+                    "kind": "named",
+                    "path": "TemplateValue",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "RenderOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Str",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "TemplateError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
+      },
+      {
+        "surfaceKey": "value:std.text.template.render_to_sink",
+        "signature": {
+          "id": "std.text.template.render_to_sink",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "template",
+              "ty": {
+                "kind": "named",
+                "path": "Template",
+                "arguments": []
+              }
+            },
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "Map",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "Str",
+                    "arguments": []
+                  },
+                  {
+                    "kind": "named",
+                    "path": "TemplateValue",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "RenderOptions",
+                "arguments": []
+              }
+            },
+            {
+              "name": "sink",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "Str",
+                    "arguments": []
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "primitive",
+                      "primitive": "unit"
+                    },
+                    {
+                      "kind": "named",
+                      "path": "TemplateError",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": "sink_effects"
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "TemplateError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": "sink_effects"
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
       },
       {
         "surfaceKey": "value:std.text.template.to_diagnostic",
-        "signature": null,
+        "signature": {
+          "id": "std.text.template.to_diagnostic",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "error",
+              "ty": {
+                "kind": "named",
+                "path": "TemplateError",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Diagnostic",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
         "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.template.to_diagnostic"
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_template"
       },
       {
         "surfaceKey": "value:std.text.trim",
@@ -17751,10 +18741,8 @@
       {
         "surfaceKey": "value:std.text.template.compile",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.compile"
         },
         "availability": {
           "engines": [
@@ -17762,104 +18750,90 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
                 "evidence": [
-                  "compiler/frontend"
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "direct_runtime",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
               "availability": {
                 "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             }
           ],
           "targets": [
             {
-              "target": "native",
+              "target": "aarch64-apple-darwin",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
-              "target": "wasm32-wasip2",
+              "target": "wasm32-*",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             }
           ],
@@ -17867,159 +18841,25 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
-      },
-      {
-        "surfaceKey": "value:std.text.template.filter_registry.empty",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.text.template.filter_registry.empty"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/lib.rs"
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
           ],
           "requiredEngines": [
             "direct_runtime",
             "llvm_aot"
           ],
-          "owner": "SIC2-W6-text-FG5"
+          "owner": "std.text.template"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
       },
       {
-        "surfaceKey": "value:std.text.template.render_to_string",
+        "surfaceKey": "value:std.text.template.compile_with_filters",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.compile_with_filters"
         },
         "availability": {
           "engines": [
@@ -18027,104 +18867,90 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
                 "evidence": [
-                  "compiler/frontend"
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "direct_runtime",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "jit",
               "availability": {
                 "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "interpreter",
               "availability": {
                 "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "wasm",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             }
           ],
           "targets": [
             {
-              "target": "native",
+              "target": "aarch64-apple-darwin",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
-              "target": "wasm32-wasip2",
+              "target": "wasm32-*",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             }
           ],
@@ -18132,23 +18958,493 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
           ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.text.template"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.template.filters.empty",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.filters.empty"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.text.template"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.template.filters.register_pure",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.filters.register_pure"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.text.template"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.template.render",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.render"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.text.template"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.template.render_to_sink",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.render_to_sink"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "aarch64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            },
+            {
+              "target": "wasm32-*",
+              "availability": {
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
+                "evidence": [],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.text.template"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
       },
       {
         "surfaceKey": "value:std.text.template.to_diagnostic",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:std:text:value:std.text.template.to_diagnostic"
         },
         "availability": {
           "engines": [
@@ -18156,104 +19452,90 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "契約から署名を登録する",
+                "owner": "std.text.template",
                 "evidence": [
-                  "compiler/frontend"
+                  "compiler/frontend/tests/typeck_std_text_template.rs"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "direct_runtime",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "ランタイムがテンプレートを解析して描画する",
+                "owner": "std.text.template",
+                "evidence": [
+                  "libraries/std/text/src/template/mod.rs"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "実行ファイルの出力で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "jit",
               "availability": {
                 "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "interpreter",
               "availability": {
                 "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "テンプレートの操作は LLVM AOT だけで確かめている",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
               "engine": "wasm",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             }
           ],
           "targets": [
             {
-              "target": "native",
+              "target": "aarch64-apple-darwin",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.text.template",
+                "evidence": [
+                  "tools/reml/tests/fixtures/std_text_template.reml"
+                ],
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             },
             {
-              "target": "wasm32-wasip2",
+              "target": "wasm32-*",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
+                "status": "unsupported",
+                "reason": "Wasm のランタイムに描画の実装がない",
+                "owner": "std.text.template",
                 "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "ランタイムの実装または対象環境が変わる"
               }
             }
           ],
@@ -18261,15 +19543,19 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
+            "libraries/std/text/src/template/mod.rs",
+            "tools/reml/tests/fixtures/std_text_template.reml"
           ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.text.template"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs"
       },
       {
         "surfaceKey": "value:std.text.trim",
@@ -21867,6 +23153,415 @@
       }
     ],
     "artifactAbis": [
+      {
+        "abiKey": "abi:std:text:value:std.text.template.compile",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.compile"
+        },
+        "logicalOperation": "std.text.template.compile",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "source",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_compile_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:text:value:std.text.template.compile_with_filters",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.compile_with_filters"
+        },
+        "logicalOperation": "std.text.template.compile_with_filters",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "source",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "filters",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_compile_with_filters_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:text:value:std.text.template.filters.empty",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.filters.empty"
+        },
+        "logicalOperation": "std.text.template.filters.empty",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_filters_empty_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:text:value:std.text.template.filters.register_pure",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.filters.register_pure"
+        },
+        "logicalOperation": "std.text.template.filters.register_pure",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "registry",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "filter",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_filters_register_pure_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:text:value:std.text.template.render",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.render"
+        },
+        "logicalOperation": "std.text.template.render",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "template",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_render_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:text:value:std.text.template.render_to_sink",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.render_to_sink"
+        },
+        "logicalOperation": "std.text.template.render_to_sink",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "template",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "sink",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_render_to_sink_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:std:text:value:std.text.template.to_diagnostic",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.template.to_diagnostic"
+        },
+        "logicalOperation": "std.text.template.to_diagnostic",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "error",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_template_to_diagnostic_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-template-v1",
+            "sourceOwner": "libraries/std/text/src/template/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/text/src/template/mod.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
       {
         "abiKey": "abi:value:std.text.append",
         "owner": {
@@ -25514,43 +27209,6 @@
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-text-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "libraries/std/text/src",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.text.template.filter_registry.empty",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.text.template.filter_registry.empty"
-        },
-        "logicalOperation": "std.text.template.filter_registry.empty",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_text_template_filter_registry_empty_v1",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-text-portable-v1",
             "sourceOwner": "runtime/src/lib.rs",
             "implementationHook": null
           }

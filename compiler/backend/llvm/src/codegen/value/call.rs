@@ -1469,22 +1469,12 @@ fn resolve_direct_callee(
                                 return Some(symbol.to_string());
                             }
                             if let Some(symbol) =
-                                reml_contracts::stdlib::v3::official_math_direct_symbol(&name)
-                            {
-                                return Some(symbol.to_string());
-                            }
-                            if let Some(symbol) =
                                 reml_contracts::stdlib::v3::official_parse_direct_symbol(&name)
                             {
                                 return Some(symbol.to_string());
                             }
                             if let Some(symbol) =
                                 reml_contracts::stdlib::v3::official_testing_direct_symbol(&name)
-                            {
-                                return Some(symbol.to_string());
-                            }
-                            if let Some(symbol) =
-                                reml_contracts::stdlib::v3::official_text_direct_symbol(&name)
                             {
                                 return Some(symbol.to_string());
                             }
@@ -2023,19 +2013,10 @@ fn normalize_direct_name(mut call_name: String, ssa: &LlvmBuilder) -> String {
     if let Some(symbol) = reml_contracts::stdlib::v3::official_time_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
-    if let Some(symbol) = reml_contracts::stdlib::v3::official_math_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
     if let Some(symbol) = reml_contracts::stdlib::v3::official_parse_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
     if let Some(symbol) = reml_contracts::stdlib::v3::official_testing_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
-    if let Some(symbol) = reml_contracts::stdlib::v3::official_text_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
-    if let Some(symbol) = reml_contracts::stdlib::v3::profile_service_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
     call_name
@@ -2317,12 +2298,13 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
             | "reml_std_encode_json_string_v1"
     ) {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
-    } else if call_name.starts_with("reml_official_math_")
+    } else if call_name.starts_with("reml_std_math_array_")
         || call_name.starts_with("reml_std_gpu_")
         || call_name.starts_with("reml_std_gui_")
         || call_name.starts_with("reml_std_audio_")
         || call_name.starts_with("reml_std_image_")
-        || call_name.starts_with("reml_profile_service_")
+        || call_name.starts_with("reml_std_net_http_server_")
+        || call_name.starts_with("reml_std_text_template_")
     {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
     } else if matches!(
@@ -2359,10 +2341,10 @@ fn direct_abi(call_name: &str, ssa: &LlvmBuilder) -> DirectAbi {
     };
     let parameter_ownership = native_parameter_ownership(contract_symbol);
     let param_types = direct_parameter_types(call_name, ssa);
-    // The versioned official text ABI borrows boxed values, including strings and unsigned scalars.
+    // The template ABI borrows boxed values, including strings and unsigned scalars.
     let force_ptr_abi = uses_collection_value_ptr_abi(call_name)
         || uses_boxed_text_char_abi(call_name)
-        || call_name.starts_with("reml_official_text_")
+        || call_name.starts_with("reml_std_text_template_")
         || matches!(
             call_name,
             "reml_std_testing_assert_equal_v1"
@@ -2899,21 +2881,7 @@ fn convert_direct_result(
     if let Some(plan) = record_result_plan {
         let converted = plan.emit(&result, false, ssa);
         instrs.extend(converted.instrs);
-        if call_name.starts_with("reml_official_text_") {
-            let ptr = ssa.pointer_type();
-            // All generated lifecycle calls discard the provider's release status.
-            ssa.register_decl(format!(
-                "declare void @reml_official_text_value_release_v1({ptr})"
-            ));
-            instrs.push(LlvmInstr::Call {
-                result: None,
-                ret_ty: "void".into(),
-                callee: "@reml_official_text_value_release_v1".into(),
-                args: vec![(ptr, result)],
-            });
-        } else {
-            instrs.push(release_native_record_result(call_name, result, ssa));
-        }
+        instrs.push(release_native_record_result(call_name, result, ssa));
         converted.operand
     } else if native_io_error_result(call_name) {
         let converted = emit_native_io_result_conversion(&result, call_name, false, ssa);

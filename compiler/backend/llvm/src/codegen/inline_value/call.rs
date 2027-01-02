@@ -1,16 +1,14 @@
-//! Resolves inline calls and constructors and handles profile ABI and closure ownership.
+//! Resolves inline calls and constructors and handles closure ownership.
 use crate::codegen::{
-    append_native_launch_id, builtin_api_routes, emit_array_element_expr, emit_call_args_ptr,
-    emit_inline_builtin_call, emit_inline_map_namespace_call, emit_native_option_some,
-    emit_official_parse_descriptor_bundle, emit_raw_string_owner_call, emit_tuple_value_from_args,
-    ensure_call_arg_pointer, ensure_string_value, ensure_tuple_element_pointer,
+    builtin_api_routes, emit_array_element_expr, emit_call_args_ptr, emit_inline_builtin_call,
+    emit_inline_map_namespace_call, emit_native_option_some, emit_raw_string_owner_call,
+    emit_tuple_value_from_args, ensure_call_arg_pointer, ensure_tuple_element_pointer,
     extract_inline_ident_name, function_wrapper_symbol, inline_creates_arc_value,
-    is_official_parse_generic_symbol, is_runtime_closure_provider, native_closure_signature,
-    register_call_decl, register_closure_new_decl, register_direct_call_decl,
+    is_runtime_closure_provider, register_call_decl, register_closure_new_decl,
     register_refcount_decls, release_inline_arc, resolve_inline_identifier_operand,
-    resolve_inline_map_method_kind, resolve_inline_parse_method_kind, sanitize_llvm_global,
-    sanitize_llvm_ident, unwrap_inline_node, uses_native_launch_id, EmittedValue, LlvmBuilder,
-    LlvmInstr, StdApiId, INTRINSIC_CALL, INTRINSIC_CLOSURE_NEW, INTRINSIC_INC_REF,
+    resolve_inline_map_method_kind, resolve_inline_parse_method_kind, sanitize_llvm_ident,
+    unwrap_inline_node, EmittedValue, LlvmBuilder, LlvmInstr, StdApiId, INTRINSIC_CALL,
+    INTRINSIC_CLOSURE_NEW, INTRINSIC_INC_REF,
 };
 
 pub(in crate::codegen) fn emit(node: &serde_json::Value, ssa: &mut LlvmBuilder) -> EmittedValue {
@@ -93,9 +91,6 @@ fn named_call(
     }
     if ssa.is_user_ctor(name) {
         return user_constructor(name, args, ssa);
-    }
-    if let Some(symbol) = profile_symbol(name) {
-        return profile_call(symbol, args, ssa);
     }
     let (operand, instrs) = named_callee(name, ssa);
     closure_call(operand, instrs, args, args_len, ssa)
@@ -296,87 +291,6 @@ fn user_constructor(
     }
     EmittedValue {
         ty: ssa.pointer_type(),
-        operand: result,
-        instrs,
-    }
-}
-
-fn profile_symbol(name: &str) -> Option<&'static str> {
-    reml_contracts::stdlib::v3::profile_service_direct_symbol(name)
-}
-
-fn profile_arguments(
-    symbol: &str,
-    arguments: &[serde_json::Value],
-    parameter_types: &[String],
-    ssa: &mut LlvmBuilder,
-) -> (Vec<LlvmInstr>, Vec<(String, String)>) {
-    let mut instrs = Vec::new();
-    let mut call_args = Vec::new();
-    for (argument, expected_type) in arguments.iter().zip(parameter_types) {
-        let value = emit_array_element_expr(argument, ssa);
-        let value = if expected_type == &ssa.string_type() {
-            ensure_string_value(value, ssa, "profile host capability id")
-        } else {
-            ensure_call_arg_pointer(value, ssa)
-        };
-        instrs.extend(value.instrs);
-        call_args.push((expected_type.clone(), value.operand));
-    }
-    if is_official_parse_generic_symbol(symbol) {
-        let descriptor = emit_official_parse_descriptor_bundle(ssa);
-        instrs.extend(descriptor.instrs);
-        call_args.push((descriptor.ty, descriptor.operand));
-    } else if uses_native_launch_id(symbol) {
-        append_native_launch_id(&mut instrs, &mut call_args, ssa);
-    }
-
-    (instrs, call_args)
-}
-
-fn profile_call(
-    symbol: &str,
-    args: Option<&Vec<serde_json::Value>>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let Some((parameter_types, result_type)) = native_closure_signature(symbol, ssa) else {
-        ssa.record_recovery_error(
-            "backend.lowering.native_function_value_abi_unsupported",
-            "profile host explicit ABI",
-            symbol,
-            "profile host inline callのABI接続がありません",
-        );
-        return EmittedValue {
-            ty: ssa.pointer_type(),
-            operand: "null".into(),
-            instrs: Vec::new(),
-        };
-    };
-    let arguments = args.map_or(&[][..], Vec::as_slice);
-    if arguments.len() != parameter_types.len() {
-        ssa.record_recovery_error(
-            "backend.lowering.native_function_arity_mismatch",
-            &parameter_types.len().to_string(),
-            &arguments.len().to_string(),
-            "profile host inline callの引数数がABIと一致しません",
-        );
-        return EmittedValue {
-            ty: ssa.pointer_type(),
-            operand: "null".into(),
-            instrs: Vec::new(),
-        };
-    }
-    let (mut instrs, call_args) = profile_arguments(symbol, arguments, &parameter_types, ssa);
-    register_direct_call_decl(ssa, symbol, &result_type, &call_args);
-    let result = ssa.new_tmp("runtime_profile_call");
-    instrs.push(LlvmInstr::Call {
-        result: Some(result.clone()),
-        ret_ty: result_type.clone(),
-        callee: sanitize_llvm_global(symbol),
-        args: call_args,
-    });
-    EmittedValue {
-        ty: result_type,
         operand: result,
         instrs,
     }

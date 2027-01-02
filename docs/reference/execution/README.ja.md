@@ -16,14 +16,6 @@
 | Core Wasm のブラウザー配布 | [ブラウザー配布](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile) |
 | 未公開の WASI 0.3 ターゲット | [非同期処理の契約と公開条件](../../../runtime/hosts/wasi/async-semantics.md) |
 
-## ランタイムプロファイル
-
-[実行プロファイル](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)は、`normal` や `deterministic` など、エンジンの動作条件を指定します。ランタイムプロファイルは、HTTP サービスの機能をパッケージとして提供します。利用する前に、対応環境と必要な権限を確認してください。
-
-| 名前空間 | 提供する機能 |
-| --- | --- |
-| [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP サーバー、停止管理、子処理の管理 |
-
 ブラウザー配布の Core Wasm はホストの Web API を取り込みません。 [ブラウザー配布](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile)
 
 ## 処理系を調べる
