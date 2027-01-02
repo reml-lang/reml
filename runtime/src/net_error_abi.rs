@@ -20,6 +20,8 @@ pub(super) enum HttpErrorKindTag {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(i32)]
 pub(super) enum HttpRequestProgressTag {
+    /// Not produced by the current operations.
+    #[allow(dead_code)]
     Unknown = 0,
     NotSent = 1,
     PossiblySent = 2,
@@ -96,24 +98,6 @@ pub(super) fn net_error_result(
         ))
     }
 }
-pub(super) fn http_error_result(
-    kind: HttpErrorKindTag,
-    message: &str,
-    diagnostic_key: &str,
-    status: Option<i64>,
-    cause: *mut c_void,
-) -> *mut c_void {
-    http_exchange_error(
-        kind,
-        message,
-        diagnostic_key,
-        status,
-        cause,
-        HttpRequestProgressTag::Unknown,
-        std::ptr::null_mut(),
-    )
-}
-
 pub(super) fn http_not_sent_error_result(
     kind: HttpErrorKindTag,
     message: &str,
@@ -241,7 +225,15 @@ mod error_boundary_tests {
                     url,
                 );
                 unsafe { dec_ref(url) };
-                let result = http_error_result(kind, "message", "http.key", status, cause);
+                let result = http_exchange_error(
+                    kind,
+                    "message",
+                    "http.key",
+                    status,
+                    cause,
+                    HttpRequestProgressTag::Unknown,
+                    std::ptr::null_mut(),
+                );
                 let error = unsafe { reml_adt_payload(result) };
                 unsafe { crate::inc_ref(error) };
                 assert_eq!(

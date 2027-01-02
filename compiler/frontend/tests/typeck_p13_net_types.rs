@@ -106,9 +106,9 @@ fn http_requests_borrow_the_client_for_repeated_use() {
     let report = check(
         r#"
 use std.net.http as Http
-fn twice(client: Client, first: Request, second: Request) !{net} {
-  let _ = Http.request(client, first)
-  let _ = Http.request(client, second)
+fn twice(client: Client, first: Request, second: Request, options: RequestOptions) !{net, io.async} {
+  let _ = Http.send(client, first, options)
+  let _ = Http.send(client, second, options)
 }
 "#,
     );
@@ -116,6 +116,34 @@ fn twice(client: Client, first: Request, second: Request) !{net} {
         !codes(&report).contains(&"ownership.unique.use_after_move"),
         "{:?}",
         report.violations
+    );
+}
+
+#[test]
+fn http_operations_check_their_arguments_and_effects() {
+    let accepted = check(
+        r#"
+use std.net.http as Http
+fn build(method: HttpMethod, url: Url, body: bytes) -> Request {
+  let request = Http.header(Http.request(method, url), "X-Id", "1")
+  Http.body(Http.query(request, "q", "1"), body)
+}
+fn fetch(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} { Http.get(client, url, options) }
+fn fetch_json(client: Client, url: Url, options: RequestOptions) -> Result<Json, HttpError> !{net, io.async} { Http.get_json(client, url, options) }
+"#,
+    );
+    assert!(accepted.violations.is_empty(), "{:?}", accepted.violations);
+
+    let missing = check(
+        r#"
+use std.net.http as Http
+fn bad(client: Client, url: Url) -> Result<Response, HttpError> !{net, io.async} { Http.get(client, url) }
+"#,
+    );
+    assert!(
+        codes(&missing).contains(&"type.mismatch"),
+        "{:?}",
+        missing.violations
     );
 }
 

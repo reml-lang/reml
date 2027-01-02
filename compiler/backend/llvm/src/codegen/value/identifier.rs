@@ -423,7 +423,7 @@ fn is_direct_native_callee(name: &str, std_api_id: Option<StdApiId>) -> bool {
     // dedicated factory below to build a closure.
     let direct_native_callee = std_api_id
         .or_else(|| {
-            (name.starts_with("profile.host.") || name.starts_with("profile.service."))
+            name.starts_with("profile.service.")
                 .then(|| StdApiId::from_canonical_path(name))
         })
         .and_then(builtin_api_routes::resolve_direct_symbol)
@@ -431,20 +431,13 @@ fn is_direct_native_callee(name: &str, std_api_id: Option<StdApiId>) -> bool {
         || std_api_id.and_then(builtin_api_routes::resolve).is_some()
         || (reml_contracts::stdlib_api::is_library_path(name)
             && builtin_api_routes::resolve(StdApiId::from_canonical_path(name)).is_some())
-        || reml_contracts::stdlib::v3::profile_host_direct_symbol(name).is_some()
-        || reml_contracts::stdlib::v3::profile_platform_direct_symbol(name).is_some()
-        || reml_contracts::stdlib::v3::profile_service_direct_symbol(name).is_some()
-        || reml_contracts::stdlib::v3::profile_web_direct_symbol(name).is_some();
+        || reml_contracts::stdlib::v3::profile_service_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_locale_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_time_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_math_direct_symbol(name).is_some();
-    let direct_native_callee = direct_native_callee
-        || reml_contracts::stdlib::v3::official_net_direct_symbol(name).is_some();
-    let direct_native_callee = direct_native_callee
-        || reml_contracts::stdlib::v3::official_observe_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee
         || reml_contracts::stdlib::v3::official_parse_direct_symbol(name).is_some();
     let direct_native_callee = direct_native_callee

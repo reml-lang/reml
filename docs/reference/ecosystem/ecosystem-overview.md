@@ -21,7 +21,6 @@ Reml のプロジェクトを作るところから、依存の解決、開発・
 | プロジェクトを作る、依存を解決する、ビルド・テストを行う | [パッケージ管理と CLI](../../../tools/reml/reference/package-manager-cli.md) |
 | エディターで編集する、整形する、診断や実行履歴を調べる | [開発ツールチェーン](../../../tools/reference/developer-toolchain.md) |
 | 成果物を検索・取得する、公開する、公開後の版を管理する | [レジストリと配布](../../../tools/reml/reference/registry-distribution.md) |
-| Reml プログラムから依存解決、成果物の検証、ロック更新を行う | [パッケージのランタイムプロファイル](../../../runtime/profiles/package/reference.md) |
 
 拡張プラグイン固有の登録・権限・実行契約は[拡張プラグインの共通ランタイム契約](../../../libraries/plugins/extension-plugin-runtime.md)、公式パッケージの一覧は[独立配布の公式パッケージ](../../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ)を参照する。
 

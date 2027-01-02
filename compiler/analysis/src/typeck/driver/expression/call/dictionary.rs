@@ -50,10 +50,6 @@ pub(super) fn collect(
             .get(obligation_index)
             .map(|obligation| solver.substitution().apply(&obligation.target_ty))
             .unwrap_or_else(|| result_type.clone());
-        // A sealed resource marker requires a solver proof but carries no runtime methods.
-        if is_builtin_db_resource_proof(&proof) {
-            continue;
-        }
         let dict_ref_id = register_dict_ref(
             dict_refs,
             span,
@@ -96,8 +92,4 @@ pub(super) fn collect(
     }
 
     dict_ids
-}
-
-pub(super) fn is_builtin_db_resource_proof(proof: &TraitProof) -> bool {
-    proof.impl_id.starts_with("reml-official-db::DbResource<")
 }

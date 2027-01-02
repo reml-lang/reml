@@ -12,26 +12,25 @@ use super::super::{
     emit_io_diagnostic_result_conversion, emit_layout_bundle, emit_managed_value_retain,
     emit_native_callback_layout, emit_native_io_result_conversion, emit_native_option_some,
     emit_native_service_handler, emit_official_parse_descriptor_bundle, emit_parse_method_call,
-    emit_profile_platform_descriptor_bundle, emit_raw_string_owner_call, emit_string_literal_ptr,
-    emit_string_literal_value, emit_string_method_call, emit_typed_tuple, emit_value_expr,
-    ensure_call_arg_pointer, ensure_tuple_element_pointer, ensure_typed_call_arg_pointer,
+    emit_raw_string_owner_call, emit_string_literal_ptr, emit_string_literal_value,
+    emit_string_method_call, emit_typed_tuple, emit_value_expr, ensure_call_arg_pointer,
+    ensure_tuple_element_pointer, ensure_typed_call_arg_pointer,
     expr_binding_requires_managed_retain, extract_local_name_from_summary,
     function_parameter_type_tokens, infer_call_return_type, intrinsic_unbox_for_type,
     is_borrowed_parse_stream_continuation_argument, is_char_type_token, is_closure_type_token,
     is_embedded_dsl_function_type, is_official_parse_generic_symbol, is_parse_do_bind_call,
-    is_profile_platform_generic_symbol, map_type_token_to_llvm,
-    module_binding_cached_function_name, module_binding_name_from_function, move_sync_component,
-    native_callback_context_record, native_closure_signature, native_io_diagnostic_result,
-    native_io_error_result, native_parameter_ownership, native_record_boundary_plan,
-    native_result_callback_error, native_service_handler_index, normalize_boxed_number, panic_flow,
-    prepare_binding_ownership, propagating_io_symbol, provider_redeclares_record,
-    register_call_decl, register_direct_call_decl, register_refcount_decls, register_unbox_decl,
-    release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
-    requires_numeric_unboxing, resolve_builtin_call_kind, resolve_dot_call_name,
-    sanitize_llvm_ident, typed_closure, uses_collection_value_ptr_abi, uses_collection_void_result_abi,
-    uses_native_launch_id, uses_owned_boxed_closure_result_abi, EmittedValue,
-    LayoutBundleUse, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
-    NativeRecordBoundaryPlan, RecordBoundaryConversion, StdApiId,
+    map_type_token_to_llvm, module_binding_cached_function_name, module_binding_name_from_function,
+    move_sync_component, native_callback_context_record, native_closure_signature,
+    native_io_diagnostic_result, native_io_error_result, native_parameter_ownership,
+    native_record_boundary_plan, native_result_callback_error, native_service_handler_index,
+    normalize_boxed_number, panic_flow, prepare_binding_ownership, propagating_io_symbol,
+    provider_redeclares_record, register_call_decl, register_direct_call_decl,
+    register_refcount_decls, register_unbox_decl, release_borrowed_call_temporary,
+    release_inline_arc, release_native_record_result, requires_numeric_unboxing,
+    resolve_builtin_call_kind, resolve_dot_call_name, sanitize_llvm_ident, typed_closure,
+    uses_collection_value_ptr_abi, uses_collection_void_result_abi, uses_native_launch_id,
+    uses_owned_boxed_closure_result_abi, EmittedValue, LayoutBundleUse, LlvmBuilder, LlvmInstr,
+    MirExpr, MirExprId, MirExprKind, NativeRecordBoundaryPlan, RecordBoundaryConversion, StdApiId,
     INTRINSIC_CALL, INTRINSIC_DEC_REF, INTRINSIC_INC_REF, INTRINSIC_TAKE_UNBOX_STRING,
     INTRINSIC_UNBOX_BOOL, INTRINSIC_UNBOX_I64, INTRINSIC_UNBOX_STRING,
 };
@@ -1475,16 +1474,6 @@ fn resolve_direct_callee(
                                 return Some(symbol.to_string());
                             }
                             if let Some(symbol) =
-                                reml_contracts::stdlib::v3::official_net_direct_symbol(&name)
-                            {
-                                return Some(symbol.to_string());
-                            }
-                            if let Some(symbol) =
-                                reml_contracts::stdlib::v3::official_observe_direct_symbol(&name)
-                            {
-                                return Some(symbol.to_string());
-                            }
-                            if let Some(symbol) =
                                 reml_contracts::stdlib::v3::official_parse_direct_symbol(&name)
                             {
                                 return Some(symbol.to_string());
@@ -2037,12 +2026,6 @@ fn normalize_direct_name(mut call_name: String, ssa: &LlvmBuilder) -> String {
     if let Some(symbol) = reml_contracts::stdlib::v3::official_math_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
-    if let Some(symbol) = reml_contracts::stdlib::v3::official_net_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
-    if let Some(symbol) = reml_contracts::stdlib::v3::official_observe_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
     if let Some(symbol) = reml_contracts::stdlib::v3::official_parse_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
@@ -2334,17 +2317,12 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
             | "reml_std_encode_json_string_v1"
     ) {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
-    } else if call_name.starts_with("reml_official_db_")
-        || call_name.starts_with("reml_official_math_")
-        || call_name.starts_with("reml_profile_host_")
+    } else if call_name.starts_with("reml_official_math_")
         || call_name.starts_with("reml_std_gpu_")
         || call_name.starts_with("reml_std_gui_")
         || call_name.starts_with("reml_std_audio_")
         || call_name.starts_with("reml_std_image_")
-        || call_name.starts_with("reml_profile_package_")
         || call_name.starts_with("reml_profile_service_")
-        || call_name.starts_with("reml_profile_platform_")
-        || call_name.starts_with("reml_profile_web_")
     {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
     } else if matches!(
@@ -2391,7 +2369,6 @@ fn direct_abi(call_name: &str, ssa: &LlvmBuilder) -> DirectAbi {
                 | "reml_std_testing_assert_match_v1"
                 | ASSERTION_MISMATCH_SYMBOL
                 | "reml_std_encode_json_number_v1"
-                | "reml_official_db_query_bind_v2"
                 | "reml_std_concurrency_channel_send"
                 | "reml_std_concurrency_channel_try_send"
                 | "reml_std_concurrency_sync_mutex"
@@ -2472,11 +2449,7 @@ fn prepare_direct_argument(
         || index == 0
             && matches!(
                 call_name,
-                "std.text.builder.push_str"
-                    | "Text.builder.push_str"
-                    | "std.net.http.request"
-                    | "Http.request"
-                    | "Http_u002Erequest"
+                "std.text.builder.push_str" | "Text.builder.push_str"
             );
     let language_owns_argument = !contract_borrows_argument
         && formal.is_some_and(|token| ssa.ctor_registry.owns_language_parameter(token));
@@ -3192,11 +3165,7 @@ fn append_direct_hidden_arguments(
     call_args: &mut Vec<(String, String)>,
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
-    if is_profile_platform_generic_symbol(call_name) {
-        let descriptor = emit_profile_platform_descriptor_bundle(ssa);
-        instrs.extend(descriptor.instrs);
-        call_args.push((descriptor.ty, descriptor.operand));
-    } else if is_official_parse_generic_symbol(call_name) {
+    if is_official_parse_generic_symbol(call_name) {
         let descriptor = emit_official_parse_descriptor_bundle(ssa);
         instrs.extend(descriptor.instrs);
         call_args.push((descriptor.ty, descriptor.operand));

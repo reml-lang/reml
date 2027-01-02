@@ -73,13 +73,6 @@ pub struct ModulePathSyntax {
 }
 
 impl ModulePathSyntax {
-    pub fn runtime_profile_package(&self) -> Option<&'static str> {
-        let [root, domain, ..] = self.segments.as_slice() else {
-            return None;
-        };
-        reml_contracts::stdlib::v3::runtime_profile_package(&root.name, &domain.name)
-    }
-
     /// モジュール名の修正では、宣言名に付いた旧起点だけを指す。
     pub fn compatibility_span(&self) -> Span {
         if matches!(&self.provenance, PathSyntaxProvenance::Compatibility { compatibility_entry_id, .. }

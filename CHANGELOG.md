@@ -4,13 +4,25 @@
 
 ## 未リリース
 
+- **互換性のない変更:** HTTP の送信を `std.net.http` にまとめ、パッケージ `reml-official-net` をなくしました。[書き換え方](libraries/std/net/reference.md#std-net-http-migration)
+  - 要求は `Http.request(method, url)` で作り、`Http.header`、`Http.query`、`Http.body` で内容を加え、`Http.send(client, request, options)` で送ります。GET には `Http.get` と `Http.get_json` も使えます。
+  - 一回で送る以前の `Http.request(client, request)` はなくしました。送信には、本文の上限、JSON の深さの上限、取消しを持つ `RequestOptions` を渡します。
+  - 送信を呼ぶ関数に効果を書くときは `!{net, io.async}` が必要です。
+  - 診断キーは `official.net.http.` ではなく `net.http.` で始まります。
+  - 名前や値の誤ったヘッダーは、接続の前に `net.http.invalid_header` で断ります。`header` と `query` を呼ぶと異常終了する不具合も直りました。
 - **互換性のない変更:** 音声の実行プロファイル `profile.audio` を標準ライブラリの `std.audio` に移しました。[書き換え方](libraries/std/audio/reference.md#以前の名前からの書き換え)
   - `use std.audio as Audio` と書くだけで使えます。パッケージ `reml-profile-audio` の依存と、提供元の指定は要りません。古い名前を使うと、新しい名前を案内します。
   - 音を出さずに試すときは、起動時に環境変数 `REML_AUDIO_DEVICE=virtual` を指定します。ビルドをやり直さずに切り替えられます。`gui_build` の `--virtual-audio` はなくしました。
   - 実行時の権限は今までどおり必要です。例えば、音を出すには `--capability audio.output` を渡します。
   - `AudioError.code` は `std.audio.invalid` のように `std.audio.` で始まります。
   - `AudioErrorKind.ProviderMissing` は `Unavailable` になりました。miniaudio を組み込んでいないランタイムで返ります。以前はリンクに失敗していました。
-- ビルドの成果物の情報から、`runtime_profiles` の `environment` をなくしました。音声だけが使っていたためです。
+- **互換性のない変更:** 外の世界とつながらず試験用の値を返すだけだった部品と、ほかの実装と重なる部品を外しました。必要になったときに、実際に動くものを作ります。
+  - パッケージ: `official.db`（データベース）、`official.observe`（メトリクスとトレース）、`official.encode`（MIME と TOML）、`official.net.tls`、`official.net.websocket`。
+  - 正しく動いていなかった操作: `official.archive` の `create`、`compress`、`decompress`、`official.testing.fuzz.target`、`official.net.http` の `body_stream`、`read_body`、`close`、`profile.service.lifecycle` と `profile.service.supervisor` の全操作。
+  - 実行プロファイル: `profile.host`、`profile.web`、`profile.package`、`profile.platform`（公開名は `std.platform`）。
+  - TOML は、自分の型に読み書きできる [`std.encode.toml`](libraries/std/encode/reference.md#toml-と変換する)を使います。依存の解決は `reml` コマンドで行います。
+  - 診断 `profile.artifact.required` をなくしました。パッケージロックなしで `package(X)` を使うと、`language.package.lock_required` になります。
+- ビルドの成果物の情報から `runtime_profiles` をなくしました。提供元を選ぶ実行プロファイルがなくなったためです。
 - **互換性のない変更:** TCP と UDP の操作を `std.net.tcp` と `std.net.udp` にまとめました。`std.net.socket` と実行プロファイル `profile.net` はなくなりました。[書き換え方](libraries/std/net/reference.md#std-net-socket-migration)
   - 接続先は URL ではなく `SocketAddress` で渡します。待つ操作には、期限と取消しを指定できます。
   - `Tcp.listen` は `Tcp.bind`、`Udp.recv_from` は `Udp.receive_from`、`TcpListener.close` は `Tcp.close_listener` になりました。型 `SocketAddr` は `SocketAddress`、`ShutdownMode` は `ShutdownDirection` です。
@@ -43,6 +55,7 @@
   - `Time.duration.seconds` は `Time.duration.from_seconds` になりました。
   - `Time.timer` と型 `Timer` をなくしました。作った値で待つ操作がなかったためです。`Time.deadline.after` と `Time.sleep_until` を使います。
 - **互換性のない変更:** `std.net.http.client` は設定を調べ、`Result<Client, HttpError>` を返すようにしました。以前は設定が誤っていても `Client` を返し、送信で失敗しました。同じ働きの `try_client` はなくしました。
+- 長く動くプログラムで、通信や環境変数の変更、権限の検査を繰り返すと、メモリが増え続ける不具合を直しました。監査イベントの履歴を、直近256件までにしました。すべてを残すときは、環境変数 `REML_EFFECT_LOG_PATH` で効果ログを指定します。
 - AOT で、`var` から読んだ値を使い終わる前に、同じ `var` へ代入すると、値が壊れたり異常終了したりする不具合を直しました。次の形が当てはまります。
   - `match p with | Some(a) -> { p = None; a }` のように、取り出した値を代入の後で使う形。`if let` と `while let` も同じです。
   - `a + { a = next(); a }` や `f(a, { a = next(); a })` のように、後に続く式の中で代入する形。組、配列、レコード、添字も同じです。
@@ -77,8 +90,8 @@
 - AOT で、関数を持つレコードを総称関数から別の総称関数へ渡すと、`backend.generic_layout.binding_unresolved` でビルドに失敗する不具合を直しました。
 - AOT で、総称関数の中で `let items = [value]` のように一覧を変数に入れると、解放されずに残る不具合を直しました。
 - AOT で、`Http.client` を関数の値として呼ぶと、プログラムが止まる不具合を直しました。
-- AOT で、`Tcp.connect` や `Http.request` などを関数の値として呼ぶと、失敗の `kind` を正しく比べられない不具合を直しました。
-- **互換性のない変更:** TCP と UDP の操作と `Http.request` に、参照資料どおり効果 `net` を付けました。効果を書いた関数で使うときは `!{net}` が必要です。以前は検査から漏れていました。
+- AOT で、`Tcp.connect` や `Http.send` などを関数の値として呼ぶと、失敗の `kind` を正しく比べられない不具合を直しました。
+- **互換性のない変更:** TCP と UDP の操作に、参照資料どおり効果 `net` を付けました。効果を書いた関数で使うときは `!{net}` が必要です。以前は検査から漏れていました。
 - **互換性のない変更:** `std.io.stream.open_reader` と `std.io.stream.open_writer` をなくしました。同じ働きの `std.io.open` と `std.io.create` を使います。引数は変わりません。使うと、型検査が代わりの操作を案内します。
 - **互換性のない変更:** `std.io.fs.create_dir` は、同じ名前のものがあるときに `IoErrorKind.AlreadyExists` を返すようにしました。以前は `InvalidInput` でした。
 - AOT で、`std.io.fs.metadata` の失敗の `message` などを読むと、プログラムが止まる不具合を直しました。

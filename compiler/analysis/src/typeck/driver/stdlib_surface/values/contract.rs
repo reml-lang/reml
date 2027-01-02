@@ -48,59 +48,6 @@ pub(in super::super::super) fn apply_stdlib_contract_all(
     super::apply_prelude_embedded_dsl(env, var_gen)
 }
 
-pub(in super::super::super) fn apply_official_db_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::official_db_catalog_contract();
-    for frontend in contract
-        .frontend
-        .iter()
-        .filter(|frontend| frontend.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("official DB frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("official DB package value signature");
-        let mut unconstrained = signature.clone();
-        for parameter in &mut unconstrained.type_parameters {
-            parameter.constraints.clear();
-        }
-        let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
-            for constraint in &parameter.constraints {
-                scheme
-                    .constraints
-                    .insert(constraint.clone().into(), Type::var(*variable));
-                if constraint == "DbResource" {
-                    scheme.trait_obligations.push(TraitObligation {
-                        trait_identity: super::super::super::official_db_resource_trait_identity(
-                            registry.env,
-                        ),
-                        target_ty: Type::var(*variable),
-                        arguments: Vec::new(),
-                        associated_types: Default::default(),
-                        span: Span::default(),
-                    });
-                }
-            }
-        }
-        registry.register_package_public(
-            &surface.canonical_path,
-            stdlib::v3::OFFICIAL_DB_PACKAGE_NAMESPACE,
-            scheme,
-        )?;
-    }
-    Ok(())
-}
-
 pub(in super::super::super) fn apply_official_archive_package_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -110,18 +57,6 @@ pub(in super::super::super) fn apply_official_archive_package_contract(
         var_gen,
         stdlib::v3::official_archive_catalog_contract(),
         stdlib::v3::OFFICIAL_ARCHIVE_PACKAGE_NAMESPACE,
-    )
-}
-
-pub(in super::super::super) fn apply_official_encode_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_official_package_contract(
-        env,
-        var_gen,
-        stdlib::v3::official_encode_catalog_contract(),
-        stdlib::v3::OFFICIAL_ENCODE_PACKAGE_NAMESPACE,
     )
 }
 
@@ -197,30 +132,6 @@ pub(in super::super::super) fn apply_official_time_package_contract(
     )
 }
 
-pub(in super::super::super) fn apply_official_net_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_official_package_contract(
-        env,
-        var_gen,
-        stdlib::v3::official_net_catalog_contract(),
-        stdlib::v3::OFFICIAL_NET_PACKAGE_NAMESPACE,
-    )
-}
-
-pub(in super::super::super) fn apply_official_observe_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_official_package_contract(
-        env,
-        var_gen,
-        stdlib::v3::official_observe_catalog_contract(),
-        stdlib::v3::OFFICIAL_OBSERVE_PACKAGE_NAMESPACE,
-    )
-}
-
 fn apply_official_package_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -267,60 +178,6 @@ fn apply_official_package_contract(
             }
         }
         registry.register_package_public(&surface.canonical_path, namespace, scheme)?;
-    }
-    Ok(())
-}
-
-pub(in super::super::super) fn apply_profile_host_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::profile_host_catalog_contract();
-    for frontend in contract
-        .frontend
-        .iter()
-        .filter(|frontend| frontend.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("profile host frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("profile host value signature");
-        let mut unconstrained = signature.clone();
-        for parameter in &mut unconstrained.type_parameters {
-            parameter.constraints.clear();
-        }
-        let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
-            for constraint in &parameter.constraints {
-                scheme
-                    .constraints
-                    .insert(constraint.clone().into(), Type::var(*variable));
-            }
-        }
-        registry.register_package_public(
-            &surface.canonical_path,
-            stdlib::v3::PROFILE_HOST_NAMESPACE,
-            scheme,
-        )?;
-    }
-    Ok(())
-}
-
-pub(in super::super::super) fn apply_profile_package_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::profile_package_catalog_contract();
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    for (path, scheme) in borrowing_schemes(&contract, &mut registry, |_| false) {
-        registry.register_package_public(path, stdlib::v3::PROFILE_PACKAGE_NAMESPACE, scheme)?;
     }
     Ok(())
 }
@@ -424,89 +281,6 @@ fn borrowing_schemes<'a>(
         .collect()
 }
 
-pub(in super::super::super) fn apply_profile_platform_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::profile_platform_catalog_contract();
-    for frontend in contract
-        .frontend
-        .iter()
-        .filter(|frontend| frontend.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("profile platform frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("profile platform value signature");
-        let mut unconstrained = signature.clone();
-        for parameter in &mut unconstrained.type_parameters {
-            parameter.constraints.clear();
-        }
-        let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
-            for constraint in &parameter.constraints {
-                scheme
-                    .constraints
-                    .insert(constraint.clone().into(), Type::var(*variable));
-            }
-        }
-        registry.register_package_public(
-            &surface.canonical_path,
-            stdlib::v3::PROFILE_PLATFORM_NAMESPACE,
-            scheme,
-        )?;
-    }
-    Ok(())
-}
-
-pub(in super::super::super) fn apply_profile_web_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::profile_web_catalog_contract();
-    for frontend in contract
-        .frontend
-        .iter()
-        .filter(|frontend| frontend.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("profile web frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("profile web value signature");
-        let mut unconstrained = signature.clone();
-        for parameter in &mut unconstrained.type_parameters {
-            parameter.constraints.clear();
-        }
-        let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
-            for constraint in &parameter.constraints {
-                scheme
-                    .constraints
-                    .insert(constraint.clone().into(), Type::var(*variable));
-            }
-        }
-        registry.register_package_public(
-            &surface.canonical_path,
-            stdlib::v3::PROFILE_WEB_NAMESPACE,
-            scheme,
-        )?;
-    }
-    Ok(())
-}
 use crate::typeck::driver::stdlib_surface::generated::v3_registrations;
 
 pub(in super::super::super) fn apply_stdlib_contract_math(

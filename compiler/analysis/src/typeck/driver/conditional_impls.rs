@@ -10,9 +10,9 @@ use super::{
     build_generic_map, collect_dict_candidates, collect_where_requirements_with_map,
     dictionary_candidate, dictionary_value, forward_dictionary, immutable,
     implementation_reference, insert_generic, link_dictionary_impls, name_dict_params,
-    normalize_impl_target_for_match, operator_traits, typed,
-    typed_call_expr, typed_identifier, TraitIdentity, TraitImplIndex,
-    TraitMethodImplIndex, TraitRequirement, TypeEnv, TypeVarGen, unique_requirements,
+    normalize_impl_target_for_match, operator_traits, typed, typed_call_expr, typed_identifier,
+    unique_requirements, TraitImplIndex, TraitMethodImplIndex, TraitRequirement, TypeEnv,
+    TypeVarGen,
 };
 use crate::parser::ast::TraitItemKind;
 use crate::span::Span;

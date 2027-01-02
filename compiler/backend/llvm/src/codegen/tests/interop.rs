@@ -2,20 +2,6 @@
 use super::*;
 
 #[test]
-fn official_package_records_use_the_authored_layout() {
-    let layouts = super::super::collect_stdlib_record_layouts();
-    assert_eq!(
-        layouts["TomlOptions"],
-        [
-            "max_depth",
-            "max_input_bytes",
-            "max_output_bytes",
-            "reject_duplicate_keys",
-        ]
-    );
-}
-
-#[test]
 fn official_locale_results_convert_the_native_error_record() {
     use super::super::RecordBoundaryConversion;
     let plan = super::super::native_record_boundary_plan(

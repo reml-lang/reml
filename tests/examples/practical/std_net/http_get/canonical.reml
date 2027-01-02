@@ -1,12 +1,12 @@
 module Examples.Practical.StdNet.HttpGet
 
-// role: current practical representative for Url.parse + Http.client/request
+// role: current practical representative for Url.parse + Http.client/send
 use base.builtin.map as Map
+use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
-use std.text as Text
 
-fn get_text(url: Url) -> Result<Response, HttpError> {  // effect {net}
+fn get_text(url: Url) -> Result<Response, HttpError> {  // effect {net, io.async}
   let headers = Map.empty_map();
   let client = try Http.client({
     timeout_ms: Some(1500),
@@ -14,17 +14,17 @@ fn get_text(url: Url) -> Result<Response, HttpError> {  // effect {net}
     default_headers: headers,
   });
 
-  let request = {
-    method: HttpMethod.Get,
-    url: url,
-    headers: headers,
-    body: Text.utf8.encode(""),
+  let request = Http.request(HttpMethod.Get, url);
+  let options: RequestOptions = {
+    max_body_bytes: 65536 as uint,
+    max_json_depth: 32 as uint,
+    cancellation: scope jobs { Task.cancellation(jobs) },
   };
 
-  Http.request(client, request)
+  Http.send(client, request, options)
 }
 
-fn main() -> Result<(), string> {  // effect {net}
+fn main() -> Result<(), string> {  // effect {net, io.async}
   match Url.parse("http://127.0.0.1:18080/health?x=1#frag") with
   | Ok(url) -> match get_text(url) with
     | Ok(_) -> Ok(())

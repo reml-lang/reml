@@ -199,31 +199,6 @@ fn official_time_resolves_versioned_symbols_and_two_owner_lifecycles() {
 }
 
 #[test]
-fn profile_host_uses_managed_values_and_preserves_event_loop_carriers() {
-    let manifest = resolve_type_lifecycle("CapabilityManifest").unwrap();
-    assert!(manifest.is_declared_shared_pointer());
-    assert_eq!(manifest.release_symbol, Some("dec_ref"));
-    for (ty, release) in [
-        ("profile.host.Host", "dec_ref"),
-        ("CapabilityGrant", "dec_ref"),
-        ("SuspendToken", "dec_ref"),
-        ("EventLoop", "reml_profile_host_value_release_v1"),
-        ("EventLoopOptions", "reml_profile_host_value_release_v1"),
-    ] {
-        let lifecycle = resolve_type_lifecycle(ty).expect(ty);
-        assert!(lifecycle.is_declared_unique_pointer(), "{ty}");
-        assert_eq!(lifecycle.release_symbol, Some(release), "{ty}");
-    }
-    for ty in [
-        "CapabilityStatus",
-        "Result<Host, HostError>",
-        "Result<(), HostError>",
-    ] {
-        assert!(resolve_type_lifecycle(ty).is_none(), "{ty}");
-    }
-}
-
-#[test]
 fn parse_limits_lifecycle_abi_resolves_from_type_semantic_catalog() {
     let lifecycle = resolve_type_lifecycle("std.parse.ParseLimits")
         .expect("ParseLimits lifecycle ABI must be generated");

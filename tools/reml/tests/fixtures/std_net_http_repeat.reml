@@ -1,0 +1,30 @@
+module Tests.StdNetHttpRepeat
+
+use std.concurrency.task as Task
+use std.net.http as Http
+use std.net.url as Url
+
+fn main() -> int {
+  let client = match Http.client({
+    timeout_ms: Some(5000),
+    max_redirects: 0,
+    default_headers: base.builtin.map.empty_map(),
+  }) with
+    | Ok(value) -> value
+    | Err(_) -> panic("client")
+  let url = match Url.parse("http://127.0.0.1:@PORT@/repeat") with
+    | Ok(value) -> value
+    | Err(_) -> panic("url")
+  let options: RequestOptions = {
+    max_body_bytes: 64 as uint,
+    max_json_depth: 4 as uint,
+    cancellation: scope jobs { Task.cancellation(jobs) },
+  }
+  var index = 0
+  var received = 0
+  while index < @COUNT@ {
+    received = received + (match Http.get(client, url, options) with | Ok(_) -> 1 | Err(_) -> 0)
+    index = index + 1
+  }
+  if received == @COUNT@ then 0 else 1
+}

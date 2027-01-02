@@ -24,8 +24,6 @@
 
 設定ファイルは [JSON](#場所を指定して-json-を読む) か [TOML](#toml-と変換する) で自分の型に読む。`reml.toml` の読み込みは処理系が行い、その条件は [`reml.toml` の読み込みと検証](../../../tools/reml/reference/manifest.md)に書く。
 
-独立 package `reml-official-encode` の `official.encode.toml` は `Json` との変換だけを扱い、日時を読めない。契約は[公式 Encoding Packages](../../plugins/encoding/reference.md)で確認する。
-
 ### 1.1 本章の読み方
 
 関心に応じて次の範囲から読む。値の構築、形式の変換、モデルの検証、運用上の処理を読み分ける。

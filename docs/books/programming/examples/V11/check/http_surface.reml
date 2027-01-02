@@ -4,6 +4,7 @@ use std.net.http as Http
 
 fn main() -> int {
   let _: ClientConfig -> Result<Client, HttpError> = Http.client
-  let _: (Client, Request) -> Result<Response, HttpError> = Http.request
+  let _: (HttpMethod, Url) -> Request = Http.request
+  let _: (Client, Request, RequestOptions) -> Result<Response, HttpError> = Http.send
   0
 }

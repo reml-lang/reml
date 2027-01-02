@@ -146,9 +146,7 @@ fn p50_stream_owner(source: RuntimeP50StreamSource) -> *mut c_void {
     unsafe { reml_foreign_owner_new(payload, release_p50_stream as *mut c_void) }
 }
 
-pub(crate) fn finite_stream_from_owned_values(
-    values: impl IntoIterator<Item = *mut c_void>,
-) -> *mut c_void {
+fn finite_stream_from_owned_values(values: impl IntoIterator<Item = *mut c_void>) -> *mut c_void {
     p50_stream_owner(RuntimeP50StreamSource::Finite(
         values.into_iter().map(|value| value as usize).collect(),
     ))
@@ -648,16 +646,6 @@ pub extern "C" fn reml_std_concurrency_stream_pipe(
         }
     })
 }
-/// Registers element owners transferred from the caller in a finite source without retaining them again.
-pub(super) fn owned_finite_stream(values: VecDeque<usize>) -> *mut c_void {
-    p50_stream_owner(RuntimeP50StreamSource::Finite(values))
-}
-
-#[cfg(test)]
-pub(super) fn stream_valid(value: *mut c_void) -> bool {
-    p50_stream_from_value(value).is_some()
-}
-
 #[cfg(all(test, not(feature = "metrics")))]
 pub(super) fn stream_batch_counts(value: *mut c_void) -> Option<(usize, usize)> {
     p50_stream_batch_from_value(value).map(|batch| (batch.items.len(), batch.pending))
@@ -837,6 +825,10 @@ fn read_stream_value(stream: *mut c_void) -> Result<Option<*mut c_void>, StreamS
 mod stream_boundary_tests {
     use super::*;
     use crate::{reml_adt_payload, reml_box_i64, reml_unbox_i64};
+
+    fn owned_finite_stream(values: VecDeque<usize>) -> *mut c_void {
+        p50_stream_owner(RuntimeP50StreamSource::Finite(values))
+    }
 
     #[test]
     fn finite_stream_backpressure_preserves_order_pending_items_and_batch_ownership() {

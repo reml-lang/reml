@@ -459,6 +459,11 @@ Mandatoryの抑止禁止、通過する値の匿名化、sinkへの送出結果�
 
 格納の許可をすべてのRunConfigへの必須付与に変えない。公開callableから内部sinkへのadapter、設定の読出し・適用順序、失敗と所有権はF378で照合する。
 
+**イベントの履歴。** `CapabilityRegistry` は、直近256件（`AUDIT_HISTORY_LIMIT`）の監査イベントをメモリに持つ。超えた分は古いものから捨てる。履歴は試験と調査のためのもので、プログラムの動作には使わない。
+
+- すべてのイベントが要るときは、`REML_EFFECT_LOG_PATH` で効果ログを指定する。効果ログには件数の上限がない。
+- ある時点より後のイベントを読むときは、`recorded_capability_checks` で累計の件数を控え、`capability_checks_since` に渡す。履歴の長さは上限で止まるので、位置として使えない。
+
 ## 9. `std.system.audit`: diagnostics との監査ログ統合
 
 診断の生成経路が異なっても、公開監査面へ渡すときの相関語彙とenvelopeへの正規化を確認する。
@@ -1074,7 +1079,7 @@ pub type CapabilityStatusDetail = {
 }
 ```
 
-`Granted` の詳細では `error` が `None` になります。その他の状態では `error` が拒否・未対応・利用不能の理由を保持します。判断材料が足りない場合は `Unavailable` と `UnavailableReason.Indeterminate` を返します。 `target` はホストの識別子または実行対象を保持します。 [ホストでの照会](../profiles/host/reference.md#マニフェストと権限の付与) [プラットフォームでの照会と要求](../../libraries/std/platform/reference.md#2-操作と契約)
+`Granted` の詳細では `error` が `None` になります。その他の状態では `error` が拒否・未対応・利用不能の理由を保持します。判断材料が足りない場合は `Unavailable` と `UnavailableReason.Indeterminate` を返します。 `target` はホストの識別子または実行対象を保持します。
 
 `platform_variant()` は、OS 名や architecture とは別の ABI・runtime variant を正準に判定できる場合だけ `Some` を返す。current native provider は `darwin`・`msvc`・`mingw` を使用し、それ以外は `None` とする。OS・architecture・family は `platform_info()` の読み取り専用 typed snapshot を参照する。
 

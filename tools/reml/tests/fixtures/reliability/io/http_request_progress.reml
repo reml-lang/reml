@@ -1,4 +1,3 @@
-use package(OfficialNet).official.net as Net
 use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
@@ -11,10 +10,9 @@ fn token(cancelled: bool) -> Cancellation {
   }
 }
 
-fn make_request(client: Client, url: Url, options: RequestOptions, official: bool) -> Result<Response, HttpError> {
-  let request = Net.http.body(Net.http.request(HttpMethod.Post, url), std.text.utf8.encode("payload"))
-  if official { Net.http.send(client, request, options) }
-  else { Http.request(client, request) }
+fn make_request(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> {
+  let request = Http.body(Http.request(HttpMethod.Post, url), std.text.utf8.encode("payload"))
+  Http.send(client, request, options)
 }
 
 fn kind_name(kind: HttpErrorKind) -> string {
@@ -58,20 +56,20 @@ fn matching_error(result: Result<Response, HttpError>, key: string, kind: HttpEr
   | Ok(_) -> false
 }
 
-fn check_request(target: string, options: RequestOptions, official: bool, key: string, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<int>, location: Option<string>) -> bool {
+fn check_request(target: string, options: RequestOptions, key: string, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<int>, location: Option<string>) -> bool {
   let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: base.builtin.map.empty_map()}
-  match (Url.parse(target), Net.http.client(config)) with
-  | (Ok(url), Ok(client)) -> matching_error(make_request(client, url, options, official), key, kind, progress, status, location)
+  match (Url.parse(target), Http.client(config)) with
+  | (Ok(url), Ok(client)) -> matching_error(make_request(client, url, options), key, kind, progress, status, location)
   | _ -> false
 }
 
-fn check_transport(origin: string, refused: string, options: RequestOptions, official: bool) -> bool {
-  check_request(refused + "/connect", options, official, "net.http.connection_failed", HttpErrorKind.ConnectionFailed, HttpRequestProgress.NotSent, None, None) &&
-  check_request(origin + "/silent", options, official, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.PossiblySent, None, None) &&
-  check_request(origin + "/head", options, official, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), None) &&
-  check_request(origin + "/short", options, official, "net.http.incomplete_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) &&
-  check_request(origin + "/chunk", options, official, "net.http.incomplete_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) &&
-  check_request(origin + "/slow", options, official, "net.http.read_failed", HttpErrorKind.Timeout, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42"))
+fn check_transport(origin: string, refused: string, options: RequestOptions) -> bool {
+  check_request(refused + "/connect", options, "net.http.connection_failed", HttpErrorKind.ConnectionFailed, HttpRequestProgress.NotSent, None, None) &&
+  check_request(origin + "/silent", options, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.PossiblySent, None, None) &&
+  check_request(origin + "/head", options, "net.http.invalid_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), None) &&
+  check_request(origin + "/short", options, "net.http.incomplete_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) &&
+  check_request(origin + "/chunk", options, "net.http.incomplete_response", HttpErrorKind.InvalidResponse, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) &&
+  check_request(origin + "/slow", options, "net.http.read_failed", HttpErrorKind.Timeout, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42"))
 }
 
 fn main() -> i64 {
@@ -82,10 +80,9 @@ fn main() -> i64 {
     let options: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: live}
     let stopped: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: cancelled}
     let limited: RequestOptions = {max_body_bytes: 1 as uint, max_json_depth: 4 as uint, cancellation: live}
-    if !check_transport(origin, refused, options, false) { 2 }
-    else if !check_transport(origin, refused, options, true) { 3 }
-    else if !check_request(origin + "/cancelled", stopped, true, "official.net.http.cancelled", HttpErrorKind.Timeout, HttpRequestProgress.NotSent, None, None) { 4 }
-    else if !check_request(origin + "/limit", limited, true, "official.net.http.body_too_large", HttpErrorKind.BodyTooLarge, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) { 5 }
+    if !check_transport(origin, refused, options) { 2 }
+    else if !check_request(origin + "/cancelled", stopped, "net.http.cancelled", HttpErrorKind.Timeout, HttpRequestProgress.NotSent, None, None) { 4 }
+    else if !check_request(origin + "/limit", limited, "net.http.body_too_large", HttpErrorKind.BodyTooLarge, HttpRequestProgress.ResponseStarted, Some(201), Some("/order/42")) { 5 }
     else { 42 }
   }
   | _ -> 1

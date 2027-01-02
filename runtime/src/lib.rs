@@ -207,11 +207,9 @@ mod net_error_abi;
 use net_error_abi::NetErrorKindTag;
 mod net_http_abi;
 mod net_http_audit;
+mod net_http_operations;
 mod net_http_stream;
-pub use net_http_abi::{
-    reml_std_net_http_client_drop, reml_std_net_http_client_release,
-    Http_u002Erequest,
-};
+pub use net_http_abi::{reml_std_net_http_client_drop, reml_std_net_http_client_release};
 mod net_socket_abi;
 mod net_socket_state;
 pub use net_socket_abi::{
@@ -528,19 +526,12 @@ pub mod numeric;
 mod numeric_checked_convert;
 /// portable `std.log` structured logging runtime.
 pub mod observability;
-/// Deterministic archive fixture provider for `reml-official-archive`.
+/// USTAR provider for `reml-official-archive`.
 pub mod official_archive;
-/// Deterministic in-memory provider for `reml-official-db`.
-pub mod official_db;
-/// Deterministic MIME fixture provider for `reml-official-encode`.
-pub mod official_encode;
 /// Compiled ICU4X data provider for `reml-official-locale`.
 pub mod official_locale;
 /// Deterministic conformance provider for `reml-official-math`.
 pub mod official_math;
-pub mod official_net;
-/// Bridge and metric conformance provider for `reml-official-observe`.
-pub mod official_observe;
 /// Immutable tooling snapshot provider for `reml-official-parse`.
 pub mod official_parse;
 /// Bounded deterministic conformance provider for `reml-official-testing`.
@@ -556,21 +547,9 @@ pub mod path;
 pub mod platform;
 /// Standard prelude.
 pub mod prelude;
-/// Deterministic runtime profile provider for `reml-profile-host`.
-#[path = "../profiles/host/src/mod.rs"]
-pub mod profile_host;
-/// Transactional package provider for `reml-profile-package`.
-#[path = "../profiles/package/src/mod.rs"]
-pub mod profile_package;
-/// Generation-tracked runtime profile provider for `reml-profile-platform`.
-#[path = "../profiles/platform/src/mod.rs"]
-pub mod profile_platform;
 /// Bounded HTTP service provider for `reml-profile-service`.
 #[path = "../profiles/service/src/mod.rs"]
 pub mod profile_service;
-/// Deterministic runtime profile provider for `reml-profile-web`.
-#[path = "../profiles/web/src/mod.rs"]
-pub mod profile_web;
 /// Runtime configuration.
 pub mod run_config;
 /// Core runtime execution.

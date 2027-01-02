@@ -34,11 +34,8 @@ fn check(package: &str, alias: &str, consumer: &str) -> TypecheckReport {
         .expect("official package")
     {
         "archive" => "Official.Archive",
-        "encode" => "Official.Encode",
         "locale" => "Official.Locale",
         "math" => "Official.Math",
-        "net" => "Official.Net",
-        "observe" => "Official.Observe",
         "parse" => "Official.Parse",
         "testing" => "Official.Testing",
         "text" => "Official.Text",
@@ -163,122 +160,6 @@ fn variance(values: ArrayView<float>, options: VarianceOptions) -> Result<float,
         ],
     },
     Surface {
-        package: "reml-official-net",
-        alias: "OfficialNet",
-        consumer: r#"use package(OfficialNet).official.net as Net
-fn set_body(request: Request, bytes: bytes) -> Request { Net.http.body(request, bytes) }
-fn take_stream(response: Response) -> BodyReader { Net.http.body_stream(response) }
-fn make_client(options: ClientOptions) -> Result<Client, HttpError> { Net.http.client(options) }
-fn close_response(response: Response) -> Result<(), HttpError> !{net} { Net.http.close(response) }
-fn fetch(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} { Net.http.get(client, url, options) }
-fn fetch_json(client: Client, url: Url, options: RequestOptions) -> Result<Json, HttpError> !{net, io.async} { Net.http.get_json(client, url, options) }
-fn set_header(request: Request, name: HeaderName, value: string) -> Request { Net.http.header(request, name, value) }
-fn add_query(request: Request, name: string, value: string) -> Request { Net.http.query(request, name, value) }
-"#,
-        operations: &[
-            "official.net.http.body",
-            "official.net.http.body_stream",
-            "official.net.http.client",
-            "official.net.http.close",
-            "official.net.http.get",
-            "official.net.http.get_json",
-            "official.net.http.header",
-            "official.net.http.query",
-        ],
-    },
-    Surface {
-        package: "reml-official-net",
-        alias: "OfficialNet",
-        consumer: r#"use package(OfficialNet).official.net as Net
-fn read(response: Response, limit: uint) -> () !{net, io.async} { let _body = Net.http.read_body(response, limit);
-  () }
-fn make_request(method: HttpMethod, url: Url) -> Request { Net.http.request(method, url) }
-fn send(client: Client, request: Request, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} {
-  let _ = Net.http.send(client, request, options)
-  Net.http.send(client, request, options)
-}
-fn tls_client(options: TlsClientOptions) -> Result<TlsClient, TlsError> !{security} { Net.tls.client(options) }
-fn tls_close(stream: TlsStream) -> Result<(), TlsError> !{net} { Net.tls.close(stream) }
-fn tls_connect(client: TlsClient, stream: TcpStream, name: string, deadline: Option<Deadline>) -> Result<TlsStream, TlsError> !{net, security} { Net.tls.connect(client, stream, name, deadline) }
-fn protocol(stream: TlsStream) -> Option<string> { Net.tls.negotiated_protocol(stream) }
-fn certificate(stream: TlsStream) -> Result<CertificateInfo, TlsError> { Net.tls.peer_certificate(stream) }
-"#,
-        operations: &[
-            "official.net.http.read_body",
-            "official.net.http.request",
-            "official.net.http.send",
-            "official.net.tls.client",
-            "official.net.tls.close",
-            "official.net.tls.connect",
-            "official.net.tls.negotiated_protocol",
-            "official.net.tls.peer_certificate",
-        ],
-    },
-    Surface {
-        package: "reml-official-net",
-        alias: "OfficialNet",
-        consumer: r#"use package(OfficialNet).official.net as Net
-fn text(value: string) -> Message { Message.Text(value) }
-fn binary(value: bytes) -> Message { Message.Binary(value) }
-fn connect(url: Url, options: WebSocketOptions) -> Result<WebSocket, WebSocketError> { Net.websocket.connect(url, options) }
-fn send(socket: WebSocket, message: Message, cancellation: Cancellation) -> Result<(), WebSocketError> { Net.websocket.send(socket, message, cancellation) }
-fn receive(socket: WebSocket, cancellation: Cancellation) -> Result<Option<Message>, WebSocketError> { Net.websocket.receive(socket, cancellation) }
-fn ping(socket: WebSocket, payload: bytes) -> Result<(), WebSocketError> { Net.websocket.ping(socket, payload) }
-fn close(socket: WebSocket, code: CloseCode, reason: string) -> Result<(), WebSocketError> { Net.websocket.close(socket, code, reason) }
-fn upgrade(request: Request, options: WebSocketOptions) -> Result<(Response, WebSocket), WebSocketError> { Net.websocket.upgrade(request, options) }
-"#,
-        operations: &[
-            "official.net.websocket.close",
-            "official.net.websocket.connect",
-            "official.net.websocket.ping",
-            "official.net.websocket.receive",
-            "official.net.websocket.send",
-            "official.net.websocket.upgrade",
-        ],
-    },
-    Surface {
-        package: "reml-official-observe",
-        alias: "Observe",
-        consumer: r#"use package(Observe).official.observe as Observe
-fn detach(bridge_handle: BridgeHandle) -> Result<(), BridgeError> !{observe} { Observe.bridge.detach(bridge_handle) }
-fn diagnostic(options: DiagnosticLogOptions) -> Bridge { Observe.bridge.diagnostic_to_log(options) }
-fn flush(bridge_handle: BridgeHandle, deadline: Deadline) -> Result<(), BridgeError> !{observe, io.async} { Observe.bridge.flush(bridge_handle, deadline) }
-fn install(bridge: Bridge) -> Result<BridgeHandle, BridgeError> !{observe} { Observe.bridge.install(bridge) }
-fn trace(options: LogTraceOptions) -> Bridge { Observe.bridge.log_to_trace(options) }
-fn audit(options: SecurityAuditOptions) -> Bridge { Observe.bridge.security_to_audit(options) }
-fn add(counter: Counter, value: uint, attributes: Map<string, MetricValue>) -> Result<(), BridgeError> !{observe} { Observe.metric.add(counter, value, attributes) }
-fn counter(name: string, options: MetricOptions) -> Result<Counter, BridgeError> !{observe} { Observe.metric.counter(name, options) }
-fn histogram(name: string, options: HistogramOptions) -> Result<Histogram, ObserveError> !{observe} { Observe.metric.histogram(name, options) }
-fn record(histogram: Histogram, value: float, attributes: Map<string, MetricValue>) -> Result<(), ObserveError> !{observe} { Observe.metric.record(histogram, value, attributes) }
-fn shutdown(deadline: Deadline) -> Result<(), ObserveError> !{observe, io.async} { Observe.shutdown(deadline) }
-fn span(name: string, attributes: Map<string, MetricValue>) -> Result<Span, TraceError> !{observe} { Observe.trace.span(name, attributes) }
-fn context() -> Result<TraceContext, TraceError> !{observe} { Observe.trace.context() }
-fn event(span: Span, name: string, attributes: Map<string, MetricValue>) -> Result<(), TraceError> !{observe} { Observe.trace.event(span, name, attributes) }
-fn extract(carrier: HeaderMap) -> Result<TraceContext, TraceError> { Observe.trace.extract(carrier) }
-fn in_span<T, E>(span: Span, run: () -> Result<T, E>) -> Result<T, E> { Observe.trace.in_span(span, run) }
-fn inject(context: TraceContext, carrier: &write HeaderMap) -> Result<(), TraceError> { Observe.trace.inject(context, carrier) }
-"#,
-        operations: &[
-            "official.observe.bridge.detach",
-            "official.observe.bridge.diagnostic_to_log",
-            "official.observe.bridge.flush",
-            "official.observe.bridge.install",
-            "official.observe.bridge.log_to_trace",
-            "official.observe.bridge.security_to_audit",
-            "official.observe.metric.add",
-            "official.observe.metric.counter",
-            "official.observe.metric.histogram",
-            "official.observe.metric.record",
-            "official.observe.shutdown",
-            "official.observe.trace.span",
-            "official.observe.trace.context",
-            "official.observe.trace.event",
-            "official.observe.trace.extract",
-            "official.observe.trace.in_span",
-            "official.observe.trace.inject",
-        ],
-    },
-    Surface {
         package: "reml-official-parse",
         alias: "OfficialParse",
         consumer: r#"use package(OfficialParse).official.parse.tooling as Tooling
@@ -313,7 +194,6 @@ fn literal_inputs() -> (SourceDocument, ToolingParseOptions, TextChange) {
             "official.testing.doctest.discover",
             "official.testing.doctest.run",
             "official.testing.doctest.run_cases",
-            "official.testing.fuzz.target",
             "official.testing.property.property",
             "official.testing.property.property_with_shrink",
             "official.testing.property.run",
@@ -385,46 +265,10 @@ fn instant(value: ZonedDateTime) -> Timestamp { Civil.to_timestamp(value) }
             "official.archive.close",
         ],
     },
-    Surface {
-        package: "reml-official-encode",
-        alias: "OfficialPackage",
-        consumer: r#"use package(OfficialPackage).official.encode.mime as Mime
-fn done<W: Writer>(writer: MultipartWriter, output: &write W) -> Result<(), MimeError> { Mime.finish(writer, output) }
-fn format(value: MediaType) -> string { Mime.format_media_type(value) }
-fn multipart(boundary: Boundary) -> MultipartWriter { Mime.multipart(boundary) }
-fn next(reader: &write MultipartReader) -> Result<Option<MimePartReader>, MimeError> { Mime.next_part(reader) }
-fn parse(text: string) -> Result<MediaType, MimeError> { Mime.parse_media_type(text) }
-fn reader<R: Reader>(input: R, boundary: Boundary, limits: MultipartLimits) -> MultipartReader { Mime.reader(input, boundary, limits) }
-fn write<W: Writer>(writer: &write MultipartWriter, output: &write W, part: MimePart, limits: MultipartLimits) -> Result<(), MimeError> { Mime.write_part(writer, output, part, limits) }
-"#,
-        operations: &[
-            "official.encode.mime.finish",
-            "official.encode.mime.format_media_type",
-            "official.encode.mime.multipart",
-            "official.encode.mime.next_part",
-            "official.encode.mime.parse_media_type",
-            "official.encode.mime.reader",
-            "official.encode.mime.write_part",
-        ],
-    },
-    Surface {
-        package: "reml-official-encode",
-        alias: "OfficialEncode",
-        consumer: r#"use package(OfficialEncode).official.encode.toml as Toml
-fn decode_json(text: string, options: TomlOptions) -> Result<Json, DecodeError> { Toml.decode(text, options) }
-fn encode_json(value: Json) -> Result<string, EncodeError> { Toml.encode(value) }
-fn options() -> TomlOptions { { max_input_bytes: 4096, max_output_bytes: 4096, max_depth: 32, reject_duplicate_keys: true } }
-"#,
-        operations: &[
-            "official.encode.toml.decode",
-            "official.encode.toml.encode",
-        ],
-    },
 ];
 
 const TESTING: &str = r#"use package(OfficialTesting).official.testing.benchmark as Benchmarking
 use package(OfficialTesting).official.testing.doctest as DocTestApi
-use package(OfficialTesting).official.testing.fuzz as Fuzz
 use package(OfficialTesting).official.testing.property as Property
 use package(OfficialTesting).official.testing.snapshot as SnapshotApi
 fn make_benchmark(name: string, context: BenchmarkContext, run: (BenchmarkContext) -> Unit) -> Result<Benchmark, official.testing.TestFailure> { Benchmarking.benchmark(name, context, run) }
@@ -433,7 +277,6 @@ fn core_count(report: std.test.TestReport) -> uint { report.not_run }
 fn official_count(report: official.testing.TestReport) -> uint { report.discovered }
 fn run_docs(tests: List<DocTest>, options: official.testing.TestOptions) -> official.testing.TestReport { DocTestApi.run(tests, options) }
 fn run_doc_cases(tests: List<DocTest>, options: official.testing.TestOptions, policy: official.testing.CasePolicy, evaluate: (DocTest) -> Result<string, official.testing.TestFailure>) -> official.testing.CaseReport { DocTestApi.run_cases(tests, options, policy, evaluate) }
-fn fuzz<Input: Arbitrary>(name: string, check: (Input) -> Result<Unit, official.testing.TestFailure>) -> FuzzTarget { Fuzz.target(name, check) }
 fn make_property<T>(name: string, generator: Generator<T>, check: (T) -> Result<Unit, official.testing.TestFailure>) -> PropertyTest { Property.property(name, generator, check) }
 fn make_shrinking_property<T>(name: string, generator: Generator<T>, check: (T) -> Result<Unit, official.testing.TestFailure>, shrink: (T) -> List<T>) -> PropertyTest { Property.property_with_shrink(name, generator, check, shrink) }
 fn run_property(property_test: PropertyTest, options: PropertyOptions) -> PropertyReport { Property.run(property_test, options) }
@@ -489,38 +332,6 @@ fn bad(locale: LocaleId) -> Result<Collator, LocaleError> { Locale.collator(loca
 fn bad(locale: Locale, options: CollationOptions) -> Result<Collator, LocaleError> { Locale.collator(locale, options) }
 "#,
             "type.unresolved_ident",
-        ),
-        (
-            "reml-official-net",
-            "OfficialNet",
-            r#"use package(OfficialNet).official.net as Net
-fn bad(client: Client, url: Url) -> Result<Response, HttpError> !{net, io.async} { Net.http.get(client, url) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-observe",
-            "Observe",
-            r#"use package(Observe).official.observe as Observe
-fn bad(name: string) -> Result<Counter, BridgeError> !{observe} { Observe.metric.counter(name) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-observe",
-            "Observe",
-            r#"use package(Observe).official.observe as Observe
-fn bad(counter: Counter, value: uint) -> Result<(), BridgeError> !{observe} { Observe.metric.add(counter, value) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-observe",
-            "Observe",
-            r#"use package(Observe).official.observe as Observe
-fn bad(name: string) -> Result<Span, TraceError> !{observe} { Observe.trace.span(name) }
-"#,
-            "type.mismatch",
         ),
         (
             "reml-official-parse",
@@ -579,30 +390,6 @@ fn bad(values: ArrayView<float>, options: VarianceOptions) -> Result<float, Stat
             "language.module.item_unresolved",
         ),
         (
-            "reml-official-net",
-            "OfficialNet",
-            r#"use package(OfficialNet).official.net as Net
-fn bad() { Net.tls.client() }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-net",
-            "OfficialNet",
-            r#"use package(OfficialNet).official.net as Net
-fn bad(url: Url) { Net.websocket.connect(url) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-net",
-            "OfficialNet",
-            r#"use package(OfficialNet).official.net as Net
-fn bad(socket: WebSocket) { Net.websocket.close(socket) }
-"#,
-            "type.mismatch",
-        ),
-        (
             "reml-official-time",
             "OfficialTime",
             r#"fn local(value: ZonedDateTime) -> LocalDateTime = value.local
@@ -638,14 +425,6 @@ fn bad(source: string) -> Result<Template, TemplateError> { TemplateApi.compile(
             "OfficialText",
             r#"use package(OfficialText).official.text.template as TemplateApi
 fn bad(template: Template, values: Map<string, TemplateValue>) -> Result<string, TemplateError> { TemplateApi.render(template, values) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-encode",
-            "OfficialEncode",
-            r#"use package(OfficialEncode).official.encode.toml as Toml
-fn bad(text: string, options: TomlOptions) -> Result<string, EncodeError> { Toml.encode(text, options) }
 "#,
             "type.mismatch",
         ),

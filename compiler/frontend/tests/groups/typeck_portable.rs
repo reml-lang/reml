@@ -12,16 +12,8 @@ mod typeck_p50_collections_function_gap_003;
 mod typeck_p50_errors_second_boundaries;
 #[path = "../typeck_p50_parse_portable_boundaries.rs"]
 mod typeck_p50_parse_portable_boundaries;
-#[path = "../typeck_p50_profile_host_boundaries.rs"]
-mod typeck_p50_profile_host_boundaries;
-#[path = "../typeck_p50_profile_package_boundaries.rs"]
-mod typeck_p50_profile_package_boundaries;
-#[path = "../typeck_p50_profile_platform_boundaries.rs"]
-mod typeck_p50_profile_platform_boundaries;
 #[path = "../typeck_p50_profile_service_boundaries.rs"]
 mod typeck_p50_profile_service_boundaries;
-#[path = "../typeck_p50_profile_web_boundaries.rs"]
-mod typeck_p50_profile_web_boundaries;
 #[path = "../typeck_p50_random_crypto_identity_third.rs"]
 mod typeck_p50_random_crypto_identity_third;
 #[path = "../typeck_p50_testing_portable_boundaries.rs"]

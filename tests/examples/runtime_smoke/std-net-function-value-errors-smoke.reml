@@ -19,18 +19,17 @@ fn tcp_refused(address: SocketAddress, cancellation: Cancellation) -> bool !{net
   | _ -> false
 }
 
-fn http_refused(url: Url) -> bool !{net} = {
-  let send = Http.request
+fn http_refused(url: Url, cancellation: Cancellation) -> bool !{net, io.async} = {
+  let send = Http.send
   match Http.client({ timeout_ms: Some(250), max_redirects: 0, default_headers: Map.empty_map() }) with
   | Err(_) -> false
   | Ok(client) -> {
-      let request = {
-        method: HttpMethod.Get,
-        url: url,
-        headers: Map.empty_map(),
-        body: Text.utf8.encode(""),
+      let options: RequestOptions = {
+        max_body_bytes: 64 as uint,
+        max_json_depth: 4 as uint,
+        cancellation: cancellation,
       }
-      match send(client, request) with
+      match send(client, Http.request(HttpMethod.Get, url), options) with
       | Err(error) -> error.kind == HttpErrorKind.ConnectionFailed
       | Ok(_) -> false
     }
@@ -40,7 +39,7 @@ fn main() -> int = {
   let cancellation = scope jobs { Task.cancellation(jobs) }
   match (Addr.parse_socket("127.0.0.1:1"), Url.parse("http://127.0.0.1:1/")) with
   | (Ok(address), Ok(url)) -> {
-      let (tcp, http) = (tcp_refused(address, cancellation), http_refused(url))
+      let (tcp, http) = (tcp_refused(address, cancellation), http_refused(url, cancellation))
       println("{tcp} {http}")
       if tcp && http then 0 else 1
     }

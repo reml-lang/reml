@@ -6,7 +6,7 @@
 
 2026-12-03 JST 採用。`max_connections` は同時に開いている接続数の上限とする。上限に達したら新規受付を待ち、接続が閉じて枠が空いたら次を受け付ける。`max_header_bytes` と `max_body_bytes` は一件の要求に適用する。`read_timeout_ms` は、ヘッダーと本文を合わせた一件の要求の読取り総時間を制限する。要求のサイズ上限超過や読取り期限切れでは、該当する要求・接続を終了し、サービスは待ち受けを続ける。 [現行の上限](../reference.md#型と上限) [Go の同時接続上限](https://pkg.go.dev/golang.org/x/net/netutil#LimitListener) [Go の読取り期限](https://pkg.go.dev/net/http#Server) [Node.js の要求受信期限](https://nodejs.org/api/http.html#serverrequesttimeout) [NGINX の本文読取り期限](https://nginx.org/en/docs/http/ngx_http_core_module.html#client_body_timeout)
 
-`ServerOptions` は明示的に渡し、よく使う有限の上限値は名前付きのプリセットで選べるようにする。`max_requests` は `Some(n)` で総要求数の上限を指定し、`None` で明示的な停止要求まで待ち受ける。総要求数は受理した HTTP 要求を数え、接続数とは別に扱う。件数上限への到達や停止要求では新規受付を止め、処理中の要求を停止用の期限まで待つ。`ServeReport` で件数上限への到達と明示的な停止要求を区別できるようにする。 [現行の明示 options](../reference.md#公開api) [既存の停止管理](../reference.md#lifecycleとsupervisor) [Go の停止処理](https://pkg.go.dev/net/http#Server.Shutdown)
+`ServerOptions` は明示的に渡し、よく使う有限の上限値は名前付きのプリセットで選べるようにする。`max_requests` は `Some(n)` で総要求数の上限を指定し、`None` で明示的な停止要求まで待ち受ける。総要求数は受理した HTTP 要求を数え、接続数とは別に扱う。件数上限への到達や停止要求では新規受付を止め、処理中の要求を停止用の期限まで待つ。`ServeReport` で件数上限への到達と明示的な停止要求を区別できるようにする。 [現行の明示 options](../reference.md#公開api) [Go の停止処理](https://pkg.go.dev/net/http#Server.Shutdown)
 
 反映時には、`max_connections = 1` で同時に二件目の接続を受け付けず、一件目を閉じれば二件目を処理できることを確認する。読取り期限が 500 ms の場合に、接続後 10 ms で届く要求、ヘッダーと本文の読取り総時間が期限を超える要求、接続が来ないまま 500 ms を超える待ち受けを対照する。サイズ上限超過後の待ち受け継続と、`Some(2)` での件数到達、`None` での停止要求、処理中の要求を待つ期限と終了理由を公開経路で確認する。 [現行実装との差](../reference.md#providerとtarget) F184・F187の実行台帳
 

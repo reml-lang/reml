@@ -715,13 +715,3 @@ reportのmin/median/p95/p99は、当該host、binary、scenario、sample集合�
 cross-engine比較では、先に観測可能な結果が一致すること（parity）を検査し、その後で別seriesの数値を比較する。
 
 利用不能engineは、0時間のsampleへ変換せず、availability診断として扱う。
-
-## 関連するランタイムプロファイル
-
-<a name="12-reml-profile-host-runtime-profile"></a>
-
-[`reml-profile-host` の契約](../../../runtime/profiles/host/reference.md)
-
-<a name="13-reml-profile-web-runtime-profile"></a>
-
-[`reml-profile-web` の契約](../../../runtime/profiles/web/reference.md)

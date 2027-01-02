@@ -163,7 +163,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/math.mk"
     },
     "net": {
-      "surfaceCount": 95,
+      "surfaceCount": 102,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/net.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",

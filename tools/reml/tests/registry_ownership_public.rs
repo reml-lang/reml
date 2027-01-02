@@ -85,7 +85,6 @@ impl Publication {
                 origin: reml_contracts::target_profile::TargetProfileOrigin::Builtin,
             }),
             toolchain_versions: BTreeMap::new(),
-            runtime_profiles: Vec::new(),
             project: Some(ProjectArtifactMetadata {
                 manifest_sha256: digest(text.as_bytes()),
                 lock_sha256: None,

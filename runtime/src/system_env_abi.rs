@@ -383,8 +383,7 @@ mod platform_env_runtime_tests {
         let key = format!("REML_P50_PLATFORM_REMOVE_{}", std::process::id());
         std::env::set_var(&key, "present");
         let before = crate::capability::registry::CapabilityRegistry::registry()
-            .capability_checks()
-            .len();
+            .recorded_capability_checks();
         unsafe { reml_platform_env_mutation_callsite(c"fixture.reml".as_ptr(), 3, 7) };
         let removed =
             super::reml_platform_system_env_remove_env(crate::parse::ffi::reml_string_t {
@@ -393,9 +392,9 @@ mod platform_env_runtime_tests {
             });
         assert!(decode_ok_payload(removed).is_null());
         assert!(std::env::var_os(&key).is_none());
-        let events =
-            crate::capability::registry::CapabilityRegistry::registry().capability_checks();
-        let event = events[before..]
+        let events = crate::capability::registry::CapabilityRegistry::registry()
+            .capability_checks_since(before);
+        let event = events
             .iter()
             .find(|event| {
                 event.event_kind() == Some("env_mutation")
@@ -430,8 +429,7 @@ mod platform_env_runtime_tests {
         let key = format!("REML_P50_PLATFORM_SET_{}", std::process::id());
         let value = "portable-platform";
         let before = crate::capability::registry::CapabilityRegistry::registry()
-            .capability_checks()
-            .len();
+            .recorded_capability_checks();
         let result = super::reml_platform_system_env_set_env_v1(
             crate::parse::ffi::reml_string_t {
                 data: key.as_ptr(),
@@ -444,9 +442,9 @@ mod platform_env_runtime_tests {
         );
         assert!(decode_ok_payload(result).is_null());
         assert_eq!(std::env::var(&key).as_deref(), Ok(value));
-        let events =
-            crate::capability::registry::CapabilityRegistry::registry().capability_checks();
-        assert!(events[before..].iter().any(|event| {
+        let events = crate::capability::registry::CapabilityRegistry::registry()
+            .capability_checks_since(before);
+        assert!(events.iter().any(|event| {
             event.event_kind() == Some("env_mutation")
                 && event
                     .envelope
@@ -567,8 +565,7 @@ mod env_boundary_tests {
         assert!(std::env::var_os(&key).is_none());
         let untouched = std::env::var_os("KEY");
         let before = crate::capability::registry::CapabilityRegistry::registry()
-            .capability_checks()
-            .len();
+            .recorded_capability_checks();
         for (key, value) in [("BAD=KEY", "value"), ("KEY", "bad\0value"), ("", "value")] {
             let rejected = reml_platform_system_env_set_env_v1(text(key), text(value));
             assert!(unsafe { reml_is_ctor_tag(rejected, RESULT_TAG_ERR) });
@@ -579,8 +576,7 @@ mod env_boundary_tests {
         unsafe { dec_ref(rejected) };
         assert_eq!(
             crate::capability::registry::CapabilityRegistry::registry()
-                .capability_checks()
-                .len(),
+                .recorded_capability_checks(),
             before
         );
         assert_eq!(std::env::var_os("KEY"), untouched);

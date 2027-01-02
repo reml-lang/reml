@@ -1,4 +1,3 @@
-use package(OfficialNet).official.net as Net
 use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
@@ -12,12 +11,12 @@ fn request_options(token: Cancellation) -> RequestOptions {
   {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: token}
 }
 
-fn receive_empty(endpoint: string, options: RequestOptions, official: bool) -> bool {
-  match (Url.parse(endpoint), Net.http.client(configuration())) with
+fn receive_empty(endpoint: string, options: RequestOptions, stored: bool) -> bool {
+  match (Url.parse(endpoint), Http.client(configuration())) with
   | (Ok(url), Ok(client)) -> {
     let result =
-      if official { Net.http.get(client, url, options) }
-      else { Http.request(client, Net.http.request(HttpMethod.Get, url)) }
+      if stored { Http.send(client, Http.request(HttpMethod.Get, url), options) }
+      else { Http.get(client, url, options) }
     match result with
     | Ok(response) -> response.status == 204
     | Err(_) -> false
@@ -35,9 +34,9 @@ fn parallel_requests(origin: string, options: RequestOptions) -> bool {
 }
 
 fn invalid_json(origin: string, options: RequestOptions) -> bool {
-  match (Url.parse(origin + "/json"), Net.http.client(configuration())) with
-  | (Ok(url), Ok(client)) -> match Net.http.get_json(client, url, options) with
-    | Err(error) -> error.diagnostic_key == "official.net.http.invalid_json"
+  match (Url.parse(origin + "/json"), Http.client(configuration())) with
+  | (Ok(url), Ok(client)) -> match Http.get_json(client, url, options) with
+    | Err(error) -> error.diagnostic_key == "net.http.invalid_json"
     | _ -> false
   | _ -> false
 }
@@ -49,11 +48,11 @@ fn cancel_during_response(origin: string) -> bool {
       Task.sleep(Duration.from_millis(700))
       jobs.cancel()
     }
-    match (Url.parse(origin + "/cancel-active"), Net.http.client(configuration())) with
-    | (Ok(url), Ok(client)) -> match Net.http.get(client, url, options) with
+    match (Url.parse(origin + "/cancel-active"), Http.client(configuration())) with
+    | (Ok(url), Ok(client)) -> match Http.get(client, url, options) with
       | Err(error) -> match (error.progress, error.status) with
         | (HttpRequestProgress.ResponseStarted, Option.Some(status)) ->
-          status == 200 && error.diagnostic_key == "official.net.http.cancelled"
+          status == 200 && error.diagnostic_key == "net.http.cancelled"
         | _ -> false
       | _ -> false
     | _ -> false

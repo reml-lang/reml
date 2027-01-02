@@ -12,7 +12,7 @@
 | 効果タグ | `@pure`, `panic` |
 | 正準名 | `std.math` |
 | 契約参照モジュール | `std.errors`, `std.collections`, `std.errors.diagnostic` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.time`](../time/reference.md), [`std.encode`](../encode/reference.md), [`std.db`](../db/reference.md) |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.time`](../time/reference.md), [`std.encode`](../encode/reference.md) |
 
 公開する操作はすべて値だけを扱う。入出力、時刻、乱数、監査の効果を持たず、それらを扱うモジュールの型も使わない。`panic`は、`std.math.modular`など、受け付けない引数で停止する操作が持つ。個々のAPIの効果は、各宣言と説明に従う。正式仕様という分類と、target・engineごとの実装・検証状況も区別する。
 

@@ -8,14 +8,14 @@
 
 ## `http_get/`
 
-- `std.net.url.parse` と `std.net.http.request` を組み合わせた最小 HTTP GET。
+- `std.net.url.parse`、`std.net.http.request`、`std.net.http.send` を組み合わせた最小 HTTP GET。
 - loopback endpoint は `http://127.0.0.1:18080/health?x=1#frag`。
 - `HttpErrorKind::InvalidUrl` への正規化と request/response 監査キーを確認する。
 - request line は `/health?x=1` として送られ、`fragment` は wire に出さない。response 側では `Content-Type: text/plain` と `X-Reml-Reply: network_api_completion` を `Response.headers` current truth として読む。
 
 ## `http_post/`
 
-- `std.net.url.parse` と `std.net.http.request` を組み合わせた最小 HTTP POST。
+- `std.net.url.parse`、`std.net.http.request`、`std.net.http.send` を組み合わせた最小 HTTP POST。
 - loopback endpoint は `http://127.0.0.1:18080/submit?x=1#frag`。
 - request line は `/submit?x=1` として送られ、`fragment` は wire に出さない。
 - current truth では `Content-Length: 4`、wire body `ping`、response body `ok` を practical oracle と fixed pipeline で確認する。

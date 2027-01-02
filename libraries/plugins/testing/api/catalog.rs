@@ -31,7 +31,6 @@ const VALUES: &[&str] = &[
     "official.testing.doctest.discover",
     "official.testing.doctest.run",
     "official.testing.doctest.run_cases",
-    "official.testing.fuzz.target",
     "official.testing.property.property",
     "official.testing.property.property_with_shrink",
     "official.testing.property.run",
@@ -45,7 +44,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .map(|path| value_surface(path))
         .collect::<Vec<_>>();
     surfaces.extend([
-        trait_type("Arbitrary"),
         trait_type("Snapshot"),
         record_type(
             "BenchmarkContext",
@@ -73,7 +71,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 field("line", usize_ty(), 3),
             ],
         ),
-        opaque_type("FuzzTarget"),
         opaque_type("PropertyTest"),
         record_type(
             "PropertyOptions",
@@ -239,7 +236,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         "official.testing.doctest.discover" => Some("reml_official_testing_doctest_discover_v1"),
         "official.testing.doctest.run" => Some("reml_official_testing_doctest_run_v1"),
         "official.testing.doctest.run_cases" => Some("reml_official_testing_doctest_run_cases_v1"),
-        "official.testing.fuzz.target" => Some("reml_official_testing_fuzz_target_v1"),
         "official.testing.property.property" => Some("reml_official_testing_property_v1"),
         "official.testing.property.property_with_shrink" => {
             Some("reml_official_testing_property_with_shrink_v1")
@@ -485,16 +481,6 @@ fn signature(path: &str) -> Signature {
             vec!["test"],
             vec![Ownership::Borrowed; 4],
         ),
-        "official.testing.fuzz.target" => (
-            vec![tp("Input", &["Arbitrary"])],
-            vec![
-                parameter("name", named("Str", vec![])),
-                parameter("check", callback(var("Input"))),
-            ],
-            named("FuzzTarget", vec![]),
-            vec![],
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
         "official.testing.property.property" => (
             vec![tp("T", &[])],
             vec![
@@ -699,11 +685,11 @@ mod tests {
                 .filter(|entry| entry.category == category)
                 .count()
         };
-        assert_eq!(count(StdlibCategory::Value), 10);
-        assert_eq!(count(StdlibCategory::Type), 18);
+        assert_eq!(count(StdlibCategory::Value), 9);
+        assert_eq!(count(StdlibCategory::Type), 16);
         assert_eq!(count(StdlibCategory::Constructor), 2);
-        assert_eq!(contract.execution.len(), 10);
-        assert_eq!(contract.artifact_abis.len(), 10);
+        assert_eq!(contract.execution.len(), 9);
+        assert_eq!(contract.artifact_abis.len(), 9);
     }
     #[test]
     fn signatures_omit_defaults_and_preserve_callback_and_artifact_identity() {

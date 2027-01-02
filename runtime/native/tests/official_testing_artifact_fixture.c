@@ -16,7 +16,6 @@ extern void dec_ref(reml_value value);
 extern reml_value reml_official_testing_benchmark_v1(reml_value, reml_value, reml_value);
 extern reml_value reml_official_testing_doctest_discover_v1(reml_value, reml_value);
 extern reml_value reml_official_testing_doctest_run_v1(reml_value, reml_value);
-extern reml_value reml_official_testing_fuzz_target_v1(reml_value, reml_value);
 extern reml_value reml_official_testing_property_v1(reml_value, reml_value, reml_value);
 extern reml_value reml_official_testing_property_run_v1(reml_value, reml_value);
 extern reml_value reml_official_testing_assert_snapshot_v1(reml_value, reml_value, reml_value);
@@ -89,9 +88,6 @@ int main(int argc, char **argv) {
 
   reml_value property_name = string_value("aot-property");
   reml_value property_closure = reml_closure_new(NULL, (reml_value)(reml_callback)property_check);
-  reml_value fuzz = reml_official_testing_fuzz_target_v1(property_name, property_closure);
-  require(fuzz != NULL, "fuzz target");
-  require(reml_official_testing_value_release_v1(fuzz), "fuzz target release");
 
   const int64_t cases[] = {1, 2, 3, 0};
   reml_value generator = reml_official_testing_generator_fixture_v1(cases, 4);

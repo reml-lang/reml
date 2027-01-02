@@ -189,7 +189,6 @@ fn build_desktop(temp: &tempfile::TempDir, source: &str) -> std::path::PathBuf {
     assert_exit(&output, 0);
     let metadata: reml_contracts::build::RunArtifactMetadata =
         serde_json::from_slice(&std::fs::read(metadata_path).unwrap()).unwrap();
-    assert!(metadata.runtime_profiles.is_empty());
     std::path::Path::new(&metadata.artifact_path)
         .join(format!("program{}", std::env::consts::EXE_SUFFIX))
 }

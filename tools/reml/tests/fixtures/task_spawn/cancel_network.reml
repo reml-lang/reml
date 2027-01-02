@@ -7,13 +7,13 @@ use std.net.http as Http
 use std.net.addr as Addr
 use std.net.tcp as Tcp
 use std.net.url as Url
-use std.text as Text
 
-fn request(url: Url) -> string {
+fn request(url: Url, live: Cancellation) -> string {
+  let options: RequestOptions = { max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: live }
   let headers = Map.empty_map()
   match Http.client({ timeout_ms: None, max_redirects: 0, default_headers: headers }) with
   | Err(error) -> error.diagnostic_key
-  | Ok(client) -> match Http.request(client, { method: HttpMethod.Get, url: url, headers: headers, body: Text.utf8.encode("") }) with
+  | Ok(client) -> match Http.send(client, Http.request(HttpMethod.Get, url), options) with
     | Ok(_) -> "ok"
     | Err(error) -> error.diagnostic_key
 }
@@ -36,7 +36,7 @@ fn main() -> () {
   let live = scope jobs { Task.cancellation(jobs) }
   match (Url.parse("http://127.0.0.1:@PORT@/"), Addr.parse_socket("127.0.0.1:@PORT@")) with
   | (Ok(url), Ok(address)) -> {
-    scope { cancel_while_waiting(spawn println("http={request(url)}")) }
+    scope { cancel_while_waiting(spawn println("http={request(url, live)}")) }
     scope { cancel_while_waiting(spawn println("tcp={read(address, live)}")) }
   }
   | _ -> println("invalid address")

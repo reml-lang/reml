@@ -1,4 +1,4 @@
-//! `reml-official-archive` / `reml-official-encode` package contracts.
+//! `reml-official-archive` package contract.
 //!
 //! This surface is separate from the checked core standard library.
 //! The frontend and backend enable it only when the package artifact resolves.
@@ -21,16 +21,10 @@ use super::{
 pub const ARCHIVE_PACKAGE_ID: &str = "reml-official-archive";
 pub const ARCHIVE_NAMESPACE: &str = "official.archive";
 pub const ARCHIVE_ABI_VARIANT: &str = "reml-official-archive-0.1-v1";
-pub const ENCODE_PACKAGE_ID: &str = "reml-official-encode";
-pub const ENCODE_NAMESPACE: &str = "official.encode";
-pub const ENCODE_ABI_VARIANT: &str = "reml-official-encode-0.1-v1";
 
 const SPEC_OWNER: &str = "libraries/plugins/encoding/reference.md";
 const ARCHIVE_VALUES: &[&str] = &[
     "official.archive.close",
-    "official.archive.compress",
-    "official.archive.create",
-    "official.archive.decompress",
     "official.archive.entries",
     "official.archive.extract",
     "official.archive.open",
@@ -41,11 +35,7 @@ const ARCHIVE_TYPES: &[&str] = &[
     "ArchiveFormat",
     "ArchiveLimits",
     "ArchiveReader",
-    "ArchiveEntry",
     "ArchiveEntryInfo",
-    "Compression",
-    "CompressionReport",
-    "CreateOptions",
     "ExtractPolicy",
     "ExtractReport",
 ];
@@ -77,28 +67,6 @@ fn archive_constructors() -> impl Iterator<Item = (&'static str, &'static str, u
             .map(|(tag, name)| ("ArchiveErrorKind", *name, tag as u32)),
     )
 }
-const ENCODE_VALUES: &[&str] = &[
-    "official.encode.mime.finish",
-    "official.encode.mime.format_media_type",
-    "official.encode.mime.multipart",
-    "official.encode.mime.next_part",
-    "official.encode.mime.parse_media_type",
-    "official.encode.mime.reader",
-    "official.encode.mime.write_part",
-    "official.encode.toml.decode",
-    "official.encode.toml.encode",
-];
-const ENCODE_TYPES: &[&str] = &[
-    "Boundary",
-    "MediaType",
-    "MimeError",
-    "MimePart",
-    "MimePartReader",
-    "MultipartLimits",
-    "MultipartReader",
-    "MultipartWriter",
-    "TomlOptions",
-];
 
 pub fn archive_contract() -> StdlibContractV3 {
     package_contract(
@@ -111,39 +79,12 @@ pub fn archive_contract() -> StdlibContractV3 {
     )
 }
 
-pub fn encode_contract() -> StdlibContractV3 {
-    package_contract(
-        ENCODE_PACKAGE_ID,
-        ENCODE_NAMESPACE,
-        ENCODE_ABI_VARIANT,
-        ENCODE_TYPES,
-        ENCODE_VALUES,
-        "runtime/src/official_encode.rs",
-    )
-}
-
 pub fn direct_symbol(path: &str) -> Option<&'static str> {
     match path {
         "official.archive.close" => Some("reml_official_archive_close_v2"),
-        "official.archive.compress" => Some("reml_official_archive_compress_v1"),
-        "official.archive.create" => Some("reml_official_archive_create_v2"),
-        "official.archive.decompress" => Some("reml_official_archive_decompress_v1"),
         "official.archive.entries" => Some("reml_official_archive_entries_v2"),
         "official.archive.extract" => Some("reml_official_archive_extract_v2"),
         "official.archive.open" => Some("reml_official_archive_open_v2"),
-        "official.encode.mime.finish" => Some("reml_official_encode_mime_finish_v1"),
-        "official.encode.mime.format_media_type" => {
-            Some("reml_official_encode_mime_format_media_type_v1")
-        }
-        "official.encode.mime.multipart" => Some("reml_official_encode_mime_multipart_v1"),
-        "official.encode.mime.next_part" => Some("reml_official_encode_mime_next_part_v1"),
-        "official.encode.mime.parse_media_type" => {
-            Some("reml_official_encode_mime_parse_media_type_v1")
-        }
-        "official.encode.mime.reader" => Some("reml_official_encode_mime_reader_v1"),
-        "official.encode.mime.write_part" => Some("reml_official_encode_mime_write_part_v1"),
-        "official.encode.toml.decode" => Some("reml_official_encode_toml_decode_v1"),
-        "official.encode.toml.encode" => Some("reml_official_encode_toml_encode_v1"),
         _ => None,
     }
 }
@@ -229,32 +170,12 @@ fn package_contract(
 }
 
 fn value_execution(package_id: &str, path: &str, runtime_owner: &str) -> ExecutionContractV3 {
-    let archive_read = matches!(
-        path,
-        "official.archive.open"
-            | "official.archive.entries"
-            | "official.archive.extract"
-            | "official.archive.close"
-    );
-    let scope = if archive_read {
-        "N186"
-    } else if path.starts_with("official.encode.toml.") {
-        "P50-encoding-official-package-multi-layer-gap-003"
-    } else if path.starts_with("official.encode.mime.") && path != "official.encode.mime.finish" {
-        "P50-encoding-official-package-multi-layer-gap-002"
-    } else {
-        "P50-encoding-official-package-multi-layer-gap-001"
-    };
+    let scope = "N186";
     let supported = |engine, evidence: &str| EngineAvailability {
         engine,
         availability: AvailabilityEvidence {
             status: Availability::Supported,
-            reason: if archive_read {
-                "解決済みarchive packageの非圧縮USTAR読み取り・展開を提供"
-            } else {
-                "解決済みofficial encoding packageのversioned fixture ABIで提供"
-            }
-            .into(),
+            reason: "解決済みarchive packageの非圧縮USTAR読み取り・展開を提供".into(),
             owner: package_id.into(),
             evidence: vec![evidence.into()],
             reopen_condition: "package ABI majorまたはprovider identityが変化する".into(),
@@ -288,11 +209,7 @@ fn value_execution(package_id: &str, path: &str, runtime_owner: &str) -> Executi
                 target: "native".into(),
                 availability: AvailabilityEvidence {
                     status: Availability::Supported,
-                    reason: if archive_read {
-                        "macOS arm64のnative package ABIで検証したUSTARの提供範囲"
-                    } else {
-                        "package staticlib fixture ABI"
-                    }.into(),
+                    reason: "macOS arm64のnative package ABIで検証したUSTARの提供範囲".into(),
                     owner: package_id.into(),
                     evidence: vec![runtime_owner.into()],
                     reopen_condition: "native providerが変化する".into(),
@@ -301,14 +218,10 @@ fn value_execution(package_id: &str, path: &str, runtime_owner: &str) -> Executi
             required_features: vec![package_id.into()],
         },
         evidence_policy: EvidencePolicy {
-            fixtures: if archive_read {
-                vec![
-                    "tools/reml/tests/fixtures/reliability/io/archive_atomic_extract.reml".into(),
-                    "tools/reml/tests/fixtures/reliability/io/archive_atomic_failures.reml".into(),
-                ]
-            } else {
-                vec![runtime_owner.into()]
-            },
+            fixtures: vec![
+                "tools/reml/tests/fixtures/reliability/io/archive_atomic_extract.reml".into(),
+                "tools/reml/tests/fixtures/reliability/io/archive_atomic_failures.reml".into(),
+            ],
             required_engines: vec![Engine::DirectRuntime, Engine::LlvmAot],
             owner: scope.into(),
         },
@@ -323,40 +236,16 @@ fn value_abi(
     path: &str,
     runtime_owner: &str,
 ) -> ArtifactAbiContractV3 {
-    let rem_value = matches!(
-        path,
-        "official.archive.close"
-            | "official.archive.create"
-            | "official.archive.entries"
-            | "official.archive.extract"
-            | "official.archive.open"
-    );
     let pointer = |name: &str, ownership| AbiParameter {
         name: name.into(),
         ty: AbiType::Pointer {
             mutable: true,
-            pointee: if rem_value {
-                "reml_value".into()
-            } else {
-                format!("{}_value_v1", package_id.replace('-', "_"))
-            },
+            pointee: "reml_value".into(),
         },
         ownership,
     };
     let parameters = match path {
         "official.archive.close" => vec![pointer("reader", Ownership::Owned)],
-        "official.archive.compress" | "official.archive.decompress" => vec![
-            pointer("format", Ownership::Copy),
-            pointer("reader", Ownership::BorrowedMut),
-            pointer("writer", Ownership::BorrowedMut),
-            pointer("limits", Ownership::Borrowed),
-        ],
-        "official.archive.create" => vec![
-            pointer("format", Ownership::Copy),
-            pointer("writer", Ownership::BorrowedMut),
-            pointer("entries", Ownership::Owned),
-            pointer("options", Ownership::Borrowed),
-        ],
         "official.archive.entries" => vec![pointer("reader", Ownership::BorrowedMut)],
         "official.archive.extract" => vec![
             pointer("reader", Ownership::BorrowedMut),
@@ -375,54 +264,6 @@ fn value_abi(
             pointer("reader", Ownership::Owned),
             pointer("limits", Ownership::Borrowed),
         ],
-        "official.encode.mime.finish" => vec![
-            pointer("writer", Ownership::Owned),
-            pointer("output", Ownership::BorrowedMut),
-        ],
-        "official.encode.mime.format_media_type" => {
-            vec![pointer("value", Ownership::Borrowed)]
-        }
-        "official.encode.mime.multipart" => vec![pointer("boundary", Ownership::Borrowed)],
-        "official.encode.mime.next_part" => {
-            vec![pointer("reader", Ownership::BorrowedMut)]
-        }
-        "official.encode.mime.parse_media_type" => vec![pointer("text", Ownership::Owned)],
-        "official.encode.mime.reader" => vec![
-            pointer("input", Ownership::Owned),
-            pointer("boundary", Ownership::Borrowed),
-            pointer("limits", Ownership::Borrowed),
-        ],
-        "official.encode.mime.write_part" => vec![
-            pointer("writer", Ownership::BorrowedMut),
-            pointer("output", Ownership::BorrowedMut),
-            pointer("part", Ownership::Owned),
-            pointer("limits", Ownership::Borrowed),
-        ],
-        "official.encode.toml.decode" => vec![
-            AbiParameter {
-                name: "text".into(),
-                ty: AbiType::Struct {
-                    layout_id: "reml_string_t".into(),
-                },
-                ownership: Ownership::Copy,
-            },
-            AbiParameter {
-                name: "options".into(),
-                ty: AbiType::Pointer {
-                    mutable: true,
-                    pointee: "reml_value".into(),
-                },
-                ownership: Ownership::Borrowed,
-            },
-        ],
-        "official.encode.toml.encode" => vec![AbiParameter {
-            name: "value".into(),
-            ty: AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            ownership: Ownership::Borrowed,
-        }],
         _ => unreachable!("fixed official encoding path"),
     };
     ArtifactAbiContractV3 {
@@ -436,11 +277,7 @@ fn value_abi(
             parameters,
             result: AbiType::Pointer {
                 mutable: true,
-                pointee: if rem_value || path.starts_with("official.encode.toml.") {
-                    "reml_value".into()
-                } else {
-                    format!("{}_value_v1", package_id.replace('-', "_"))
-                },
+                pointee: "reml_value".into(),
             },
             result_ownership: Ownership::Owned,
             failure: FailureEnvelope::None,
@@ -455,12 +292,7 @@ fn value_abi(
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
             abi_variant: abi_variant.into(),
-            source_owner: if rem_value {
-                "runtime/src/official_archive/native.rs"
-            } else {
-                runtime_owner
-            }
-            .into(),
+            source_owner: "runtime/src/official_archive/native.rs".into(),
             implementation_hook: Some(format!("{package_id}@0.1.0")),
         }],
         runtime_owner: runtime_owner.into(),
@@ -505,7 +337,6 @@ fn type_surface(package_id: &str, namespace: &str, name: &str) -> SurfaceCatalog
             })
             .collect(),
     };
-    let int = || TypeExpr::primitive(PrimitiveType::Int);
     let declaration = match name {
         "ArchiveFormat" | "ArchiveErrorKind" => TypeDeclarationKind::Sum {
             constructors: archive_constructors()
@@ -553,30 +384,6 @@ fn type_surface(package_id: &str, namespace: &str, name: &str) -> SurfaceCatalog
             ("reader_reusable", boolean()),
             ("remaining_path", option(str_ty())),
         ]),
-        "TomlOptions" => TypeDeclarationKind::Record {
-            fields: vec![
-                RecordField {
-                    name: "max_depth".into(),
-                    ty: int(),
-                    layout_index: 0,
-                },
-                RecordField {
-                    name: "max_input_bytes".into(),
-                    ty: int(),
-                    layout_index: 1,
-                },
-                RecordField {
-                    name: "max_output_bytes".into(),
-                    ty: int(),
-                    layout_index: 2,
-                },
-                RecordField {
-                    name: "reject_duplicate_keys".into(),
-                    ty: TypeExpr::primitive(PrimitiveType::Bool),
-                    layout_index: 3,
-                },
-            ],
-        },
         _ => TypeDeclarationKind::Opaque {
             layout_owner: format!("packages/{package_id}:{name}"),
         },
@@ -603,7 +410,6 @@ fn signature(path: &str) -> Signature {
     let result = |ok, err| TypeExpr::named("Result", vec![ok, err]);
     let unit = TypeExpr::primitive(PrimitiveType::Unit);
     let iter = |inner| TypeExpr::named("Iter", vec![inner]);
-    let option = |inner| TypeExpr::named("Option", vec![inner]);
     let variable = |name: &str| TypeExpr::variable(name);
     let (type_parameters, parameters, output, ownership) = match path {
         "official.archive.close" => (
@@ -611,41 +417,6 @@ fn signature(path: &str) -> Signature {
             vec![parameter("reader", named("ArchiveReader"))],
             result(unit, named("ArchiveError")),
             vec![Ownership::Owned],
-        ),
-        "official.archive.compress" | "official.archive.decompress" => (
-            vec![
-                type_parameter("R", &["Reader"]),
-                type_parameter("W", &["Writer"]),
-            ],
-            vec![
-                parameter("format", named("Compression")),
-                parameter("reader", variable("R")),
-                parameter("writer", variable("W")),
-                parameter("limits", named("ArchiveLimits")),
-            ],
-            result(named("CompressionReport"), named("ArchiveError")),
-            vec![
-                Ownership::Copy,
-                Ownership::BorrowedMut,
-                Ownership::BorrowedMut,
-                Ownership::Borrowed,
-            ],
-        ),
-        "official.archive.create" => (
-            vec![type_parameter("W", &["Writer"])],
-            vec![
-                parameter("format", named("ArchiveFormat")),
-                parameter("writer", variable("W")),
-                parameter("entries", iter(named("ArchiveEntry"))),
-                parameter("options", named("CreateOptions")),
-            ],
-            result(unit, named("ArchiveError")),
-            vec![
-                Ownership::Copy,
-                Ownership::BorrowedMut,
-                Ownership::Owned,
-                Ownership::Borrowed,
-            ],
         ),
         "official.archive.entries" => (
             Vec::new(),
@@ -677,80 +448,6 @@ fn signature(path: &str) -> Signature {
             result(named("ArchiveReader"), named("ArchiveError")),
             vec![Ownership::Copy, Ownership::Owned, Ownership::Borrowed],
         ),
-        "official.encode.mime.finish" => (
-            vec![type_parameter("W", &["Writer"])],
-            vec![
-                parameter("writer", named("MultipartWriter")),
-                parameter("output", variable("W")),
-            ],
-            result(unit, named("MimeError")),
-            vec![Ownership::Owned, Ownership::BorrowedMut],
-        ),
-        "official.encode.mime.format_media_type" => (
-            Vec::new(),
-            vec![parameter("value", named("MediaType"))],
-            named("Text"),
-            vec![Ownership::Borrowed],
-        ),
-        "official.encode.mime.multipart" => (
-            Vec::new(),
-            vec![parameter("boundary", named("Boundary"))],
-            named("MultipartWriter"),
-            vec![Ownership::Borrowed],
-        ),
-        "official.encode.mime.next_part" => (
-            Vec::new(),
-            vec![parameter("reader", named("MultipartReader"))],
-            result(option(named("MimePartReader")), named("MimeError")),
-            vec![Ownership::BorrowedMut],
-        ),
-        "official.encode.mime.parse_media_type" => (
-            Vec::new(),
-            vec![parameter("text", named("Text"))],
-            result(named("MediaType"), named("MimeError")),
-            vec![Ownership::Owned],
-        ),
-        "official.encode.mime.reader" => (
-            vec![type_parameter("R", &["Reader"])],
-            vec![
-                parameter("input", variable("R")),
-                parameter("boundary", named("Boundary")),
-                parameter("limits", named("MultipartLimits")),
-            ],
-            named("MultipartReader"),
-            vec![Ownership::Owned, Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "official.encode.mime.write_part" => (
-            vec![type_parameter("W", &["Writer"])],
-            vec![
-                parameter("writer", named("MultipartWriter")),
-                parameter("output", variable("W")),
-                parameter("part", named("MimePart")),
-                parameter("limits", named("MultipartLimits")),
-            ],
-            result(unit, named("MimeError")),
-            vec![
-                Ownership::BorrowedMut,
-                Ownership::BorrowedMut,
-                Ownership::Owned,
-                Ownership::Borrowed,
-            ],
-        ),
-        "official.encode.toml.decode" => (
-            vec![],
-            vec![
-                parameter("text", named("Text")),
-                parameter("options", named("TomlOptions")),
-            ],
-            result(named("Json"), named("DecodeError")),
-            vec![Ownership::Copy, Ownership::Borrowed],
-        ),
-        "official.encode.toml.encode" => (
-            vec![],
-            vec![parameter("value", named("Json"))],
-            result(named("Text"), named("EncodeError")),
-            vec![Ownership::Borrowed],
-        ),
         _ => unreachable!("fixed official encoding path"),
     };
     Signature {
@@ -761,16 +458,6 @@ fn signature(path: &str) -> Signature {
         effects: EffectSet {
             effects: if matches!(path, "official.archive.open" | "official.archive.extract") {
                 vec!["io".into(), "io.blocking".into()]
-            } else if matches!(
-                path,
-                "official.encode.mime.format_media_type"
-                    | "official.encode.mime.multipart"
-                    | "official.encode.mime.parse_media_type"
-                    | "official.encode.mime.reader"
-                    | "official.encode.toml.decode"
-                    | "official.encode.toml.encode"
-            ) {
-                Vec::new()
             } else {
                 vec!["io".into()]
             },
@@ -804,46 +491,28 @@ mod tests {
     #[test]
     fn official_encoding_packages_are_separate_and_not_core() {
         let archive = archive_contract();
-        let encode = encode_contract();
         super::super::validate_contract_v3(&archive).expect("archive contract valid");
-        super::super::validate_contract_v3(&encode).expect("encode contract valid");
-        assert_eq!((archive.surfaces.len(), archive.execution.len()), (36, 7));
-        assert_eq!((encode.surfaces.len(), encode.execution.len()), (18, 9));
+        assert_eq!((archive.surfaces.len(), archive.execution.len()), (29, 4));
         assert!(archive.artifact_abis.iter().all(|abi| abi
             .providers
             .iter()
             .all(|p| p.abi_variant == ARCHIVE_ABI_VARIANT)));
-        assert!(encode.artifact_abis.iter().all(|abi| abi
-            .providers
-            .iter()
-            .all(|p| p.abi_variant == ENCODE_ABI_VARIANT)));
         let core = super::super::authored_contract();
-        assert!(core.surfaces.iter().all(|surface| !surface
-            .canonical_path
-            .starts_with("official.archive.")
-            && !surface.canonical_path.starts_with("official.encode.")));
+        assert!(core
+            .surfaces
+            .iter()
+            .all(|surface| !surface.canonical_path.starts_with("official.archive.")));
     }
 
     #[test]
     fn checked_in_package_artifacts_match_catalog_identity_and_routes() {
-        for (source, package_id, namespace, abi_variant, contract) in [
-            (
-                include_str!(
-                    "../reml-official-archive.json"
-                ),
-                ARCHIVE_PACKAGE_ID,
-                ARCHIVE_NAMESPACE,
-                ARCHIVE_ABI_VARIANT,
-                archive_contract(),
-            ),
-            (
-                include_str!("../reml-official-encode.json"),
-                ENCODE_PACKAGE_ID,
-                ENCODE_NAMESPACE,
-                ENCODE_ABI_VARIANT,
-                encode_contract(),
-            ),
-        ] {
+        for (source, package_id, namespace, abi_variant, contract) in [(
+            include_str!("../reml-official-archive.json"),
+            ARCHIVE_PACKAGE_ID,
+            ARCHIVE_NAMESPACE,
+            ARCHIVE_ABI_VARIANT,
+            archive_contract(),
+        )] {
             let artifact: serde_json::Value =
                 serde_json::from_str(source).expect("official package artifact JSON");
             assert_eq!(artifact["package"]["id"], package_id);
@@ -885,7 +554,7 @@ mod tests {
 
     #[test]
     fn native_only_support_and_unaudited_engines_are_explicit() {
-        for contract in [archive_contract(), encode_contract()] {
+        for contract in [archive_contract()] {
             for execution in &contract.execution {
                 assert_eq!(execution.availability.targets.len(), 1);
                 assert_eq!(execution.availability.targets[0].target, "native");

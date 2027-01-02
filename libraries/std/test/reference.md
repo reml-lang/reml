@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `std.test` | 移植的なassertion・決定的fixtureと本章のvalue API | 公開型・操作の契約を本章で定める |
 | 言語構文 | 第一級 `test` 宣言、`expect` / `require` 文 | [第一級テスト](../../../spec/boundaries/tests.md)でテスト本体と失敗後の制御を定める |
-| `official.testing` | benchmark・property・fuzz・doctest・snapshot | 独立package `reml-official-testing`が所有する。`official.testing`は本章の型や実行providerを暗黙にaliasしない。[公式テストパッケージ](../../plugins/testing/reference.md)を参照する |
+| `official.testing` | benchmark・property・doctest・snapshot | 独立package `reml-official-testing`が所有する。`official.testing`は本章の型や実行providerを暗黙にaliasしない。[公式テストパッケージ](../../plugins/testing/reference.md)を参照する |
 
 **failureのidentity。**
 

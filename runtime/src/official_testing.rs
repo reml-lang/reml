@@ -1,8 +1,7 @@
 //! Bounded deterministic conformance provider for `reml-official-testing`.
 //!
 //! The public ABI accepts only Reml record, list, and sum carriers.
-//! Package-specific `FuzzTarget` and `PropertyTest` values are foreign-owned
-//! and stay outside the core standard library surface.
+//! Package-specific `PropertyTest` values are foreign-owned and stay outside the core standard library surface.
 
 use std::collections::HashSet;
 use std::ffi::c_void;
@@ -116,10 +115,6 @@ unsafe impl Sync for RawValue {}
 )]
 #[derive(Debug)]
 enum TestingOwner {
-    Fuzz {
-        name: String,
-        check: RawValue,
-    },
     Property {
         name: String,
         generator: RawValue,
@@ -131,7 +126,6 @@ enum TestingOwner {
 impl Drop for TestingOwner {
     fn drop(&mut self) {
         match self {
-            Self::Fuzz { check, .. } => unsafe { crate::dec_ref(check.0) },
             Self::Property {
                 generator,
                 check,
@@ -737,26 +731,6 @@ pub extern "C" fn doctest_run_v1(tests: *mut c_void, options: *mut c_void) -> *m
     )
 }
 
-#[export_name = "reml_official_testing_fuzz_target_v1"]
-pub extern "C" fn fuzz_target_v1(name: *mut c_void, check: *mut c_void) -> *mut c_void {
-    track(
-        catch_unwind(AssertUnwindSafe(|| unsafe {
-            let name = named(name)?;
-            if check.is_null() {
-                return None;
-            }
-            crate::inc_ref(check);
-            Some(owner(TestingOwner::Fuzz {
-                name,
-                check: RawValue(check),
-            }))
-        }))
-        .ok()
-        .flatten()
-        .unwrap_or(std::ptr::null_mut()),
-    )
-}
-
 #[export_name = "reml_official_testing_property_v1"]
 pub extern "C" fn property_v1(
     name: *mut c_void,
@@ -1248,21 +1222,6 @@ mod tests {
             crate::dec_ref(options);
         }
         let _ = fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn fuzz_target_requires_release_as_a_unique_package_owner() {
-        unsafe {
-            let name = crate::runtime_box_string("fuzz");
-            let callback =
-                reml_closure_new(std::ptr::null_mut(), benchmark_callback as *mut c_void);
-            let target = fuzz_target_v1(name, callback);
-            assert!(!target.is_null());
-            assert!(value_release_v1(target));
-            assert!(!value_release_v1(target));
-            crate::dec_ref(name);
-            crate::dec_ref(callback);
-        }
     }
 
     #[test]

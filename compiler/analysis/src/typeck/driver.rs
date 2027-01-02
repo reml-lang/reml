@@ -1229,20 +1229,9 @@ impl TypecheckDriver {
         );
         trait_names.insert("Copy".to_string());
 
-        let has_official_db_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::OFFICIAL_DB_PACKAGE_ID)
-        });
         let has_official_archive_package = imported_snapshot.is_some_and(|snapshot| {
             snapshot.packages.iter().any(|package| {
                 package.name == reml_contracts::stdlib::v3::OFFICIAL_ARCHIVE_PACKAGE_ID
-            })
-        });
-        let has_official_encode_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot.packages.iter().any(|package| {
-                package.name == reml_contracts::stdlib::v3::OFFICIAL_ENCODE_PACKAGE_ID
             })
         });
         let has_official_locale_package = imported_snapshot.is_some_and(|snapshot| {
@@ -1278,55 +1267,14 @@ impl TypecheckDriver {
                 .iter()
                 .any(|package| package.name == reml_contracts::stdlib::v3::OFFICIAL_TEXT_PACKAGE_ID)
         });
-        let has_official_net_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::OFFICIAL_NET_PACKAGE_ID)
-        });
-        let has_official_observe_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot.packages.iter().any(|package| {
-                package.name == reml_contracts::stdlib::v3::OFFICIAL_OBSERVE_PACKAGE_ID
-            })
-        });
-        let has_profile_host = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_HOST_ID)
-        });
-        let has_profile_package = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_PACKAGE_ID)
-        });
         let has_profile_service = imported_snapshot.is_some_and(|snapshot| {
             snapshot
                 .packages
                 .iter()
                 .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_SERVICE_ID)
         });
-        let has_profile_platform = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_PLATFORM_ID)
-        });
-        let has_profile_web = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_WEB_ID)
-        });
-        if has_official_db_package {
-            stdlib_surface::types::apply_official_db_package_types(&mut module_env);
-        }
         if has_official_archive_package {
             stdlib_surface::types::apply_official_archive_package_types(&mut module_env);
-        }
-        if has_official_encode_package {
-            stdlib_surface::types::apply_official_encode_package_types(&mut module_env);
         }
         if has_official_locale_package {
             stdlib_surface::types::apply_official_locale_package_types(&mut module_env);
@@ -1346,26 +1294,8 @@ impl TypecheckDriver {
         if has_official_text_package {
             stdlib_surface::types::apply_official_text_package_types(&mut module_env);
         }
-        if has_official_net_package {
-            stdlib_surface::types::apply_official_net_package_types(&mut module_env);
-        }
-        if has_official_observe_package {
-            stdlib_surface::types::apply_official_observe_package_types(&mut module_env);
-        }
-        if has_profile_host {
-            stdlib_surface::types::apply_profile_host_types(&mut module_env);
-        }
-        if has_profile_package {
-            stdlib_surface::types::apply_profile_package_types(&mut module_env);
-        }
         if has_profile_service {
             stdlib_surface::types::apply_profile_service_types(&mut module_env);
-        }
-        if has_profile_platform {
-            stdlib_surface::types::apply_profile_platform_types(&mut module_env);
-        }
-        if has_profile_web {
-            stdlib_surface::types::apply_profile_web_types(&mut module_env);
         }
         for declaration in imported_traits {
             module_env
@@ -1375,14 +1305,8 @@ impl TypecheckDriver {
             for exported in &snapshot.traits {
                 let name = &exported.identity.declaration_name;
                 let identity = model_identity_from_artifact(&exported.identity);
-                let resolved_runtime_profile = matches!(
-                    exported.identity.definition_package.name.as_str(),
-                    reml_contracts::stdlib::v3::PROFILE_HOST_ID
-                        | reml_contracts::stdlib::v3::PROFILE_PACKAGE_ID
-                        | reml_contracts::stdlib::v3::PROFILE_SERVICE_ID
-                        | reml_contracts::stdlib::v3::PROFILE_PLATFORM_ID
-                        | reml_contracts::stdlib::v3::PROFILE_WEB_ID
-                );
+                let resolved_runtime_profile = exported.identity.definition_package.name
+                    == reml_contracts::stdlib::v3::PROFILE_SERVICE_ID;
                 if resolved_runtime_profile
                     || imported_trait_identities.is_empty()
                     || imported_trait_identities.get(name) == Some(&identity)
@@ -1419,30 +1343,12 @@ impl TypecheckDriver {
         );
         register_builtin_marker_traits(&mut module_env);
         register_prelude_value_bindings(&mut module_env, &mut var_gen);
-        if has_official_db_package {
-            stdlib_surface::values::apply_official_db_package_contract(
-                &mut module_env,
-                &mut var_gen,
-            )
-            .expect("resolved reml-official-db package contract");
-            let bind = "official.db.query.bind";
-            must_use_contracts
-                .functions
-                .insert(bind.into(), bind.into());
-        }
         if has_official_archive_package {
             stdlib_surface::values::apply_official_archive_package_contract(
                 &mut module_env,
                 &mut var_gen,
             )
             .expect("resolved reml-official-archive package contract");
-        }
-        if has_official_encode_package {
-            stdlib_surface::values::apply_official_encode_package_contract(
-                &mut module_env,
-                &mut var_gen,
-            )
-            .expect("resolved reml-official-encode package contract");
         }
         if has_official_locale_package {
             stdlib_surface::values::apply_official_locale_package_contract(
@@ -1486,39 +1392,9 @@ impl TypecheckDriver {
             )
             .expect("resolved reml-official-text package contract");
         }
-        if has_official_net_package {
-            stdlib_surface::values::apply_official_net_package_contract(
-                &mut module_env,
-                &mut var_gen,
-            )
-            .expect("resolved reml-official-net package contract");
-        }
-        if has_official_observe_package {
-            stdlib_surface::values::apply_official_observe_package_contract(
-                &mut module_env,
-                &mut var_gen,
-            )
-            .expect("resolved reml-official-observe package contract");
-        }
-        if has_profile_host {
-            stdlib_surface::values::apply_profile_host_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-host contract");
-        }
-        if has_profile_package {
-            stdlib_surface::values::apply_profile_package_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-package contract");
-        }
         if has_profile_service {
             stdlib_surface::values::apply_profile_service_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-service contract");
-        }
-        if has_profile_platform {
-            stdlib_surface::values::apply_profile_platform_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-platform contract");
-        }
-        if has_profile_web {
-            stdlib_surface::values::apply_profile_web_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-web contract");
         }
         for (name, origin) in source_imports.builtin_reexports.into_iter().flatten() {
             module_env.import_value_alias(origin, name.clone());
@@ -3513,7 +3389,6 @@ impl TypecheckDriver {
             (
                 Some(cursor_ownership::ModuleContext::new(
                     &module_env,
-                    has_profile_host,
                     source_imports.package_items,
                 )),
                 Vec::new(),
@@ -3522,7 +3397,6 @@ impl TypecheckDriver {
             let (ownership_errors, ownership) = cursor_ownership::check(
                 &typed_module,
                 &module_env,
-                has_profile_host,
                 source_imports.package_items,
                 config
                     .publishes_package
@@ -4493,14 +4367,6 @@ fn register_use_imported_bindings(
             replace_import_path(tree.to_mut(), &moved);
         }
         let tree = tree.as_ref();
-        if let Some(path) = unresolved_platform_profile_import(tree, env) {
-            violations.push(TypecheckViolation::profile_artifact_required(
-                use_decl.span,
-                &path,
-                reml_contracts::stdlib::v3::PROFILE_PLATFORM_ID,
-            ));
-            continue;
-        }
         if let UseTree::Path { path, alias } = tree {
             let target = normalize_entry_import_path(&path.render());
             let namespace_alias = alias
@@ -4588,43 +4454,6 @@ fn replace_import_path(tree: &mut UseTree, target: &str) {
             head: RelativeHead::PlainIdent(head),
             segments: names.collect(),
         };
-    }
-}
-
-fn unresolved_platform_profile_import(tree: &UseTree, env: &TypeEnv) -> Option<String> {
-    use reml_contracts::stdlib::v3::profile_platform_direct_symbol;
-
-    if env
-        .lookup_surface_metadata("std.platform.open")
-        .is_some()
-    {
-        return None;
-    }
-    let profile_value = |path: &str| profile_platform_direct_symbol(path).is_some();
-    match tree {
-        UseTree::Path { path, .. } => {
-            let name = normalize_entry_import_path(&path.render());
-            (name == "std.platform" || profile_value(&name)).then_some(name)
-        }
-        UseTree::Item { path, item, .. } => {
-            let name = format!(
-                "{}.{}",
-                normalize_entry_import_path(&path.render()),
-                item.name
-            );
-            profile_value(&name).then_some(name)
-        }
-        UseTree::Brace { path, items } | UseTree::StaticItems { path, items } => {
-            let owner = normalize_entry_import_path(&path.render());
-            if owner != "std.platform" {
-                return None;
-            }
-            items
-                .iter()
-                .filter_map(|item| item.name.as_ref())
-                .map(|member| format!("{owner}.{}", member.name))
-                .find(|name| profile_value(name))
-        }
     }
 }
 
@@ -6397,36 +6226,6 @@ fn diagnose_dependency_impl_overlaps(
 /// built into the standard library. Prove them as the same trait obligation without publishing a runtime dictionary.
 fn insert_builtin_stdlib_trait_impls(index: &mut TraitImplIndex, env: &TypeEnv) {
     operator_traits::register_builtin_impls(index);
-    if env.lookup("official.db.close").is_some() {
-        let trait_identity = official_db_resource_trait_identity(env);
-        for name in [
-            "Connection",
-            "Pool",
-            "PooledConnection",
-            "Statement",
-            "RowStream",
-        ] {
-            let ty = Type::app(name, Vec::new());
-            let key = TraitObligationKey {
-                trait_ref: StructuredTraitRef {
-                    identity: trait_identity.clone(),
-                    arguments: Vec::new(),
-                },
-                target: normalize_impl_target_for_match(&ty.label()),
-            };
-            index.entry(key).or_default().push(TraitImplEntry {
-                impl_id: format!("reml-official-db::DbResource<{name}>"),
-                trait_identity: trait_identity.clone(),
-                head_target: ty,
-                head_arguments: Vec::new(),
-                generic_parameters: Vec::new(),
-                associated_types: Default::default(),
-                requirements: Vec::new(),
-                dictionary_bounds: 0,
-            });
-        }
-    }
-
     if let Some(trait_identity) = env.trait_identity("IntoDiagnostic").cloned() {
         // A field access yields the record behind the `Diagnostic` alias.
         let diagnostic = Type::app("Diagnostic", Vec::new());
@@ -6519,25 +6318,6 @@ fn insert_builtin_stdlib_trait_impls(index: &mut TraitImplIndex, env: &TypeEnv) 
             });
         }
     }
-}
-
-fn official_db_resource_trait_identity(env: &TypeEnv) -> TraitIdentity {
-    use reml_contracts::stdlib::v3::{OFFICIAL_DB_PACKAGE_ID, OFFICIAL_DB_PACKAGE_NAMESPACE};
-    env.trait_identity("DbResource")
-        .filter(|identity| {
-            identity
-                .definition_package
-                .split_once('@')
-                .is_some_and(|(package, _)| package == OFFICIAL_DB_PACKAGE_ID)
-        })
-        .cloned()
-        .unwrap_or_else(|| {
-            TraitIdentity::resolved_local(
-                OFFICIAL_DB_PACKAGE_ID,
-                OFFICIAL_DB_PACKAGE_NAMESPACE,
-                "DbResource",
-            )
-        })
 }
 
 fn insert_imported_trait_impls(
@@ -23342,13 +23122,9 @@ fn std_api_id_from_lowering_name(name: &str) -> Option<StdApiId> {
         // by default through checked core standard library surfaces.
         .filter(|name| {
             is_library_path(name)
-                || name.starts_with("official.db.")
                 || name.starts_with("official.archive.")
-                || name.starts_with("official.encode.")
                 || name.starts_with("official.locale.")
                 || name.starts_with("official.math.")
-                || name.starts_with("official.net.")
-                || name.starts_with("official.observe.")
                 || name.starts_with("official.parse.")
                 || name.starts_with("official.testing.")
                 || name.starts_with("official.text.")
@@ -29660,8 +29436,8 @@ pub(super) const SCHEDULER: &str = "scheduler";
 fn handler_required(effect: &str, declared: &HashSet<String>) -> bool {
     /// 処理系と標準ライブラリが使い、ハンドラを必要としない効果。
     const HANDLED_BY_RUNTIME: &[&str] = &[
-        "config", "db", "gui", "mut", "native", "net", "observe", "platform", "random", "read",
-        "test", "write", SCHEDULER,
+        "config", "gui", "mut", "native", "net", "observe", "random", "read", "test", "write",
+        SCHEDULER,
     ];
     declared.contains(&normalize_effect_tag_name(effect))
         || CapabilityDescriptor::resolve(effect).is_user_defined()

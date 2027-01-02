@@ -52,19 +52,6 @@
       "type": "object",
       "additionalProperties": { "type": "string", "minLength": 1 }
     },
-    "runtime_profiles": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["profile", "provider", "execution_target"],
-        "properties": {
-          "profile": { "type": "string", "minLength": 1 },
-          "provider": { "type": "string", "minLength": 1 },
-          "execution_target": { "type": "string", "minLength": 1 }
-        }
-      }
-    },
     "project": {
       "type": "object",
       "additionalProperties": false,

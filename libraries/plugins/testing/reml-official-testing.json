@@ -13,12 +13,10 @@
     "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
   },
   "types": [
-    {"canonicalPath":"Arbitrary","declarationKind":"trait"},
     {"canonicalPath":"Snapshot","declarationKind":"trait"},
     {"canonicalPath":"BenchmarkContext","declarationKind":"readonly-record"},
     {"canonicalPath":"Benchmark","declarationKind":"readonly-record"},
     {"canonicalPath":"DocTest","declarationKind":"readonly-record"},
-    {"canonicalPath":"FuzzTarget","declarationKind":"opaque-unique-owner"},
     {"canonicalPath":"PropertyTest","declarationKind":"opaque-unique-owner"},
     {"canonicalPath":"PropertyOptions","declarationKind":"readonly-record"},
     {"canonicalPath":"PropertyReport","declarationKind":"readonly-record"},
@@ -38,7 +36,6 @@
     "official.testing.doctest.discover",
     "official.testing.doctest.run",
     "official.testing.doctest.run_cases",
-    "official.testing.fuzz.target",
     "official.testing.property.property",
     "official.testing.property.property_with_shrink",
     "official.testing.property.run",
@@ -55,7 +52,6 @@
       {"path":"official.testing.doctest.discover","symbol":"reml_official_testing_doctest_discover_v1"},
       {"path":"official.testing.doctest.run","symbol":"reml_official_testing_doctest_run_v1"},
       {"path":"official.testing.doctest.run_cases","symbol":"reml_official_testing_doctest_run_cases_v1"},
-      {"path":"official.testing.fuzz.target","symbol":"reml_official_testing_fuzz_target_v1"},
       {"path":"official.testing.property.property","symbol":"reml_official_testing_property_v1"},
       {"path":"official.testing.property.property_with_shrink","symbol":"reml_official_testing_property_with_shrink_v1"},
       {"path":"official.testing.property.run","symbol":"reml_official_testing_property_run_v1"},

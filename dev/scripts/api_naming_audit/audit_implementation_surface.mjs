@@ -157,10 +157,8 @@ const specOwnerByRoot = [
   ["std.os", "libraries/std/os/reference.md"],
   ["std.concurrency", "libraries/std/concurrency/reference.md"],
   ["std.encode", "libraries/std/encode/reference.md"],
-  ["std.db", "libraries/std/db/reference.md"],
   ["std.c", "libraries/std/c/reference.md"],
   ["std.sys", "libraries/std/sys/reference.md"],
-  ["std.platform", "libraries/std/platform/reference.md"],
   ["std.test", "libraries/std/test/reference.md"],
   ["std.log", "libraries/std/log/reference.md"],
   ["std.crypto", "libraries/std/crypto-identity/reference.md"],
@@ -687,10 +685,8 @@ const familyOwnerFiles = new Map([
   ["std.os", "libraries/std/os/reference.md"],
   ["std.concurrency", "libraries/std/concurrency/reference.md"],
   ["std.encode", "libraries/std/encode/reference.md"],
-  ["std.db", "libraries/std/db/reference.md"],
   ["std.c", "libraries/std/c/reference.md"],
   ["std.sys", "libraries/std/sys/reference.md"],
-  ["std.platform", "libraries/std/platform/reference.md"],
 ]);
 
 function remediationFamily(record) {

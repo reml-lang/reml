@@ -29,7 +29,6 @@
     { "prefix": "spec/boundaries/cases/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },
     { "prefix": "libraries/std/parse/tests/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },
     { "prefix": "libraries/std/prelude/tests/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },
-    { "prefix": "libraries/std/platform/tests/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },
     { "prefix": "libraries/std/test/tests/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },
     { "prefix": "libraries/std/dsl/tests/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },
     { "prefix": "libraries/std/os/tests/matrix/", "role": "contract_fixture", "disposition": "retain_contract_fixture", "validation_level": "typecheck", "owner": "spec-matrix" },

@@ -716,28 +716,28 @@ mod tests {
             template: "lite".into(),
         })
         .expect("project");
-        let artifact = directory.path().join("official-db.package");
+        let artifact = directory.path().join("official-archive.package");
         let artifact_bytes =
-            br#"{"schema":"reml.trait-environment/4","package":"reml-official-db"}"#;
+            br#"{"schema":"reml.trait-environment/4","package":"reml-official-archive"}"#;
         fs::write(&artifact, artifact_bytes).expect("artifact");
         let checksum = format!("sha256:{}", hex_sha256(artifact_bytes));
         let index = directory.path().join("index.json");
         fs::write(
             &index,
             format!(
-                r#"{{"packages":{{"reml-official-db":[{{"version":"0.1.0","checksum":"{checksum}","artifact":"official-db.package","language":{{"profile_id":"reml.canonical","profile_version":7,"edition":"profile-7","reader_mode":"default"}}}}]}}}}"#
+                r#"{{"packages":{{"reml-official-archive":[{{"version":"0.1.0","checksum":"{checksum}","artifact":"official-archive.package","language":{{"profile_id":"reml.canonical","profile_version":7,"edition":"profile-7","reader_mode":"default"}}}}]}}}}"#
             ),
         )
         .expect("index");
         let request = AddDependencyRequest {
             project_root: project.clone(),
-            package: "reml-official-db".into(),
+            package: "reml-official-archive".into(),
             requirement: "^0.1".into(),
             offline_index: index,
         };
         let resolved = plan_add_dependency(&request).expect("resolved artifact");
         apply_add_dependency(&request, &resolved).expect("materialized artifact");
-        let expected = project.join(".reml/packages/reml-official-db/0.1.0/package.artifact");
+        let expected = project.join(".reml/packages/reml-official-archive/0.1.0/package.artifact");
         assert_eq!(
             fs::read(&expected).expect("materialized bytes"),
             artifact_bytes
@@ -751,13 +751,13 @@ mod tests {
         assert_eq!(
             context
                 .dependency_languages
-                .get("reml-official-db")
+                .get("reml-official-archive")
                 .expect("dependency language")
                 .edition,
             "profile-7"
         );
         assert_eq!(
-            context.dependency_languages["reml-official-db"].reader_mode,
+            context.dependency_languages["reml-official-archive"].reader_mode,
             "default"
         );
     }
@@ -807,14 +807,14 @@ mod tests {
         fs::write(
             &index,
             format!(
-                r#"{{"packages":{{"reml-official-db":[{{"version":"0.1.0","checksum":"sha256:{}","artifact":"bad.package"}}]}}}}"#,
+                r#"{{"packages":{{"reml-official-archive":[{{"version":"0.1.0","checksum":"sha256:{}","artifact":"bad.package"}}]}}}}"#,
                 "0".repeat(64)
             ),
         )
         .expect("index");
         let request = AddDependencyRequest {
             project_root: project.clone(),
-            package: "reml-official-db".into(),
+            package: "reml-official-archive".into(),
             requirement: "^0.1".into(),
             offline_index: index,
         };
@@ -827,7 +827,9 @@ mod tests {
             before
         );
         assert!(!project.join("reml.lock").exists());
-        assert!(!project.join(".reml/packages/reml-official-db").exists());
+        assert!(!project
+            .join(".reml/packages/reml-official-archive")
+            .exists());
     }
 
     #[test]

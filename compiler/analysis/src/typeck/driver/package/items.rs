@@ -649,30 +649,6 @@ impl PackageItemImports {
                 &mut declaration_imports,
             );
             if let Err(error) = resolved {
-                if let Some(package) = path.runtime_profile_package() {
-                    if let crate::parser::path_syntax::ModulePathAnchorSyntax::Package {
-                        alias,
-                        ..
-                    } = &path.anchor
-                    {
-                        let correct_package = lock
-                            .direct_dependencies
-                            .iter()
-                            .find(|edge| edge.import_alias == *alias)
-                            .and_then(|edge| packages.get(&edge.package_id))
-                            .is_some_and(|identity| identity.name == package);
-                        if !correct_package {
-                            result
-                                .violations
-                                .push(TypecheckViolation::profile_artifact_required(
-                                    path.span,
-                                    &declaration.tree.render(),
-                                    package,
-                                ));
-                            continue;
-                        }
-                    }
-                }
                 let tree = declaration.tree.render();
                 let written = tree.split(" as ").next().unwrap_or(&tree);
                 // プロファイルから標準の層へ移したモジュールは、パッケージの指定なしの新しい名前を示す。

@@ -153,7 +153,7 @@ mod tests {
         // P13-022 `MetricPoint` needs conversion to preserve the declaration order of timestamp and tags.
         // P13-024 `FfiError` needs conversion between the four public field slots and the native carrier.
         // P13-027 canonicalizes `SignalError` as a public record.
-        // The socket options of `std.net` are public records that the caller builds.
+        // The socket options and `RequestOptions` of `std.net` are public records that the caller builds.
         // P13-028 makes `AuditContext` and `AuditEnvelope` canonical public records
         // and specifies how to convert them to and from the runtime carriers.
         // P13-029 synchronizes `AuditError`, `AuditPolicy`, `CompatibilityLayer`, and
@@ -182,7 +182,7 @@ mod tests {
         // `std.image` adds `Image` and `ImageError` in lexical order.
         // `std.gui.native` adds 18 records that native code builds in declaration order.
         // `std.audio` adds 16 records. Only `AudioLevel` is already in lexical order.
-        assert_eq!((total, changed), (162, 106));
+        assert_eq!((total, changed), (163, 107));
     }
 
     #[test]

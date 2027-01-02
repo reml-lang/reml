@@ -8,7 +8,6 @@ use super::super::{
     RUN_ARTIFACT_METADATA_SCHEMA,
 };
 use super::{artifact::BuildPolicy, settings::ExecutionSettings};
-use reml_contracts::build::RuntimeProfileSelection;
 use reml_contracts::execution::{
     ExecutionAvailabilityProblem, ExecutionCompatibility, ExecutionDiagnostic, ExecutionSelection,
     ExecutionTargetContract,
@@ -234,24 +233,11 @@ pub(super) fn finish(
         && outcome.termination == ExecutionTerminationKind::Exited
         && outcome.exit_status == Some(0)
     {
-        let runtime_profiles = reml_execution::inspection::read_audit(&outcome.audit);
-        let kind = build.policy.artifact_kind.expect("build artifact kind");
-        let artifact_kind = serde_json::to_value(kind).expect("artifact kind must serialize");
-        for selection in &runtime_profiles {
-            println!(
-                "{}（提供元 {}、実行対象 {}、成果物 {}）",
-                selection.profile,
-                selection.provider,
-                selection.execution_target,
-                artifact_kind.as_str().unwrap_or_default(),
-            );
-        }
         metadata(
             &outcome,
             build,
             output.metadata_path.as_deref(),
             provenance.target_resolution.clone(),
-            runtime_profiles,
         );
     }
     if let Some(path) = output.outcome_path {
@@ -403,7 +389,6 @@ fn metadata(
     build: BuildMetadata,
     requested_path: Option<&std::path::Path>,
     resolution: ResolvedTargetProfile,
-    runtime_profiles: Vec<RuntimeProfileSelection>,
 ) {
     let artifact_path = outcome
         .artifact_directory
@@ -480,7 +465,6 @@ fn metadata(
         artifact_path,
         digests,
         target_resolution: Some(resolution),
-        runtime_profiles,
         toolchain_versions: outcome
             .audit
             .iter()

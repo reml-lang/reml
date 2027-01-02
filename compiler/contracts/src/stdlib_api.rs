@@ -7,6 +7,7 @@ use std::sync::OnceLock;
 ///
 /// The old names are not aliases. They exist only so that a diagnostic can name the replacement.
 const MOVED_MODULES: &[(&str, &str)] = &[
+    ("official.net", "std.net"),
     ("profile.audio", "std.audio"),
     ("profile.gpu", "std.gpu"),
     ("profile.gui", "std.gui.native"),
@@ -984,10 +985,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_038);
-        assert_eq!(manifest.counts.types, 472);
+        assert_eq!(manifest.counts.values, 1_044);
+        assert_eq!(manifest.counts.types, 473);
         assert_eq!(manifest.counts.constructors, 516);
-        assert_eq!(manifest.counts.total, 2_026);
+        assert_eq!(manifest.counts.total, 2_033);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -1054,7 +1055,7 @@ mod tests {
                 (StdApiTargetAvailability::Pure, 476),
                 (StdApiTargetAvailability::WasiP2, 52),
                 (StdApiTargetAvailability::NativeOnly, 231),
-                (StdApiTargetAvailability::UnsupportedInitial, 279),
+                (StdApiTargetAvailability::UnsupportedInitial, 285),
             ])
         );
     }
@@ -1092,7 +1093,7 @@ mod tests {
 
     #[test]
     fn official_package_functions_resolve_canonical_ids_from_package_contracts() {
-        let path = "official.db.register_driver";
+        let path = "official.archive.open";
         let id = StdApiId::from_canonical_path(path);
         assert_eq!(canonical_value_path(id).as_deref(), Some(path));
         assert!(is_canonical_value_operation(path, id));

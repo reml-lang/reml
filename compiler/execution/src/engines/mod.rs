@@ -5,7 +5,6 @@ pub(crate) mod component_wasm;
 pub(crate) mod core_wasm;
 pub(crate) mod lli;
 pub(crate) mod mir_run;
-pub(crate) mod native_fixture_profiles;
 pub(crate) mod orc;
 pub(crate) mod wasi_component;
 

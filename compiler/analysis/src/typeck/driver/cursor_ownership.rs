@@ -17,11 +17,10 @@ use typed::{
 pub(super) fn check(
     module: &typed::TypedModule,
     env: &TypeEnv,
-    host_profile_enabled: bool,
     imports: Option<&PackageItemImports>,
     export_path: Option<&str>,
 ) -> (Vec<TypecheckViolation>, Vec<PackageSyncOwnershipFunction>) {
-    let context = ModuleContext::new(env, host_profile_enabled, imports);
+    let context = ModuleContext::new(env, imports);
     let paths = export_path.map(|path| [path]);
     let (violations, ownership) = check_modules(
         &[(0, module, &context)],
@@ -50,7 +49,6 @@ pub(super) struct ImportedFunction {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct ModuleContext {
     types: TypeDeclView,
-    host_profile_enabled: bool,
     imports: HashMap<String, ImportedFunction>,
 }
 
@@ -110,14 +108,9 @@ impl TypeDeclView {
 }
 
 impl ModuleContext {
-    pub(super) fn new(
-        env: &TypeEnv,
-        host_profile_enabled: bool,
-        imports: Option<&PackageItemImports>,
-    ) -> Self {
+    pub(super) fn new(env: &TypeEnv, imports: Option<&PackageItemImports>) -> Self {
         Self {
             types: TypeDeclView(env.type_decl_tables()),
-            host_profile_enabled,
             imports: imports.map_or_else(HashMap::new, PackageItemImports::sync_ownership_imports),
         }
     }
@@ -520,10 +513,9 @@ fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
             "std.concurrency.task.race_index",
             "std.concurrency.task.try_race",
             "std.concurrency.task.first_success",
-            "std.net.http.request",
-            "official.net.http.send",
-            "official.net.http.get",
-            "official.net.http.get_json",
+            "std.net.http.send",
+            "std.net.http.get",
+            "std.net.http.get_json",
             "std.os.process.wait",
             "std.os.process.try_wait",
             "std.os.process.terminate",
@@ -538,18 +530,6 @@ fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
         ]
         .iter()
         .any(|path| id == Some(StdApiId::from_canonical_path(path)))
-}
-
-fn host_borrows_first_argument(id: Option<StdApiId>) -> bool {
-    [
-        "profile.host.event.create_loop",
-        "profile.host.event.post",
-        "profile.host.event.receive",
-        "profile.host.event.suspend",
-        "profile.host.event.resume",
-    ]
-    .iter()
-    .any(|path| id == Some(StdApiId::from_canonical_path(path)))
 }
 
 fn contains_sync_owner<'a>(
@@ -1127,15 +1107,7 @@ impl<'module> Checker<'module> {
         self.owns_sync(ty)
             || self.owns_file(ty)
             || standard
-                && (ty.starts_with("Iter<")
-                    || ty.starts_with("Generator<")
-                    || ty == "Child")
-            || standard
-                && context.host_profile_enabled
-                && matches!(
-                    ty.strip_prefix("profile.host.").unwrap_or(ty),
-                    "Host" | "CapabilityGrant" | "EventLoop" | "EventLoopOptions" | "SuspendToken"
-                )
+                && (ty.starts_with("Iter<") || ty.starts_with("Generator<") || ty == "Child")
     }
 
     fn identifier(&mut self, expr: &TypedExpr, bindings: &mut Bindings<'_>, consume: bool) {
@@ -1634,9 +1606,7 @@ impl<'module> Checker<'module> {
                     || bindings.borrows_resource(callee)
                     || matches!(&callee.kind, TypedExprKind::Identifier { ident }
                         if is_stream_method(&ident.name)
-                            && bindings.lookup(&ident.name).is_none())
-                    || (self.contexts[&self.module].host_profile_enabled
-                        && host_borrows_first_argument(api_id));
+                            && bindings.lookup(&ident.name).is_none());
                 let formal_parameters = super::callable_type_parts(&callee.ty)
                     .map(|(parameters, _)| parameters)
                     .unwrap_or_default();

@@ -37,13 +37,10 @@ const SEARCH_TERMS: &[(&str, &[&str])] = &[
     ),
     (
         "std.net.http.request",
-        &["標準 HTTP", "HTTP 送信", "HTTP 前段"],
+        &["HTTP 要求", "HTTP 要求の組み立て"],
     ),
-    (
-        "official.net.http.send",
-        &["公式 HTTP", "HTTP 送信", "HTTP 取消し"],
-    ),
-    ("official.net.http.get", &["公式 HTTP", "HTTP GET"]),
+    ("std.net.http.send", &["HTTP 送信", "HTTP 取消し"]),
+    ("std.net.http.get", &["HTTP GET", "HTTP 取得"]),
     ("std.test.test", &["テスト", "基本のテスト"]),
     (
         "official.testing.snapshot.assert_snapshot",
@@ -61,7 +58,7 @@ const RELATED: &[(&str, &[&str])] = &[
     ),
     (
         "std.net.http.request",
-        &["official.net.http.send", "official.net.http.get"],
+        &["std.net.http.send", "std.net.http.get"],
     ),
     (
         "std.test.test",
@@ -74,7 +71,7 @@ const SECTIONS: &[(&str, &str)] = &[
     ("std.text.find", "6-検索置換ビルダー"),
     ("std.text.unicode.normalize", "8-stdtextunicode"),
     ("std.net.http.request", "6-stdnethttp"),
-    ("official.net.http.send", "41-標準httpからの移行"),
+    ("std.net.http.send", "6-stdnethttp"),
 ];
 
 #[derive(Serialize)]

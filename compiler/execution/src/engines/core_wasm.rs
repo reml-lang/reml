@@ -1283,19 +1283,6 @@ fn compile_core_wasm_impl(
             )
         }
     };
-    let profile_diagnostics =
-        super::native_fixture_profiles::wasm_diagnostics(&mir, &options.target);
-    if !profile_diagnostics.is_empty() {
-        return outcome(
-            options,
-            ExecutionTerminationKind::Rejected,
-            None,
-            profile_diagnostics,
-            audit,
-            timings,
-            retained.map(|path| path.to_string_lossy().into_owned()),
-        );
-    }
     let engine = if wasi_command { "wasi" } else { "wasm" };
     if let Some(diagnostic) =
         reml_driver::preflight::unsupported_mir_engine_diagnostic(&mir, engine)

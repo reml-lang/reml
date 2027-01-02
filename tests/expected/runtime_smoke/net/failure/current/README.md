@@ -16,11 +16,11 @@
   - `Url.build` invalid path
   - `Url.build` invalid query
   - `Url.build` invalid fragment
-  - `Http.request` connect refused
-  - `Http.request` invalid response (missing terminator)
-  - `Http.request` invalid response (invalid status line)
-  - `Http.request` invalid response (malformed header)
-  - `Http.request` invalid response (duplicate header)
+  - `Http.send` connect refused
+  - `Http.send` invalid response (missing terminator)
+  - `Http.send` invalid response (invalid status line)
+  - `Http.send` invalid response (malformed header)
+  - `Http.send` invalid response (duplicate header)
 
 ここでは error shape の current truth だけを固定する。
 

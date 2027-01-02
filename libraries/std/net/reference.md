@@ -45,7 +45,7 @@
 | async transport、timeout / retry、scheduler / pool運用 | [`std.concurrency`](../concurrency/reference.md) | ネットワーク操作と非同期運用の境界 |
 | OS固有のsocket・handleと内部provider | [`std.os`](../os/reference.md) | 移植的な意味論とOS固有契約の接続 |
 
-**基本章と製品仕様の境界。** HTTPのcompatibility forwarderとpackageの利用条件は[§6](#6-stdnethttp)・[`official.net`](../../plugins/net/reference.md)を読み合わせる。上の拡張方針、個別に確定したpackageの契約、targetごとの実証範囲を区別し、名前の対応だけで提供済みとは判断しない。
+**基本章と製品仕様の境界。** HTTPは[§6](#6-stdnethttp)にまとめる。上の拡張方針、個別に確定したpackageの契約、targetごとの実証範囲を区別し、名前の対応だけで提供済みとは判断しない。
 
 文書の成熟度、基本APIと製品境界、型・効果・capability・ownerとengine / targetの実装対応は実行台帳のF362で追跡する。内部Rust moduleやcatalogの登録、過去の限定的な検証記録は、それぞれが示す範囲で確認する。
 
@@ -88,7 +88,7 @@
 
 - 下位章の見取り図: `std.net.addr`, `std.net.tcp`, `std.net.udp`, `std.net.url`, `std.net.http`, `std.net.websocket`, `std.net.mime`, `std.net.naming`
 
-見取り図のWebSocket・MIMEを含む分類と、実際の公開パス・正本・提供範囲の対応は実行台帳のF363で照合する。記載した系列名だけから、互換aliasや新しい公開入口を補わない。
+見取り図の分類と、実際の公開パス・正本・提供範囲の対応は実行台帳のF363で照合する。記載した系列名だけから、互換aliasや新しい公開入口を補わない。
 
 ### 3.1 sibling 章への読み分け
 
@@ -104,10 +104,8 @@
 | --- | --- | --- |
 | URL | [URL の解析と構築](#url-の解析と構築) | 構文・正規化・authorityと、通信に依存する操作の条件 |
 | アドレスと名前解決 | [アドレスと名前解決](#アドレスと名前解決) | 純粋な解析・整形と、DNS / resolverを利用する操作 |
-| HTTP | [§6](#6-stdnethttp)・[`official.net`](../../plugins/net/reference.md) | 基本型とclient、別IDを持つpackageの公開契約・明示import条件 |
+| HTTP | [§6](#6-stdnethttp) | 要求の組み立て、送信、上限と取消し、失敗 |
 | TCP / UDP | [§7](#7-stdnettcp)・[§8](#8-stdnetudp) | 接続、送受信、終了の契約 |
-| WebSocket | [公式ネットワークパッケージ §6](../../plugins/net/reference.md#6-websocket-api) | 見取り図の区分と、`official.net.websocket`の具体的な公開名・package条件 |
-| MIME | F363の照合事項 | 本章には個別署名を列挙していないため、正本・公開面・提供範囲の対応を確認する |
 
 上表は見取り図を読むための導線である。`std.net.*`の名前とpackage / profileの名前の対応を、同じAPI IDや同じ署名を持つaliasとみなさない。元の契約を保つ条件と移行の境界は、対応する個別節で確認する。
 
@@ -335,14 +333,28 @@ enum UrlErrorKind =
 
 ## 6. `std.net.http`
 
-本節は、基本clientの生成とHTTP requestの実行、入力と結果の所有権、失敗、互換面と製品仕様の境界を定める。効果とcapabilityは[§4](#4-効果タグと-capability)、URLは[URL の解析と構築](#url-の解析と構築)と読み合わせる。
+HTTP の要求を組み立てて送り、応答を受け取る。効果とcapabilityは[§4](#4-効果タグと-capability)、URLは[URL の解析と構築](#url-の解析と構築)と読み合わせる。
 
-| 基本操作 | 役割と返値 | 効果 |
+```reml
+use std.net.http as Http
+
+fn fetch(url: Url, config: ClientConfig, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} {
+  let client = try Http.client(config)
+  let request = Http.header(Http.request(HttpMethod.Get, url), "Accept", "text/plain")
+  Http.send(client, request, options)
+}
+```
+
+| 操作 | 役割と返値 | 効果 |
 | --- | --- | --- |
 | `Http.client` | `ClientConfig` を検証して `Result<Client, HttpError>` を返す | `@pure` |
-| `Http.request` | `Client`と`Request`を借用し、`Result<Response, HttpError>`を返す | `effect {net}` |
+| `Http.request` | メソッドと URL から、ヘッダーと本文が空の `Request` を作る | `@pure` |
+| `Http.header`、`Http.query`、`Http.body` | 元の要求を変えずに、ヘッダー、クエリー、本文を加えた新しい `Request` を返す | `@pure` |
+| `Http.send` | 要求を送り、応答全体を受け取る | `!{net, io.async}` |
+| `Http.get` | URL への GET を組み立てて送る | `!{net, io.async}` |
+| `Http.get_json` | GET の応答本文を `Json` として読む | `!{net, io.async}` |
 
-以下は公開型と基本署名の宣言である。製品APIの同名操作との比較は本節末尾を参照する。
+以下は公開型と署名の宣言である。
 
 ```reml
 enum HttpMethod = Get | Post | Put | Patch | Delete | Head | Options
@@ -366,18 +378,31 @@ type ClientConfig = {
   default_headers: Map<string, string>,
 }
 
+type RequestOptions = {
+  max_body_bytes: uint,
+  max_json_depth: uint,
+  cancellation: Cancellation,
+}
+
 type Client
 
-fn Http.client(config: ClientConfig) -> Result<Client, HttpError>     // `@pure`
-fn Http.request(client: Client, request: Request) -> Result<Response, HttpError> // `effect {net}`
+fn std.net.http.client(config: ClientConfig) -> Result<Client, HttpError>
+fn std.net.http.request(method: HttpMethod, url: Url) -> Request
+fn std.net.http.header(request: Request, name: string, value: string) -> Request
+fn std.net.http.query(request: Request, name: string, value: string) -> Request
+fn std.net.http.body(request: Request, body: bytes) -> Request
+fn std.net.http.send(client: Client, request: Request, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async}
+fn std.net.http.get(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async}
+fn std.net.http.get_json(client: Client, url: Url, options: RequestOptions) -> Result<Json, HttpError> !{net, io.async}
 ```
 
-**型と構築条件。** 次の4つのrecordは読み取り専用であり、フィールド再代入を認めない。利用者が入力を構築する型と、操作結果から取得する型を分ける。
+**型と構築条件。** 次の5つのrecordは読み取り専用であり、フィールド再代入を認めない。利用者が入力を構築する型と、操作結果から取得する型を分ける。
 
 | 型 | 値の取得・構築 | 読み合わせること |
 | --- | --- | --- |
 | `ClientConfig` | 利用者がrecord literalで構築する | 入力recordの寿命と、client内のheader保持を区別する |
-| `Request` | 利用者がrecord literalで構築する | `Url`・headers・bodyの所有と、request呼出し中の借用 |
+| `Request` | `Http.request` などの操作、またはrecord literalで構築する | `Url`・headers・bodyの所有と、request呼出し中の借用 |
+| `RequestOptions` | 利用者がrecord literalで構築する | 送信ごとの上限と取消し |
 | `Response` | 操作結果から取得する。raw record literalからの構築は認めない | 親`Result`と、保持したnested ownerの寿命 |
 | `HttpError` | 失敗結果から取得する。raw record literalからの構築は認めない | `status`・`cause`を含む全フィールドの所有 |
 
@@ -387,16 +412,29 @@ fn Http.request(client: Client, request: Request) -> Result<Response, HttpError>
 - `Response.status` は `100..=599` を想定する。
 - `Request.url` は `std.net.url` の `Url` 型を使う。
 
-macOS arm64 の LLVM AOT では、`Text.utf8.encode("")` を格納した `Request` と公式の要求ビルダーで作った `Request` の両方で、長さ0の本文を送信できる。 公開のループバック対照
+macOS arm64 の LLVM AOT では、`Text.utf8.encode("")` を格納した `Request` と `Http.request` で作った `Request` の両方で、長さ0の本文を送信できる。 公開のループバック対照
+
+**要求の組み立て。** `header`、`query`、`body` は入力を呼出し中だけ借用し、独立した `Request` を返す。元の要求はそのまま使える。
+
+- `header` は、同じ綴りの名前があれば値を置き換える。名前は空でないASCIIトークン、値はCR/LFを含まないものでなければならない。組み立てた時点では調べず、`send` が接続の前に `ProtocolViolation` と `net.http.invalid_header` を返す。record literalで作った要求も同じように調べる。
+- `query` は、名前と値のUTF-8バイト列をパーセントエンコードし、URLにあるクエリーの後ろへ加える。フラグメントは変えない。
+- `Host`、`Content-Length`、`Connection` は送信時に決め、利用者の指定を使わない。
+
+**上限と取消し。** `RequestOptions` は送信ごとに渡す。
+
+- `max_body_bytes` と `max_json_depth` は1以上でなければならない。0なら通信せずに `net.http.invalid_body_limit` または `net.http.invalid_json_limit` を返す。
+- 応答の本文が `max_body_bytes` を超えると、本文を捨てて `BodyTooLarge` と `net.http.body_too_large` を返す。
+- `get_json` は本文の上限を先に調べ、UTF-8とJSONを検証する。JSONとして読めなければ `net.http.invalid_json`、入れ子が `max_json_depth` を超えれば `net.http.json_depth_exceeded` を返す。
+- 取消し済みの `cancellation` を渡すと、接続せずに `net.http.cancelled` を返す。接続、送信、受信の待機中の取消しでも同じ診断キーを返す。
 
 **Clientの所有と呼出し中の借用。**
 
 - `Client` は実装表現を公開しない一意所有handleであり、暗黙cloneを禁止する。直接の再束縛は所有権をmoveし、移動元の再利用はfrontendの安定診断`ownership.unique.use_after_move`として拒否し、backend/runtimeへ到達させない。
-- `Http.request` は`Client`と`Request`をcall中だけborrowし、requestの成否にかかわらず両者の所有権を消費しない。呼出後も同じ`Client`を利用でき、入力`Request`とその`Url`は呼出側のscopeで通常どおり解放する。handleはlexical scope終了時にversioned lifecycle ABIで閉じ、明示closeとdrop fallbackが重なっても実資源の解放は一度だけとする。
+- `Http.send` は`Client`と`Request`をcall中だけborrowし、送信の成否にかかわらず両者の所有権を消費しない。呼出後も同じ`Client`を利用でき、入力`Request`は失敗や取消しの後も送り直せる。`Request`とその`Url`は呼出側のscopeで通常どおり解放する。handleはlexical scope終了時にversioned lifecycle ABIで閉じ、明示closeとdrop fallbackが重なっても実資源の解放は一度だけとする。
 
 **結果と失敗。** 成功値と失敗値は、それぞれが保持するフィールドを再帰的に所有する。
 
-- `Http.request`の返却値はowned `Result`である。成功時の`Response` recordは`body`、`headers`、`status`を再帰的に所有し、外側`Result`のcopyは`inc_ref`、各ownerのscope終了は`dec_ref`で閉じる。recordから保持したnested ownerは外側`Result`を先にdropしても有効であり、最後のownerがdropされた時点で一度だけ解放する。
+- `Http.send`の返却値はowned `Result`である。成功時の`Response` recordは`body`、`headers`、`status`を再帰的に所有し、外側`Result`のcopyは`inc_ref`、各ownerのscope終了は`dec_ref`で閉じる。recordから保持したnested ownerは外側`Result`を先にdropしても有効であり、最後のownerがdropされた時点で一度だけ解放する。
 - 失敗時の`HttpError` recordは`cause: Option<NetError>`を含む全fieldを再帰的に所有する。connection failureで`cause.url`を設定する場合、その`Url`は独立したforeign ownerとしてURL registry entryを保持し、`HttpError`の最終dropから再帰的に解放する。元の`Request.url`のownerとは独立しており、一方のdropが他方を無効化してはならない。
 
 **handleとconfigの検証。** client生成の返値、設定の検証時点、安定した診断キーを分けて確認する。
@@ -438,29 +476,27 @@ LLVM はネイティブの `HttpError` と `cause` 内の `NetError` を公開�
 | `NotSent` | 設定・要求の検証や接続で失敗するなど、試行がHTTP要求の書き込みに達していない。 |
 | `PossiblySent` | HTTP要求の書き込みに達した。相手側の受理や処理が確定したかは分からない。 |
 | `ResponseStarted` | 応答のバイトを受け取った。構文を確認できた最終ステータスを `status` に、全体を解析できた最終ヘッダーを `response_headers` に保持する。 |
-| `Unknown` | 進行状況を返さない提供元の失敗など、試行がどこまで進んだかを確認できない。 |
+| `Unknown` | 試行がどこまで進んだかを確認できない。今の `std.net.http` の操作は返さない。 |
 
 `Content-Length` の長さに達する前に本文が途切れた場合や、chunked応答の終端がない場合は、`net.http.incomplete_response` と `ResponseStarted` を返す。途中の本文は成功値として公開しない。例えば201のステータスと `Location` が分かっていれば、呼出し側は作成した資源を照会できる。再送の判断には、進行状況、操作の冪等性、本文の再現可否、呼出し側の方針を合わせて使う。 [N91の採用仕様](decisions/rationale.md#n91-通信エラーと要求を再送できる条件) [HTTP/1.1のメッセージ長](https://www.rfc-editor.org/rfc/rfc9112.html#section-6.3)
 
-**基本APIと製品仕様。** 以下の基本契約と互換方針を保持し、具体的なpackage APIは[`official.net`](../../plugins/net/reference.md)と読み合わせる。
+**タスクの取消し。** 実行中のタスクが取り消されると、HTTPの送信は、接続・送信・受信のどの待機からも `HttpErrorKind.Timeout` と診断キー `net.http.cancelled` を持つ `Err` で戻る。`RequestOptions` に別の `Cancellation` を渡していても同じである。`Tcp.connect`、`Tcp.accept`、`Tcp.read`、`Tcp.write`、`Udp.send_to`、`Udp.receive_from` は、渡した `Cancellation` の取消しと同じ `NetErrorKind.Timeout` と `net.cancelled` を返す。 [通信の待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_network.reml)
 
-- request / response、header、status、client 基本契約の細部は `std.net.http` を正本として読む。
-- 基本のHTTP通信は `std.net.http` が提供する。送信オプションや応答の読み取り制御が必要な場合は、依存関係に `reml-official-net` を追加して `official.net` を明示的にimportする。公開入口にはそれぞれ別のAPI IDを割り当てる。
-- `reml-official-net`の配布artifactとtarget側frontend / execution projectionが存在しない段階では、既存`std.net.http`面をboundary-compatibility実体として維持し、core compilerへ`official.net`をbuiltin注入しない。source削除にはtargetの先行提供、利用観測、deprecation、exact fix-it、移行期間、明示的なremoval authorizationを要する。
-- このproduct境界は`Client`の一意所有lifecycle、capability検査、`Http.request`のborrow / owned-result契約、stable diagnosticを変更しない。target package実装時も同じ契約を継承しなければならない。
+<a name="std-net-http-migration"></a>
 
-**同名操作の比較。** 別API IDを持つ操作は、名前だけで引数・返値・所有権まで同じとは判断しない。
+**以前の名前からの書き換え。** パッケージ `reml-official-net` の依存と `use package(…).official.net` を消し、`use std.net.http as Http` と書く。
 
-| 基本/互換面 | 本節の基本署名 | 製品仕様で比較する操作 |
-| --- | --- | --- |
-| `std.net.http.client` | `ClientConfig`の検証結果を`Result<Client, HttpError>`で返す | `official.net.http.client`は`ClientOptions`を受け、同じ時点で検証して公式の診断キーを返す |
-| `std.net.http.request` | `Client`と`Request`を借用し、`Result<Response, HttpError>`を返す | `official.net.http.request`はmethodとURLから`Request`を構築する。送信は`official.net.http.send`を参照する |
+| 以前 | 今 |
+| --- | --- |
+| `Http.request(client, request)` | `Http.send(client, request, options)` |
+| `Net.http.request`、`header`、`query`、`body`、`send`、`get`、`get_json`、`client` | `Http` の同じ名前の操作 |
+| 型 `Body`、`HeaderName`、`ClientOptions` | `bytes`、`string`、`ClientConfig` |
+| `Net.http.read_body`、`body_stream` | `response.body` を読む |
+| `Net.http.close` | 不要。`Response` は使い終わると解放される |
+| 診断キー `official.net.http.invalid_client_options` | `net.http.invalid_client_config` |
+| そのほかの診断キー `official.net.http.*` | `net.http.*` |
 
-標準と公式の送信入口はいずれも `Client` と `Request` を呼出し中だけ借用する。設定の誤りは、どちらもクライアントを作るときの `Err` で受け取る。公式HTTPへ移行する場合は `official.net.http.client` の `Err` を処理し、`official.net.http.request` で要求を構築して `official.net.http.send(client, request, options)` で送る。本文の上限や取消しは `RequestOptions` に指定する。 [公式HTTPの移行例](../../plugins/net/reference.md#41-標準httpからの移行)
-
-**タスクの取消し。** 実行中のタスクが取り消されると、標準と公式のHTTP送信は、接続・送信・受信のどの待機からも `HttpErrorKind.Timeout` と診断キー `official.net.http.cancelled` を持つ `Err` で戻る。`std.net.http.request` には取消しの引数がないが、同じように戻る。`Tcp.connect`、`Tcp.accept`、`Tcp.read`、`Tcp.write`、`Udp.send_to`、`Udp.receive_from` は、渡した `Cancellation` の取消しと同じ `NetErrorKind.Timeout` と `net.cancelled` を返す。 [通信の待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_network.reml)
-
-元の互換方針と具体的な署名の適合、config検証・timeout/redirect、capability、成功/失敗のownerとengine / targetの対応は実行台帳のF367で照合する。adapterの意味を新たに選んだり、限定的なHTTP/TLS証拠を全transportの保証へ広げたりしない。
+署名の適合、config検証・timeout/redirect、capability、成功/失敗のownerとengine / targetの対応は実行台帳のF367で照合する。adapterの意味を新たに選んだり、限定的なHTTP/TLS証拠を全transportの保証へ広げたりしない。
 
 ## 7. `std.net.tcp`
 
@@ -662,7 +698,7 @@ enum NetErrorKind =
 
 「該当項目」と、各イベントで必須となるキー集合を区別する。8キーすべてを全イベントへ一律に要求したとは読まない。初期イベント集合の列挙も、全provider・全engineでの発火実証を意味しない。
 
-**標準・公式HTTPの呼び出しと試行。** 呼び出しごとに一つの UUID を発行し、その呼び出しの `AuditEnvelope.audit_id` に設定する。同じURLに対する並行呼び出しにもそれぞれ別のIDを割り当てる。
+**HTTPの呼び出しと試行。** 呼び出しごとに一つの UUID を発行し、その呼び出しの `AuditEnvelope.audit_id` に設定する。同じURLに対する並行呼び出しにもそれぞれ別のIDを割り当てる。
 
 | イベント | 記録の時点 | `net.attempt` |
 | --- | --- | --- |
@@ -673,7 +709,7 @@ enum NetErrorKind =
 
 4イベントは `net.url`、`net.method`、`net.status`、`net.request_bytes`、`net.response_bytes`、`net.elapsed_ms`、`net.attempt` を持つ。終了イベントには `net.outcome` と `error.code` も付ける。終了時のステータスと本文バイト数は最後の試行で取得した値とする。要求の本文バイト数はソケットへ書き込んだ分、応答の本文バイト数は読み取ってフレーミングを除いた分を数える。本文の取得が途中で止まっても、判明したステータスと取得済みバイト数を記録する。不明な値は `null`、実測がゼロの場合は `0` を記録する。
 
-`net.outcome` は応答受信完了 `response_complete`、通信失敗 `transport_error`、期限切れ `timed_out`、利用者による取消し `cancelled`、試行前の入力や権限の拒否 `rejected` のいずれかとする。全本文を受け取った後に公式APIの本文制限やJSON変換で失敗した場合は `response_complete` と該当の `error.code` を併記する。呼び出しの通信結果は終了イベントから集計する。 [採用仕様 N92](decisions/rationale.md#n92-ネットワーク監査の相関と終了結果の集計) [監査集計の手順](../../../docs/guides/tooling/audit-metrics.md#httpの終了結果の集計)
+`net.outcome` は応答受信完了 `response_complete`、通信失敗 `transport_error`、期限切れ `timed_out`、利用者による取消し `cancelled`、試行前の入力や権限の拒否 `rejected` のいずれかとする。全本文を受け取った後に本文の上限やJSONの変換で失敗した場合は `response_complete` と該当の `error.code` を併記する。呼び出しの通信結果は終了イベントから集計する。 [採用仕様 N92](decisions/rationale.md#n92-ネットワーク監査の相関と終了結果の集計) [監査集計の手順](../../../docs/guides/tooling/audit-metrics.md#httpの終了結果の集計)
 
 **ネイティブの `std.net.tcp.connect`。** 提供元では、`net.tcp.connect` の登録、現在の実行への付与、Stable以上のStage、`net` の許可範囲と提供状態を接続直前に照合する。拒否は `NetErrorKind.PermissionDenied` を持つ `NetError` として返す。権限を確認した後にOSが接続を拒否した場合は `NetErrorKind.ConnectionRefused` を返す。関数自体に `@requires_capability` がある場合は、関数に入る前の権限照合も行う。
 

@@ -1585,7 +1585,7 @@ pub(super) mod url_runtime_tests {
     fn net_bridge_url_parse_failure_matches_current_oracle() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let unsupported = super::Url_u002Eparse(RuntimeAbiString {
             data: "ftp://example.com/health".as_ptr() as *const i8,
@@ -1680,9 +1680,9 @@ pub(super) mod url_runtime_tests {
             "url parse invalid fragment oracle drifted"
         );
 
-        let events = registry.capability_checks();
+        let events = registry.capability_checks_since(baseline);
         assert!(
-            events[baseline..].is_empty(),
+            events.is_empty(),
             "url parse failure must not emit audit events"
         );
     }

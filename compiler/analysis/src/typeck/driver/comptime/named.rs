@@ -375,7 +375,7 @@ fn infer_initializer(
         }],
         ..Default::default()
     };
-    let (ownership_errors, _) = cursor_ownership::check(&module, env, false, None, None);
+    let (ownership_errors, _) = cursor_ownership::check(&module, env, None, None);
     violations.extend(ownership_errors);
     if let Err(reason) = seal_match_coverage_witnesses(&mut module) {
         violations.push(TypecheckViolation::record_field_error(

@@ -21,7 +21,6 @@ const LIBRARY_CALLBACKS: &[&str] = &[
     "Result_u002Etap_ok",
     "reml_official_math_map_v1",
     "reml_official_math_reduce_v1",
-    "reml_official_observe_trace_in_span_v1",
     "reml_official_testing_benchmark_v1",
     "reml_official_testing_property_run_v1",
     "reml_private_parse_run_with_span_v1",

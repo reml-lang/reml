@@ -139,7 +139,7 @@ mod audit_runtime_tests {
         use reml_contracts::net_http_audit::{ATTEMPT, FINISH, MISSING_METADATA};
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
         let mut envelope = AuditEnvelope::new();
         envelope.audit_id = Some(uuid::Uuid::new_v4().to_string());
         insert_net_http_audit_metadata(
@@ -158,8 +158,7 @@ mod audit_runtime_tests {
         envelope.metadata.remove("net.status");
         let id = envelope.audit_id.clone();
         record_network_envelope(envelope, "std.net.http", "net.http.client");
-        let events = registry.capability_checks();
-        let events = &events[baseline..];
+        let events = registry.capability_checks_since(baseline);
         assert_eq!(events.len(), 3);
         assert_eq!(events[0].event_kind(), Some(FINISH));
         assert_eq!(events[0].envelope.metadata["net.request_bytes"], 0);
@@ -177,7 +176,7 @@ mod audit_runtime_tests {
     fn http_and_udp_events_match_the_recorded_metadata() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let url = RuntimeAbiString {
             data: "https://example.com/health".as_ptr() as *const i8,
@@ -202,8 +201,8 @@ mod audit_runtime_tests {
             );
         }
 
-        let events = registry.capability_checks();
-        let new_events = &events[baseline..];
+        let events = registry.capability_checks_since(baseline);
+        let new_events = &events;
         assert_eq!(new_events.len(), 4);
         assert_eq!(
             new_events[0].event_kind(),

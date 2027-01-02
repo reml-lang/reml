@@ -670,10 +670,6 @@ fn mutable_local_borrow_target<'a>(
     state: &mut InferState<'_, '_>,
 ) -> Option<&'a Type> {
     const MUTABLE_RECEIVER_APIS: &[StdApiId] = &[
-        StdApiId::from_canonical_path("profile.host.event.post"),
-        StdApiId::from_canonical_path("profile.host.event.receive"),
-        StdApiId::from_canonical_path("profile.host.event.suspend"),
-        StdApiId::from_canonical_path("profile.host.event.resume"),
         StdApiId::from_canonical_path("official.archive.entries"),
         StdApiId::from_canonical_path("official.archive.extract"),
     ];
@@ -688,23 +684,8 @@ fn mutable_local_borrow_target<'a>(
         == Some(Ownership::BorrowedMut)
         || (id.is_none() && graphics_handle(target, state));
     let mutable_receiver = index == 0 && id.is_some_and(|id| MUTABLE_RECEIVER_APIS.contains(&id));
-    const DATABASE_RECEIVER_APIS: &[StdApiId] = &[
-        StdApiId::from_canonical_path("official.db.query.prepare"),
-        StdApiId::from_canonical_path("official.db.query.execute"),
-        StdApiId::from_canonical_path("official.db.query.execute_with_args"),
-        StdApiId::from_canonical_path("official.db.query.query"),
-        StdApiId::from_canonical_path("official.db.query.query_with_args"),
-        StdApiId::from_canonical_path("official.db.query.next"),
-        StdApiId::from_canonical_path("official.db.transaction.begin"),
-    ];
-    let database_receiver = index == 0 && id.is_some_and(|id| DATABASE_RECEIVER_APIS.contains(&id));
     let actual = state.solver.substitution().apply(argument_type);
-    let database_session = database_receiver
-        && matches!(target.as_ref(), Type::Var(_))
-        && matches!(&actual, Type::App { constructor, .. } if matches!(constructor.as_str(), "Connection" | "PooledConnection" | "Transaction"));
-    if !(graphics_borrow || mutable_receiver || database_receiver)
-        || (actual != **target && !database_session)
-    {
+    if !(graphics_borrow || mutable_receiver) || actual != **target {
         return None;
     }
     let argument = argument?;

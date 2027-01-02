@@ -32,7 +32,7 @@ dynamic FFIのsafe DSLを使う場合は、[型付き動的 FFI の公開範囲]
 | --- | --- |
 | ABI / FFI / raw の公開境界 | 本章。C ABI 共通の契約から、型・メモリなどの個別契約へ進む |
 | C のオブジェクトポインタの読み書き、移動、アトミック操作 | [`base.intrinsics`](../../base/intrinsics/reference.md) |
-| OS 固有の契約 | [`std.os`](../os/reference.md)の `std.platform.*` |
+| OS 固有の契約 | [`std.os`](../os/reference.md) |
 | 実行環境・監視・監査 | [診断・監査・権限](../../../runtime/reference/diagnostics-audit-capabilities.md)の `std.system.*` |
 | 診断の基本モデル | [`std.errors`](../errors/reference.md)の `std.errors.diagnostic` |
 | backend bridge・adapter などの実装詳細 | [標準ライブラリの内部実装](../internal.md)。利用者向けの契約は本章に残す |
@@ -1086,7 +1086,7 @@ fn prefetch_symbols(library: DynamicLibrary, names: List<string>) -> Result<List
 | --- | --- |
 | `open_library` | プラットフォーム依存の検索規則を抽象化する |
 | `load_symbol` | シンボル名と期待シグネチャの両方を用いて検証する |
-| path解決・sandbox条件 | 能力の検査 / `std.platform.*`と接続する |
+| path解決・sandbox条件 | 能力の検査 / `std.os`と接続する |
 | symbol解決失敗・capability不足 | diagnostics / auditと相関できるstable metadataを要求する |
 | 署名済みライブラリや許可リスト照合が必要な環境 | `effect {security}`を強く要求する |
 

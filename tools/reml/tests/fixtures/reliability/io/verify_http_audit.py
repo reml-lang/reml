@@ -43,7 +43,7 @@ class AuditServer(BaseHTTPRequestHandler):
             self.server.cancelled_connection_closed = self.connection.recv(1) == b""
 
 
-def run_parallel(cli, lock, artifact, output):
+def run_parallel(cli, output):
     source = Path(__file__).resolve().with_name("http_audit_parallel.reml")
     with ThreadingHTTPServer(("127.0.0.1", 0), AuditServer) as server:
         server.requests = []
@@ -53,7 +53,7 @@ def run_parallel(cli, lock, artifact, output):
         worker.start()
         try:
             origin = f"http://127.0.0.1:{server.server_port}"
-            run(cli, source, output, lock, artifact, origin, origin,
+            run(cli, source, output, origin, origin,
                 extra_env=("REML_ASYNC_SCHEDULER=1", "REML_ASYNC_WORKERS=2"))
         finally:
             server.shutdown()
@@ -133,9 +133,9 @@ def verify_metrics(collector, output, logs, events):
     supplements.write_text("".join(json.dumps(record) + "\n" for record in [*orphan_starts, missing, finish]))
     report = run_collector(collector, output / "metrics.json", [*logs, supplements], observed_at)
     assert report["response_complete"] == 4, report
-    assert report["transport_error"] + report["timed_out"] == 12, report
-    assert report["timed_out"] >= 2 and report["cancelled"] == 2, report
-    assert report["failure_denominator"] == 16 and report["failure_rate"] == 0.75, report
+    assert report["transport_error"] + report["timed_out"] == 6, report
+    assert report["timed_out"] >= 1 and report["cancelled"] == 2, report
+    assert report["failure_denominator"] == 10 and report["failure_rate"] == 0.6, report
     assert report["unobserved"] == 1 and report["in_progress"] == 1, report
     assert report["rejected"] == report["conflicting_finish"] == report["legacy_events"] == 0, report
     assert len(report["warnings"]) == 1, report
@@ -144,24 +144,23 @@ def verify_metrics(collector, output, logs, events):
 
 
 def main():
-    output, cli, lock, artifact, legacy, collector = (Path(value).resolve() for value in sys.argv[1:])
+    output, cli, collector = (Path(value).resolve() for value in sys.argv[1:])
     output.mkdir()
     progress = Path(__file__).resolve().with_name("verify_http_progress.py")
-    subprocess.run([sys.executable, str(progress), str(output / "progress"),
-                    str(cli), str(lock), str(artifact), str(legacy)], check=True, timeout=120)
-    run_parallel(cli, lock, artifact, output / "parallel")
+    subprocess.run([sys.executable, str(progress), str(output / "progress"), str(cli)], check=True, timeout=120)
+    run_parallel(cli, output / "parallel")
     logs = [output / "progress/current/audit.jsonl", output / "parallel/audit.jsonl"]
     events = [event for log in logs for event in read_http_events(log)]
     outcomes = check_log(events)
-    assert_finishes(outcomes, "/silent", 2, "transport_error", None, 7, 0)
-    assert_finishes(outcomes, "/head", 2, "transport_error", 201, 7, 0)
+    assert_finishes(outcomes, "/silent", 1, "transport_error", None, 7, 0)
+    assert_finishes(outcomes, "/head", 1, "transport_error", 201, 7, 0)
     for path in ["/short", "/chunk"]:
-        assert_finishes(outcomes, path, 2, "transport_error", 201, 7, 3)
-    assert_finishes(outcomes, "/slow", 2, "timed_out", 201, 7, 3)
+        assert_finishes(outcomes, path, 1, "transport_error", 201, 7, 3)
+    assert_finishes(outcomes, "/slow", 1, "timed_out", 201, 7, 3)
     assert_finishes(outcomes, "/parallel", 2, "response_complete", 204, 0, 0)
     assert_finishes(outcomes, "/limit", 1, "response_complete", 201, 7, 2)
     assert_finishes(outcomes, "/json", 1, "response_complete", 200, 0, 8)
-    assert outcomes["/json"][0]["error.code"] == "official.net.http.invalid_json"
+    assert outcomes["/json"][0]["error.code"] == "net.http.invalid_json"
     assert_finishes(outcomes, "/cancel-active", 1, "cancelled", 200, 0, 3)
     assert_finishes(outcomes, None, 1, "cancelled", None, 0, 0)
     assert outcomes[None][0]["net.attempt"] is None

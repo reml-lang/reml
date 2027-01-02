@@ -98,6 +98,14 @@ pub fn catalog_contract() -> StdlibContractV3 {
             ],
         ),
         record(
+            "RequestOptions",
+            vec![
+                f("max_body_bytes", named("UInt"), 0),
+                f("max_json_depth", named("UInt"), 1),
+                f("cancellation", named("Cancellation"), 2),
+            ],
+        ),
+        record(
             "Response",
             vec![
                 f("status", named("Int"), 0),
@@ -357,7 +365,7 @@ mod tests {
                 .iter()
                 .filter(|s| s.category == StdlibCategory::Type)
                 .count(),
-            28
+            29
         );
         assert_eq!(
             c.surfaces

@@ -54,20 +54,6 @@ const VALUE_PATHS: &[&str] = &[
     "profile.service.http.serve",
     "profile.service.http.serve_at",
     "profile.service.http.text",
-    "profile.service.lifecycle.await_stopped",
-    "profile.service.lifecycle.begin_drain",
-    "profile.service.lifecycle.controller",
-    "profile.service.lifecycle.mark_ready",
-    "profile.service.lifecycle.readiness",
-    "profile.service.lifecycle.request_shutdown",
-    "profile.service.supervisor.child",
-    "profile.service.supervisor.events",
-    "profile.service.supervisor.restart",
-    "profile.service.supervisor.shutdown",
-    "profile.service.supervisor.start_child",
-    "profile.service.supervisor.status",
-    "profile.service.supervisor.stop_child",
-    "profile.service.supervisor.supervisor",
 ];
 const ERROR_KINDS: &[&str] = &[
     "ProviderMissing",
@@ -82,39 +68,7 @@ const ERROR_KINDS: &[&str] = &[
     "InvalidStatus",
     "JsonEncodeFailed",
 ];
-const READINESS_KINDS: &[&str] = &["Starting", "Ready", "Draining", "Stopped"];
 const SERVE_REASONS: &[&str] = &["RequestLimitReached", "ShutdownRequested"];
-const SHUTDOWN_REASONS: &[&str] = &["Requested", "Signal", "Failure", "ProviderStop"];
-const LIFECYCLE_ERROR_KINDS: &[&str] = &[
-    "InvalidOptions",
-    "InvalidTransition",
-    "DeadlineExceeded",
-    "Closed",
-    "ProviderFailure",
-];
-const WORKER_ERROR_KINDS: &[&str] = &[
-    "StartFailed",
-    "Stopped",
-    "DeadlineExceeded",
-    "ProviderFailure",
-];
-const SUPERVISOR_EVENT_KINDS: &[&str] = &[
-    "ChildCreated",
-    "ChildStarted",
-    "ChildStopped",
-    "ChildFailed",
-    "QueueOverflow",
-    "SupervisorStopped",
-];
-const CHILD_STATUS_KINDS: &[&str] = &["Starting", "Running", "Stopping", "Stopped", "Failed"];
-const SUPERVISOR_ERROR_KINDS: &[&str] = &[
-    "InvalidOptions",
-    "InvalidChild",
-    "CapacityExceeded",
-    "DeadlineExceeded",
-    "Closed",
-    "ProviderFailure",
-];
 
 pub fn catalog_contract() -> StdlibContractV3 {
     let status_variants = std::iter::once("Other")
@@ -174,82 +128,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 ("message", named("Text")),
             ]),
         ),
-        opaque_type("ShutdownController"),
-        opaque_type("ChildSpec"),
-        opaque_type("Worker"),
-        opaque_type("Supervisor"),
-        record_type(
-            "ShutdownOptions",
-            fields(vec![
-                ("drain_timeout_ms", named("USize")),
-                ("event_capacity", named("USize")),
-            ]),
-        ),
-        record_type(
-            "ShutdownReport",
-            fields(vec![
-                ("reason", named("ShutdownReason")),
-                ("forced", primitive(PrimitiveType::Bool)),
-            ]),
-        ),
-        sum_type("Readiness", READINESS_KINDS),
-        sum_type("ShutdownReason", SHUTDOWN_REASONS),
-        sum_type("LifecycleErrorKind", LIFECYCLE_ERROR_KINDS),
-        record_type(
-            "LifecycleError",
-            fields(vec![
-                ("kind", named("LifecycleErrorKind")),
-                ("code", named("Text")),
-                ("message", named("Text")),
-            ]),
-        ),
-        sum_type("WorkerErrorKind", WORKER_ERROR_KINDS),
-        record_type(
-            "WorkerError",
-            fields(vec![
-                ("kind", named("WorkerErrorKind")),
-                ("code", named("Text")),
-                ("message", named("Text")),
-            ]),
-        ),
-        sum_type("SupervisorEventKind", SUPERVISOR_EVENT_KINDS),
-        record_type(
-            "SupervisorEvent",
-            fields(vec![
-                ("kind", named("SupervisorEventKind")),
-                ("child", named("Text")),
-                ("message", named("Text")),
-            ]),
-        ),
-        opaque_type("ChildId"),
-        record_type(
-            "SupervisorOptions",
-            fields(vec![
-                ("max_children", named("USize")),
-                ("event_capacity", named("USize")),
-                ("restart_limit", named("USize")),
-                ("max_backoff_ms", named("USize")),
-            ]),
-        ),
-        sum_type("ChildStatus", CHILD_STATUS_KINDS),
-        record_type(
-            "SupervisorReport",
-            fields(vec![
-                ("started", named("USize")),
-                ("stopped", named("USize")),
-                ("failed", named("USize")),
-                ("forced", named("USize")),
-            ]),
-        ),
-        sum_type("SupervisorErrorKind", SUPERVISOR_ERROR_KINDS),
-        record_type(
-            "SupervisorError",
-            fields(vec![
-                ("kind", named("SupervisorErrorKind")),
-                ("code", named("Text")),
-                ("message", named("Text")),
-            ]),
-        ),
     ];
     let mut other = constructor("ResponseStatus", "Other", RESPONSE_STATUS_OTHER_TAG);
     if let SurfaceDeclaration::Constructor(declaration) = &mut other.declaration {
@@ -267,23 +145,12 @@ pub fn catalog_contract() -> StdlibContractV3 {
             .enumerate()
             .map(|(tag, variant)| constructor("ServiceErrorKind", variant, tag as u32)),
     );
-    for (owner, variants) in [
-        ("Readiness", READINESS_KINDS),
-        ("ServeReason", SERVE_REASONS),
-        ("ShutdownReason", SHUTDOWN_REASONS),
-        ("LifecycleErrorKind", LIFECYCLE_ERROR_KINDS),
-        ("WorkerErrorKind", WORKER_ERROR_KINDS),
-        ("SupervisorEventKind", SUPERVISOR_EVENT_KINDS),
-        ("ChildStatus", CHILD_STATUS_KINDS),
-        ("SupervisorErrorKind", SUPERVISOR_ERROR_KINDS),
-    ] {
-        surfaces.extend(
-            variants
-                .iter()
-                .enumerate()
-                .map(|(tag, variant)| constructor(owner, variant, tag as u32)),
-        );
-    }
+    surfaces.extend(
+        SERVE_REASONS
+            .iter()
+            .enumerate()
+            .map(|(tag, variant)| constructor("ServeReason", variant, tag as u32)),
+    );
     surfaces.extend(VALUE_PATHS.iter().map(|path| value_surface(path)));
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
 
@@ -355,40 +222,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         "profile.service.http.serve" => Some("reml_profile_service_http_serve_v2"),
         "profile.service.http.serve_at" => Some("reml_profile_service_http_serve_at_v1"),
         "profile.service.http.text" => Some("reml_profile_service_http_text_v2"),
-        "profile.service.lifecycle.await_stopped" => {
-            Some("reml_profile_service_lifecycle_await_stopped_v1")
-        }
-        "profile.service.lifecycle.begin_drain" => {
-            Some("reml_profile_service_lifecycle_begin_drain_v1")
-        }
-        "profile.service.lifecycle.controller" => {
-            Some("reml_profile_service_lifecycle_controller_v1")
-        }
-        "profile.service.lifecycle.mark_ready" => {
-            Some("reml_profile_service_lifecycle_mark_ready_v1")
-        }
-        "profile.service.lifecycle.readiness" => {
-            Some("reml_profile_service_lifecycle_readiness_v1")
-        }
-        "profile.service.lifecycle.request_shutdown" => {
-            Some("reml_profile_service_lifecycle_request_shutdown_v1")
-        }
-        "profile.service.supervisor.child" => Some("reml_profile_service_supervisor_child_v1"),
-        "profile.service.supervisor.events" => Some("reml_profile_service_supervisor_events_v1"),
-        "profile.service.supervisor.restart" => Some("reml_profile_service_supervisor_restart_v1"),
-        "profile.service.supervisor.shutdown" => {
-            Some("reml_profile_service_supervisor_shutdown_v1")
-        }
-        "profile.service.supervisor.start_child" => {
-            Some("reml_profile_service_supervisor_start_child_v1")
-        }
-        "profile.service.supervisor.status" => Some("reml_profile_service_supervisor_status_v1"),
-        "profile.service.supervisor.stop_child" => {
-            Some("reml_profile_service_supervisor_stop_child_v1")
-        }
-        "profile.service.supervisor.supervisor" => {
-            Some("reml_profile_service_supervisor_supervisor_v1")
-        }
         _ => None,
     }
 }
@@ -402,8 +235,6 @@ fn signature(path: &str) -> Signature {
             vec![named("Text"), TypeExpr::named("List", vec![named("Text")])],
         )
     };
-    let lifecycle_result = |ok| TypeExpr::named("Result", vec![ok, named("LifecycleError")]);
-    let supervisor_result = |ok| TypeExpr::named("Result", vec![ok, named("SupervisorError")]);
     let handler = || TypeExpr::Function {
         parameters: vec![named("Request")],
         result: Box::new(service_result(named("Response"))),
@@ -569,139 +400,6 @@ fn signature(path: &str) -> Signature {
             vec![],
             vec![Ownership::Copy, Ownership::Borrowed],
         ),
-        "profile.service.lifecycle.await_stopped" => (
-            vec![],
-            vec![p("controller", named("ShutdownController"))],
-            lifecycle_result(named("ShutdownReport")),
-            vec!["io.async"],
-            vec![Ownership::Borrowed],
-        ),
-        "profile.service.lifecycle.begin_drain" => (
-            vec![],
-            vec![
-                p("controller", named("ShutdownController")),
-                p("deadline", named("Deadline")),
-            ],
-            lifecycle_result(unit()),
-            vec!["io.async"],
-            vec![Ownership::BorrowedMut, Ownership::Copy],
-        ),
-        "profile.service.lifecycle.controller" => (
-            vec![],
-            vec![p("options", named("ShutdownOptions"))],
-            lifecycle_result(named("ShutdownController")),
-            vec![],
-            vec![Ownership::Borrowed],
-        ),
-        "profile.service.lifecycle.mark_ready" => (
-            vec![],
-            vec![p("controller", named("ShutdownController"))],
-            lifecycle_result(unit()),
-            vec!["write"],
-            vec![Ownership::BorrowedMut],
-        ),
-        "profile.service.lifecycle.readiness" => (
-            vec![],
-            vec![p("controller", named("ShutdownController"))],
-            named("Readiness"),
-            vec![],
-            vec![Ownership::Borrowed],
-        ),
-        "profile.service.lifecycle.request_shutdown" => (
-            vec![],
-            vec![
-                p("controller", named("ShutdownController")),
-                p("reason", named("ShutdownReason")),
-            ],
-            lifecycle_result(unit()),
-            vec!["io.async"],
-            vec![Ownership::BorrowedMut, Ownership::Copy],
-        ),
-        "profile.service.supervisor.child" => (
-            vec![],
-            vec![
-                p("name", named("Text")),
-                p(
-                    "start",
-                    TypeExpr::Function {
-                        parameters: vec![],
-                        result: Box::new(TypeExpr::named(
-                            "Result",
-                            vec![named("Worker"), named("WorkerError")],
-                        )),
-                        effects: EffectSet::default(),
-                    },
-                ),
-            ],
-            lifecycle_result(named("ChildSpec")),
-            vec![],
-            vec![Ownership::Borrowed, Ownership::Owned],
-        ),
-        "profile.service.supervisor.events" => (
-            vec![],
-            vec![p("supervisor", named("Supervisor"))],
-            TypeExpr::named("AsyncStream", vec![named("SupervisorEvent")]),
-            vec![],
-            vec![Ownership::Borrowed],
-        ),
-        "profile.service.supervisor.restart" => (
-            vec![],
-            vec![
-                p("child", named("ChildSpec")),
-                p("strategy", named("RestartStrategy")),
-            ],
-            named("ChildSpec"),
-            vec![],
-            vec![Ownership::Owned, Ownership::Owned],
-        ),
-        "profile.service.supervisor.shutdown" => (
-            vec![],
-            vec![
-                p("supervisor", named("Supervisor")),
-                p("deadline", named("Deadline")),
-            ],
-            supervisor_result(named("SupervisorReport")),
-            vec!["io.async"],
-            vec![Ownership::Owned, Ownership::Copy],
-        ),
-        "profile.service.supervisor.start_child" => (
-            vec![],
-            vec![
-                p("supervisor", named("Supervisor")),
-                p("child", named("ChildSpec")),
-            ],
-            supervisor_result(named("ChildId")),
-            vec!["io.async"],
-            vec![Ownership::BorrowedMut, Ownership::Owned],
-        ),
-        "profile.service.supervisor.status" => (
-            vec![],
-            vec![
-                p("supervisor", named("Supervisor")),
-                p("child", named("ChildId")),
-            ],
-            supervisor_result(named("ChildStatus")),
-            vec![],
-            vec![Ownership::Borrowed, Ownership::Copy],
-        ),
-        "profile.service.supervisor.stop_child" => (
-            vec![],
-            vec![
-                p("supervisor", named("Supervisor")),
-                p("child", named("ChildId")),
-                p("deadline", named("Deadline")),
-            ],
-            supervisor_result(unit()),
-            vec!["io.async"],
-            vec![Ownership::BorrowedMut, Ownership::Copy, Ownership::Copy],
-        ),
-        "profile.service.supervisor.supervisor" => (
-            vec![],
-            vec![p("options", named("SupervisorOptions"))],
-            supervisor_result(named("Supervisor")),
-            vec![],
-            vec![Ownership::Borrowed],
-        ),
         _ => unreachable!("fixed profile service path"),
     };
     Signature {
@@ -723,16 +421,6 @@ fn signature(path: &str) -> Signature {
 fn execution(path: &str) -> ExecutionContractV3 {
     let slice_owner = if path.starts_with("profile.service.http.") {
         "P50-service-lifecycle-runtime-profile-multi-layer-gap-001"
-    } else if matches!(
-        path,
-        "profile.service.supervisor.restart"
-            | "profile.service.supervisor.shutdown"
-            | "profile.service.supervisor.start_child"
-            | "profile.service.supervisor.status"
-            | "profile.service.supervisor.stop_child"
-            | "profile.service.supervisor.supervisor"
-    ) {
-        "P50-service-lifecycle-runtime-profile-multi-layer-gap-003"
     } else {
         "P50-service-lifecycle-runtime-profile-multi-layer-gap-002"
     };
@@ -974,18 +662,17 @@ mod tests {
     fn service_profile_is_a_complete_independent_versioned_contract() {
         let contract = catalog_contract();
         super::super::validate_contract_v3(&contract).expect("profile service contract valid");
-        assert_eq!(contract.surfaces.len(), 123);
-        assert_eq!(contract.frontend.len(), 123);
-        assert_eq!(contract.execution.len(), 36);
-        assert_eq!(contract.artifact_abis.len(), 36);
+        assert_eq!(contract.surfaces.len(), 55);
+        assert_eq!(contract.frontend.len(), 55);
+        assert_eq!(contract.execution.len(), 22);
+        assert_eq!(contract.artifact_abis.len(), 22);
 
-        let manifest: serde_json::Value = serde_json::from_str(include_str!(
-            "../reml-profile-service.json"
-        ))
-        .expect("profile service artifact manifest");
-        assert_eq!(manifest["types"].as_array().map(Vec::len), Some(32));
-        assert_eq!(manifest["values"].as_array().map(Vec::len), Some(36));
-        assert_eq!(manifest["abi"]["routes"].as_array().map(Vec::len), Some(36));
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../reml-profile-service.json"))
+                .expect("profile service artifact manifest");
+        assert_eq!(manifest["types"].as_array().map(Vec::len), Some(12));
+        assert_eq!(manifest["values"].as_array().map(Vec::len), Some(22));
+        assert_eq!(manifest["abi"]["routes"].as_array().map(Vec::len), Some(22));
         for (name, code) in NAMED_RESPONSE_STATUSES {
             assert_eq!(
                 manifest["provider"]["finalResponseStatus"]["named"][name],

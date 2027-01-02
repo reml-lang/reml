@@ -2,10 +2,7 @@
 
 各プロファイルの `reml-profile-*.json` は、権限、対象環境、上限、ABI と実装の所在を定める入力である。パッケージを解決してから有効化する。操作を宣言しても、OS やブラウザーへのアクセス権は付与しない。
 
-| 分野 | 契約・実装・試験 |
-| --- | --- |
-| 実行環境 | [ホスト](host/README.md)、[プラットフォーム](platform/README.md)、[パッケージ](package/README.md) |
-| 通信 | [サービス](service/README.md)、[Web](web/README.md) |
+残るプロファイルは[サービス](service/README.md)だけである。
 
 各プロファイルの実体と解放処理は個別の `src/` に置く。音声、GPU、画像、GUI は標準ライブラリの [`std.audio`](../../libraries/std/audio/README.md)、[`std.gpu`](../../libraries/std/gpu/README.md)、[`std.image`](../../libraries/std/image/README.md)、[`std.gui`](../../libraries/std/gui/README.md) に移した。
 
@@ -13,7 +10,7 @@
 
 ## パッケージの照合
 
-プロファイルの名前を使うには、対応するパッケージをロックで解決する。フロントエンドは、解決したパッケージの識別情報、チェックサム、成果物の SHA-256 を確かめた後に、型と関数を登録する。成果物がなければ `profile.artifact.required` を返す。
+プロファイルの名前を使うには、対応するパッケージをロックで解決する。フロントエンドは、解決したパッケージの識別情報、チェックサム、成果物の SHA-256 を確かめた後に、型と関数を登録する。パッケージロックがなければ `language.package.lock_required` を返す。
 
 公開するときは `reml_frontend --emit-trait-artifact` の `--package-identity` に識別情報を渡す。ロックには成果物の SHA-256 を書く。
 
@@ -26,8 +23,6 @@ cargo test --locked -p reml_contracts --test jit_runtime_symbol_providers
 cargo test --locked --manifest-path runtime/Cargo.toml --test api abi_symbol_contract::
 cargo test --locked --manifest-path runtime/Cargo.toml --lib -- profile_service::
 ```
-
-パッケージの整合性試験は、[公開 CLI](../../tools/reml/) の実行ファイルを `REML_PACKAGE_RESOLUTION_CLI` に絶対パスで指定し、`cargo test --locked --manifest-path runtime/Cargo.toml --lib -- profile_package::cli_parity:: --ignored` で実行する。
 
 ## 実機を使う確認
 

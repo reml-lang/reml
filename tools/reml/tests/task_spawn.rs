@@ -157,7 +157,7 @@ fn cancelling_a_task_ends_its_network_waits() {
     let output = finish(command);
     assert_eq!(
         stdout(&output),
-        "http=official.net.http.cancelled\ncancelled=true\ntcp=net.cancelled\ncancelled=true\n"
+        "http=net.http.cancelled\ncancelled=true\ntcp=net.cancelled\ncancelled=true\n"
     );
     assert!(started.elapsed() < PROMPT);
 }

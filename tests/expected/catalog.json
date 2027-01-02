@@ -14,7 +14,6 @@
     { "prefix": "compiler/frontend/tests/golden/language/boundaries/matrix/", "owner": "spec-matrix", "source_root": "spec/boundaries/cases/matrix/", "kind": "golden" },
     { "prefix": "libraries/std/parse/tests/expected/matrix/", "owner": "spec-matrix", "source_root": "libraries/std/parse/tests/matrix/", "kind": "golden" },
     { "prefix": "libraries/std/prelude/tests/expected/matrix/", "owner": "spec-matrix", "source_root": "libraries/std/prelude/tests/matrix/", "kind": "golden" },
-    { "prefix": "libraries/std/platform/tests/expected/matrix/", "owner": "spec-matrix", "source_root": "libraries/std/platform/tests/matrix/", "kind": "golden" },
     { "prefix": "libraries/std/test/tests/expected/matrix/", "owner": "spec-matrix", "source_root": "libraries/std/test/tests/matrix/", "kind": "golden" },
     { "prefix": "libraries/std/dsl/tests/expected/matrix/", "owner": "spec-matrix", "source_root": "libraries/std/dsl/tests/matrix/", "kind": "golden" },
     { "prefix": "libraries/std/os/tests/expected/matrix/", "owner": "spec-matrix", "source_root": "libraries/std/os/tests/matrix/", "kind": "golden" },

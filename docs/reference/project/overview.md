@@ -52,7 +52,7 @@ Reml（Readable & Expressive Meta Language）は、型と効果を静的に検�
 | 以前の資料で扱っていた内容 | 現在の参照先 |
 | --- | --- |
 | パーサー統合章とストリーミング運用 | [標準パーサー API](../../../libraries/std/parse/reference.md)と標準ライブラリ再編の記録 |
-| データモデルガイドの QualityReport と監査 | [エンコードとスキーマ](../../../libraries/std/encode/reference.md)と[データベースと移行](../../../libraries/std/db/reference.md) |
+| データモデルガイドの QualityReport と監査 | [エンコードとスキーマ](../../../libraries/std/encode/reference.md) |
 | ランタイムブリッジの Stage と Capability | [ブリッジの契約](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge) |
 | FFI と unsafe ポインタ | [標準ライブラリの相互運用 API](../../../libraries/std/c/reference.md) |
 | DSL プラグインの Stage と署名検証 | [Parse と DSL に固有の契約](../../../libraries/plugins/core-parse/reference.md)と[拡張プラグイン共通契約](../../../libraries/plugins/extension-plugin-runtime.md) |

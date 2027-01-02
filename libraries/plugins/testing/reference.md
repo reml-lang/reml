@@ -2,7 +2,7 @@
 
 <a name="reml-official-testing-package-specification"></a>
 
-プロパティテスト、ファズ、ベンチマーク、doctest、スナップショットの実行結果を扱う。共通の[公開 API](#3-values)に加え、用途ごとに実行条件、上限、失敗時に残す情報を確認できる。 [標準のテスト API](../../std/test/reference.md)
+プロパティテスト、ベンチマーク、doctest、スナップショットの実行結果を扱う。共通の[公開 API](#3-values)に加え、用途ごとに実行条件、上限、失敗時に残す情報を確認できる。 [標準のテスト API](../../std/test/reference.md)
 
 <a name="1-package-identity-and-activation"></a>
 
@@ -34,12 +34,11 @@ namespace・型・constructor・値は、依存解決器が一致する package 
 
 | 型 | 役割・条件 |
 | --- | --- |
-| `Arbitrary` | fuzz target が使う、生成と縮小のための型付き証拠（witness）。 |
 | `Snapshot` | 決定的な構造 snapshot renderer が受け入れる値を示す marker。 |
 | `BenchmarkContext` | `warmup_iterations`、`sample_iterations`、`sample_time_limit` を持つ、読み取り専用（readonly）の record。 |
 | `Benchmark` | 名前、反復回数、実行順に並んだ `Duration` sample を持つ、所有される readonly の結果。 |
 | `DocTest` | `path`、`name`、`source`、1始まりの `line` を持つ、不変の source snapshot。 |
-| `FuzzTarget`、`PropertyTest` | 不変で一意の package owner。artifact で検証済みの型付き callback / witness descriptor を保持する。コピーは禁止し、解放には版を持つ操作を使う。 |
+| `PropertyTest` | 不変で一意の package owner。artifact で検証済みの型付き callback / witness descriptor を保持する。コピーは禁止し、解放には版を持つ操作を使う。 |
 | `PropertyOptions` | `seed`、`cases`、`max_shrinks`、`size_limit` を明示する。 |
 | `PropertyReport` | seed、実行した case 数と縮小回数、および省略可能な所有された `official.testing.TestFailure` を持つ。 |
 | `official.testing.CasePolicy` | ケースIDの接頭辞 `id_prefix`、対象ID列 `selected_ids: Option<List<string>>`、件数上限 `case_limit`、追加試行の上限 `retries` を持つ。 |
@@ -56,7 +55,7 @@ namespace・型・constructor・値は、依存解決器が一致する package 
 
 `TestFailure`、`TestOptions`、`TestReport` のパッケージ側の型は `official.testing` で修飾する。同じモジュールで `std.test.TestReport` と `official.testing.TestReport` を使うと、それぞれの公開フィールドを参照できる。
 
-seed・case 数・縮小と上限は[プロパティテストとファズ](#プロパティテストとファズ)、`SnapshotPolicy` の読取りと更新は[スナップショットの比較と更新](#スナップショットの比較と更新)、入力の借用・所有権移動・解放は[所有権と ABI](#所有権と-abi)を参照する。portable testing との境界は[std.test](../../std/test/reference.md)と読み合わせる。型 identity・構築・readonly の照合は実行台帳F832、型付き descriptor と一意所有・解放の照合はF833へ引き継ぐ。
+seed・case 数・縮小と上限は[プロパティテスト](#プロパティテスト)、`SnapshotPolicy` の読取りと更新は[スナップショットの比較と更新](#スナップショットの比較と更新)、入力の借用・所有権移動・解放は[所有権と ABI](#所有権と-abi)を参照する。portable testing との境界は[std.test](../../std/test/reference.md)と読み合わせる。型 identity・構築・readonly の照合は実行台帳F832、型付き descriptor と一意所有・解放の照合はF833へ引き継ぐ。
 
 <a name="3-values"></a>
 
@@ -85,11 +84,6 @@ fn official.testing.doctest.run_cases(
   policy: official.testing.CasePolicy,
   evaluate: (DocTest) -> Result<string, official.testing.TestFailure>,
 ) -> official.testing.CaseReport !{test}
-
-fn official.testing.fuzz.target<Input: Arbitrary>(
-  name: string,
-  check: (Input) -> Result<Unit, official.testing.TestFailure>,
-) -> FuzzTarget
 
 fn official.testing.property.property<T>(
   name: string,
@@ -130,9 +124,9 @@ frontend は default 引数を補わない。呼び出し境界では、options 
 
 <a name="4-determinism-and-limits"></a>
 
-## プロパティテストとファズ
+## プロパティテスト
 
-property と fuzz の実行では、seed を明示し、case の順序を安定させ、決定的な幅優先探索によって縮小する。
+property の実行では、seed を明示し、case の順序を安定させ、決定的な幅優先探索によって縮小する。
 
 | 項目 | 範囲 |
 | --- | --- |
@@ -251,7 +245,7 @@ erased ABI v1 の境界では、provider が対応する primitive・tuple・rec
 | --- | --- |
 | 入力 collection・options・名前・snapshot value | 呼び出しの間だけ借用する。 |
 | `Generator<T>` | `PropertyTest` へ所有権を移す。 |
-| `FuzzTarget`、`PropertyTest` | opaque な package carrier を通じて、型付き callback / witness descriptor を所有する。 |
+| `PropertyTest` | opaque な package carrier を通じて、型付き callback / witness descriptor を所有する。 |
 | report と failure | 所有される値であり、入力から独立する。 |
 
 公開値のABIと解放操作は、次のとおりである。
@@ -262,7 +256,7 @@ erased ABI v1 の境界では、provider が対応する primitive・tuple・rec
 | opaque carrier | `reml_official_testing_value_v1` |
 | 所有された値の解放 | `reml_official_testing_value_release_v1` |
 
-LLVM AOT はパッケージ ABI から受け取った record を Reml の配置へ変換し、変換元を `reml_official_testing_value_release_v1` で解放する。変換後の record は Reml の参照カウントで管理する。一意な `FuzzTarget` と `PropertyTest` はパッケージの解放操作を使う。
+LLVM AOT はパッケージ ABI から受け取った record を Reml の配置へ変換し、変換元を `reml_official_testing_value_release_v1` で解放する。変換後の record は Reml の参照カウントで管理する。一意な `PropertyTest` はパッケージの解放操作を使う。
 
 `property_with_shrink` と `run_cases` は `reml_official_testing_property_with_shrink_v1` と `reml_official_testing_property_run_cases_v1` を使う。従来の `reml_official_testing_property_run_v1` は生成器の残りを縮小候補として使い、従来の集約レポートを返す。
 

@@ -192,9 +192,6 @@ pub(super) fn attach(
             solver.substitution(),
         );
         for (obligation_index, proof) in argument_proofs {
-            if super::dictionary::is_builtin_db_resource_proof(&proof) {
-                continue;
-            }
             let proof_ty = obligations
                 .get(obligation_index)
                 .map(|obligation| obligation.target_ty.clone())

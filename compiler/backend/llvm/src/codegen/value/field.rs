@@ -5,11 +5,10 @@ use super::super::{
     emit_enum_tag_argument, emit_interop_resource_layout_bundle,
     emit_io_diagnostic_result_conversion, emit_io_metadata_field_access,
     emit_native_callback_layout, emit_native_io_result_conversion, emit_native_service_handler,
-    emit_official_parse_descriptor_bundle, emit_parse_result_owner_call,
-    emit_profile_platform_descriptor_bundle, emit_string_literal_ptr, emit_url_field_access,
-    emit_value_expr, ensure_record_field_pointer, extract_local_name_from_summary,
-    infer_expr_source_type, instantiated_function_type, intrinsic_unbox_for_type,
-    is_official_parse_generic_symbol, is_profile_platform_generic_symbol, map_type_token_to_llvm,
+    emit_official_parse_descriptor_bundle, emit_parse_result_owner_call, emit_string_literal_ptr,
+    emit_url_field_access, emit_value_expr, ensure_record_field_pointer,
+    extract_local_name_from_summary, infer_expr_source_type, instantiated_function_type,
+    intrinsic_unbox_for_type, is_official_parse_generic_symbol, map_type_token_to_llvm,
     native_callback_context_record, native_closure_signature, native_function_arity,
     native_io_diagnostic_result, native_io_error_result, native_record_boundary_plan,
     native_result_callback_error, native_service_handler_index, panic_flow, parse_result_llvm_type,
@@ -682,11 +681,7 @@ fn native_factory(
             || ssa.panic_propagation && panic_flow::resource_callback_can_panic(symbol),
         &mut wrapper,
     );
-    if is_profile_platform_generic_symbol(symbol) {
-        let descriptor = emit_profile_platform_descriptor_bundle(&mut wrapper);
-        instrs.extend(descriptor.instrs);
-        call_args.push((descriptor.ty, descriptor.operand));
-    } else if is_official_parse_generic_symbol(symbol) {
+    if is_official_parse_generic_symbol(symbol) {
         let descriptor = emit_official_parse_descriptor_bundle(&mut wrapper);
         instrs.extend(descriptor.instrs);
         call_args.push((descriptor.ty, descriptor.operand));

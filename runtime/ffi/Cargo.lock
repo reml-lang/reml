@@ -1515,7 +1515,6 @@ dependencies = [
  "tempfile",
  "thiserror",
  "time",
- "toml",
  "unicode-ident",
  "unicode-normalization",
  "unicode-segmentation",

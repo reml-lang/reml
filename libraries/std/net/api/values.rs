@@ -43,7 +43,21 @@ const VALUES: &[(&str, &str, &str)] = &[
     ("std.net.url.to_text", "Url_u002Eto_text", "url"),
     ("std.net.url.resolve", "reml_std_net_url_resolve_v1", "url"),
     ("std.net.http.client", "reml_std_net_http_client_v1", "http"),
-    ("std.net.http.request", "Http_u002Erequest", "http"),
+    ("std.net.http.body", "reml_std_net_http_body_v1", "http"),
+    ("std.net.http.get", "reml_std_net_http_get_v1", "http"),
+    (
+        "std.net.http.get_json",
+        "reml_std_net_http_get_json_v1",
+        "http",
+    ),
+    ("std.net.http.header", "reml_std_net_http_header_v1", "http"),
+    ("std.net.http.query", "reml_std_net_http_query_v1", "http"),
+    (
+        "std.net.http.request",
+        "reml_std_net_http_request_v1",
+        "http",
+    ),
+    ("std.net.http.send", "reml_std_net_http_send_v1", "http"),
     ("std.net.tcp.accept", "reml_std_net_tcp_accept_v1", "tcp"),
     ("std.net.tcp.bind", "reml_std_net_tcp_bind_v1", "tcp"),
     ("std.net.tcp.close", "reml_std_net_tcp_close_v1", "tcp"),
@@ -234,6 +248,62 @@ fn socket_signature(path: &str) -> (Vec<Parameter>, TypeExpr, Vec<String>) {
     (parameters, result, effects)
 }
 
+fn http_signature(path: &str) -> (Vec<Parameter>, TypeExpr, Vec<String>) {
+    let named = |name: &str| TypeExpr::named(name, Vec::new());
+    let parameter = |name: &str, ty| Parameter {
+        name: name.into(),
+        ty,
+    };
+    let string = || TypeExpr::primitive(PrimitiveType::String);
+    let result = |ok| TypeExpr::named("Result", vec![named(ok), named("HttpError")]);
+    let client = || parameter("client", named("Client"));
+    let request = || parameter("request", named("Request"));
+    let url = || parameter("url", named("Url"));
+    let options = || parameter("options", named("RequestOptions"));
+    let waits = || vec!["net".into(), "io.async".into()];
+    match path {
+        "std.net.http.client" => (
+            vec![parameter("config", named("ClientConfig"))],
+            result("Client"),
+            Vec::new(),
+        ),
+        "std.net.http.request" => (
+            vec![parameter("method", named("HttpMethod")), url()],
+            named("Request"),
+            Vec::new(),
+        ),
+        "std.net.http.body" => (
+            vec![
+                request(),
+                parameter("body", TypeExpr::primitive(PrimitiveType::Bytes)),
+            ],
+            named("Request"),
+            Vec::new(),
+        ),
+        "std.net.http.header" | "std.net.http.query" => (
+            vec![
+                request(),
+                parameter("name", string()),
+                parameter("value", string()),
+            ],
+            named("Request"),
+            Vec::new(),
+        ),
+        "std.net.http.send" => (
+            vec![client(), request(), options()],
+            result("Response"),
+            waits(),
+        ),
+        "std.net.http.get" => (
+            vec![client(), url(), options()],
+            result("Response"),
+            waits(),
+        ),
+        "std.net.http.get_json" => (vec![client(), url(), options()], result("Json"), waits()),
+        _ => unreachable!("unknown std.net.http operation: {path}"),
+    }
+}
+
 fn signature(path: &str) -> Signature {
     let named = |name: &str| TypeExpr::named(name, Vec::new());
     let result = |ok, error| TypeExpr::named("Result", vec![ok, error]);
@@ -241,21 +311,8 @@ fn signature(path: &str) -> Signature {
         name: name.into(),
         ty,
     };
-    let net = || vec!["net".to_string()];
     let (parameters, output, effects) = match path {
-        "std.net.http.client" => (
-            vec![parameter("config", named("ClientConfig"))],
-            result(named("Client"), named("HttpError")),
-            Vec::new(),
-        ),
-        "std.net.http.request" => (
-            vec![
-                parameter("client", named("Client")),
-                parameter("request", named("Request")),
-            ],
-            result(named("Response"), named("HttpError")),
-            net(),
-        ),
+        _ if path.starts_with("std.net.http.") => http_signature(path),
         "std.net.addr.format_socket" => (
             vec![parameter("address", named("SocketAddress"))],
             TypeExpr::primitive(PrimitiveType::String),
@@ -600,9 +657,11 @@ fn params(path: &str) -> Vec<P> {
         "std.net.url.build"
         | "std.net.url.to_text"
         | "std.net.naming.error_kind"
-        | "std.net.addr.format_socket"
-        | "std.net.http.client" => vec![P::Ptr],
-        "std.net.http.request" => vec![P::Ptr, P::Ptr],
+        | "std.net.addr.format_socket" => vec![P::Ptr],
+        "std.net.http.header" | "std.net.http.query" => vec![P::Ptr, P::Str, P::Str],
+        _ if path.starts_with("std.net.http.") => {
+            vec![P::Ptr; signature(path).parameters.len()]
+        }
         _ if is_socket(path) => signature(path)
             .parameters
             .iter()
@@ -700,11 +759,11 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
 mod tests {
     use super::*;
     #[test]
-    fn net_values_classify_27_entries_into_six_lanes() {
+    fn net_values_classify_33_entries_into_six_lanes() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 27);
-        assert_eq!(c.artifact_abis.len(), 27);
+        assert_eq!(c.surfaces.len(), 33);
+        assert_eq!(c.artifact_abis.len(), 33);
         // 署名がないと、効果の検査と、関数の値を通した失敗の変換が抜ける。
         assert!(c.frontend.iter().all(|entry| entry.signature.is_some()));
         assert!(c

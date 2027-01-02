@@ -125,27 +125,6 @@ fn aggregates_with_function_fields_do_not_acquire_duplicate_closure_ownership() 
 }
 
 #[test]
-fn platform_profile_generic_abi_keeps_logical_arguments_separate_from_descriptors() {
-    let (_, mut builder) = test_builder();
-    assert_eq!(
-        super::super::native_closure_signature("reml_profile_platform_adapter_v1", &builder)
-            .map(|(parameters, _)| parameters.len()),
-        Some(1)
-    );
-    assert_eq!(
-        super::super::native_closure_signature("reml_profile_platform_invoke_v1", &builder)
-            .map(|(parameters, _)| parameters.len()),
-        Some(2)
-    );
-    let descriptor = super::super::emit_profile_platform_descriptor_bundle(&mut builder);
-    assert!(matches!(
-        descriptor.instrs.as_slice(),
-        [LlvmInstr::Call { callee, args, .. }]
-            if callee == "@reml_profile_platform_descriptor_bundle_v1" && args.is_empty()
-    ));
-}
-
-#[test]
 fn closure_bindings_move_fresh_values_retain_copies_and_release_both_owners() {
     let (_codegen, mut builder) = test_builder();
     let original = MirPattern {

@@ -11,9 +11,5 @@ libraries/std/path/src
 libraries/std/text/src
 libraries/std/time/src
 runtime/hosts/io/src
-runtime/profiles/host/src
-runtime/profiles/package/src
-runtime/profiles/platform/src
 runtime/profiles/service/src
-runtime/profiles/web/src
 runtime/src

@@ -514,7 +514,7 @@ fn operations_record_their_capability_and_outcome() {
     let registry = crate::capability::CapabilityRegistry::registry();
     let launch = Launch::new(ALL_GRANTS);
     let live = token(false);
-    let baseline = registry.capability_checks().len();
+    let baseline = registry.recorded_capability_checks();
 
     let (listening, peer) = listener(&launch);
     ok(connect(&launch, peer));
@@ -543,8 +543,8 @@ fn operations_record_their_capability_and_outcome() {
         launch.0,
     ));
 
-    let events = registry.capability_checks();
-    let events = events[baseline..]
+    let events = registry.capability_checks_since(baseline);
+    let events = events
         .iter()
         .map(|event| {
             event.validate().unwrap();

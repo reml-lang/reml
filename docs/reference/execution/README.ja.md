@@ -18,17 +18,13 @@
 
 ## ランタイムプロファイル
 
-[実行プロファイル](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)は、`normal` や `deterministic` など、エンジンの動作条件を指定します。ランタイムプロファイルは、ホストとの連携や HTTP サービスなどの機能をパッケージとして提供します。利用する前に、対応環境と必要な権限を確認してください。
+[実行プロファイル](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)は、`normal` や `deterministic` など、エンジンの動作条件を指定します。ランタイムプロファイルは、HTTP サービスの機能をパッケージとして提供します。利用する前に、対応環境と必要な権限を確認してください。
 
 | 名前空間 | 提供する機能 |
 | --- | --- |
-| [`profile.host`](../../../runtime/profiles/host/reference.md) | ホスト権限の要求・付与・照会、イベントループ |
-| [`profile.web`](../../../runtime/profiles/web/reference.md) | テスト用の fetch とストレージ、構造値の複製、URL の解決 |
-| [`profile.package`](../../../runtime/profiles/package/reference.md) | 依存解決、ロック、成果物の取得と検証 |
-| [`reml-profile-platform` の `std.platform` ルート API](../../../libraries/std/platform/reference.md#2-操作と契約) | ポータブルアダプターと Capability の照会 |
 | [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP サーバー、停止管理、子処理の管理 |
 
-ブラウザー配布の Core Wasm はホストの Web API を取り込みません。`profile.web` のネイティブ検証用 API とブラウザー用ローダーは、それぞれの契約に従います。 [ブラウザー配布と `profile.web`](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile)
+ブラウザー配布の Core Wasm はホストの Web API を取り込みません。 [ブラウザー配布](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile)
 
 ## 処理系を調べる
 

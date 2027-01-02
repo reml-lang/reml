@@ -22,10 +22,7 @@
 - [言語機能と処理系の接続](../../compiler/execution/reference/language-implementation.md)
 - [WebAssembly のターゲット・成果物・権限](../../compiler/backend/wasm/reference.md)
 - [WASI 0.3 の非同期処理と公開条件](../../runtime/hosts/wasi/async-semantics.md)
-- [ホスト権限とイベントループのランタイムプロファイル](../../runtime/profiles/host/reference.md)
-- [パッケージのランタイムプロファイル](../../runtime/profiles/package/reference.md)
 - [HTTP サービスのランタイムプロファイル](../../runtime/profiles/service/reference.md)
-- [Web ランタイムプロファイル](../../runtime/profiles/web/reference.md)
 
 ## 標準ライブラリ
 
@@ -40,7 +37,6 @@
 - [`std.collections`](../../libraries/std/collections/reference.md)
 - [`std.concurrency`](../../libraries/std/concurrency/reference.md)
 - [`std.crypto` / `std.identity` / `std.random`](../../libraries/std/crypto-identity/reference.md)
-- [`std.db`](../../libraries/std/db/reference.md)
 - [`std.encode`](../../libraries/std/encode/reference.md)
 - [`std.errors`](../../libraries/std/errors/reference.md)
 - [`base.builtin`](../../libraries/base/builtin/reference.md)
@@ -58,7 +54,6 @@
 - [`std.os`](../../libraries/std/os/reference.md)
 - [`std.parse`](../../libraries/std/parse/reference.md)
 - [`std.path`](../../libraries/std/path/reference.md)
-- [`std.platform`](../../libraries/std/platform/reference.md)
 - [`std.sys`](../../libraries/std/sys/reference.md)
 - [`std.test` 仕様](../../libraries/std/test/reference.md)
 - [`std.text`](../../libraries/std/text/reference.md)
@@ -86,7 +81,6 @@
 - [開発ツールチェーン](../../tools/reference/developer-toolchain.md)
 - [リスクとガバナンス](ecosystem/risk-governance.md)
 - [ロードマップと評価指標](ecosystem/roadmap-metrics.md)
-- [パッケージのランタイムプロファイル](ecosystem/runtime-profile-package.md)
 
 <a name="公式プラグインと公式パッケージdraft--再検討中"></a>
 
@@ -99,11 +93,9 @@
 - [Parse Plugin と DSL 拡張](../../libraries/plugins/core-parse/reference.md)
 - [ハードウェア情報と CPU カウンターの Capability](../../libraries/plugins/hardware/reference.md)
 - [仮想メモリと共有領域の Capability](../../libraries/plugins/memory/reference.md)
-- [書庫・MIME・TOML の公式パッケージ](../../libraries/plugins/encoding/reference.md)
+- [書庫の公式パッケージ](../../libraries/plugins/encoding/reference.md)
 - [`official.locale` のロケール処理](../../libraries/plugins/locale/reference.md)
 - [`official.math` の配列と統計](../../libraries/plugins/math/reference.md)
-- [`official.net` の HTTP・TLS・WebSocket](../../libraries/plugins/net/reference.md)
-- [`official.observe` の診断・ログ・メトリクス・トレース](../../libraries/plugins/observe/reference.md)
 - [`official.testing` のテスト実行と結果](../../libraries/plugins/testing/reference.md)
 - [`official.time` の暦上の日時と時刻変換](../../libraries/plugins/time/reference.md)
 - [プロセスとスレッドの Capability](../../libraries/plugins/process/reference.md)
@@ -116,10 +108,9 @@
 | 確認したいこと | 読む順序 |
 | --- | --- |
 | `reml run` の入力、実行方式、終了値 | [現行 CLI の操作](../guides/tooling/reml-cli-current.ja.md)から[実行入力と結果の契約](../../compiler/execution/reference/execution-modes.md)へ進む。 |
-| 依存の追加、配布物の検索、プラグインの導入 | [パッケージ管理と CLI](../../tools/reml/reference/package-manager-cli.md)から、[レジストリと配布](../../tools/reml/reference/registry-distribution.md)や[拡張プラグインの共通契約](../../libraries/plugins/extension-plugin-runtime.md)へ進む。Reml のコードから依存を操作する場合は [`profile.package`](../../runtime/profiles/package/reference.md) を参照する。 |
+| 依存の追加、配布物の検索、プラグインの導入 | [パッケージ管理と CLI](../../tools/reml/reference/package-manager-cli.md)から、[レジストリと配布](../../tools/reml/reference/registry-distribution.md)や[拡張プラグインの共通契約](../../libraries/plugins/extension-plugin-runtime.md)へ進む。 |
 | ソースで使える API と実行条件 | [標準モジュール](../../libraries/std/stdlib-overview.md#2-章ガイド)、[明示的に導入するランタイムプロファイル](execution/README.ja.md#ランタイムプロファイル)、[独立配布の公式パッケージ](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ)から用途に合う契約を選ぶ。 |
 | DSL の公開、パーサーの API、拡張の登録 | [言語側の DSL 宣言](../../spec/boundaries/dsl.md)、[標準のパーサー API](../../libraries/std/parse/reference.md#13-stdparseplugin)、[プラグイン固有の登録条件](../../libraries/plugins/core-parse/reference.md)を参照する。 |
-| 診断、構造化ログ、監査 | [診断と監査を結ぶ共通型](../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)、[標準の構造化ログ](../../libraries/std/log/reference.md)、[公式の観測パッケージ](../../libraries/plugins/observe/reference.md)を用途に応じて参照する。 |
 
 ## 言語規則の適合例
 

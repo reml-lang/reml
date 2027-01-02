@@ -22,10 +22,7 @@ Start with the overview to choose an execution mode. The individual references d
 - [How language features map to the implementation](../../compiler/execution/reference/language-implementation.md)
 - [WebAssembly targets, artifacts, and capabilities](../../compiler/backend/wasm/reference.md)
 - [WASI 0.3 asynchronous operations and release criteria](../../runtime/hosts/wasi/async-semantics.md)
-- [Host capabilities and event loop profile](../../runtime/profiles/host/reference.md)
-- [Package management profile](../../runtime/profiles/package/reference.md)
 - [HTTP service profile](../../runtime/profiles/service/reference.md)
-- [Web profile](../../runtime/profiles/web/reference.md)
 
 ## Standard library
 
@@ -40,7 +37,6 @@ Each module documents its types, operations, effects, ownership rules, and error
 - [`std.collections`](../../libraries/std/collections/reference.md)
 - [`std.concurrency`](../../libraries/std/concurrency/reference.md)
 - [`std.crypto` / `std.identity` / `std.random`](../../libraries/std/crypto-identity/reference.md)
-- [`std.db`](../../libraries/std/db/reference.md)
 - [`std.encode`](../../libraries/std/encode/reference.md)
 - [`std.errors`](../../libraries/std/errors/reference.md)
 - [`base.builtin`](../../libraries/base/builtin/reference.md)
@@ -58,7 +54,6 @@ Each module documents its types, operations, effects, ownership rules, and error
 - [`std.os`](../../libraries/std/os/reference.md)
 - [`std.parse`](../../libraries/std/parse/reference.md)
 - [`std.path`](../../libraries/std/path/reference.md)
-- [`std.platform`](../../libraries/std/platform/reference.md)
 - [`std.sys`](../../libraries/std/sys/reference.md)
 - [`std.test` specification](../../libraries/std/test/reference.md)
 - [`std.text`](../../libraries/std/text/reference.md)
@@ -83,7 +78,6 @@ These documents cover command requirements, dependencies, distribution, and comm
 - [Developer toolchain](../../tools/reference/developer-toolchain.md)
 - [Risk and governance](ecosystem/risk-governance.md)
 - [Roadmap and metrics](ecosystem/roadmap-metrics.md)
-- [Package management profile](ecosystem/runtime-profile-package.md)
 
 ## Official plugins and packages
 
@@ -94,11 +88,9 @@ Find installation and execution instructions, required capabilities, and specifi
 - [Parse Plugin and DSL extensions](../../libraries/plugins/core-parse/reference.md)
 - [Capabilities for hardware information and CPU counters](../../libraries/plugins/hardware/reference.md)
 - [Capabilities for virtual and shared memory](../../libraries/plugins/memory/reference.md)
-- [Packages for archives, MIME, and TOML](../../libraries/plugins/encoding/reference.md)
+- [Package for archives](../../libraries/plugins/encoding/reference.md)
 - [Locale support in `official.locale`](../../libraries/plugins/locale/reference.md)
 - [Arrays and statistics in `official.math`](../../libraries/plugins/math/reference.md)
-- [HTTP, TLS, and WebSocket in `official.net`](../../libraries/plugins/net/reference.md)
-- [Diagnostics, logging, metrics, and tracing in `official.observe`](../../libraries/plugins/observe/reference.md)
 - [Test execution and results in `official.testing`](../../libraries/plugins/testing/reference.md)
 - [Calendar dates and time conversions in `official.time`](../../libraries/plugins/time/reference.md)
 - [Process and thread capabilities](../../libraries/plugins/process/reference.md)
@@ -111,10 +103,9 @@ Find installation and execution instructions, required capabilities, and specifi
 | Topic | Suggested reading order |
 | --- | --- |
 | Inputs, engines, and exit status for `reml run` | Start with the [CLI guide](../guides/tooling/reml-cli-current.md), then read about [execution requests and results](../../compiler/execution/reference/execution-modes.md). |
-| Adding dependencies, locating artifacts, and installing plugins | Start with [package management](../../tools/reml/reference/package-manager-cli.md), then see [registry and distribution](../../tools/reml/reference/registry-distribution.md) or the [extension plugin contract](../../libraries/plugins/extension-plugin-runtime.md). Use [`profile.package`](../../runtime/profiles/package/reference.md) to manage dependencies from Reml. |
+| Adding dependencies, locating artifacts, and installing plugins | Start with [package management](../../tools/reml/reference/package-manager-cli.md), then see [registry and distribution](../../tools/reml/reference/registry-distribution.md) or the [extension plugin contract](../../libraries/plugins/extension-plugin-runtime.md). |
 | Available APIs and execution requirements | Choose among [standard modules](../../libraries/std/stdlib-overview.md#2-章ガイド), [optional runtime profiles](execution/README.md#runtime-profiles), and [separately distributed official packages](../../libraries/plugins/official-plugins-overview.md#独立配布の公式パッケージ). |
 | Publishing DSLs, parsing, and registering extensions | See [DSL declarations](../../spec/boundaries/dsl.md), the [standard parser API](../../libraries/std/parse/reference.md#13-stdparseplugin), and [plugin registration requirements](../../libraries/plugins/core-parse/reference.md). |
-| Diagnostics, structured logs, and auditing | See [shared diagnostic and audit types](../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査), [structured logging](../../libraries/std/log/reference.md), and the [official observability package](../../libraries/plugins/observe/reference.md). |
 
 ## Language conformance examples
 

@@ -2,181 +2,9 @@
 use super::*;
 
 #[test]
-fn official_observe_resolves_to_seventeen_direct_symbols() {
-    for (path, symbol) in [
-        (
-            "official.observe.bridge.detach",
-            "reml_official_observe_bridge_detach_v1",
-        ),
-        (
-            "official.observe.bridge.diagnostic_to_log",
-            "reml_official_observe_bridge_diagnostic_to_log_v1",
-        ),
-        (
-            "official.observe.bridge.flush",
-            "reml_official_observe_bridge_flush_v1",
-        ),
-        (
-            "official.observe.bridge.install",
-            "reml_official_observe_bridge_install_v1",
-        ),
-        (
-            "official.observe.bridge.log_to_trace",
-            "reml_official_observe_bridge_log_to_trace_v1",
-        ),
-        (
-            "official.observe.bridge.security_to_audit",
-            "reml_official_observe_bridge_security_to_audit_v1",
-        ),
-        (
-            "official.observe.metric.add",
-            "reml_official_observe_metric_add_v1",
-        ),
-        (
-            "official.observe.metric.counter",
-            "reml_official_observe_metric_counter_v1",
-        ),
-        (
-            "official.observe.metric.histogram",
-            "reml_official_observe_metric_histogram_v1",
-        ),
-        (
-            "official.observe.metric.record",
-            "reml_official_observe_metric_record_v1",
-        ),
-        (
-            "official.observe.shutdown",
-            "reml_official_observe_shutdown_v1",
-        ),
-        (
-            "official.observe.trace.context",
-            "reml_official_observe_trace_context_v1",
-        ),
-        (
-            "official.observe.trace.event",
-            "reml_official_observe_trace_event_v1",
-        ),
-        (
-            "official.observe.trace.extract",
-            "reml_official_observe_trace_extract_v1",
-        ),
-        (
-            "official.observe.trace.in_span",
-            "reml_official_observe_trace_in_span_v1",
-        ),
-        (
-            "official.observe.trace.inject",
-            "reml_official_observe_trace_inject_v1",
-        ),
-        (
-            "official.observe.trace.span",
-            "reml_official_observe_trace_span_v1",
-        ),
-    ] {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol),
-            "{path}"
-        );
-    }
-}
-
-#[test]
-fn official_db_resolves_to_versioned_package_symbols_outside_generated_core_routes() {
-    for (path, symbol) in [
-        ("official.db.acquire", "reml_official_db_acquire_v2"),
-        ("official.db.close", "reml_official_db_close_v2"),
-        ("official.db.connect", "reml_official_db_connect_v2"),
-        ("official.db.health", "reml_official_db_health_v2"),
-        ("official.db.pool", "reml_official_db_pool_v2"),
-        ("official.db.query.bind", "reml_official_db_query_bind_v2"),
-        ("official.db.query.close", "reml_official_db_query_close_v2"),
-        (
-            "official.db.query.decode",
-            "reml_official_db_query_decode_v1",
-        ),
-        (
-            "official.db.query.execute",
-            "reml_official_db_query_execute_v2",
-        ),
-        ("official.db.query.get", "reml_official_db_query_get_v1"),
-        (
-            "official.db.query.execute_with_args",
-            "reml_official_db_query_execute_with_args_v1",
-        ),
-        (
-            "official.db.query.get_bytes",
-            "reml_official_db_query_get_bytes_v1",
-        ),
-        (
-            "official.db.query.parameter",
-            "reml_official_db_query_parameter_v1",
-        ),
-        (
-            "official.db.query.query_with_args",
-            "reml_official_db_query_query_with_args_v1",
-        ),
-        ("official.db.secret_text", "reml_official_db_secret_text_v1"),
-        ("official.db.query.next", "reml_official_db_query_next_v2"),
-        (
-            "official.db.query.prepare",
-            "reml_official_db_query_prepare_v2",
-        ),
-        ("official.db.query.query", "reml_official_db_query_query_v2"),
-        (
-            "official.db.register_driver",
-            "reml_official_db_register_driver_v1",
-        ),
-        ("official.db.release", "reml_official_db_release_v2"),
-        (
-            "official.db.transaction.begin",
-            "reml_official_db_transaction_begin_v2",
-        ),
-        (
-            "official.db.transaction.commit",
-            "reml_official_db_transaction_commit_v2",
-        ),
-        (
-            "official.db.transaction.rollback",
-            "reml_official_db_transaction_rollback_v2",
-        ),
-        (
-            "official.db.transaction.rollback_to",
-            "reml_official_db_transaction_rollback_to_v1",
-        ),
-        (
-            "official.db.transaction.savepoint",
-            "reml_official_db_transaction_savepoint_v1",
-        ),
-        (
-            "official.db.transaction.with_transaction",
-            "reml_official_db_transaction_with_transaction_v1",
-        ),
-    ] {
-        let identity = match path {
-            "official.text.template.to_diagnostic" => "std.text.template.to_diagnostic",
-            _ => path,
-        };
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(identity)),
-            Some(symbol)
-        );
-    }
-}
-
-#[test]
 fn official_encoding_resolves_to_separate_versioned_package_symbols() {
     for (path, symbol) in [
         ("official.archive.close", "reml_official_archive_close_v2"),
-        (
-            "official.archive.compress",
-            "reml_official_archive_compress_v1",
-        ),
-        ("official.archive.create", "reml_official_archive_create_v2"),
-        (
-            "official.archive.decompress",
-            "reml_official_archive_decompress_v1",
-        ),
         (
             "official.archive.entries",
             "reml_official_archive_entries_v2",
@@ -186,56 +14,18 @@ fn official_encoding_resolves_to_separate_versioned_package_symbols() {
             "reml_official_archive_extract_v2",
         ),
         ("official.archive.open", "reml_official_archive_open_v2"),
-        (
-            "official.encode.mime.finish",
-            "reml_official_encode_mime_finish_v1",
-        ),
-        (
-            "official.encode.mime.format_media_type",
-            "reml_official_encode_mime_format_media_type_v1",
-        ),
-        (
-            "official.encode.mime.multipart",
-            "reml_official_encode_mime_multipart_v1",
-        ),
-        (
-            "official.encode.mime.next_part",
-            "reml_official_encode_mime_next_part_v1",
-        ),
-        (
-            "official.encode.mime.parse_media_type",
-            "reml_official_encode_mime_parse_media_type_v1",
-        ),
-        (
-            "official.encode.mime.reader",
-            "reml_official_encode_mime_reader_v1",
-        ),
-        (
-            "official.encode.mime.write_part",
-            "reml_official_encode_mime_write_part_v1",
-        ),
-        (
-            "official.encode.toml.decode",
-            "reml_official_encode_toml_decode_v1",
-        ),
-        (
-            "official.encode.toml.encode",
-            "reml_official_encode_toml_encode_v1",
-        ),
     ] {
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(path)),
             Some(symbol)
         );
     }
-    assert!(generated_v3_encode::ROUTES.iter().all(|route| !route
-        .canonical_path
-        .starts_with("official.archive.")
-        && !route.canonical_path.starts_with("official.encode.")));
-    assert!(generated_v3_io::ROUTES.iter().all(|route| !route
-        .canonical_path
-        .starts_with("official.archive.")
-        && !route.canonical_path.starts_with("official.encode.")));
+    assert!(generated_v3_encode::ROUTES
+        .iter()
+        .all(|route| !route.canonical_path.starts_with("official.archive.")));
+    assert!(generated_v3_io::ROUTES
+        .iter()
+        .all(|route| !route.canonical_path.starts_with("official.archive.")));
 }
 
 #[test]
@@ -312,10 +102,6 @@ fn official_testing_resolves_to_seven_versioned_symbols() {
             "reml_official_testing_doctest_run_v1",
         ),
         (
-            "official.testing.fuzz.target",
-            "reml_official_testing_fuzz_target_v1",
-        ),
-        (
             "official.testing.property.property",
             "reml_official_testing_property_v1",
         ),
@@ -333,7 +119,7 @@ fn official_testing_resolves_to_seven_versioned_symbols() {
             Some(symbol)
         );
     }
-    for ty in ["FuzzTarget", "PropertyTest"] {
+    for ty in ["PropertyTest"] {
         let lifecycle = resolve_type_lifecycle(ty).expect(ty);
         assert!(lifecycle.is_declared_unique_pointer(), "{ty}");
         assert_eq!(
@@ -408,84 +194,6 @@ fn official_text_resolves_to_versioned_symbols() {
     let ty = "Result<Str, TemplateError>";
     let lifecycle = resolve_type_lifecycle(ty).expect(ty);
     assert!(lifecycle.is_declared_unique_pointer());
-}
-
-#[test]
-fn official_net_resolves_to_versioned_symbols_outside_generated_core_routes() {
-    for (path, symbol) in [
-        ("official.net.http.body", "reml_official_net_http_body_v1"),
-        (
-            "official.net.http.body_stream",
-            "reml_official_net_http_body_stream_v1",
-        ),
-        (
-            "official.net.http.client",
-            "reml_official_net_http_client_v2",
-        ),
-        ("official.net.http.close", "reml_official_net_http_close_v1"),
-        ("official.net.http.get", "reml_official_net_http_get_v1"),
-        (
-            "official.net.http.get_json",
-            "reml_official_net_http_get_json_v1",
-        ),
-        (
-            "official.net.http.header",
-            "reml_official_net_http_header_v1",
-        ),
-        ("official.net.http.query", "reml_official_net_http_query_v1"),
-        (
-            "official.net.http.read_body",
-            "reml_official_net_http_read_body_v1",
-        ),
-        (
-            "official.net.http.request",
-            "reml_official_net_http_request_v1",
-        ),
-        ("official.net.http.send", "reml_official_net_http_send_v2"),
-        ("official.net.tls.client", "reml_official_net_tls_client_v1"),
-        ("official.net.tls.close", "reml_official_net_tls_close_v1"),
-        (
-            "official.net.tls.connect",
-            "reml_official_net_tls_connect_v1",
-        ),
-        (
-            "official.net.tls.negotiated_protocol",
-            "reml_official_net_tls_negotiated_protocol_v1",
-        ),
-        (
-            "official.net.tls.peer_certificate",
-            "reml_official_net_tls_peer_certificate_v1",
-        ),
-        (
-            "official.net.websocket.close",
-            "reml_official_net_websocket_close_v1",
-        ),
-        (
-            "official.net.websocket.connect",
-            "reml_official_net_websocket_connect_v1",
-        ),
-        (
-            "official.net.websocket.ping",
-            "reml_official_net_websocket_ping_v1",
-        ),
-        (
-            "official.net.websocket.receive",
-            "reml_official_net_websocket_receive_v1",
-        ),
-        (
-            "official.net.websocket.send",
-            "reml_official_net_websocket_send_v1",
-        ),
-        (
-            "official.net.websocket.upgrade",
-            "reml_official_net_websocket_upgrade_v1",
-        ),
-    ] {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol)
-        );
-    }
 }
 
 #[test]

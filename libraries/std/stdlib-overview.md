@@ -63,7 +63,6 @@
 - [`std.log`](log/reference.md): 構造化ログ
 - [`std.crypto`、`std.identity`、`std.random`](crypto-identity/reference.md): ダイジェスト、UUID、乱数
 - [`std.test`](test/reference.md): 検査、フィクスチャ、決定的なテスト環境
-- [`official.db`](db/reference.md#13-reml-official-db-package-基盤): データベース（公式パッケージ）
 
 **境界**
 
@@ -121,7 +120,7 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 
 以下は、2026-04-02 時点の Chapter 2 再編の記録である。
 
-1. `std.c`、`std.platform`、`internal` は統合章として再配置済み
+1. `std.c`、`internal` は統合章として再配置済み
 2. `Diagnostics / Audit` / `Runtime`、`Concurrency`、`Collections`、`Text`、`Parse`、`Config / Manifest`、`Schema / Migration`、`embedded parse / tools` は、それぞれ `std.*` の正本章へ吸収済み
 3. 当時の入口文書は `2-0-stdlib-overview.md` と `README.md` を中心に再同期済み
 

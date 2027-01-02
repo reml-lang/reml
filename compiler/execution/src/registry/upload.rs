@@ -210,7 +210,6 @@ impl PublicationArtifact {
             &self.language,
             plan.metadata.target,
             plan.metadata.artifact_kind,
-            &plan.metadata.runtime_profiles,
         ))
         .map_err(|error| error.to_string())?;
         Ok(sha256_bytes(&bytes))

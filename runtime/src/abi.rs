@@ -363,12 +363,6 @@ impl AbiLinearModelResult {
 pub(crate) enum AbiHandleKind {
     DiagnosticBuilder = 1,
     Diagnostic = 2,
-    OfficialDbValue = 3,
-    ProfileHostValue = 4,
-    ProfileWebValue = 5,
-    OfficialArchiveValue = 6,
-    OfficialEncodeValue = 7,
-    ProfilePlatformValue = 9,
 }
 
 #[repr(C)]

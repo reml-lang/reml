@@ -35,7 +35,6 @@ mod engines;
 
 /// コマンドとデバッガが使う実行環境の観測値。
 pub mod inspection {
-    pub use crate::engines::native_fixture_profiles::read_audit;
     pub use crate::engines::toolchain_audit;
 }
 
@@ -1328,12 +1327,6 @@ pub(crate) fn run_aot_lane_mode(
         }
     }
 
-    if let Some(event) = engines::native_fixture_profiles::selection_audit(
-        Path::new(&plan.request.mir_path),
-        &plan.request.target,
-    ) {
-        audit.push(event);
-    }
     if !execute {
         audit.push(json!({"event": "build.completed", "engine": "aot"}));
         return ExecutionOutcome {

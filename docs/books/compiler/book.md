@@ -20052,7 +20052,7 @@ regexのcurrent範囲はliteral、HIR node上限、compile、is_match、範囲�
 
 runtime network ownerはHTTP client、UDP socket、TCP stream/listenerをmagicとtag付きhandleで検証します。TCP read/write/shutdownはcapability guard後にhandleを検査し、closeはhandleを失効させます。二重closeとclose後readは正常値にせず、partial read、EOF、half-closeをloopback oracleへ固定しています。
 
-HTTP client configは同期constructorの中で不正値を記録し、request時にnetwork I/Oより先に`net.http.invalid_client_config`を返します。HTTPSはinvalid URLではなくTLS transport未提供の`net.http.tls_unavailable`です。監査成功とremote業務成功は別の観測として残します。
+HTTP client configは`Http.client`が検証し、不正値には`net.http.invalid_client_config`を返します。HTTPSはinvalid URLではなくTLS transport未提供の`net.http.tls_unavailable`です。監査成功とremote業務成功は別の観測として残します。
 
 ### 11.13 walkthrough 67: environment inheritance を明示する
 

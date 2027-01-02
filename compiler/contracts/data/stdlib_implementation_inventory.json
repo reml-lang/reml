@@ -17,27 +17,23 @@
     "libraries/std/text/src",
     "libraries/std/time/src",
     "runtime/hosts/io/src",
-    "runtime/profiles/host/src",
-    "runtime/profiles/package/src",
-    "runtime/profiles/platform/src",
     "runtime/profiles/service/src",
-    "runtime/profiles/web/src",
     "runtime/src",
     "runtime/native/src",
     "runtime/native/include"
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1038,
-    "types": 472,
+    "values": 1044,
+    "types": 473,
     "constructors": 516,
-    "total": 2026,
-    "frontendObserved": 2026,
-    "backendDirectNative": 859,
+    "total": 2033,
+    "frontendObserved": 2033,
+    "backendDirectNative": 865,
     "backendCustomLlvm": 221,
     "backendUnclassified": 19,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 721,
+    "runtimeRustObserved": 727,
     "runtimeNativeCObserved": 123,
     "runtimeNativeHeaderObserved": 74,
     "findings": 19
@@ -22915,6 +22911,39 @@
     {
       "category": "type",
       "sourcePath": "Request",
+      "stdApiId": null,
+      "ownerNamespace": "std.net",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "RequestOptions",
       "stdApiId": null,
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude",
@@ -55669,6 +55698,45 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.net.http.body",
+      "stdApiId": 11146891143384845337,
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_net_http_body_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_net_http_body_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/net_http_operations.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.net.http.client",
       "stdApiId": 11059693105241822498,
       "ownerNamespace": "std.net.http",
@@ -55708,6 +55776,162 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.net.http.get",
+      "stdApiId": 4185915398627064939,
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_net_http_get_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_net_http_get_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/net_http_operations.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.get_json",
+      "stdApiId": 6313033074992387166,
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_net_http_get_json_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_net_http_get_json_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/net_http_operations.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.header",
+      "stdApiId": 10139671374441509116,
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_net_http_header_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_net_http_header_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/net_http_operations.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.query",
+      "stdApiId": 10810042516300275071,
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_net_http_query_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_net_http_query_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/net_http_operations.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.net.http.request",
       "stdApiId": 8934116785884995694,
       "ownerNamespace": "std.net.http",
@@ -55720,19 +55944,58 @@
       },
       "backend": {
         "route": "direct_native",
-        "directSymbol": "Http_u002Erequest",
+        "directSymbol": "reml_std_net_http_request_v1",
         "evidence": [
           "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
         ]
       },
       "runtime": {
         "candidateSymbols": [
-          "Http_u002Erequest"
+          "reml_std_net_http_request_v1"
         ],
         "rust": {
           "status": "observed",
           "evidence": [
-            "runtime/src/net_http_abi.rs"
+            "runtime/src/net_http_operations.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.send",
+      "stdApiId": 8187308742910116427,
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_net_http_send_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/net.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_net_http_send_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/net_http_operations.rs"
           ]
         },
         "nativeC": {

@@ -1,6 +1,5 @@
 //! Content-addressed cache contract for compiling and running programs.
 
-use reml_contracts::build::RuntimeProfileSelection;
 use reml_contracts::execution::ExecutionDiagnostic;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -112,8 +111,6 @@ pub struct CacheEntryManifest {
     pub sha256: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) config: Option<CachedConfigResult>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub(crate) runtime_profiles: Vec<RuntimeProfileSelection>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -242,7 +239,7 @@ impl CompileCache {
     }
 
     pub fn publish_executable(&self, key: &str, executable: &Path) -> io::Result<PathBuf> {
-        self.publish(key, executable, None, Vec::new())
+        self.publish(key, executable, None)
     }
 
     pub(crate) fn metadata(&self, key: &str) -> Option<CacheEntryManifest> {
@@ -256,7 +253,6 @@ impl CompileCache {
         key: &str,
         executable: &Path,
         config: Option<CachedConfigResult>,
-        runtime_profiles: Vec<RuntimeProfileSelection>,
     ) -> io::Result<PathBuf> {
         fs::create_dir_all(&self.root)?;
         let _lock = CacheLock::acquire(&self.root, key, Duration::from_secs(30))?;
@@ -287,7 +283,6 @@ impl CompileCache {
                 size_bytes,
                 sha256: sha256_file(&destination)?,
                 config,
-                runtime_profiles,
             };
             let manifest_path = temporary.path().join("complete.json");
             fs::write(&manifest_path, serde_json::to_vec_pretty(&manifest)?)?;

@@ -1507,7 +1507,7 @@ fn language_migration_reports_use_and_module_origins() {
             "module :: /* keep */ Workspace.App\n",
             "use local.Helper as Helper\n",
             "use official.math as Math\n",
-            "pub use profile.host.capability.{manifest as inspect}\n",
+            "pub use profile.service.http.{router as inspect}\n",
             "fn main() = 0\n",
         ),
     )
@@ -1540,7 +1540,7 @@ fn language_migration_reports_use_and_module_origins() {
     for (import, path) in
         imports
             .iter()
-            .zip(["local.Helper", "official.math", "profile.host.capability"])
+            .zip(["local.Helper", "official.math", "profile.service.http"])
     {
         assert_eq!(
             import["compatibilityEntryId"],
@@ -5314,7 +5314,6 @@ fn publish_dry_run_is_offline_and_loopback_publish_is_idempotent_and_redacted() 
             origin: reml_contracts::target_profile::TargetProfileOrigin::Builtin,
         }),
         toolchain_versions: BTreeMap::new(),
-        runtime_profiles: Vec::new(),
         project: Some(ProjectArtifactMetadata {
             manifest_sha256: manifest_sha,
             lock_sha256: None,
@@ -6521,224 +6520,7 @@ fn public_cli_uses_import_aliases_for_same_named_package_traits() {
 }
 
 #[test]
-fn official_db_resolved_artifact_reaches_aot_without_core_registration() {
-    let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(std::path::Path::parent)
-        .expect("repository root");
-    let frontend = repository
-        .join("compiler/frontend/target/debug")
-        .join(format!("reml_frontend{}", std::env::consts::EXE_SUFFIX));
-    assert!(
-        frontend.is_file(),
-        "missing frontend: {}",
-        frontend.display()
-    );
-
-    let temp = tempfile::tempdir().expect("official DB package workspace");
-    let package_source = temp.path().join("official-db.reml");
-    let identity_path = temp.path().join("official-db.identity.json");
-    let artifact_path = temp.path().join("official-db.traits.json");
-    let lock_path = temp.path().join("reml.package-resolution.json");
-    let consumer = temp.path().join("consumer.reml");
-    std::fs::write(
-        &package_source,
-        "module Official.Db\npub trait DbResource {}\npub trait DbEncode {}\npub trait DbDecode {}\npub trait DbSession {}\npub trait RowDecode {}\n",
-    )
-    .expect("write official DB package source");
-    let identity = PackageIdentity {
-        name: "reml-official-db".into(),
-        resolved_version: "0.1.0".into(),
-        source_identity: "fixture:packages/reml-official-db".into(),
-        checksum_sha256: "d".repeat(64),
-    };
-    std::fs::write(&identity_path, serde_json::to_vec(&identity).unwrap()).expect("write identity");
-    let export = Command::new(&frontend)
-        .args([
-            "--emit-trait-artifact",
-            artifact_path.to_str().unwrap(),
-            "--package-identity",
-            identity_path.to_str().unwrap(),
-            package_source.to_str().unwrap(),
-        ])
-        .output()
-        .expect("export official DB trait artifact");
-    assert_eq!(
-        export.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&export.stdout),
-        String::from_utf8_lossy(&export.stderr)
-    );
-    let artifact = TraitEnvironmentArtifact::from_json(
-        &std::fs::read(&artifact_path).expect("read official DB artifact"),
-    )
-    .expect("validate official DB artifact");
-    let lock = PackageResolutionLock {
-        schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
-        root: PackageIdentity {
-            name: "consumer".into(),
-            resolved_version: "1.0.0".into(),
-            source_identity: "fixture:consumer".into(),
-            checksum_sha256: "c".repeat(64),
-        },
-        direct_dependencies: vec![ResolvedDependencyEdge {
-            import_alias: "DbPackage".into(),
-            package_id: identity.canonical_id(),
-        }],
-        packages: vec![ResolvedPackageNode {
-            identity,
-            artifact_sha256: trait_artifact_sha256(&artifact).expect("hash artifact"),
-            dependencies: Vec::new(),
-            reexported_packages: Vec::new(),
-        }],
-    };
-    std::fs::write(&lock_path, serde_json::to_vec(&lock).unwrap()).expect("write lock");
-    std::fs::write(
-        &consumer,
-        r#"module Packages.Consumer
-use package(DbPackage).official.db as Db
-
-fn open(url: SecretText, options: ConnectOptions) -> Result<Connection, DbError> {
-  Db.connect(url, options)
-}
-
-fn close(connection: Connection) -> Result<(), DbError> {
-  Db.close(connection)
-}
-
-fn prepare<C: DbSession>(connection: &write C, sql: string) -> Result<Statement, DbError> {
-  Db.query.prepare(connection, sql)
-}
-
-fn execute<C: DbSession>(connection: &write C, statement: Statement, deadline: Option<Deadline>) -> Result<ExecuteResult, DbError> {
-  Db.query.execute(connection, statement, deadline)
-}
-
-fn query<C: DbSession>(connection: &write C, statement: Statement, options: QueryOptions) -> Result<RowStream, DbError> {
-  Db.query.query(connection, statement, options)
-}
-
-fn next(rows: &write RowStream) -> Result<Option<Row>, DbError> {
-  Db.query.next(rows)
-}
-
-fn get(row: Row, column: Column) -> Result<string, DbError> {
-  Db.query.get(row, column)
-}
-
-fn decode(row: Row) -> Result<string, DbError> {
-  Db.query.decode(row)
-}
-
-fn register(driver: Driver) -> Result<(), DbError> {
-  Db.register_driver(driver)
-}
-
-fn release(connection: PooledConnection) -> Result<(), DbError> {
-  Db.release(connection)
-}
-
-fn begin(connection: &write Connection, options: TransactionOptions) -> Result<Transaction, DbError> {
-  Db.transaction.begin(connection, options)
-}
-
-fn commit(transaction: Transaction) -> Result<(), DbError> {
-  Db.transaction.commit(transaction)
-}
-
-fn rollback(transaction: Transaction) -> Result<(), DbError> {
-  Db.transaction.rollback(transaction)
-}
-
-fn savepoint(transaction: &write Transaction, name: string) -> Result<Savepoint, DbError> {
-  Db.transaction.savepoint(transaction, name)
-}
-
-fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<(), DbError> {
-  Db.transaction.rollback_to(transaction, savepoint)
-}
-
-fn transact(connection: &write Connection, options: TransactionOptions) -> Result<int, DbError> {
-  Db.transaction.with_transaction(connection, options, _transaction => Ok(1))
-}
-
-fn main() -> i64 { 0 }
-"#,
-    )
-    .expect("write consumer");
-
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args([
-            "run",
-            "--engine",
-            "aot",
-            "--trait-lock",
-            lock_path.to_str().unwrap(),
-            "--trait-artifact",
-            artifact_path.to_str().unwrap(),
-            consumer.to_str().unwrap(),
-        ])
-        .output()
-        .expect("run official DB AOT consumer");
-    assert_eq!(
-        output.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    std::fs::write(&consumer, include_str!("fixtures/db-query-arguments.reml"))
-        .expect("DB実行引数の対照入力を書き出す");
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args([
-            "run",
-            "--engine",
-            "aot",
-            "--capability",
-            "db",
-            "--capability",
-            "io.async",
-            "--trait-lock",
-            lock_path.to_str().unwrap(),
-            "--trait-artifact",
-            artifact_path.to_str().unwrap(),
-            consumer.to_str().unwrap(),
-        ])
-        .output()
-        .expect("公開LLVM AOTでDBクエリを実行する");
-    assert_eq!(
-        output.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    for resource in ["Transaction", "Savepoint"] {
-        std::fs::write(
-            &consumer,
-            format!(
-                "module Packages.Consumer\nuse package(DbPackage).official.db as Db\n\
-                 fn close(value: {resource}) -> Result<(), DbError> {{ Db.close(value) }}\n"
-            ),
-        )
-        .expect("write DB close rejection fixture");
-        let rejected = run(&[
-            "check",
-            "--trait-lock",
-            lock_path.to_str().unwrap(),
-            "--trait-artifact",
-            artifact_path.to_str().unwrap(),
-            consumer.to_str().unwrap(),
-        ]);
-        let diagnostics = String::from_utf8_lossy(&rejected.stdout);
-        assert_eq!(rejected.status.code(), Some(1), "{diagnostics}");
-        assert!(diagnostics.contains("DbResource"), "{diagnostics}");
-    }
-}
-
-#[test]
-fn official_encoding_resolved_artifacts_reach_aot_without_core_registration() {
+fn official_archive_resolved_artifact_reaches_aot_without_core_registration() {
     let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(std::path::Path::parent)
@@ -6755,14 +6537,11 @@ fn official_encoding_resolved_artifacts_reach_aot_without_core_registration() {
     let temp = tempfile::tempdir().expect("official encoding package workspace");
     let mut artifacts = Vec::new();
     let mut identities = Vec::new();
-    for (package_name, module_name, namespace) in [
-        (
-            "reml-official-archive",
-            "Official.Archive",
-            "official.archive",
-        ),
-        ("reml-official-encode", "Official.Encode", "official.encode"),
-    ] {
+    for (package_name, module_name, namespace) in [(
+        "reml-official-archive",
+        "Official.Archive",
+        "official.archive",
+    )] {
         let source = temp.path().join(format!("{package_name}.reml"));
         let identity_path = temp.path().join(format!("{package_name}.identity.json"));
         let artifact_path = temp.path().join(format!("{package_name}.traits.json"));
@@ -6833,16 +6612,11 @@ fn official_encoding_resolved_artifacts_reach_aot_without_core_registration() {
         &consumer,
         r#"module Packages.Consumer
 use package(Official0).official.archive as Archive
-use package(Official1).official.encode.mime as Mime
 
 fn close(reader: ArchiveReader) -> Result<(), ArchiveError> { Archive.close(reader) }
-fn compress<R: Reader, W: Writer>(format: Compression, reader: &write R, writer: &write W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> { Archive.compress(format, reader, writer, limits) }
-fn create<W: Writer>(format: ArchiveFormat, writer: &write W, entries: Iter<ArchiveEntry>, options: CreateOptions) -> Result<(), ArchiveError> { Archive.create(format, writer, entries, options) }
-fn decompress<R: Reader, W: Writer>(format: Compression, reader: &write R, writer: &write W, limits: ArchiveLimits) -> Result<CompressionReport, ArchiveError> { Archive.decompress(format, reader, writer, limits) }
 fn entries(reader: &write ArchiveReader) -> Iter<Result<ArchiveEntryInfo, ArchiveError>> { Archive.entries(reader) }
 fn extract(reader: &write ArchiveReader, destination: Path, policy: ExtractPolicy) -> Result<ExtractReport, ArchiveError> { Archive.extract(reader, destination, policy) }
 fn open<R: Reader>(format: ArchiveFormat, reader: R, limits: ArchiveLimits) -> Result<ArchiveReader, ArchiveError> { Archive.open(format, reader, limits) }
-fn finish<W: Writer>(writer: MultipartWriter, output: &write W) -> Result<(), MimeError> { Mime.finish(writer, output) }
 
 fn main() -> i64 { 0 }
 "#,
@@ -6897,232 +6671,6 @@ fn main() -> i64 { 0 }
         wasm_stderr.contains("target.wasm.native_ffi_unsupported")
             || wasm_stderr.contains("execution.wasm.frontend_failed"),
         "stderr={wasm_stderr}"
-    );
-}
-
-#[test]
-fn profile_host_resolved_artifact_reaches_aot_without_core_registration() {
-    let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(std::path::Path::parent)
-        .expect("repository root");
-    let frontend = repository
-        .join("compiler/frontend/target/debug")
-        .join(format!("reml_frontend{}", std::env::consts::EXE_SUFFIX));
-    assert!(
-        frontend.is_file(),
-        "missing frontend: {}",
-        frontend.display()
-    );
-
-    let temp = tempfile::tempdir().expect("profile host workspace");
-    let package_source = temp.path().join("profile-host.reml");
-    let identity_path = temp.path().join("profile-host.identity.json");
-    let artifact_path = temp.path().join("profile-host.traits.json");
-    let lock_path = temp.path().join("reml.package-resolution.json");
-    let consumer = temp.path().join("consumer.reml");
-    std::fs::write(
-        &package_source,
-        "module Profile.Host\npub trait HostMessage {}\nimpl HostMessage for int {}\n",
-    )
-    .expect("write profile host source");
-    let identity = PackageIdentity {
-        name: "reml-profile-host".into(),
-        resolved_version: "0.1.0".into(),
-        source_identity: "fixture:runtime-profiles/reml-profile-host".into(),
-        checksum_sha256: "e".repeat(64),
-    };
-    std::fs::write(&identity_path, serde_json::to_vec(&identity).unwrap()).expect("write identity");
-    let export = Command::new(&frontend)
-        .args([
-            "--emit-trait-artifact",
-            artifact_path.to_str().unwrap(),
-            "--package-identity",
-            identity_path.to_str().unwrap(),
-            package_source.to_str().unwrap(),
-        ])
-        .output()
-        .expect("export profile host trait artifact");
-    assert_eq!(
-        export.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&export.stdout),
-        String::from_utf8_lossy(&export.stderr)
-    );
-    let artifact = TraitEnvironmentArtifact::from_json(
-        &std::fs::read(&artifact_path).expect("read profile host artifact"),
-    )
-    .expect("validate profile host artifact");
-    let lock = PackageResolutionLock {
-        schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
-        root: PackageIdentity {
-            name: "consumer".into(),
-            resolved_version: "1.0.0".into(),
-            source_identity: "fixture:consumer".into(),
-            checksum_sha256: "c".repeat(64),
-        },
-        direct_dependencies: vec![ResolvedDependencyEdge {
-            import_alias: "HostProfile".into(),
-            package_id: identity.canonical_id(),
-        }],
-        packages: vec![ResolvedPackageNode {
-            identity,
-            artifact_sha256: trait_artifact_sha256(&artifact).expect("hash artifact"),
-            dependencies: Vec::new(),
-            reexported_packages: Vec::new(),
-        }],
-    };
-    std::fs::write(&lock_path, serde_json::to_vec(&lock).unwrap()).expect("write lock");
-    std::fs::write(
-        &consumer,
-        r#"module Profiles.Consumer
-use package(HostProfile).profile.host as HostProfile
-
-fn manifest() -> CapabilityManifest { HostProfile.capability.manifest() }
-fn instantiate(manifest: CapabilityManifest) -> Result<Host, HostError> { HostProfile.capability.instantiate(manifest) }
-fn shutdown(host: Host) -> Result<(), HostError> { HostProfile.capability.shutdown(host) }
-fn create_loop(options: EventLoopOptions) -> EventLoop { HostProfile.event.create_loop(options) }
-fn post(event_loop: &write EventLoop, message: int) -> Result<(), HostError> { HostProfile.event.post(event_loop, message) }
-fn receive(event_loop: &write EventLoop, cancellation: Cancellation) -> Result<int, HostError> { HostProfile.event.receive(event_loop, cancellation) }
-fn suspend(event_loop: &write EventLoop) -> Result<SuspendToken, HostError> { HostProfile.event.suspend(event_loop) }
-fn resume(event_loop: &write EventLoop, token: SuspendToken) -> Result<(), HostError> { HostProfile.event.resume(event_loop, token) }
-fn terminate(event_loop: EventLoop, deadline: Deadline) -> Result<(), HostError> { HostProfile.event.terminate(event_loop, deadline) }
-fn main() -> i64 {
-  let manifest = HostProfile.capability.manifest()
-  let _host = HostProfile.capability.instantiate(manifest)
-  0
-}
-"#,
-    )
-    .expect("write consumer");
-
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args([
-            "run",
-            "--engine",
-            "aot",
-            "--trait-lock",
-            lock_path.to_str().unwrap(),
-            "--trait-artifact",
-            artifact_path.to_str().unwrap(),
-            consumer.to_str().unwrap(),
-        ])
-        .output()
-        .expect("run profile host AOT consumer");
-    assert_eq!(
-        output.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-#[test]
-fn profile_platform_resolved_artifact_reaches_darwin_aot_without_core_registration() {
-    let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(std::path::Path::parent)
-        .expect("repository root");
-    let frontend = repository
-        .join("compiler/frontend/target/debug")
-        .join(format!("reml_frontend{}", std::env::consts::EXE_SUFFIX));
-    assert!(
-        frontend.is_file(),
-        "missing frontend: {}",
-        frontend.display()
-    );
-
-    let temp = tempfile::tempdir().expect("profile platform workspace");
-    let package_source = temp.path().join("profile-platform.reml");
-    let identity_path = temp.path().join("profile-platform.identity.json");
-    let artifact_path = temp.path().join("profile-platform.traits.json");
-    let lock_path = temp.path().join("reml.package-resolution.json");
-    let consumer = temp.path().join("consumer.reml");
-    std::fs::write(
-        &package_source,
-        "module Profile.Platform\npub trait PlatformHandle {}\npub trait PortableAdapter<T> {}\nimpl PlatformHandle for int {}\nimpl PortableAdapter<int> for int {}\n",
-    )
-    .expect("write profile platform source");
-    let identity = PackageIdentity {
-        name: "reml-profile-platform".into(),
-        resolved_version: "0.1.0".into(),
-        source_identity: "fixture:runtime-profiles/reml-profile-platform".into(),
-        checksum_sha256: "27c037653196ae8d337734f85086ec272f9257b1c82174a8b96d0dda1febe4c5".into(),
-    };
-    std::fs::write(&identity_path, serde_json::to_vec(&identity).unwrap()).expect("write identity");
-    let export = Command::new(&frontend)
-        .args([
-            "--emit-trait-artifact",
-            artifact_path.to_str().unwrap(),
-            "--package-identity",
-            identity_path.to_str().unwrap(),
-            package_source.to_str().unwrap(),
-        ])
-        .output()
-        .expect("export profile platform trait artifact");
-    assert_eq!(
-        export.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&export.stdout),
-        String::from_utf8_lossy(&export.stderr)
-    );
-    let artifact = TraitEnvironmentArtifact::from_json(
-        &std::fs::read(&artifact_path).expect("read profile platform artifact"),
-    )
-    .expect("validate profile platform artifact");
-    let lock = PackageResolutionLock {
-        schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
-        root: PackageIdentity {
-            name: "consumer".into(),
-            resolved_version: "1.0.0".into(),
-            source_identity: "fixture:consumer".into(),
-            checksum_sha256: "c".repeat(64),
-        },
-        direct_dependencies: vec![ResolvedDependencyEdge {
-            import_alias: "PlatformProfile".into(),
-            package_id: identity.canonical_id(),
-        }],
-        packages: vec![ResolvedPackageNode {
-            identity,
-            artifact_sha256: trait_artifact_sha256(&artifact).expect("hash artifact"),
-            dependencies: Vec::new(),
-            reexported_packages: Vec::new(),
-        }],
-    };
-    std::fs::write(&lock_path, serde_json::to_vec(&lock).unwrap()).expect("write lock");
-    std::fs::write(
-        &consumer,
-        r#"module Profiles.PlatformConsumer
-use package(PlatformProfile).std.platform as Platform
-
-fn query(error: PlatformError) -> PlatformError { error }
-fn main() -> i64 { 0 }
-"#,
-    )
-    .expect("write consumer");
-
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args([
-            "run",
-            "--engine",
-            "aot",
-            "--trait-lock",
-            lock_path.to_str().unwrap(),
-            "--trait-artifact",
-            artifact_path.to_str().unwrap(),
-            consumer.to_str().unwrap(),
-        ])
-        .output()
-        .expect("run profile platform AOT consumer");
-    assert_eq!(
-        output.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
     );
 }
 
@@ -7204,8 +6752,6 @@ fn profile_service_resolved_artifact_reaches_darwin_aot_without_core_registratio
         &consumer,
         r#"module Profiles.ServiceConsumer
 use package(ServiceProfile).profile.service.http as Http
-use package(ServiceProfile).profile.service.lifecycle as Lifecycle
-use package(ServiceProfile).profile.service.supervisor as SupervisorApi
 
 fn profile_close(server: Server) -> Result<(), ServiceError> { Http.close(server) }
 fn profile_json(status: ResponseStatus, value: Json) -> Result<Response, ServiceError> { Http.json(status, value) }
@@ -7215,33 +6761,11 @@ fn profile_route(router: Router, method: HttpMethod, pattern: string, callback: 
 fn profile_router() -> Router { Http.router() }
 fn profile_serve(server: Server, router: Router, shutdown: Shutdown) -> Result<ServeReport, ServiceError> { Http.serve(server, router, shutdown) }
 fn profile_text(status: ResponseStatus, value: string) -> Response { Http.text(status, value) }
-fn profile_controller(options: ShutdownOptions) -> Result<ShutdownController, LifecycleError> { Lifecycle.controller(options) }
-fn profile_mark_ready(controller: &write ShutdownController) -> Result<(), LifecycleError> { Lifecycle.mark_ready(controller) }
-fn profile_readiness(controller: ShutdownController) -> Readiness { Lifecycle.readiness(controller) }
-fn profile_request_shutdown(controller: &write ShutdownController, reason: ShutdownReason) -> Result<(), LifecycleError> { Lifecycle.request_shutdown(controller, reason) }
-fn profile_begin_drain(controller: &write ShutdownController, deadline: Deadline) -> Result<(), LifecycleError> { Lifecycle.begin_drain(controller, deadline) }
-fn profile_await_stopped(controller: ShutdownController) -> Result<ShutdownReport, LifecycleError> { Lifecycle.await_stopped(controller) }
-fn profile_child(name: string, start: () -> Result<Worker, WorkerError>) -> Result<ChildSpec, LifecycleError> { SupervisorApi.child(name, start) }
-fn profile_events(supervisor: Supervisor) -> AsyncStream<SupervisorEvent> { SupervisorApi.events(supervisor) }
-fn profile_restart(child: ChildSpec, strategy: RestartStrategy) -> ChildSpec { SupervisorApi.restart(child, strategy) }
-fn profile_supervisor(options: SupervisorOptions) -> Result<Supervisor, SupervisorError> { SupervisorApi.supervisor(options) }
-fn profile_start_child(supervisor: &write Supervisor, child: ChildSpec) -> Result<ChildId, SupervisorError> { SupervisorApi.start_child(supervisor, child) }
-fn profile_status(supervisor: Supervisor, child: ChildId) -> Result<ChildStatus, SupervisorError> { SupervisorApi.status(supervisor, child) }
-fn profile_stop_child(supervisor: &write Supervisor, child: ChildId, deadline: Deadline) -> Result<(), SupervisorError> { SupervisorApi.stop_child(supervisor, child, deadline) }
-fn profile_supervisor_shutdown(supervisor: Supervisor, deadline: Deadline) -> Result<SupervisorReport, SupervisorError> { SupervisorApi.shutdown(supervisor, deadline) }
 
 fn main() -> i64 {
   let _router = Http.router()
   let _response = Http.text(ResponseStatus.Ok, "ok")
-  let options = { max_children: 1 as uint, event_capacity: 2 as uint, restart_limit: 0 as uint, max_backoff_ms: 1 as uint }
-  match SupervisorApi.supervisor(options) with
-  | Err(_) -> 1
-  | Ok(supervisor) -> {
-    let stream = SupervisorApi.events(supervisor)
-    match std.concurrency.stream.request(stream, 2, 2) with
-    | Err(_) -> 2
-    | Ok(batch) -> if std.concurrency.stream.stream_batch.completed(batch) then 0 else 3
-  }
+  0
 }
 "#,
     )
@@ -7260,134 +6784,6 @@ fn main() -> i64 {
         ])
         .output()
         .expect("run profile service AOT consumer");
-    assert_eq!(
-        output.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-#[test]
-fn profile_web_resolved_artifact_links_all_wrappers_and_runs_clone() {
-    let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(std::path::Path::parent)
-        .expect("repository root");
-    let frontend = repository
-        .join("compiler/frontend/target/debug")
-        .join(format!("reml_frontend{}", std::env::consts::EXE_SUFFIX));
-    assert!(
-        frontend.is_file(),
-        "missing frontend: {}",
-        frontend.display()
-    );
-
-    let temp = tempfile::tempdir().expect("profile web workspace");
-    let package_source = temp.path().join("profile-web.reml");
-    let identity_path = temp.path().join("profile-web.identity.json");
-    let artifact_path = temp.path().join("profile-web.traits.json");
-    let lock_path = temp.path().join("reml.package-resolution.json");
-    let consumer = temp.path().join("consumer.reml");
-    std::fs::write(
-        &package_source,
-        "module Profile.Web\npub trait StructuredClone {}\nimpl StructuredClone for int {}\n",
-    )
-    .expect("write profile web source");
-    let identity = PackageIdentity {
-        name: "reml-profile-web".into(),
-        resolved_version: "0.1.0".into(),
-        source_identity: "fixture:runtime-profiles/reml-profile-web".into(),
-        checksum_sha256: "e".repeat(64),
-    };
-    std::fs::write(&identity_path, serde_json::to_vec(&identity).unwrap()).expect("write identity");
-    let export = Command::new(&frontend)
-        .args([
-            "--emit-trait-artifact",
-            artifact_path.to_str().unwrap(),
-            "--package-identity",
-            identity_path.to_str().unwrap(),
-            package_source.to_str().unwrap(),
-        ])
-        .output()
-        .expect("export profile web trait artifact");
-    assert_eq!(
-        export.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&export.stdout),
-        String::from_utf8_lossy(&export.stderr)
-    );
-    let artifact = TraitEnvironmentArtifact::from_json(
-        &std::fs::read(&artifact_path).expect("read profile web artifact"),
-    )
-    .expect("validate profile web artifact");
-    let lock = PackageResolutionLock {
-        schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
-        root: PackageIdentity {
-            name: "consumer".into(),
-            resolved_version: "1.0.0".into(),
-            source_identity: "fixture:consumer".into(),
-            checksum_sha256: "c".repeat(64),
-        },
-        direct_dependencies: vec![ResolvedDependencyEdge {
-            import_alias: "WebProfile".into(),
-            package_id: identity.canonical_id(),
-        }],
-        packages: vec![ResolvedPackageNode {
-            identity,
-            artifact_sha256: trait_artifact_sha256(&artifact).expect("hash artifact"),
-            dependencies: Vec::new(),
-            reexported_packages: Vec::new(),
-        }],
-    };
-    std::fs::write(&lock_path, serde_json::to_vec(&lock).unwrap()).expect("write lock");
-    std::fs::write(
-        &consumer,
-        r#"module Profiles.WebConsumer
-use package(WebProfile).profile.web as Web
-
-fn abort(controller: AbortController, reason: string) -> () { Web.abort(controller, reason) }
-fn body_stream(response: WebResponse) -> AsyncStream<bytes> { Web.body_stream(response) }
-fn clone_value(value: int, limits: CloneLimits) -> Result<int, WebError> { Web.clone(value, limits) }
-fn fetch(request: WebRequest, options: FetchOptions) -> Result<WebResponse, WebError> { Web.fetch(request, options) }
-fn load(storage: WebStorage, key: string) -> Result<Option<int>, WebError> { Web.load(storage, key) }
-fn parse_url(text: string, base: Option<Url>) -> Result<Url, UrlError> { Web.parse_url(text, base) }
-fn storage(namespace: string) -> Result<WebStorage, WebError> { Web.storage(namespace) }
-fn store(storage: WebStorage, key: string, value: int) -> Result<(), WebError> { Web.store(storage, key, value) }
-fn main() -> i64 {
-  let limits: CloneLimits = { max_depth: 4, max_bytes: 64, max_items: 8 }
-  match Web.clone(42, limits) with
-  | Ok(_) -> match Web.parse_url("https://example.com/a", None) with
-    | Ok(_) -> match Web.storage("aot") with
-      | Ok(storage) -> match Web.store(storage, "answer", 42) with
-        | Ok(_) -> match Web.load(storage, "answer") with
-          | Ok(Some(_)) -> 0
-          | Ok(None) -> 3
-          | Err(_) -> 4
-        | Err(_) -> 5
-      | Err(_) -> 6
-    | Err(_) -> 7
-  | Err(_) -> 1
-}
-"#,
-    )
-    .expect("write consumer");
-
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args([
-            "run",
-            "--engine",
-            "aot",
-            "--trait-lock",
-            lock_path.to_str().unwrap(),
-            "--trait-artifact",
-            artifact_path.to_str().unwrap(),
-            consumer.to_str().unwrap(),
-        ])
-        .output()
-        .expect("run profile web AOT consumer");
     assert_eq!(
         output.status.code(),
         Some(0),

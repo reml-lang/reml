@@ -1324,6 +1324,53 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
+        "key": "type:RequestOptions",
+        "canonicalPath": "RequestOptions",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.net",
+        "catalogFamily": "net",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "max_body_bytes",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "max_json_depth",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "cancellation",
+                "ty": {
+                  "kind": "named",
+                  "path": "Cancellation",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
         "key": "type:ResolveError",
         "canonicalPath": "ResolveError",
         "category": "type",
@@ -1989,6 +2036,20 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
+        "key": "value:std.net.http.body",
+        "canonicalPath": "std.net.http.body",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.http",
+        "catalogFamily": "net",
+        "subfamily": "http",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
         "key": "value:std.net.http.client",
         "canonicalPath": "std.net.http.client",
         "category": "value",
@@ -2003,8 +2064,78 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
+        "key": "value:std.net.http.get",
+        "canonicalPath": "std.net.http.get",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.http",
+        "catalogFamily": "net",
+        "subfamily": "http",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "value:std.net.http.get_json",
+        "canonicalPath": "std.net.http.get_json",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.http",
+        "catalogFamily": "net",
+        "subfamily": "http",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "value:std.net.http.header",
+        "canonicalPath": "std.net.http.header",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.http",
+        "catalogFamily": "net",
+        "subfamily": "http",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "value:std.net.http.query",
+        "canonicalPath": "std.net.http.query",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.http",
+        "catalogFamily": "net",
+        "subfamily": "http",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
         "key": "value:std.net.http.request",
         "canonicalPath": "std.net.http.request",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.http",
+        "catalogFamily": "net",
+        "subfamily": "http",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "value:std.net.http.send",
+        "canonicalPath": "std.net.http.send",
         "category": "value",
         "stability": "stable",
         "namespace": "std.net.http",
@@ -3029,6 +3160,19 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
+        "surfaceKey": "type:RequestOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
         "surfaceKey": "type:ResolveError",
         "signature": null,
         "binding": {
@@ -3353,6 +3497,55 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
+        "surfaceKey": "value:std.net.http.body",
+        "signature": {
+          "id": "std-net-http-body-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "request",
+              "ty": {
+                "kind": "named",
+                "path": "Request",
+                "arguments": []
+              }
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Request",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
         "surfaceKey": "value:std.net.http.client",
         "signature": {
           "id": "std-net-http-client-v1",
@@ -3405,9 +3598,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.http.request",
+        "surfaceKey": "value:std.net.http.get",
         "signature": {
-          "id": "std-net-http-request-v1",
+          "id": "std-net-http-get-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -3419,10 +3612,18 @@
               }
             },
             {
-              "name": "request",
+              "name": "url",
               "ty": {
                 "kind": "named",
-                "path": "Request",
+                "path": "Url",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "RequestOptions",
                 "arguments": []
               }
             }
@@ -3445,12 +3646,324 @@
           },
           "effects": {
             "effects": [
-              "net"
+              "net",
+              "io.async"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.http.get_json",
+        "signature": {
+          "id": "std-net-http-get_json-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "client",
+              "ty": {
+                "kind": "named",
+                "path": "Client",
+                "arguments": []
+              }
+            },
+            {
+              "name": "url",
+              "ty": {
+                "kind": "named",
+                "path": "Url",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "RequestOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "HttpError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net",
+              "io.async"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.http.header",
+        "signature": {
+          "id": "std-net-http-header-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "request",
+              "ty": {
+                "kind": "named",
+                "path": "Request",
+                "arguments": []
+              }
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Request",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.http.query",
+        "signature": {
+          "id": "std-net-http-query-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "request",
+              "ty": {
+                "kind": "named",
+                "path": "Request",
+                "arguments": []
+              }
+            },
+            {
+              "name": "name",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Request",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.http.request",
+        "signature": {
+          "id": "std-net-http-request-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "method",
+              "ty": {
+                "kind": "named",
+                "path": "HttpMethod",
+                "arguments": []
+              }
+            },
+            {
+              "name": "url",
+              "ty": {
+                "kind": "named",
+                "path": "Url",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Request",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.http.send",
+        "signature": {
+          "id": "std-net-http-send-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "client",
+              "ty": {
+                "kind": "named",
+                "path": "Client",
+                "arguments": []
+              }
+            },
+            {
+              "name": "request",
+              "ty": {
+                "kind": "named",
+                "path": "Request",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "RequestOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Response",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "HttpError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net",
+              "io.async"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
               "borrowed",
               "borrowed"
             ],
@@ -5215,6 +5728,80 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
+        "surfaceKey": "value:std.net.http.body",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.http.body"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
         "surfaceKey": "value:std.net.http.client",
         "route": {
           "kind": "direct_native",
@@ -5289,10 +5876,380 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
+        "surfaceKey": "value:std.net.http.get",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.http.get"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.http.get_json",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.http.get_json"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.http.header",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.http.header"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.http.query",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.http.query"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
         "surfaceKey": "value:std.net.http.request",
         "route": {
           "kind": "direct_native",
           "abi_key": "abi:value:std.net.http.request"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.http.send",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.http.send"
         },
         "availability": {
           "engines": [
@@ -7439,6 +8396,62 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
+        "abiKey": "abi:value:std.net.http.body",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.http.body"
+        },
+        "logicalOperation": "std.net.http.body",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_http_body_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
         "abiKey": "abi:value:std.net.http.client",
         "owner": {
           "kind": "surface",
@@ -7475,6 +8488,262 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_std_net_http_client_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.http.get",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.http.get"
+        },
+        "logicalOperation": "std.net.http.get",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_http_get_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.http.get_json",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.http.get_json"
+        },
+        "logicalOperation": "std.net.http.get_json",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_http_get_json_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.http.header",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.http.header"
+        },
+        "logicalOperation": "std.net.http.header",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_http_header_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.http.query",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.http.query"
+        },
+        "logicalOperation": "std.net.http.query",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_http_query_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-net-v1",
@@ -7530,7 +8799,72 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "Http_u002Erequest",
+            "symbol": "reml_std_net_http_request_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.http.send",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.http.send"
+        },
+        "logicalOperation": "std.net.http.send",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_http_send_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-net-v1",

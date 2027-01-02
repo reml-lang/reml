@@ -11,7 +11,9 @@ use crate::net_error_abi::{
     http_exchange_error, http_not_sent_error_result, net_error_value, HttpErrorKindTag,
     HttpRequestProgressTag, NetErrorKindTag,
 };
-use crate::net_http_audit::{with_http_call_audit, HttpCallAudit};
+#[cfg(test)]
+use crate::net_http_audit::with_http_call_audit;
+use crate::net_http_audit::HttpCallAudit;
 use crate::net_http_stream::{is_cancelled, is_timeout, HttpStream, CANCELLED_KEY};
 use crate::net_socket_state::{connect_until_cancelled, SocketError};
 use crate::net_url_abi::{
@@ -23,10 +25,7 @@ use std::{
     ffi::c_void,
     io::{self, BufReader, Write},
     net::TcpStream,
-    sync::{
-        atomic::{AtomicUsize, Ordering},
-        Arc, Mutex,
-    },
+    sync::{Arc, Mutex},
 };
 #[path = "net_http_response.rs"]
 mod response;
@@ -35,13 +34,8 @@ struct RuntimeHttpClientHandle {
     default_headers: BTreeMap<String, String>,
 }
 
-enum RegisteredHttpClient {
-    Legacy(Arc<RuntimeHttpClientHandle>),
-    Managed(Option<Arc<RuntimeHttpClientHandle>>),
-}
-
-static HTTP_CLIENT_HANDLE_COUNTER: AtomicUsize = AtomicUsize::new(1);
-static HTTP_CLIENT_HANDLES: Lazy<Mutex<HashMap<usize, RegisteredHttpClient>>> =
+/// An explicit release leaves `None` until the owner value is dropped.
+static HTTP_CLIENT_HANDLES: Lazy<Mutex<HashMap<usize, Option<Arc<RuntimeHttpClientHandle>>>>> =
     Lazy::new(|| Mutex::new(HashMap::new()));
 
 #[derive(Clone, Copy)]
@@ -62,52 +56,42 @@ struct RuntimeHttpRequest {
     body: Vec<u8>,
 }
 
-fn register_legacy_client(client: RuntimeHttpClientHandle) -> *mut c_void {
-    let id = HTTP_CLIENT_HANDLE_COUNTER.fetch_add(1, Ordering::Relaxed);
-    HTTP_CLIENT_HANDLES
-        .lock()
-        .unwrap()
-        .insert(id, RegisteredHttpClient::Legacy(Arc::new(client)));
-    id as *mut c_void
-}
-
-extern "C" fn drop_managed_client(payload: *mut c_void) {
+extern "C" fn drop_client(payload: *mut c_void) {
     let id = unsafe { *Box::from_raw(payload.cast::<usize>()) };
     HTTP_CLIENT_HANDLES.lock().unwrap().remove(&id);
 }
 
-fn register_managed_client(client: RuntimeHttpClientHandle) -> *mut c_void {
+fn register_client(client: RuntimeHttpClientHandle) -> *mut c_void {
     let payload = Box::into_raw(Box::new(0usize));
-    let owner = unsafe {
-        crate::reml_foreign_owner_new(payload.cast(), drop_managed_client as *mut c_void)
-    };
+    let owner =
+        unsafe { crate::reml_foreign_owner_new(payload.cast(), drop_client as *mut c_void) };
     if owner.is_null() {
         drop(unsafe { Box::from_raw(payload) });
         return owner;
     }
     // Resultや他のコンテナの破棄でも、その所有値の登録を解放する。
     unsafe { *payload = owner as usize };
-    HTTP_CLIENT_HANDLES.lock().unwrap().insert(
-        owner as usize,
-        RegisteredHttpClient::Managed(Some(Arc::new(client))),
-    );
+    HTTP_CLIENT_HANDLES
+        .lock()
+        .unwrap()
+        .insert(owner as usize, Some(Arc::new(client)));
     owner
 }
 
 fn http_client_handle_from_value(value: *mut c_void) -> Option<Arc<RuntimeHttpClientHandle>> {
-    match HTTP_CLIENT_HANDLES.lock().unwrap().get(&(value as usize))? {
-        RegisteredHttpClient::Legacy(client) => Some(Arc::clone(client)),
-        RegisteredHttpClient::Managed(client) => client.clone(),
-    }
+    HTTP_CLIENT_HANDLES
+        .lock()
+        .unwrap()
+        .get(&(value as usize))?
+        .clone()
 }
 
 fn release_http_client_handle(value: *mut c_void) -> bool {
-    let mut clients = HTTP_CLIENT_HANDLES.lock().unwrap();
-    match clients.get_mut(&(value as usize)) {
-        Some(RegisteredHttpClient::Managed(client)) => client.take().is_some(),
-        Some(RegisteredHttpClient::Legacy(_)) => clients.remove(&(value as usize)).is_some(),
-        None => false,
-    }
+    HTTP_CLIENT_HANDLES
+        .lock()
+        .unwrap()
+        .get_mut(&(value as usize))
+        .is_some_and(|client| client.take().is_some())
 }
 
 pub(super) fn build_response_record(status: i64, headers: *mut c_void, body: &[u8]) -> *mut c_void {
@@ -237,28 +221,22 @@ fn decode_http_client(config: *mut c_void) -> Result<RuntimeHttpClientHandle, &'
     }
 }
 
-pub(super) fn checked_http_client_config(
-    config: *mut c_void,
-    diagnostic_key: &'static str,
-    managed: bool,
-) -> *mut c_void {
+/// Checks the settings before any network I/O and returns an owned `Result<Client, HttpError>`.
+#[export_name = "reml_std_net_http_client_v1"]
+pub extern "C" fn http_client(config: *mut c_void) -> *mut c_void {
     let config = match decode_http_client(config) {
         Ok(config) => config,
         Err(message) => {
             return http_not_sent_error_result(
                 HttpErrorKindTag::ProtocolViolation,
                 message,
-                diagnostic_key,
+                "net.http.invalid_client_config",
                 None,
                 std::ptr::null_mut(),
             )
         }
     };
-    let owner = if managed {
-        register_managed_client(config)
-    } else {
-        register_legacy_client(config)
-    };
+    let owner = register_client(config);
     if owner.is_null() {
         return http_not_sent_error_result(
             HttpErrorKindTag::ConnectionFailed,
@@ -269,12 +247,6 @@ pub(super) fn checked_http_client_config(
         );
     }
     ok_result(owner)
-}
-
-/// Checks the settings before any network I/O and returns an owned `Result<Client, HttpError>`.
-#[export_name = "reml_std_net_http_client_v1"]
-pub extern "C" fn http_client(config: *mut c_void) -> *mut c_void {
-    checked_http_client_config(config, "net.http.invalid_client_config", true)
 }
 
 /// Versioned lifecycle ABI that closes a unique `Client` owner.
@@ -288,28 +260,13 @@ pub extern "C" fn reml_std_net_http_client_release(client: *mut c_void) -> bool 
 /// Idempotent fallback called when the backend drops a value at the end of its lexical scope.
 #[export_name = "reml_std_net_http_client_drop_v1"]
 pub extern "C" fn reml_std_net_http_client_drop(client: *mut c_void) {
-    let managed = {
-        let mut clients = HTTP_CLIENT_HANDLES.lock().unwrap();
-        if matches!(
-            clients.get(&(client as usize)),
-            Some(RegisteredHttpClient::Managed(_))
-        ) {
-            true
-        } else {
-            clients.remove(&(client as usize));
-            false
-        }
-    };
-    if managed {
+    let registered = HTTP_CLIENT_HANDLES
+        .lock()
+        .unwrap()
+        .contains_key(&(client as usize));
+    if registered {
         unsafe { dec_ref(client) };
     }
-}
-
-#[no_mangle]
-pub extern "C" fn Http_u002Erequest(client: *mut c_void, request: *mut c_void) -> *mut c_void {
-    with_http_call_audit("std.net.http", |audit| {
-        send_http_exchange(client, request, std::ptr::null_mut(), audit)
-    })
 }
 
 pub(super) fn send_http_exchange(
@@ -333,6 +290,18 @@ pub(super) fn send_http_exchange(
         Ok(headers) => headers,
         Err(error) => return error,
     };
+    if merged_headers
+        .iter()
+        .any(|(name, value)| !valid_http_header(name, value))
+    {
+        return http_not_sent_error_result(
+            HttpErrorKindTag::ProtocolViolation,
+            "request contains an invalid HTTP header",
+            "net.http.invalid_header",
+            None,
+            std::ptr::null_mut(),
+        );
+    }
     if let Err(error) = check_http_transport_scheme(&request.url) {
         return error;
     }
@@ -458,7 +427,7 @@ fn debug_http_request(request: *mut c_void) {
         }
     }
 }
-pub(super) unsafe fn http_request_body_bytes(value: *mut c_void) -> Result<Vec<u8>, String> {
+unsafe fn http_request_body_bytes(value: *mut c_void) -> Result<Vec<u8>, String> {
     if !value.is_null()
         && unsafe { reml_get_type_tag(value) == REML_TAG_ARRAY && reml_array_length(value) == 0 }
     {
@@ -621,7 +590,7 @@ fn check_http_transport_scheme(url: &RuntimeUrlHandle) -> Result<(), *mut c_void
     if url.scheme() != "http" {
         return Err(http_not_sent_error_result(
             HttpErrorKindTag::InvalidUrl,
-            "http.request supports only http urls in current bridge",
+            "std.net.http supports only http urls in current bridge",
             "net.http.invalid_url",
             None,
             std::ptr::null_mut(),
@@ -857,6 +826,12 @@ mod http_runtime_tests {
             "response": normalize_http_response_result(payload),
         })
     }
+    /// Sends without a body limit or a cancellation value.
+    fn send(client: *mut c_void, request: *mut c_void) -> *mut c_void {
+        super::with_http_call_audit(|audit| {
+            super::send_http_exchange(client, request, std::ptr::null_mut(), audit)
+        })
+    }
     fn registered_client(config: *mut c_void) -> *mut c_void {
         decode_ok_payload(super::http_client(config))
     }
@@ -874,7 +849,7 @@ mod http_runtime_tests {
     fn net_bridge_practical_http_get_audit_matches_current_oracle() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let listener = TcpListener::bind("127.0.0.1:18080").expect("bind canonical http loopback");
         let server = thread::spawn(move || {
@@ -897,14 +872,14 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
         let status = unsafe { reml_unbox_i64(super::net_field_ptr(payload, 0)) };
         assert_eq!(status, 200);
         server.join().expect("join canonical http server");
 
-        let events = registry.capability_checks();
-        let normalized: Vec<Value> = events[baseline..]
+        let events = registry.capability_checks_since(baseline);
+        let normalized: Vec<Value> = events
             .iter()
             .filter(|event| {
                 matches!(
@@ -923,7 +898,7 @@ mod http_runtime_tests {
             "std_net/http_get practical oracle drifted"
         );
         assert!(
-            !events[baseline..]
+            !events
                 .iter()
                 .any(|event| event.event_kind() == Some("net.audit.missing_metadata")),
             "success path must not emit net.audit.missing_metadata"
@@ -933,7 +908,7 @@ mod http_runtime_tests {
     fn net_bridge_practical_http_post_audit_matches_current_oracle() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let listener =
             TcpListener::bind("127.0.0.1:18080").expect("bind canonical http post loopback");
@@ -968,14 +943,14 @@ mod http_runtime_tests {
             super::HttpMethodTag::Post,
             unsafe { crate::Map_u002Eempty_map() },
         );
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
         let status = unsafe { reml_unbox_i64(super::net_field_ptr(payload, 0)) };
         assert_eq!(status, 200);
         server.join().expect("join canonical http post server");
 
-        let events = registry.capability_checks();
-        let normalized: Vec<Value> = events[baseline..]
+        let events = registry.capability_checks_since(baseline);
+        let normalized: Vec<Value> = events
             .iter()
             .filter(|event| {
                 matches!(
@@ -994,7 +969,7 @@ mod http_runtime_tests {
             "std_net/http_post practical oracle drifted"
         );
         assert!(
-            !events[baseline..]
+            !events
                 .iter()
                 .any(|event| event.event_kind() == Some("net.audit.missing_metadata")),
             "success path must not emit net.audit.missing_metadata"
@@ -1004,7 +979,7 @@ mod http_runtime_tests {
     fn net_bridge_http_request_success_matches_current_oracle() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let listener = TcpListener::bind("127.0.0.1:18080").expect("bind canonical http loopback");
         let server = thread::spawn(move || {
@@ -1027,7 +1002,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
 
         let normalized = normalize_http_response_result(payload);
@@ -1041,8 +1016,8 @@ mod http_runtime_tests {
 
         server.join().expect("join canonical http server");
 
-        let events = registry.capability_checks();
-        let new_events: Vec<_> = events[baseline..]
+        let events = registry.capability_checks_since(baseline);
+        let new_events: Vec<_> = events
             .iter()
             .filter(|event| {
                 matches!(
@@ -1083,7 +1058,7 @@ mod http_runtime_tests {
         let client = registered_client(config);
         unsafe { crate::dec_ref(config) };
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let response = decode_ok_payload(result);
         let body = super::net_field_ptr(response, 2);
         let headers = super::net_field_ptr(response, 1);
@@ -1128,7 +1103,7 @@ mod http_runtime_tests {
         assert!(!super::reml_std_net_http_client_release(client));
         super::reml_std_net_http_client_drop(client);
 
-        let result = super::Http_u002Erequest(client, std::ptr::null_mut());
+        let result = send(client, std::ptr::null_mut());
         let payload = decode_err_payload(result);
         let normalized = normalize_http_error(payload);
         assert_eq!(
@@ -1138,7 +1113,7 @@ mod http_runtime_tests {
 
         let foreign = usize::MAX as *mut c_void;
         assert!(!super::reml_std_net_http_client_release(foreign));
-        let result = super::Http_u002Erequest(foreign, std::ptr::null_mut());
+        let result = send(foreign, std::ptr::null_mut());
         let payload = decode_err_payload(result);
         let normalized = normalize_http_error(payload);
         assert_eq!(
@@ -1207,7 +1182,7 @@ mod http_runtime_tests {
     fn net_bridge_http_request_records_loopback_audit_and_returns_response() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind http loopback");
         let port = listener.local_addr().expect("http addr").port();
@@ -1232,7 +1207,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
         let status = unsafe { reml_unbox_i64(super::net_field_ptr(payload, 0)) };
         let body = unsafe { super::net_bytes_from_value(super::net_field_ptr(payload, 2)) }
@@ -1242,8 +1217,8 @@ mod http_runtime_tests {
 
         server.join().expect("http thread");
 
-        let events = registry.capability_checks();
-        let new_events: Vec<_> = events[baseline..]
+        let events = registry.capability_checks_since(baseline);
+        let new_events: Vec<_> = events
             .iter()
             .filter(|event| {
                 matches!(
@@ -1308,7 +1283,7 @@ mod http_runtime_tests {
                 ("Content-Length", "999"),
             ]),
         );
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
         let request = server.join().expect("join canonical header server");
         assert!(request.starts_with("GET /health?x=1 HTTP/1.1\r\n"));
@@ -1363,7 +1338,7 @@ mod http_runtime_tests {
             super::HttpMethodTag::Post,
             unsafe { Map_u002Eempty_map() },
         );
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
         let request = server.join().expect("join canonical post server");
         assert!(request.starts_with("POST /submit?x=1 HTTP/1.1\r\n"));
@@ -1409,7 +1384,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_ok_payload(result);
 
         let normalized = normalize_http_response_headers_result(payload);
@@ -1455,7 +1430,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_err_payload(result);
 
         let normalized = normalize_http_error(payload);
@@ -1501,7 +1476,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_err_payload(result);
 
         let normalized = normalize_http_error(payload);
@@ -1547,7 +1522,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_err_payload(result);
 
         let normalized = normalize_http_error(payload);
@@ -1593,7 +1568,7 @@ mod http_runtime_tests {
         let url = decode_ok_payload(url);
         let client = registered_client(build_client_config(Some(1500), 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_err_payload(result);
 
         let normalized = normalize_http_error(payload);
@@ -1615,7 +1590,7 @@ mod http_runtime_tests {
     fn net_bridge_http_request_refused_matches_failure_oracle() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let url_text = format!("http://127.0.0.1:{}/health", unused_loopback_port());
         let url = crate::Url_u002Eparse(RuntimeAbiString {
@@ -1628,7 +1603,7 @@ mod http_runtime_tests {
         // refusal into TimedOut while completing the nonblocking connect.
         let client = registered_client(build_client_config(None, 2));
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let payload = decode_err_payload(result);
 
         let normalized = normalize_http_error(payload);
@@ -1641,9 +1616,9 @@ mod http_runtime_tests {
         expected["cause"]["url"] = Value::String(url_text);
         assert_eq!(normalized, expected, "http request failure oracle drifted");
 
-        let events = registry.capability_checks();
+        let events = registry.capability_checks_since(baseline);
         assert!(
-            !events[baseline..].iter().any(|event| {
+            !events.iter().any(|event| {
                 matches!(
                     event.event_kind(),
                     Some("net.http.request" | "net.http.response" | "net.udp.send")
@@ -1652,7 +1627,7 @@ mod http_runtime_tests {
             "http connect failure should not emit success audit events"
         );
         assert!(
-            !events[baseline..]
+            !events
                 .iter()
                 .any(|event| event.event_kind() == Some("net.audit.missing_metadata")),
             "failure path must not emit net.audit.missing_metadata"
@@ -1673,7 +1648,7 @@ mod http_runtime_tests {
         let client = registered_client(config);
         unsafe { crate::dec_ref(config) };
         let request = build_request_record(url, "");
-        let result = super::Http_u002Erequest(client, request);
+        let result = send(client, request);
         let error = decode_err_payload(result);
         let cause = super::net_field_ptr(error, 0);
         let cause_url = super::net_field_ptr(cause, 4);
@@ -1703,7 +1678,7 @@ mod http_runtime_tests {
         use reml_contracts::net_http_audit::{ATTEMPT, FINISH, REQUEST, RESPONSE, START};
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let endpoint = format!("http://{}/retry", listener.local_addr().unwrap());
         let server = thread::spawn(move || {
@@ -1729,7 +1704,7 @@ mod http_runtime_tests {
         let config = build_client_config(Some(1500), 0);
         let client = registered_client(config);
         let request = build_request_record(decode_ok_payload(url_result), "");
-        let result = with_http_call_audit("std.net.http", |audit| {
+        let result = with_http_call_audit(|audit| {
             let first = send_http_exchange(client, request, std::ptr::null_mut(), audit);
             let response = decode_ok_payload(first);
             assert_eq!(unsafe { reml_unbox_i64(net_field_ptr(response, 0)) }, 503);
@@ -1740,8 +1715,8 @@ mod http_runtime_tests {
         assert_eq!(unsafe { reml_unbox_i64(net_field_ptr(response, 0)) }, 204);
         server.join().unwrap();
 
-        let events = registry.capability_checks();
-        let http: Vec<_> = events[baseline..]
+        let events = registry.capability_checks_since(baseline);
+        let http: Vec<_> = events
             .iter()
             .filter(|event| {
                 matches!(
@@ -1784,7 +1759,7 @@ mod http_runtime_tests {
     fn net_bridge_http_missing_metadata_warning_matches_current_oracle() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
+        let baseline = registry.recorded_capability_checks();
 
         let mut envelope = crate::audit::AuditEnvelope::new();
         crate::audit::insert_net_http_audit_metadata(
@@ -1807,8 +1782,8 @@ mod http_runtime_tests {
         let _ = crate::net_audit_abi::record_net_audit_event(envelope, "net.http.client");
         let _ = crate::net_audit_abi::record_net_audit_event(warning, "net.http.client");
 
-        let events = registry.capability_checks();
-        let new_events = &events[baseline..];
+        let events = registry.capability_checks_since(baseline);
+        let new_events = &events;
         assert_eq!(new_events.len(), 2);
         assert_eq!(new_events[0].event_kind(), Some("net.http.request"));
         assert_eq!(
@@ -1936,7 +1911,7 @@ mod http_boundary_tests {
     }
     #[test]
     fn arc_snapshot_survives_close() {
-        let client = register_legacy_client(RuntimeHttpClientHandle {
+        let client = register_client(RuntimeHttpClientHandle {
             timeout_ms: Some(1),
             default_headers: BTreeMap::new(),
         });
@@ -1946,7 +1921,9 @@ mod http_boundary_tests {
         assert!(http_client_handle_from_value(client).is_none());
         assert_eq!(snapshot.timeout_ms, Some(1));
         error_key(
-            Http_u002Erequest(client, std::ptr::null_mut()),
+            with_http_call_audit(|audit| {
+                send_http_exchange(client, std::ptr::null_mut(), std::ptr::null_mut(), audit)
+            }),
             "net.http.invalid_client",
         );
     }

@@ -12,7 +12,6 @@ use uuid::Uuid;
 
 pub(super) struct HttpCallAudit {
     id: Uuid,
-    helper: &'static str,
     started: Instant,
     endpoint: Option<(String, String)>,
     attempt: u64,
@@ -23,12 +22,10 @@ pub(super) struct HttpCallAudit {
 }
 
 pub(super) fn with_http_call_audit(
-    helper: &'static str,
     execute: impl FnOnce(&mut HttpCallAudit) -> *mut c_void,
 ) -> *mut c_void {
     let mut audit = HttpCallAudit {
         id: Uuid::new_v4(),
-        helper,
         started: Instant::now(),
         endpoint: None,
         attempt: 0,
@@ -126,6 +123,6 @@ impl HttpCallAudit {
             envelope.insert_metadata("net.outcome", json!(self.outcome));
             envelope.insert_metadata("error.code", json!(error_key));
         }
-        record_network_envelope(envelope, self.helper, "net.http.client");
+        record_network_envelope(envelope, "std.net.http", "net.http.client");
     }
 }

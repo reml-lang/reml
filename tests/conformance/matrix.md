@@ -7,7 +7,7 @@
 | S1-1、S1-2 | [言語規則の各分野](../../spec/README.ja.md#言語規則の適合例) | [処理系の回帰用 216 件](../../compiler/frontend/tests/golden/language/) |
 | S2-1〜S2-7 | [parse](../../libraries/std/parse/tests/matrix/) | [73件](../../libraries/std/parse/tests/expected/matrix/) |
 | S3-1 | [prelude](../../libraries/std/prelude/tests/matrix/) | [8件](../../libraries/std/prelude/tests/expected/matrix/) |
-| S3-10 | [platform](../../libraries/std/platform/tests/matrix/) | [4件](../../libraries/std/platform/tests/expected/matrix/) |
+| S3-10 | [os](../../libraries/std/os/tests/matrix/) | [4件](../../libraries/std/os/tests/expected/matrix/) |
 | S3-11 | [testing](../../libraries/std/test/tests/matrix/) | [6件](../../libraries/std/test/tests/expected/matrix/) |
 | S3-16 | [dsl](../../libraries/std/dsl/tests/matrix/) | [4件](../../libraries/std/dsl/tests/expected/matrix/) |
 | S3-18 | [os](../../libraries/std/os/tests/matrix/) | [3件](../../libraries/std/os/tests/expected/matrix/) |

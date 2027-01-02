@@ -15,15 +15,11 @@
     "tools/reml/reference/registry-distribution.md",
     "docs/reference/ecosystem/risk-governance.md",
     "docs/reference/ecosystem/roadmap-metrics.md",
-    "docs/reference/ecosystem/runtime-profile-package.md",
     "docs/reference/execution/README.md",
     "compiler/execution/reference/execution-modes.md",
     "compiler/execution/reference/language-implementation.md",
     "libraries/std/audio/reference.md",
-    "runtime/profiles/host/reference.md",
-    "runtime/profiles/package/reference.md",
     "runtime/profiles/service/reference.md",
-    "runtime/profiles/web/reference.md",
     "libraries/std/gui/reference.md",
     "runtime/hosts/wasi/async-semantics.md",
     "compiler/backend/wasm/reference.md",
@@ -40,8 +36,6 @@
     "libraries/plugins/encoding/reference.md",
     "libraries/plugins/locale/reference.md",
     "libraries/plugins/math/reference.md",
-    "libraries/plugins/net/reference.md",
-    "libraries/plugins/observe/reference.md",
     "libraries/plugins/official-plugins-overview.md",
     "libraries/plugins/testing/reference.md",
     "libraries/plugins/time/reference.md",
@@ -59,7 +53,6 @@
     "libraries/std/collections/reference.md",
     "libraries/std/concurrency/reference.md",
     "libraries/std/crypto-identity/reference.md",
-    "libraries/std/db/reference.md",
     "libraries/std/encode/reference.md",
     "libraries/std/errors/reference.md",
     "libraries/base/README.md",
@@ -75,7 +68,6 @@
     "libraries/std/os/reference.md",
     "libraries/std/parse/reference.md",
     "libraries/std/path/reference.md",
-    "libraries/std/platform/reference.md",
     "libraries/std/sys/reference.md",
     "libraries/std/test/reference.md",
     "libraries/std/text/reference.md",
@@ -406,11 +398,11 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 678
+          "line": 676
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 723
+          "line": 721
         }
       ]
     },
@@ -422,7 +414,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 357
+          "line": 356
         }
       ]
     },
@@ -510,15 +502,15 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 408
+          "line": 407
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 677
+          "line": 675
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 723
+          "line": 721
         }
       ]
     },
@@ -590,7 +582,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 356
+          "line": 355
         }
       ]
     },
@@ -638,7 +630,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 402
+          "line": 401
         }
       ]
     },
@@ -670,11 +662,11 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 402
+          "line": 401
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 408
+          "line": 407
         }
       ]
     },
@@ -686,7 +678,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 393
+          "line": 392
         }
       ]
     },
@@ -698,7 +690,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 392
+          "line": 391
         }
       ]
     },
@@ -874,7 +866,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 640
+          "line": 639
         }
       ]
     },
@@ -898,7 +890,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 638
+          "line": 637
         }
       ]
     },
@@ -914,7 +906,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 637
+          "line": 636
         }
       ]
     },
@@ -954,7 +946,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 680
+          "line": 678
         },
         {
           "path": "tools/reml/reference/registry-distribution.md",
@@ -1014,7 +1006,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 639
+          "line": 638
         }
       ]
     },
@@ -1026,7 +1018,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 631
+          "line": 630
         }
       ]
     },
@@ -1106,11 +1098,11 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 586
+          "line": 585
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 679
+          "line": 677
         },
         {
           "path": "tools/reml/reference/registry-distribution.md",
@@ -1154,7 +1146,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 574
+          "line": 573
         }
       ]
     },
@@ -1178,7 +1170,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 570
+          "line": 569
         }
       ]
     },
@@ -1202,7 +1194,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 566
+          "line": 565
         }
       ]
     },
@@ -1214,7 +1206,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 567
+          "line": 566
         }
       ]
     },
@@ -1226,7 +1218,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 573
+          "line": 572
         }
       ]
     },
@@ -1250,7 +1242,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 571
+          "line": 570
         }
       ]
     },
@@ -1274,7 +1266,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 569
+          "line": 568
         }
       ]
     },
@@ -1286,7 +1278,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 606
+          "line": 605
         }
       ]
     },
@@ -1298,7 +1290,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 568
+          "line": 567
         }
       ]
     },
@@ -1310,7 +1302,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 572
+          "line": 571
         }
       ]
     },
@@ -1322,7 +1314,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 560
+          "line": 559
         },
         {
           "path": "tools/reml/reference/registry-distribution.md",
@@ -1614,11 +1606,11 @@
         },
         {
           "path": "docs/reference/README.ja.md",
-          "line": 117
+          "line": 110
         },
         {
           "path": "docs/reference/README.md",
-          "line": 112
+          "line": 105
         },
         {
           "path": "docs/reference/project/code-style-guide.md",
@@ -1627,6 +1619,10 @@
         {
           "path": "libraries/plugins/locale/reference.md",
           "line": 20
+        },
+        {
+          "path": "libraries/std/audio/reference.md",
+          "line": 32
         },
         {
           "path": "libraries/std/io/reference.md",
@@ -1658,23 +1654,23 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 355
+          "line": 354
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 525
+          "line": 524
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 686
+          "line": 684
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 698
+          "line": 696
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 723
+          "line": 721
         }
       ]
     },
@@ -1762,7 +1758,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 363
+          "line": 362
         }
       ]
     },
@@ -1774,11 +1770,11 @@
       "sources": [
         {
           "path": "libraries/plugins/testing/reference.md",
-          "line": 234
+          "line": 228
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 554
+          "line": 553
         }
       ]
     },
@@ -1790,7 +1786,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 509
+          "line": 508
         }
       ]
     },
@@ -1874,7 +1870,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 440
+          "line": 439
         }
       ]
     },
@@ -1909,6 +1905,10 @@
           "line": 270
         },
         {
+          "path": "libraries/std/audio/reference.md",
+          "line": 32
+        },
+        {
           "path": "libraries/std/io/reference.md",
           "line": 1216
         },
@@ -1918,7 +1918,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 426
+          "line": 425
         }
       ]
     },
@@ -2098,7 +2098,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 380
+          "line": 379
         }
       ]
     },
@@ -2227,6 +2227,14 @@
         {
           "path": "libraries/plugins/core-parse/reference.md",
           "line": 49
+        },
+        {
+          "path": "libraries/std/audio/reference.md",
+          "line": 32
+        },
+        {
+          "path": "libraries/std/gui/reference.md",
+          "line": 18
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",

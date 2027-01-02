@@ -111,11 +111,10 @@ fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi
 
 pub(in crate::codegen) fn resolve_type_lifecycle(canonical_name: &str) -> Option<TypeLifecycleAbi> {
     resolve_official_archive_type_lifecycle(canonical_name)
-        .or_else(|| resolve_official_db_type_lifecycle(canonical_name))
         .or_else(|| resolve_official_time_type_lifecycle(canonical_name))
         .or_else(|| resolve_official_text_type_lifecycle(canonical_name))
         .or_else(|| resolve_official_testing_type_lifecycle(canonical_name))
-        .or_else(|| resolve_runtime_profile_type_lifecycle(canonical_name))
+        .or_else(|| resolve_service_profile_lifecycle(canonical_name))
         .or_else(|| resolve_type_lifecycle_exact(canonical_name))
         .or_else(|| {
             let base = canonical_name.split_once('<')?.0.trim();
@@ -123,31 +122,6 @@ pub(in crate::codegen) fn resolve_type_lifecycle(canonical_name: &str) -> Option
                 .then(|| resolve_type_lifecycle_exact(base))
                 .flatten()
         })
-}
-
-fn resolve_official_db_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
-    let token = type_token.trim();
-    let nominal = token.strip_prefix("official.db.").unwrap_or(token);
-    matches!(
-        nominal,
-        "Connection"
-            | "Pool"
-            | "PooledConnection"
-            | "Statement"
-            | "RowStream"
-            | "Transaction"
-            | "Parameter"
-            | "Row"
-            | "DbHealth"
-    )
-    .then_some(TypeLifecycleAbi {
-        canonical_name: "official.db",
-        carrier: "reml-generic-arc",
-        clone_strategy: "retain",
-        drop_strategy: "last-owner-release",
-        retain_symbol: Some("inc_ref"),
-        release_symbol: Some("dec_ref"),
-    })
 }
 
 fn resolve_official_archive_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
@@ -207,7 +181,7 @@ fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
 fn resolve_official_testing_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
     let token = type_token.trim();
     let nominal = token.strip_prefix("official.testing.").unwrap_or(token);
-    matches!(nominal, "FuzzTarget" | "PropertyTest").then_some(TypeLifecycleAbi {
+    (nominal == "PropertyTest").then_some(TypeLifecycleAbi {
         canonical_name: "official.testing.owned-value",
         carrier: "unique-owned-handle",
         clone_strategy: "forbidden",
@@ -217,73 +191,10 @@ fn resolve_official_testing_type_lifecycle(type_token: &str) -> Option<TypeLifec
     })
 }
 
-fn resolve_runtime_profile_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
+fn resolve_service_profile_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
     let token = type_token.trim();
-    resolve_package_profile_lifecycle(token)
-        .or_else(|| resolve_service_profile_lifecycle(token))
-        .or_else(|| resolve_platform_profile_lifecycle(token))
-        .or_else(|| resolve_web_profile_lifecycle(token))
-        .or_else(|| resolve_host_profile_lifecycle(token))
-}
-
-fn resolve_package_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let package_nominal = token.strip_prefix("profile.package.").unwrap_or(token);
-    let package_direct_value = matches!(
-        package_nominal,
-        "CachedArtifact"
-            | "CleanupReport"
-            | "DownloadedArtifact"
-            | "Lockfile"
-            | "LockfileStore"
-            | "LockfileWriteOptions"
-            | "ManifestValidationPolicy"
-            | "PackageManifest"
-            | "PackageResolution"
-            | "PackageTree"
-            | "VerifiedArtifact"
-            | "Advisory"
-            | "AdvisoryDatabase"
-            | "PackageIndex"
-            | "CacheEvidenceStatus"
-            | "OfflineCacheHit"
-            | "OfflineCachePolicy"
-            | "PackageName"
-            | "PackageProfileId"
-            | "PackageRequirement"
-            | "PackageRelease"
-            | "PackageVersion"
-            | "Provenance"
-            | "RegistryAuthority"
-            | "RegistryMutationOptions"
-            | "RegistryMutationReceipt"
-            | "ReleaseChannel"
-            | "ResolvePolicy"
-            | "TrustPolicy"
-            | "UpdateRequest"
-            | "ValidatedManifest"
-            | "VersionReq"
-    ) || package_nominal.starts_with("Result<")
-        && package_nominal.contains("PackageError")
-        || package_nominal.starts_with("Option<CachedArtifact");
-    if package_direct_value {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.package.owned-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_package_value_release_v1"),
-        });
-    }
-    None
-}
-
-fn resolve_service_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
     let service_nominal = token.strip_prefix("profile.service.").unwrap_or(token);
-    if matches!(
-        service_nominal,
-        "Server" | "Router" | "ShutdownController" | "ChildSpec" | "Worker" | "Supervisor"
-    ) {
+    if matches!(service_nominal, "Server" | "Router") {
         return Some(TypeLifecycleAbi {
             canonical_name: "profile.service.owned-value",
             carrier: "unique-owned-handle",
@@ -294,87 +205,4 @@ fn resolve_service_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
         });
     }
     None
-}
-
-fn resolve_platform_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let platform_qualified = token.strip_prefix("std.platform.");
-    let platform_nominal = platform_qualified.unwrap_or(token);
-    let platform_direct_value = platform_qualified.is_some()
-        && matches!(
-            platform_nominal,
-            "PlatformOperation" | "PlatformRequest" | "PlatformError"
-        )
-        || matches!(
-            platform_nominal,
-            "PlatformOperation" | "PlatformRequest" | "PlatformError"
-        )
-        || platform_nominal.starts_with("PlatformOperation<")
-        || platform_nominal.starts_with("PlatformRequest<")
-        || platform_nominal.starts_with("Result<") && platform_nominal.contains("PlatformError");
-    if platform_direct_value {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "std.platform.profile-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_platform_value_release_v1"),
-        });
-    }
-    None
-}
-
-fn resolve_web_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let web_nominal = token.strip_prefix("profile.web.").unwrap_or(token);
-    if web_nominal == "AbortController" {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.web.opaque-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_web_value_release_v1"),
-        });
-    }
-    if matches!(web_nominal, "WebResponse" | "WebStorage") {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.web.shared-value",
-            carrier: "typed-arc",
-            clone_strategy: "retain",
-            drop_strategy: "last-owner-release",
-            retain_symbol: Some("inc_ref"),
-            release_symbol: Some("dec_ref"),
-        });
-    }
-    None
-}
-
-fn resolve_host_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let nominal = token.strip_prefix("profile.host.").unwrap_or(token);
-    if nominal == "CapabilityManifest" {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.host.CapabilityManifest",
-            carrier: "reml-generic-arc",
-            clone_strategy: "retain",
-            drop_strategy: "last-owner-release",
-            retain_symbol: Some("inc_ref"),
-            release_symbol: Some("dec_ref"),
-        });
-    }
-    let (canonical_name, release_symbol) = match nominal {
-        "Host" | "CapabilityGrant" | "SuspendToken" => ("profile.host.owned-value", "dec_ref"),
-        "EventLoop" | "EventLoopOptions" => (
-            "profile.host.opaque-value",
-            "reml_profile_host_value_release_v1",
-        ),
-        _ => return None,
-    };
-    Some(TypeLifecycleAbi {
-        canonical_name,
-        carrier: "unique-owned-handle",
-        clone_strategy: "forbidden",
-        drop_strategy: "scope-release",
-        retain_symbol: None,
-        release_symbol: Some(release_symbol),
-    })
 }

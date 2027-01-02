@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1038,
-    "types": 472,
+    "values": 1044,
+    "types": 473,
     "constructors": 516,
-    "total": 2026
+    "total": 2033
   },
   "entries": [
     {
@@ -5470,6 +5470,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "RequestOptions",
+      "ownerNamespace": "std.net",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "ResolveError",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
@@ -10018,13 +10024,49 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.net.http.body",
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.net.http.client",
       "ownerNamespace": "std.net.http",
       "runtimeOwner": "std.net.http"
     },
     {
       "category": "value",
+      "sourcePath": "std.net.http.get",
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.get_json",
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.header",
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.query",
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.net.http.request",
+      "ownerNamespace": "std.net.http",
+      "runtimeOwner": "std.net.http"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.http.send",
       "ownerNamespace": "std.net.http",
       "runtimeOwner": "std.net.http"
     },

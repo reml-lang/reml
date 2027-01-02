@@ -323,16 +323,6 @@ pub extern "C" fn archive_extract(
     boundary(|| extract(reader, destination, policy, launch))
 }
 
-#[export_name = "reml_official_archive_create_v2"]
-pub extern "C" fn archive_create(_: Value, _: Value, entries: Value, _: Value) -> Value {
-    // USTAR作成を提供しない環境でも、ABIで受け取ったiteratorの所有参照は解放する。
-    unsafe { dec_ref(entries) };
-    outcome(Err(Failure::new(
-        Kind::UnsupportedFormat,
-        "この提供元はUSTARの作成を提供しません",
-    )))
-}
-
 fn boundary_failure() -> Failure {
     Failure::new(Kind::IoFailure, "アーカイブの処理を続行できません")
 }

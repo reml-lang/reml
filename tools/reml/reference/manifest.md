@@ -72,7 +72,7 @@ fn iter_dsl(manifest: Manifest) -> Iter<(string, DslEntry)>                // `@
 | `std.encode.manifest.update_dsl_signature` | `std.encode.manifest.dsl` | manifest 上の DSL 署名 metadata を更新する |
 | `std.encode.manifest.iter_dsl` | DSL エントリの走査 | `(string, DslEntry)` を返す iterator。§2のモデルと合わせて読む |
 
-読み込み後の `Manifest` は必須項目の不足や不正なバージョンを含みうる。構造検証はマニフェストのスナップショットだけを使う。参照先ファイルの確認、ソースの公開宣言との照合、その実行で得られた権限の確認は、CLIが後続の段階で行う。パッケージ管理側の `ValidatedManifest` も固有の検証を通過した不変値として扱う。 [CLIでの検証順](../../../tools/reml/reference/package-manager-cli.md#21-ロードシーケンス) [パッケージ管理の検証済み型](../../../runtime/profiles/package/reference.md#マニフェストから依存を解決する)
+読み込み後の `Manifest` は必須項目の不足や不正なバージョンを含みうる。構造検証はマニフェストのスナップショットだけを使う。参照先ファイルの確認、ソースの公開宣言との照合、その実行で得られた権限の確認は、CLIが後続の段階で行う。[CLIでの検証順](../../../tools/reml/reference/package-manager-cli.md#21-ロードシーケンス)
 
 `reml new` が書き出す `lite` と `minimal` は、`project.stage` のテンプレート識別子として受理する。効果と権限の成熟度には `experimental`、`beta`、`stable` を使う。
 

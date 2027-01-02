@@ -12,10 +12,22 @@ reml_string_t reml_std_net_addr_format_socket_v1(void* arg0);
 void* reml_std_net_addr_parse_ip_v1(reml_string_t arg0);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_ADDR_PARSE_SOCKET_0 "reml_std_net_addr_parse_socket_v1"
 void* reml_std_net_addr_parse_socket_v1(reml_string_t arg0);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_BODY_0 "reml_std_net_http_body_v1"
+void* reml_std_net_http_body_v1(void* arg0, void* arg1);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_CLIENT_0 "reml_std_net_http_client_v1"
 void* reml_std_net_http_client_v1(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_REQUEST_0 "Http_u002Erequest"
-void* Http_u002Erequest(void* arg0, void* arg1);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_GET_0 "reml_std_net_http_get_v1"
+void* reml_std_net_http_get_v1(void* arg0, void* arg1, void* arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_GET_JSON_0 "reml_std_net_http_get_json_v1"
+void* reml_std_net_http_get_json_v1(void* arg0, void* arg1, void* arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_HEADER_0 "reml_std_net_http_header_v1"
+void* reml_std_net_http_header_v1(void* arg0, reml_string_t arg1, reml_string_t arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_QUERY_0 "reml_std_net_http_query_v1"
+void* reml_std_net_http_query_v1(void* arg0, reml_string_t arg1, reml_string_t arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_REQUEST_0 "reml_std_net_http_request_v1"
+void* reml_std_net_http_request_v1(void* arg0, void* arg1);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_HTTP_SEND_0 "reml_std_net_http_send_v1"
+void* reml_std_net_http_send_v1(void* arg0, void* arg1, void* arg2);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_NAMING_ERROR_KIND_0 "reml_std_net_naming_error_kind_v1"
 reml_string_t reml_std_net_naming_error_kind_v1(void* arg0);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_NAMING_RESOLVE_0 "reml_std_net_naming_resolve_v1"

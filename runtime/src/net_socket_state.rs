@@ -44,10 +44,6 @@ impl<S> SocketState<S> {
         }
     }
 
-    pub(super) fn is_open(&self) -> bool {
-        self.socket.lock().unwrap().open().is_ok()
-    }
-
     pub(super) fn take(&self) -> Result<S, SocketError> {
         self.transfer(|_| Ok(()))
     }

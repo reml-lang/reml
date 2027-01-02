@@ -8,7 +8,7 @@ use reml_frontend::{
     typeck::{
         artifacts_use_embedded_modules, uses_embedded_module, SourceModuleInput,
         TraitArtifactExportError, TraitArtifactFingerprints, TypecheckConfig, TypecheckDriver,
-        TypecheckReport, TypecheckStatus, TypecheckViolation,
+        TypecheckReport,
     },
 };
 use sha2::{Digest, Sha256};
@@ -32,23 +32,7 @@ pub(super) fn require_package_lock(
                 .map(|((_, module), paths)| (module, paths.as_slice())),
         )
         .flat_map(|(module, paths)| dependency_use_declarations(module, paths));
-    if let Some(first) = dependencies.next() {
-        let mut report = TypecheckReport::default();
-        for (declaration, path) in std::iter::once(first).chain(dependencies) {
-            if let Some(package) = path.runtime_profile_package() {
-                report
-                    .violations
-                    .push(TypecheckViolation::profile_artifact_required(
-                        path.span,
-                        &declaration.tree.render(),
-                        package,
-                    ));
-            }
-        }
-        if !report.violations.is_empty() {
-            report.status = TypecheckStatus::Failed;
-            return Ok(Some(report));
-        }
+    if dependencies.next().is_some() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "language.package.lock_required: package(Alias) の導入には依存ロックが必要です。",
@@ -93,14 +77,6 @@ pub(super) fn infer_from_package_lock(
             }
         });
         match contract_error {
-            Some(error @ TraitEnvironmentError::ProfileArtifactRequired(_)) => {
-                let mut report = TypecheckReport::default();
-                report.status = TypecheckStatus::Failed;
-                report
-                    .violations
-                    .push(TypecheckViolation::profile_artifact_rejected(error));
-                Ok(report)
-            }
             Some(error) => {
                 Err(io::Error::new(io::ErrorKind::InvalidData, error.to_string()).into())
             }

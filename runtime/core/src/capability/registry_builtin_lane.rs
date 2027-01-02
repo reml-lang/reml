@@ -34,10 +34,10 @@ impl CapabilityRegistry {
     }
 
     /// Creates an empty registry.
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             entries: RwLock::new(CapabilityEntries::default()),
-            audit_events: RwLock::new(Vec::new()),
+            audit_history: RwLock::new(AuditHistory::default()),
         }
     }
 

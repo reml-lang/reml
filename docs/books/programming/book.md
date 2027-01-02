@@ -39484,14 +39484,15 @@ use std.net.http as Http
 
 fn main() -> int {
   let _: ClientConfig -> Result<Client, HttpError> = Http.client
-  let _: (Client, Request) -> Result<Response, HttpError> = Http.request
+  let _: (HttpMethod, Url) -> Request = Http.request
+  let _: (Client, Request, RequestOptions) -> Result<Response, HttpError> = Http.send
   0
 }
 ```
 
-この例は、`std.net.http`が公開する二つの入口を型として確かめます。`Http.client`は`ClientConfig`の値を調べ、再利用可能な`Client`か`HttpError`を返します。`Http.request`はそのclientと`Request`を受け取って`Result<Response, HttpError>`を返します。HTTP失敗を例外的な脱出ではなく、呼び出し側が分岐する値として表す形です。
+この例は、`std.net.http`が公開する三つの入口を型として確かめます。`Http.client`は`ClientConfig`の値を調べ、再利用可能な`Client`か`HttpError`を返します。`Http.request`はmethodとURLから`Request`を組み立てるだけで、通信はしません。`Http.send`がclient、`Request`、上限と取消しを持つ`RequestOptions`を受け取り、`Result<Response, HttpError>`を返します。HTTP失敗を例外的な脱出ではなく、呼び出し側が分岐する値として表す形です。
 
-ただし、このsourceがcheck/testを通ることと、public MIR経路でHTTP通信を完走できることは、同じことの証拠ではありません。`ClientConfig`と`Request`を実際に構築するdirect fixtureはfrontendを通過し、現在のpublic MIR runでは`std.net.http.client`または`std.net.http.request`を保持した`execution.mir.operation_unsupported`で停止します。この例から確認できるのは公開名と関数型までであり、record値の構築を型検査できても、実送信やresponse fieldの利用までを実行で証明したことにはなりません。
+ただし、このsourceがcheck/testを通ることと、public MIR経路でHTTP通信を完走できることは、同じことの証拠ではありません。`ClientConfig`と`Request`を実際に構築するdirect fixtureはfrontendを通過し、現在のpublic MIR runでは`std.net.http.client`または`std.net.http.send`を保持した`execution.mir.operation_unsupported`で停止します。この例から確認できるのは公開名と関数型までであり、record値の構築を型検査できても、実送信やresponse fieldの利用までを実行で証明したことにはなりません。
 
 一方、native fixed ownerでは、次の境界を個別に検証しています。
 
@@ -39614,7 +39615,7 @@ auditには、request URLをredactした識別情報、statusが未確定であ�
 
 runtime owner `net_bridge_http_response_malformed_header_matches_failure_oracle`は、この入力と期待する失敗分類をselected runtime bridge上で再現し、passします。証明できるのは、固定したmalformed responseがそのownerで期待どおり失敗することです。
 
-このpassは、public `Http.request` fixtureがMIR経路で動作する証明ではありません。また、あらゆる不正headerを網羅したHTTP parser適合性試験でもありません。public型表面、runtime bridgeのfailure oracle、一般的parser契約を分けて記録することで、合格した範囲を過大評価せずに回帰を防げます。
+このpassは、public `Http.send` fixtureがMIR経路で動作する証明ではありません。また、あらゆる不正headerを網羅したHTTP parser適合性試験でもありません。public型表面、runtime bridgeのfailure oracle、一般的parser契約を分けて記録することで、合格した範囲を過大評価せずに回帰を防げます。
 
 ### 8. Capability、Deadline、Cancellation
 
@@ -40071,7 +40072,7 @@ cancel時もtask停止とrollback完了を分け、connection処分まで待ち�
 
 #### 11.5 移行の道具が示す範囲
 
-`official.db`パッケージには、名前と順序を持つ移行の手順を適用する`migration.apply`があります。適用済みの手順を記録し、同じ手順を二度実行しないための操作です。使い方と対応するdatabaseは、[公式DBパッケージの参照資料](../../../../libraries/std/db/reference.md)で確かめてください。
+移行の道具には、名前と順序を持つ手順を記録し、同じ手順を二度実行しないものがあります。Remlの標準ライブラリに、この操作はありません。使うdatabaseに付属する道具か、手順を記録する表を自分で用意します。
 
 手順を記録できることと、変更が安全であることは別です。移行の道具だけでは、business meaningの互換性、大量のdataを扱う時間、外部effectの復元は分かりません。本巻では一般のtransactionをstate modelとして説明し、移行の道具の成功でtransaction engineの保証を代用しません。
 

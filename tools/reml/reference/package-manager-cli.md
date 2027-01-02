@@ -2,7 +2,7 @@
 
 <a name="package-manager--cli"></a>
 
-公開 CLI `reml` のコマンド、プロジェクト設定、依存解決、実行、配布の契約をまとめる。提供中の操作は[公開 CLI ガイド](../../../docs/guides/tooling/reml-cli-current.md)、個々のコマンドの段階は `reml commands inspect --output json` で確認する。Reml のプログラム内からパッケージを扱う API は[パッケージのランタイムプロファイル](../../../runtime/profiles/package/reference.md)にある。
+公開 CLI `reml` のコマンド、プロジェクト設定、依存解決、実行、配布の契約をまとめる。提供中の操作は[公開 CLI ガイド](../../../docs/guides/tooling/reml-cli-current.md)、個々のコマンドの段階は `reml commands inspect --output json` で確認する。
 
 <a name="0-仕様メタデータ"></a>
 
@@ -319,7 +319,7 @@ project directoryを入力する場合、sourceの収集とfrontendへの受け�
 | `--emit-metadata <path>` | 成果物ディレクトリに保存する `build-metadata.json` と同じ `RunArtifactMetadata` を、指定したパスにも書き出す |
 | `--profile (dev\|release\|custom)` | ビルドの最適化レベルを指定する |
 | `--target` の解決 | [ターゲットの指定と探索順](#13-クロスコンパイル支援)に従って解決し、採用元を監査に記録する |
-| `--trait-lock <path>` と `--trait-artifact <path>` | `package(Alias)` の参照先を解決し、ロックで検証した配布用environmentにあるシグネチャ・呼び出しの効果・効果の確定状況を型検査に使う。`--trait-artifact` は依存先ごとに指定できる。ロックのない依存導入は `language.package.lock_required` を報告する。hostとwebの導入では `profile.artifact.required` で必要なパッケージIDを示す |
+| `--trait-lock <path>` と `--trait-artifact <path>` | `package(Alias)` の参照先を解決し、ロックで検証した配布用environmentにあるシグネチャ・呼び出しの効果・効果の確定状況を型検査に使う。`--trait-artifact` は依存先ごとに指定できる。ロックのない依存導入は `language.package.lock_required` を報告する |
 | `--trait-code-artifact <path>` | 検証済みenvironmentと対になるMIRを結合する。使用する依存関数の実行コードが欠けていると `language.package.code_missing` を報告する |
 
 処理段階、互換性、成果物とcacheを分けて確認する。
@@ -330,7 +330,6 @@ project directoryを入力する場合、sourceの収集とfrontendへの受け�
 | targetと標準ライブラリ | `TargetProfile` と `StdlibVersion` の整合性を検査し、齟齬があれば即時停止する |
 | 配布用成果物 | `targets = [...]` metadataを付与し、`publish` が再利用できるよう `artifact` ディレクトリを整備する |
 | native buildの更新 | link後のprogramを実行しない。既存artifactを退避してtransactional commitで更新する。更新するバイナリのSHA-256をトランザクション内で記録する |
-| runtime profileの選択 | host・webのネイティブ提供元への参照がある場合、プロファイルID、提供元、実行対象、成果物形式を表示する。`runtime_profiles` にプロファイルID、提供元、実行対象を記録する |
 | source moduleとcache | source module集合の相対pathとcontent digestをcache keyに含める。body・signatureの変更、追加・削除・rename、探索順契約の変更でcacheを無効化する。失敗buildでは、前回成功artifactを今回の成果として公開しない |
 
 プロジェクトのビルド記録 `reml.run-artifact/1` は、エントリ、ソースの相対パスと内容、実効マニフェスト設定、解決済みロックと依存成果物、明示した外部ビルド入力をバイナリのダイジェストに結び付ける。コンパイラと標準ライブラリの版、ターゲットの解決結果、ビルドプロファイルと最適化設定も記録する。リポジトリの説明文と配布用文書は、配布物の入力として記録する。文書が明示されたビルド入力でもある場合は、その内容もバイナリの照合に使う。
@@ -653,7 +652,6 @@ current laneの機械可読契約とproduction側の公開手順は[公開と版
 
 <a name="312-callable-package-runtime-profile"></a>
 
-[Reml プログラムからパッケージを扱う API](../../../runtime/profiles/package/reference.md)は、独立したランタイムプロファイルの契約を参照する。
 
 <a name="4-出力形式と-ux"></a>
 

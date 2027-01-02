@@ -2,8 +2,8 @@ module Book.V11.HttpRequestDirect
 
 use std.net.http as Http
 
-fn probe(client: Client, request: Request) -> Result<Response, HttpError> {  // effect {net}
-  Http.request(client, request)
+fn probe(client: Client, request: Request, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async} {
+  Http.send(client, request, options)
 }
 
 fn main() -> int { 0 }

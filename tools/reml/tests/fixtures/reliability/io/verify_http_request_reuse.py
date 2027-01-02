@@ -1,45 +1,10 @@
 #!/usr/bin/env python3
-import hashlib
 import json
-import os
 import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-
-
-def package_fixture(workspace):
-    package = {
-        "name": "reml-official-net",
-        "resolved_version": "0.1.0",
-        "source_identity": "fixture:n89/reml-official-net",
-        "checksum_sha256": "7" * 64,
-    }
-    source = workspace / "package.reml"
-    identity = workspace / "identity.json"
-    artifact = workspace / "official.traits.json"
-    resolution = workspace / "resolution.json"
-    source.write_text("module Official.Net\n")
-    identity.write_text(json.dumps(package))
-    subprocess.run(
-        [os.environ["REML_FRONTEND"], "--emit-trait-artifact", str(artifact),
-         "--package-identity", str(identity), str(source)],
-        check=True, capture_output=True, timeout=30,
-    )
-    package_id = (
-        f"{package['name']}@{package['resolved_version']}"
-        f"#{package['source_identity']}:{package['checksum_sha256']}"
-    )
-    resolution.write_text(json.dumps({
-        "schema": "reml.package-resolution/1",
-        "root": {"name": "consumer", "resolved_version": "1.0.0",
-                 "source_identity": "fixture:n89/consumer", "checksum_sha256": "c" * 64},
-        "direct_dependencies": [{"import_alias": "OfficialNet", "package_id": package_id}],
-        "packages": [{"identity": package, "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
-                      "dependencies": [], "reexported_packages": []}],
-    }))
-    return ["--trait-lock", str(resolution), "--trait-artifact", str(artifact)]
 
 
 class FixtureServer(HTTPServer):
@@ -119,7 +84,7 @@ def main():
         worker = threading.Thread(target=server.serve_forever)
         worker.start()
         try:
-            arguments = package_fixture(workspace) + ["--env", f"REML_HTTP_ORIGIN=http://127.0.0.1:{server.server_port}"]
+            arguments = ["--env", f"REML_HTTP_ORIGIN=http://127.0.0.1:{server.server_port}"]
             run(reml, workspace, fixtures / "http_client_validation.reml", arguments)
             if server.connections != 0:
                 raise RuntimeError("不正なクライアント設定で接続が発生しました。")

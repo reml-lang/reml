@@ -425,34 +425,6 @@ impl TypecheckViolation {
         violation
     }
 
-    /// 独立プロファイルの導入に必要な依存パッケージを報告する。
-    pub fn profile_artifact_required(span: Span, path: &str, package: &str) -> Self {
-        let mut violation = Self::module_item_unresolved(span, path);
-        violation.code = "profile.artifact.required";
-        violation.message =
-            format!("`{path}` を導入するには依存パッケージ `{package}` の成果物が必要です。");
-        violation.notes = vec![ViolationNote::plain(
-            "依存を解決し、対応する成果物を依存ロックとともに指定してください。",
-        )];
-        violation
-    }
-
-    /// 型登録を始める前に確定したプロファイル成果物の不一致。
-    pub fn profile_artifact_rejected(
-        error: &reml_contracts::trait_environment::TraitEnvironmentError,
-    ) -> Self {
-        let mut violation = Self::module_item_unresolved(Span::new(0, 0), "");
-        violation.span = None;
-        violation.code = error.diagnostic_code();
-        let message = error.to_string();
-        violation.message = message
-            .strip_prefix(violation.code)
-            .and_then(|message| message.strip_prefix(": "))
-            .unwrap_or(&message)
-            .to_owned();
-        violation
-    }
-
     /// Reports an initialization cycle among statically resolved module bindings.
     pub(in crate::typeck::driver) fn module_initialization_cycle(
         span: Option<Span>,

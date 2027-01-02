@@ -1041,11 +1041,6 @@ pub fn compile_and_run_with_file_provider(
                         outcome.audit.push(config.audit);
                         outcome.diagnostics.extend(config.warnings);
                     }
-                    outcome
-                        .audit
-                        .extend(super::native_fixture_profiles::audit_event(
-                            &metadata.runtime_profiles,
-                        ));
                 }
                 return outcome;
             }
@@ -1127,8 +1122,7 @@ pub fn compile_and_run_with_file_provider(
                         .cloned()
                         .collect(),
                 });
-            let runtime_profiles = super::native_fixture_profiles::read_audit(&outcome.audit);
-            match cache.publish(key, &plan.executable, config, runtime_profiles) {
+            match cache.publish(key, &plan.executable, config) {
                 Ok(_) => outcome.audit.push(serde_json::json!({
                     "event": "execution.cache_published",
                     "cache_key": &key[..key.len().min(12)],

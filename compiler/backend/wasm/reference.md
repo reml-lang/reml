@@ -296,7 +296,7 @@ digest や target 契約が不正な manifest を publish してはならない�
 
 ## ブラウザー配布
 
-ブラウザー配布には、ホストのインポートを持たない `wasm32-unknown-unknown` の Core モジュールを使う。ネイティブの検証用 API を提供する [`profile.web`](../../../runtime/profiles/web/reference.md) の利用条件は、同プロファイルの文書に従う。
+ブラウザー配布には、ホストのインポートを持たない `wasm32-unknown-unknown` の Core モジュールを使う。
 
 package、loader、source map はそれぞれ次の schema を用いる。
 

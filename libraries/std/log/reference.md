@@ -17,10 +17,9 @@
 | 対象 | 読み分ける境界 |
 | --- | --- |
 | OS 固有 logger、外部 collector / exporter | 本章の portable logging と、外部の収集・配送基盤を区別する |
-| `official.observe` package artifact | [Official Observe](../../plugins/observe/reference.md)の、解決・検証済み artifact を必要とする package 面として読む |
 | compiler 内部の I/O 監査 event | 内部監査の記録と、利用者向け `std.log` を区別する |
 
-診断の提示・転送や、監査イベントのメタデータと方針は [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。診断・ログ・監査の転送やメトリクス、トレースには独立した [`official.observe`](../../plugins/observe/reference.md) の契約がある。伏せ字の条件は、使用するログ API や転送ブリッジの契約で確認する。
+診断の提示・転送や、監査イベントのメタデータと方針は [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。伏せ字の条件は、使用するログ API の契約で確認する。
 
 ## 2. 公開型
 

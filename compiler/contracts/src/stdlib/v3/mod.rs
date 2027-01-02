@@ -88,18 +88,12 @@ mod gui_catalog;
 mod image_catalog;
 #[path = "../../../../../libraries/std/log/api/values.rs"]
 mod observability_catalog;
-#[path = "../../../../../libraries/plugins/db/api/catalog.rs"]
-mod official_db_catalog;
 #[path = "../../../../../libraries/plugins/encoding/api/catalog.rs"]
 mod official_encoding_catalog;
 #[path = "../../../../../libraries/plugins/locale/api/catalog.rs"]
 mod official_locale_catalog;
 #[path = "../../../../../libraries/plugins/math/api/catalog.rs"]
 mod official_math_catalog;
-#[path = "../../../../../libraries/plugins/net/api/catalog.rs"]
-mod official_net_catalog;
-#[path = "../../../../../libraries/plugins/observe/api/catalog.rs"]
-mod official_observe_catalog;
 #[path = "../../../../../libraries/plugins/core-parse/api/catalog.rs"]
 mod official_parse_catalog;
 #[path = "../../../../../libraries/plugins/testing/api/catalog.rs"]
@@ -112,16 +106,8 @@ mod official_time_catalog;
 mod parse_values_catalog;
 #[path = "../../../../../libraries/std/path/api/values.rs"]
 mod path_catalog;
-#[path = "../../../../../runtime/profiles/host/api/catalog.rs"]
-mod profile_host_catalog;
-#[path = "../../../../../runtime/profiles/package/api/catalog.rs"]
-mod profile_package_catalog;
-#[path = "../../../../../runtime/profiles/platform/api/catalog.rs"]
-mod profile_platform_catalog;
 #[path = "../../../../../runtime/profiles/service/api/catalog.rs"]
 mod profile_service_catalog;
-#[path = "../../../../../runtime/profiles/web/api/catalog.rs"]
-mod profile_web_catalog;
 mod provider_members;
 #[path = "../../../../../libraries/std/crypto-identity/api/values.rs"]
 mod random_crypto_identity_catalog;
@@ -221,21 +207,12 @@ pub use net_values_catalog::{
     catalog_contract as net_values_catalog_contract, LAUNCH_ROUTES as NET_LAUNCH_ROUTES,
 };
 pub use observability_catalog::catalog_contract as observability_catalog_contract;
-pub use official_db_catalog::catalog_contract as official_db_catalog_contract;
-pub use official_db_catalog::{
-    direct_symbol as official_db_direct_symbol, ABI_VARIANT as OFFICIAL_DB_ABI_VARIANT,
-    PACKAGE_ID as OFFICIAL_DB_PACKAGE_ID, PACKAGE_NAMESPACE as OFFICIAL_DB_PACKAGE_NAMESPACE,
-};
 pub use official_encoding_catalog::{
     archive_contract as official_archive_catalog_contract,
     direct_symbol as official_encoding_direct_symbol,
-    encode_contract as official_encode_catalog_contract,
     ARCHIVE_ABI_VARIANT as OFFICIAL_ARCHIVE_ABI_VARIANT,
     ARCHIVE_NAMESPACE as OFFICIAL_ARCHIVE_PACKAGE_NAMESPACE,
     ARCHIVE_PACKAGE_ID as OFFICIAL_ARCHIVE_PACKAGE_ID,
-    ENCODE_ABI_VARIANT as OFFICIAL_ENCODE_ABI_VARIANT,
-    ENCODE_NAMESPACE as OFFICIAL_ENCODE_PACKAGE_NAMESPACE,
-    ENCODE_PACKAGE_ID as OFFICIAL_ENCODE_PACKAGE_ID,
 };
 pub use official_locale_catalog::catalog_contract as official_locale_catalog_contract;
 pub use official_locale_catalog::{
@@ -248,17 +225,6 @@ pub use official_math_catalog::catalog_contract as official_math_catalog_contrac
 pub use official_math_catalog::{
     direct_symbol as official_math_direct_symbol, ABI_VARIANT as OFFICIAL_MATH_ABI_VARIANT,
     PACKAGE_ID as OFFICIAL_MATH_PACKAGE_ID, PACKAGE_NAMESPACE as OFFICIAL_MATH_PACKAGE_NAMESPACE,
-};
-pub use official_net_catalog::catalog_contract as official_net_catalog_contract;
-pub use official_net_catalog::{
-    direct_symbol as official_net_direct_symbol, ABI_VARIANT as OFFICIAL_NET_ABI_VARIANT,
-    PACKAGE_ID as OFFICIAL_NET_PACKAGE_ID, PACKAGE_NAMESPACE as OFFICIAL_NET_PACKAGE_NAMESPACE,
-};
-pub use official_observe_catalog::catalog_contract as official_observe_catalog_contract;
-pub use official_observe_catalog::{
-    direct_symbol as official_observe_direct_symbol, ABI_VARIANT as OFFICIAL_OBSERVE_ABI_VARIANT,
-    PACKAGE_ID as OFFICIAL_OBSERVE_PACKAGE_ID,
-    PACKAGE_NAMESPACE as OFFICIAL_OBSERVE_PACKAGE_NAMESPACE,
 };
 pub use official_parse_catalog::catalog_contract as official_parse_catalog_contract;
 pub use official_parse_catalog::{
@@ -289,21 +255,6 @@ pub use parse_values_catalog::{
 };
 pub use path_catalog::catalog_contract as path_catalog_contract;
 pub use path_catalog::PATH_RELATIVE_TO_PARAMETER_NAMES;
-pub use profile_host_catalog::catalog_contract as profile_host_catalog_contract;
-pub use profile_host_catalog::{
-    direct_symbol as profile_host_direct_symbol, ABI_VARIANT as PROFILE_HOST_ABI_VARIANT,
-    PROFILE_ID as PROFILE_HOST_ID, PROFILE_NAMESPACE as PROFILE_HOST_NAMESPACE,
-};
-pub use profile_package_catalog::catalog_contract as profile_package_catalog_contract;
-pub use profile_package_catalog::{
-    direct_symbol as profile_package_direct_symbol, ABI_VARIANT as PROFILE_PACKAGE_ABI_VARIANT,
-    PROFILE_ID as PROFILE_PACKAGE_ID, PROFILE_NAMESPACE as PROFILE_PACKAGE_NAMESPACE,
-};
-pub use profile_platform_catalog::catalog_contract as profile_platform_catalog_contract;
-pub use profile_platform_catalog::{
-    direct_symbol as profile_platform_direct_symbol, ABI_VARIANT as PROFILE_PLATFORM_ABI_VARIANT,
-    PROFILE_ID as PROFILE_PLATFORM_ID, PROFILE_NAMESPACE as PROFILE_PLATFORM_NAMESPACE,
-};
 pub use profile_service_catalog::catalog_contract as profile_service_catalog_contract;
 pub use profile_service_catalog::{
     direct_symbol as profile_service_direct_symbol, ABI_VARIANT as PROFILE_SERVICE_ABI_VARIANT,
@@ -311,15 +262,8 @@ pub use profile_service_catalog::{
     PROFILE_NAMESPACE as PROFILE_SERVICE_NAMESPACE, RESPONSE_STATUS_FROM_INT,
     RESPONSE_STATUS_OTHER_TAG,
 };
-pub use profile_web_catalog::catalog_contract as profile_web_catalog_contract;
-pub use profile_web_catalog::{
-    direct_symbol as profile_web_direct_symbol, ABI_VARIANT as PROFILE_WEB_ABI_VARIANT,
-    PROFILE_ID as PROFILE_WEB_ID, PROFILE_NAMESPACE as PROFILE_WEB_NAMESPACE, WEB_FETCH_CAPABILITY,
-    WEB_FETCH_SYMBOL,
-};
 pub use provider_members::{
-    provider_contract, provider_contracts, provider_members, runtime_profile_operation, runtime_profile_package,
-    ProviderMember, NATIVE_FIXTURE_PROVIDER,
+    provider_contract, provider_contracts, provider_members, ProviderMember,
 };
 pub use random_crypto_identity_catalog::{
     catalog_contract as random_crypto_identity_catalog_contract, RANDOM_WEIGHTED_INDEX,

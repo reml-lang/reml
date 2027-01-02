@@ -27,7 +27,6 @@ builtin_names = [
 
 "math" = "std.value"
 "parse" = "std.value"
-"official.encode" = "std.value"
 "std.cli" = "std.value"
 "std.collections" = "std.value"
 "std.crypto.digest" = "std.value"
@@ -51,13 +50,10 @@ builtin_names = [
 "std.gui" = "std.app"
 "std.image" = "std.app"
 "std.log" = "std.os"
-"std.platform" = "std.os"
 "std.random" = "std.os"
 "std.sys" = "std.os"
 "std.test" = "std.os"
 "std.time" = "std.os"
-
-"profile" = "std.app"
 
 "vendor" = "vendor"
 
@@ -66,7 +62,6 @@ builtin_names = [
 
 "official.parse" = "tool"
 "official.testing" = "tool"
-"profile.package" = "tool"
 
 
 # モジュールと違う層に置く型。
@@ -78,8 +73,8 @@ CPtr = "base"
 [effects]
 value = ["diagnostic", "mem", "panic", "rc", "read", "security", "test", "unicode", "unsafe", "write"]
 system = [
-  "async", "audio", "db", "ffi", "gpu", "gui", "host", "io", "memory", "net", "observe",
-  "platform", "process", "random", "registry", "runtime", "scheduler", "signal", "time", "web"
+  "async", "audio", "ffi", "gpu", "gui", "io", "memory", "net", "observe", "process", "random",
+  "runtime", "scheduler", "signal", "time"
 ]
 
 # `@link` で指定できる、OS が標準で備えるライブラリ。`base` は C ライブラリだけを使える。
@@ -132,7 +127,7 @@ libwindowhost = "std.gui"
 [crates]
 base64 = ["libraries/std/encode"]
 block2 = ["libraries/std/gpu", "libraries/std/gui"]
-ed25519-dalek = ["runtime/profiles/package", "runtime/src/runtime"]
+ed25519-dalek = ["runtime/src/runtime"]
 fixed_decimal = ["runtime/src/official_locale.rs"]
 getrandom = ["runtime/hosts/adapter", "runtime/src/official_archive/staging.rs"]
 glob = ["libraries/std/path", "runtime/hosts/io"]
@@ -191,9 +186,7 @@ serde_yaml = ["runtime/core/src"]
 sha2 = [
   "libraries/std/parse",
   "libraries/std/gui",
-  "runtime/profiles/package",
   "runtime/src/crypto_digest.rs",
-  "runtime/src/official_net.rs",
   "runtime/src/platform",
   "runtime/src/runtime",
 ]
@@ -202,7 +195,6 @@ tempfile = [
   "libraries/std/io",
   "libraries/std/audio",
   "libraries/std/gui",
-  "runtime/profiles/package",
   "runtime/src/platform",
   "runtime/src/runtime",
   "runtime/src/system_daemon_abi.rs",
@@ -212,7 +204,7 @@ tempfile = [
 ]
 thiserror = ["*"]
 time = ["*"]
-toml = ["runtime/core/src", "runtime/profiles/package", "runtime/src/official_encode.rs"]
+toml = ["runtime/core/src"]
 unicode-ident = [
   "compiler/text-core/src",
   "libraries/std/parse",
@@ -246,13 +238,6 @@ wasmtime = ["runtime/src/runtime"]
 # 上の層の型を使う関数を `base` の外へ移すと消える。
 [exceptions.base]
 Collector = ["IntoDiagnostic"]
-
-# 入出力と時刻を扱う部分を `std.os` へ移すと消える。
-[exceptions.operating-system]
-"official.encode.mime.finish" = ["Writer", "!{io}"]
-"official.encode.mime.next_part" = ["!{io}"]
-"official.encode.mime.reader" = ["Reader"]
-"official.encode.mime.write_part" = ["Writer", "!{io}"]
 
 # 音声と GUI を外部ライブラリなしで作り直すまでの間だけ認める。ほかの `std` は `vendor` を使えない。
 [exceptions.vendor]

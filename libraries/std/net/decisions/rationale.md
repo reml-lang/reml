@@ -14,7 +14,7 @@
 
 ## N91 通信エラーと要求を再送できる条件
 
-2026-12-03 JST 採用。`NetError.retryable` は、通信の失敗について再試行を検討するための参考情報として保持する。HTTP の再送可否は、要求の送信状況、操作の冪等性、本文を再現できるか、呼び出し側の再試行方針を合わせて判断する。 [現行のエラー契約](../reference.md#9-neterror) [N89の要求再利用と自動再送](../../../plugins/net/decisions/rationale.md#d08n89-http-の構築送信および所有権) [HTTP の自動再試行](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+2026-12-03 JST 採用。`NetError.retryable` は、通信の失敗について再試行を検討するための参考情報として保持する。HTTP の再送可否は、要求の送信状況、操作の冪等性、本文を再現できるか、呼び出し側の再試行方針を合わせて判断する。 [現行のエラー契約](../reference.md#9-neterror) [N89の要求再利用と自動再送](#d08n89-http-の構築送信および所有権) [HTTP の自動再試行](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
 
 HTTP のエラーには、その試行の要求が未送信と確認できた状態、送信済みの可能性がある状態、応答を受信し始めた状態、進行状況が不明な状態を呼び出し側が区別できる情報を持たせる。例えば注文を作る `POST` では、未送信と確認できればその試行による注文は作られていない。送信済みの可能性がある場合や進行状況が不明な場合は処理済みの可能性を考慮する。`201` を受信した後に本文の取得が途切れた場合は、取得済みの応答情報を用いて注文結果を照合できるようにする。 [HTTP エラーの現行フィールド](../reference.md#6-stdnethttp)
 
@@ -29,3 +29,27 @@ HTTP のエラーには、その試行の要求が未送信と確認できた状
 集計時に開始側の記録は観測できて終了イベントが見つからない呼び出しは、観測期限までは進行中、期限を過ぎたら結果未観測として扱う。通信失敗率は応答受信完了・通信失敗・期限切れが確認できた呼び出しを母数とし、通信失敗と期限切れを数える。利用者による取消しと結果未観測は別の件数として報告する。 既存の監査実測
 
 反映時には、同じ URL の並行要求と途中の再送で相関と試行番号を照合し、終了イベントを呼び出しごとに一件と数えることを確認する。応答完了、ステータス取得後の部分応答と期限切れ、通信失敗、利用者による取消し、終了イベント未観測を対照する。`null`・実測ゼロ・必須キーの完全欠落について、集計と警告が区別できることも公開経路で確認する。 F370の実行台帳
+
+## HTTP を `std.net.http` にまとめる
+
+2027-01-02 採用。`official.net.http` を `std.net.http` に統合し、パッケージ `reml-official-net` をなくした。どちらもランタイムの同じ通信処理を使い、型も同じだった。片方だけに上限と取消しがあり、同じ名前の `request` が別の操作を指していたため、分けておく理由がなかった。
+
+- `request` は要求の組み立て、`send` は送信を表す。一回で送る以前の `std.net.http.request(client, request)` はなくした。
+- 上限と取消しは `RequestOptions` にまとめ、`send`、`get`、`get_json` に必ず渡す。
+- 型の別名 `Body`、`HeaderName`、`ClientOptions` は、`bytes`、`string`、`ClientConfig` と同じなので移さなかった。
+- 応答を少しずつ読む `body_stream`、`read_body`、`close` は、応答全体を受け取った後の値を分けるだけで、しかも使えなかったため外した。本文を受信しながら読む操作は、必要になったときに設計する。
+- 不正なヘッダーは `send` が断る。`header` の返値は `Request` なので、組み立てでは失敗を返せない。
+
+## D08・N89 HTTP の構築・送信および所有権
+
+2026-12-03 JST 採用。設定だけで判定できる不正はクライアント生成時に検証し、`official.net.http.client` と、新設する `std.net.http.try_client` は `Result<Client, HttpError>` を返す。例えば負の `max_redirects` はこの時点でエラーにする。既存の `std.net.http.client` は互換入口とし、設定が不正なときは従来どおり最初の送信で通信開始前にエラーを返す。 2027-01-01 に、互換入口をなくして `std.net.http.client` が設定を検証する形にまとめた。 [標準の設定検証](../reference.md#6-stdnethttp) [公式の生成契約](../reference.md#6-stdnethttp) [reqwest のクライアント生成](https://docs.rs/reqwest/latest/reqwest/struct.ClientBuilder.html#method.build)
+
+公式の `request(method, url)` で要求を組み立て、`send` で通信を始める。空の本文や `Bytes` を持つ現在の `Request` は `send` が借用し、成功・失敗・取消しの後も呼び出し元が再利用できる。送信前の取消し後は、同じ要求を新しい送信オプションで使える。一度しか読めない送信用ストリームを将来提供する場合は、専用の型と所有権を受け取る送信操作で表す。要求の再利用と自動再送の可否は別の契約とし、自動再送は HTTP メソッドの性質や明示的な再試行方針に従う。 [現行の本文型](../reference.md#6-stdnethttp) [現行の公式送信](../reference.md#6-stdnethttp) [Java の要求再利用](https://docs.oracle.com/en/java/javase/26/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html#build()) [Go の本文再生成](https://pkg.go.dev/net/http#NewRequestWithContext) [HTTP の自動再試行](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+
+反映時には、不正設定が `client`・`try_client` のどこで拒否されるかを、公式と標準の新旧入口で照合する。空の本文と `Bytes` について、同じ要求を連続して送信できることと、送信の失敗・取消しの後に再利用できることを確認する。送信前の取消しでは通信が始まらず、新しい送信オプションで同じ要求を送信できることを公開経路で確認する。移行例には、標準の `request` から公式の `request` と `send` に分ける手順と、クライアント生成時のエラー処理を示す。 既存の検証と範囲 F367・F811の実行台帳
+
+### 採用前の比較
+
+Reml の標準 `request` は既に構築した値を借用して送信する。公式 `request` は値を新たに構築し、`send` がその要求を消費する。標準入口で同じ値から2回送信でき、公式入口では送信後の再使用を型検査が拒否した。Go の `NewRequest` と `Client.Do` も構築と送信を分け、`Do` は HTTP の非 2xx 応答を転送エラーにしない。Reml の標準入口でもループバックの 404 は `Ok` となった。 [Reml の標準 HTTP](../reference.md#6-stdnethttp) [Reml の公式 HTTP](../reference.md#6-stdnethttp) 検証 [Go `NewRequest`](https://pkg.go.dev/net/http#NewRequest) [Go `Client.Do`](https://pkg.go.dev/net/http#Client.Do)
+
+構築と送信に別名を付ける方式は副作用の入口を見つけやすく、両パッケージが共存するコードで旧呼出しを段階的に移行できる。要求全体を消費する方式は使用済みの値を型検査で追跡できる。再試行にはファクトリーや再構築の契約が要る。再使用可能な要求データと一回だけ読める本文を型で分ける方式なら両用途を表現できるが、既存の `Request` と本文の所持・再生条件を見直す必要がある。

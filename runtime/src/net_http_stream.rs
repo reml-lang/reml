@@ -8,7 +8,7 @@ use std::{
 };
 
 const CANCELLATION_POLL: Duration = Duration::from_millis(5);
-pub(super) const CANCELLED_KEY: &str = "official.net.http.cancelled";
+pub(super) const CANCELLED_KEY: &str = "net.http.cancelled";
 
 #[derive(Debug, thiserror::Error)]
 #[error("HTTP request was cancelled")]

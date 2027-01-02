@@ -1,0 +1,74 @@
+// HTTP の要求を組み立てて送り、応答、上限、取消し、不正なヘッダーの扱いを確かめる。
+
+use base.builtin.map as Map
+use std.concurrency.task as Task
+use std.net.http as Http
+use std.net.url as Url
+use std.text as Text
+
+fn token(cancelled: bool) -> Cancellation {
+  scope jobs {
+    let value = Task.cancellation(jobs)
+    if cancelled { jobs.cancel() }
+    value
+  }
+}
+
+fn make_client(headers: Map<string, string>) -> Result<Client, HttpError> {
+  Http.client({ timeout_ms: Some(5000), max_redirects: 0, default_headers: headers })
+}
+
+// 組み立てた要求は、元の要求や変数がなくなった後も使える。
+fn order(url: Url) -> Request {
+  let request = Http.header(Http.request(HttpMethod.Post, url), "X-Id", "一")
+  let request = Http.query(Http.query(request, "name", "a b"), "sign", "&=")
+  Http.body(request, Text.utf8.encode("payload"))
+}
+
+fn describe(result: Result<Response, HttpError>) -> string {
+  match result with
+  | Ok(response) -> "{response.status} {Text.utf8.decode_lossy(response.body)}"
+  | Err(error) -> {
+    let status = match error.status with | Option.Some(value) -> "{value}" | Option.None -> "-"
+    "{error.diagnostic_key} {status}"
+  }
+}
+
+fn describe_json(result: Result<Json, HttpError>) -> string {
+  match result with
+  | Ok(value) -> match std.encode.json.encode(value) with
+    | Ok(text) -> text
+    | Err(_) -> "encode error"
+  | Err(error) -> error.diagnostic_key
+}
+
+fn run(client: Client, url: Url, json: Url) -> () {
+  let live = token(false)
+  let options: RequestOptions = { max_body_bytes: 64 as uint, max_json_depth: 3 as uint, cancellation: live }
+  let small: RequestOptions = { max_body_bytes: 1 as uint, max_json_depth: 3 as uint, cancellation: live }
+  let shallow: RequestOptions = { max_body_bytes: 64 as uint, max_json_depth: 1 as uint, cancellation: live }
+  let stopped: RequestOptions = { max_body_bytes: 64 as uint, max_json_depth: 3 as uint, cancellation: token(true) }
+  let request = order(url)
+  println("send=" + describe(Http.send(client, request, options)))
+  println("again=" + describe(Http.send(client, request, options)))
+  println("limit=" + describe(Http.send(client, request, small)))
+  println("stopped=" + describe(Http.send(client, request, stopped)))
+  println("name=" + describe(Http.send(client, Http.header(request, "bad name", "v"), options)))
+  println("value=" + describe(Http.send(client, Http.header(request, "X-Next", "a\r\nX-Injected: 1"), options)))
+  println("replaced=" + describe(Http.send(client, Http.header(Http.header(request, "bad", "a\nb"), "bad", "ok"), options)))
+  println("get=" + describe(Http.get(client, url, options)))
+  println("json=" + describe_json(Http.get_json(client, json, options)))
+  println("depth=" + describe_json(Http.get_json(client, json, shallow)))
+  println("not json=" + describe_json(Http.get_json(client, url, options)))
+}
+
+fn main() -> () {
+  match (Url.parse("http://127.0.0.1:@PORT@/order?first=1#part"), Url.parse("http://127.0.0.1:@PORT@/json")) with
+  | (Ok(url), Ok(json)) -> match make_client(Map.insert(Map.empty_map(), "X-Default", "yes")) with
+    | Ok(client) -> run(client, url, json)
+    | Err(error) -> println(error.diagnostic_key)
+  | _ -> println("invalid url")
+  match make_client(Map.insert(Map.empty_map(), "bad name", "value")) with
+  | Ok(_) -> println("client=ok")
+  | Err(error) -> println("client=" + error.diagnostic_key)
+}

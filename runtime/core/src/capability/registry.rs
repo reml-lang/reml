@@ -16,7 +16,7 @@
 #[cfg(feature = "native-hooks")]
 use std::ffi::c_int;
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{HashMap, HashSet, VecDeque},
     fs::OpenOptions,
     io::Write,
     ops::{Deref, DerefMut},
@@ -72,11 +72,45 @@ static REGISTRY_TEST_LOCK: Lazy<RwLock<()>> = Lazy::new(|| RwLock::new(()));
 /// Schema version used by capability audit metadata.
 const CAPABILITY_SCHEMA_VERSION: &str = "3.0.0-alpha";
 
+/// Number of recent audit events kept for inspection.
+///
+/// Events are written to the effect log as they happen, so the history only needs to cover
+/// recent activity. Without a limit, a long-running program would keep every event.
+pub const AUDIT_HISTORY_LIMIT: usize = 256;
+
+/// The most recent audit events, together with the number recorded so far.
+#[derive(Debug, Default)]
+struct AuditHistory {
+    events: VecDeque<AuditEvent>,
+    recorded: usize,
+}
+
+impl AuditHistory {
+    /// Adds an event and returns the one it displaces, if any.
+    fn push(&mut self, event: AuditEvent) -> Option<AuditEvent> {
+        let displaced = (self.events.len() >= AUDIT_HISTORY_LIMIT)
+            .then(|| self.events.pop_front())
+            .flatten();
+        self.events.push_back(event);
+        self.recorded += 1;
+        displaced
+    }
+
+    fn since(&self, recorded: usize) -> Vec<AuditEvent> {
+        let discarded = self.recorded - self.events.len();
+        self.events
+            .iter()
+            .skip(recorded.saturating_sub(discarded))
+            .cloned()
+            .collect()
+    }
+}
+
 /// Registry for validating capabilities.
 #[derive(Debug)]
 pub struct CapabilityRegistry {
     entries: RwLock<CapabilityEntries>,
-    audit_events: RwLock<Vec<AuditEvent>>,
+    audit_history: RwLock<AuditHistory>,
 }
 
 impl CapabilityRegistry {
@@ -89,9 +123,19 @@ impl CapabilityRegistry {
         self.verify_capability_stage(capability, requirement, &[])
     }
 
-    /// Returns the capability verification event history.
+    /// Returns the recent audit events, oldest first, up to [`AUDIT_HISTORY_LIMIT`].
     pub fn capability_checks(&self) -> Vec<AuditEvent> {
-        self.audit_events.read().unwrap().clone()
+        self.capability_checks_since(0)
+    }
+
+    /// Returns the number of audit events recorded so far, including discarded ones.
+    pub fn recorded_capability_checks(&self) -> usize {
+        self.audit_history.read().unwrap().recorded
+    }
+
+    /// Returns the retained audit events recorded after the first `recorded` events.
+    pub fn capability_checks_since(&self, recorded: usize) -> Vec<AuditEvent> {
+        self.audit_history.read().unwrap().since(recorded)
     }
 
     /// Records an audit event.
@@ -107,8 +151,8 @@ impl CapabilityRegistry {
     fn record_event(&self, event: AuditEvent, use_default_sink: bool) {
         let event = event.retain_unregistered_header("runtime.capability");
         write_effect_log_audit_event(&event, use_default_sink);
-        let mut log = self.audit_events.write().unwrap();
-        log.push(event);
+        // The displaced event is dropped after the lock is released.
+        let _displaced = self.audit_history.write().unwrap().push(event);
     }
 }
 
@@ -1010,6 +1054,43 @@ fn reset_for_tests_inner() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn audit_history_keeps_only_recent_events() {
+        let registry = CapabilityRegistry::new();
+        let record = |index: usize| {
+            let envelope = AuditEnvelope::from_parts(JsonMap::new(), None, None, None);
+            registry.record_capability_audit_event(AuditEvent::new(index.to_string(), envelope));
+        };
+        let timestamps = |events: Vec<AuditEvent>| {
+            events
+                .into_iter()
+                .map(|event| event.timestamp.parse::<usize>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let total = AUDIT_HISTORY_LIMIT + 10;
+
+        (0..AUDIT_HISTORY_LIMIT).for_each(record);
+        assert_eq!(registry.capability_checks().len(), AUDIT_HISTORY_LIMIT);
+        assert_eq!(timestamps(registry.capability_checks())[0], 0);
+
+        (AUDIT_HISTORY_LIMIT..total).for_each(record);
+        assert_eq!(registry.recorded_capability_checks(), total);
+        assert_eq!(
+            timestamps(registry.capability_checks()),
+            (10..total).collect::<Vec<_>>()
+        );
+        // A position that has been discarded yields every retained event.
+        assert_eq!(
+            timestamps(registry.capability_checks_since(3)),
+            (10..total).collect::<Vec<_>>()
+        );
+        assert_eq!(
+            timestamps(registry.capability_checks_since(total - 2)),
+            [total - 2, total - 1]
+        );
+        assert!(registry.capability_checks_since(total).is_empty());
+    }
 
     #[test]
     fn registry_returns_same_instance() {

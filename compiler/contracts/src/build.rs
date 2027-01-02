@@ -21,13 +21,6 @@ pub struct ProjectArtifactMetadata {
     pub distribution_inputs: BTreeMap<String, String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RuntimeProfileSelection {
-    pub profile: String,
-    pub provider: String,
-    pub execution_target: String,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BuildArtifactKind {
@@ -113,8 +106,6 @@ pub struct RunArtifactMetadata {
     pub target_resolution: Option<crate::target_profile::ResolvedTargetProfile>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub toolchain_versions: BTreeMap<String, String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub runtime_profiles: Vec<RuntimeProfileSelection>,
 }
 
 impl RunArtifactMetadata {
@@ -156,15 +147,6 @@ impl RunArtifactMetadata {
                     .is_some_and(|value| !matches!(value, "0" | "1" | "2" | "3" | "s" | "z"))
         }) {
             return Err("build.metadata.project_invalid");
-        }
-        let mut profiles = std::collections::BTreeSet::new();
-        if self.runtime_profiles.iter().any(|selection| {
-            selection.profile.is_empty()
-                || selection.provider.is_empty()
-                || selection.execution_target.is_empty()
-                || !profiles.insert(&selection.profile)
-        }) {
-            return Err("build.metadata.runtime_profile_invalid");
         }
         BuildArtifactRequest {
             source: "metadata".into(),
@@ -242,7 +224,6 @@ mod tests {
             project: None,
             target_resolution: None,
             toolchain_versions: BTreeMap::new(),
-            runtime_profiles: Vec::new(),
         };
         assert_eq!(metadata.validate(), Ok(()));
     }

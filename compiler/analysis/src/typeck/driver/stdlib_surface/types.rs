@@ -251,8 +251,7 @@ pub(in crate::typeck::driver) fn apply_contract_types(
                         | "AudioError"
                         | "AccessibilityTree"
                         | "GuiError"
-                ) || surface.catalog_family == "official-db"
-                    && matches!(surface.canonical_path.as_str(), "DbError" | "ExecuteResult");
+                );
                 let record_ty = TypeAnnot {
                     kind: TypeKind::Record {
                         fields: fields
@@ -440,27 +439,11 @@ pub(in crate::typeck::driver) fn apply_contract_types(
     }
 }
 
-pub(in super::super) fn apply_official_db_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::official_db_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_official_archive_package_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         Span::default(),
         &reml_contracts::stdlib::v3::official_archive_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_official_encode_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::official_encode_catalog_contract(),
     );
 }
 
@@ -512,59 +495,11 @@ pub(in super::super) fn apply_official_time_package_types(env: &mut TypeEnv) {
     );
 }
 
-pub(in super::super) fn apply_official_net_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::official_net_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_official_observe_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::official_observe_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_host_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_host_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_package_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_package_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_profile_service_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         Span::default(),
         &reml_contracts::stdlib::v3::profile_service_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_platform_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_platform_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_web_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_web_catalog_contract(),
     );
 }
 

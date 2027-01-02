@@ -41,16 +41,12 @@
 
 | 用途 | 名前空間 | API と利用条件 |
 | --- | --- | --- |
-| 書庫と圧縮 | `official.archive` | [書庫・MIME・TOML](encoding/reference.md#2-officialarchive-公開api) |
-| MIME と型付き TOML | `official.encode` | [書庫・MIME・TOML](encoding/reference.md#41-mime-media-typeとmultipart) |
+| 書庫と圧縮 | `official.archive` | [書庫](encoding/reference.md#2-officialarchive-公開api) |
 | ロケール、照合、複数形 | `official.locale` | [ロケール](locale/reference.md) |
 | 暦とタイムゾーン | `official.time.civil` | [暦上の日時と時刻変換](time/reference.md) |
 | テキストの変換とテンプレート | `official.text` | [公式テキストパッケージの契約](../std/text/reference.md#119-reml-official-text-v01-contract) |
 | 多次元配列と統計 | `official.math` | [配列と統計](math/reference.md) |
-| HTTP・TLS・WebSocket | `official.net` | [ネットワーク](net/reference.md) |
-| DB 接続 | `official.db` | [接続・クエリ・トランザクション](../std/db/reference.md#13-reml-official-db-package-基盤) |
-| 診断・ログ・メトリクス・トレース | `official.observe` | [観測](observe/reference.md) |
-| プロパティテスト、ファズ、スナップショット | `official.testing` | [高度なテスト](testing/reference.md) |
+| プロパティテスト、スナップショット | `official.testing` | [高度なテスト](testing/reference.md) |
 | パーサーの診断と開発ツール | `official.parse.tooling` | [公式パーサー開発支援パッケージの契約](../std/parse/reference.md#18-reml-official-parse-tooling-package) |
 
 <a name="ドラフト運用と移行メモ"></a>

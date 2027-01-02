@@ -511,11 +511,7 @@ fn direct_native_boundary_plan_checks_logical_signature_and_explicit_pointer_abi
         })
     ));
 
-    // `official.db` の `ConnectOptions` は、`std.net` の同名の型とは別の項目を持つ。
-    let database = super::super::native_record_boundary_plan("reml_official_db_connect_v2");
-    assert!(database.is_none_or(|plan| plan.parameters == vec![None, None]));
-
-    let send = super::super::native_record_boundary_plan("reml_official_net_http_send_v2").unwrap();
+    let send = super::super::native_record_boundary_plan("reml_std_net_http_send_v1").unwrap();
     assert_eq!(
         send.parameters,
         vec![

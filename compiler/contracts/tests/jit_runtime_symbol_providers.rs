@@ -57,7 +57,7 @@ fn profile_abi_and_authority_match_the_provider_sources() {
     let sources: BTreeSet<_> = include_str!("../../../runtime/rust-sources.txt")
         .lines()
         .collect();
-    for name in ["host", "package", "platform", "service", "web"] {
+    for name in ["service"] {
         let directory = format!("runtime/profiles/{name}");
         let package = format!("reml-profile-{name}");
         let path = root.join(&directory).join(format!("{package}.json"));
@@ -68,18 +68,7 @@ fn profile_abi_and_authority_match_the_provider_sources() {
         assert_eq!(activation["requiresResolvedArtifact"], true, "{name}");
         assert_eq!(activation["coreStdRegistrationAllowed"], false, "{name}");
         let provider = &manifest["provider"];
-        let authorities: &[&str] = if name == "web" {
-            &[
-                "ambientBrowserAuthority",
-                "ambientNetworkAuthority",
-                "ambientStorageAuthority",
-            ]
-        } else {
-            &["ambientOsAuthority"]
-        };
-        for authority in authorities {
-            assert_eq!(provider[*authority], false, "{name}: {authority}");
-        }
+        assert_eq!(provider["ambientOsAuthority"], false, "{name}");
 
         let source = format!("{directory}/src");
         assert!(sources.contains(source.as_str()), "{source}");

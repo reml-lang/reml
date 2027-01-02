@@ -65,7 +65,6 @@ pub enum TraitEnvironmentError {
     },
     LockInvalid(String),
     DependencyMissing(String),
-    ProfileArtifactRequired(String),
 }
 
 impl TraitEnvironmentError {
@@ -85,7 +84,6 @@ impl TraitEnvironmentError {
             Self::Overlap { .. } => "typeclass.impl.overlap",
             Self::LockInvalid(_) => "typeclass.artifact.lock_invalid",
             Self::DependencyMissing(_) => "typeclass.artifact.dependency_missing",
-            Self::ProfileArtifactRequired(_) => "profile.artifact.required",
         }
     }
 }
@@ -764,15 +762,7 @@ pub fn resolve_trait_artifact_graph(
         let artifact = artifacts_by_package
             .get(id.as_str())
             .copied()
-            .ok_or_else(|| {
-                use crate::stdlib::v3::{PROFILE_HOST_ID, PROFILE_PLATFORM_ID};
-                match node.identity.name.as_str() {
-                    PROFILE_HOST_ID | PROFILE_PLATFORM_ID => {
-                        TraitEnvironmentError::ProfileArtifactRequired(node.identity.name.clone())
-                    }
-                    _ => TraitEnvironmentError::DependencyMissing(id.clone()),
-                }
-            })?;
+            .ok_or_else(|| TraitEnvironmentError::DependencyMissing(id.clone()))?;
         let actual = trait_artifact_sha256(artifact)?;
         if actual != node.artifact_sha256 {
             return Err(TraitEnvironmentError::HashMismatch {
@@ -1560,13 +1550,6 @@ fn resolve_type_pattern(
 
 impl fmt::Display for TraitEnvironmentError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if let Self::ProfileArtifactRequired(package) = self {
-            return write!(
-                formatter,
-                "{}: 依存パッケージ `{package}` の成果物を依存ロックとともに指定してください。",
-                self.diagnostic_code(),
-            );
-        }
         if let Self::EffectRowMismatch { item, reason } = self {
             return write!(
                 formatter,
