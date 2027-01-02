@@ -9,10 +9,9 @@ use reml_contracts::build::{
 };
 use reml_contracts::execution::ExecutionDiagnostic;
 use reml_contracts::stdlib::v3::{
-    graphics_desktop_target, graphics_profile_abi, graphics_target_supported,
-    runtime_profile_operation, GraphicsProfileProvider, AUDIO_SYSTEM_MASK, GUI_SYSTEM_MASK,
- NATIVE_FIXTURE_PROVIDER, PROFILE_AUDIO_ID, PROFILE_GUI_ID,
-    SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GUI_LAUNCH_SYMBOL,
+    graphics_profile_abi, graphics_target_supported, runtime_profile_operation,
+    GraphicsProfileProvider, AUDIO_SYSTEM_MASK, NATIVE_FIXTURE_PROVIDER, PROFILE_AUDIO_ID,
+    SYSTEM_AUDIO_LAUNCH_SYMBOL,
 };
 use reml_mir::MirDebugInfo;
 use serde_json::{json, Value};
@@ -126,14 +125,6 @@ pub(crate) fn selection_audit(
                         }
                         _ => RuntimeProfileSupport::NotAudited,
                     }
-                } else if provider == Some(GraphicsProfileProvider::System)
-                    && graphics_desktop_target(
-                        profile,
-                        std::env::var_os("REML_GUI_RESKIA_BUILD_DIR")
-                            .is_some_and(|path| !path.is_empty()),
-                    )
-                {
-                    RuntimeProfileSupport::NotAudited
                 } else {
                     RuntimeProfileSupport::Unsupported
                 };
@@ -156,25 +147,18 @@ pub(crate) fn selection_audit(
 }
 
 fn has_system_graphics_launch(llvm: Option<&Path>, profile: &str) -> bool {
-    let (mask, symbols): (u64, &[&str]) = match profile {
-        PROFILE_GUI_ID => (
-            GUI_SYSTEM_MASK,
-            &[SYSTEM_GUI_LAUNCH_SYMBOL, SYSTEM_AUDIO_LAUNCH_SYMBOL],
-        ),
-        PROFILE_AUDIO_ID => (AUDIO_SYSTEM_MASK, &[SYSTEM_AUDIO_LAUNCH_SYMBOL]),
-        _ => return false,
-    };
+    if profile != PROFILE_AUDIO_ID {
+        return false;
+    }
     let Some(llvm) = llvm.and_then(|path| std::fs::read_to_string(path).ok()) else {
         return false;
     };
-    symbols.iter().any(|symbol| {
-        let call = format!("call i64 @{symbol}(i64 ");
-        llvm.lines().any(|line| {
-            line.split_once(&call)
-                .and_then(|(_, arguments)| arguments.split_once(')'))
-                .and_then(|(value, _)| value.trim().parse::<u64>().ok())
-                .is_some_and(|value| value & mask != 0)
-        })
+    let call = format!("call i64 @{SYSTEM_AUDIO_LAUNCH_SYMBOL}(i64 ");
+    llvm.lines().any(|line| {
+        line.split_once(&call)
+            .and_then(|(_, arguments)| arguments.split_once(')'))
+            .and_then(|(value, _)| value.trim().parse::<u64>().ok())
+            .is_some_and(|value| value & AUDIO_SYSTEM_MASK != 0)
     })
 }
 
@@ -206,18 +190,18 @@ mod graphics_launch_tests {
     fn identifies_only_system_profiles_selected_by_a_compatible_launch_abi() {
         let ir = tempfile::NamedTempFile::new().unwrap();
         let launch = |symbol, mask| format!("  %id = call i64 @{symbol}(i64 {mask})");
-        for (contents, gui) in [
+        for (contents, selected) in [
             (
-                launch("reml_capture_graphics_launch_v1", GUI_SYSTEM_MASK),
+                launch("reml_capture_launch_capabilities_v1", AUDIO_SYSTEM_MASK),
                 false,
             ),
-            (launch(SYSTEM_GUI_LAUNCH_SYMBOL, 2), false),
-            (launch(SYSTEM_GUI_LAUNCH_SYMBOL, GUI_SYSTEM_MASK), true),
+            (launch(SYSTEM_AUDIO_LAUNCH_SYMBOL, 2), false),
+            (launch(SYSTEM_AUDIO_LAUNCH_SYMBOL, AUDIO_SYSTEM_MASK), true),
         ] {
             std::fs::write(ir.path(), contents).unwrap();
             assert_eq!(
-                has_system_graphics_launch(Some(ir.path()), PROFILE_GUI_ID),
-                gui
+                has_system_graphics_launch(Some(ir.path()), PROFILE_AUDIO_ID),
+                selected
             );
         }
     }

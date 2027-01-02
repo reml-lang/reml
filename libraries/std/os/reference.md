@@ -9,7 +9,7 @@
 | [`std.os.env`](#1-stdosenv) | 環境変数と、作業用などの場所 |
 | [`std.os.terminal`](#2-stdosterminal) | 端末かどうか、大きさ、秘密の入力 |
 | [`std.os.process`](#3-stdosprocess) | 子プロセスの起動、待機、停止、出力の回収 |
-| [`std.os.signal`](#4-stdossignal) | シグナルの送信 |
+| [`std.os.signal`](#4-stdossignal) | シグナルの送信と受信 |
 | [`std.os.daemon`](#5-stdosdaemon) | PID ファイルの書き込み |
 | [`std.os.memory`](#6-stdosmemory) | メモリの割り当て、ファイルの割り当て、共有メモリ |
 
@@ -322,19 +322,7 @@ fn std.os.process.with_child<T, E>(
 
 ```reml
 type Signal = int
-
-type SignalInfo = {
-  signal: Signal,
-  sender: Option<ProcessId>,
-}
-
-type SignalDetail = {
-  info: SignalInfo,
-  timestamp: Option<Timestamp>,
-  payload: Option<Json>,
-  source_pid: Option<ProcessId>,
-  raw_code: Option<int>,
-}
+type SignalSubscription
 
 enum SignalErrorKind = Unsupported | PermissionDenied | TimedOut | InvalidSignal | RuntimeFailure
 
@@ -345,8 +333,12 @@ type SignalError = {
 
 fn std.os.signal.raise(signal: Signal) -> Result<(), SignalError> !{signal}
 fn std.os.signal.send(pid: ProcessId, signal: Signal) -> Result<(), SignalError> !{signal, process}
-fn std.os.signal.wait(signals: Set<Signal>, timeout: Option<Duration>) -> Result<SignalDetail, SignalError> !{signal, io.blocking}
-fn std.os.signal.from_runtime_info(info: SignalInfo) -> SignalDetail
+fn std.os.signal.subscribe(signals: Set<Signal>) -> Result<SignalSubscription, SignalError> !{signal}
+fn std.os.signal.termination() -> Result<SignalSubscription, SignalError> !{signal}
+fn std.os.signal.receive(subscription: SignalSubscription, cancellation: Cancellation) -> Result<Signal, SignalError> !{signal, io.async}
+fn std.os.signal.cancellation(subscription: SignalSubscription) -> Cancellation
+fn std.os.signal.restore(subscription: SignalSubscription, signal: Signal) -> Result<(), SignalError> !{signal}
+fn std.os.signal.close(subscription: SignalSubscription) -> Result<(), SignalError> !{signal}
 ```
 
 `Signal` は `int` の別名である。使えない番号は、操作が `InvalidSignal` で拒否する。
@@ -355,10 +347,40 @@ fn std.os.signal.from_runtime_info(info: SignalInfo) -> SignalDetail
 | --- | --- |
 | `raise` | 今のプロセスへシグナルを送る |
 | `send` | 指定したプロセスへシグナルを送る |
-| `wait` | シグナルを受け取る仕組みがまだなく、いつも失敗する。引数が正しければ `Unsupported`、`signals` が空なら `InvalidSignal`、`timeout` が0なら `TimedOut` になる |
-| `from_runtime_info` | `SignalInfo` から、ほかの項目が `None` の `SignalDetail` を作る |
+| `subscribe` | 指定したシグナルの受け取りを始める。集合が空のときと、受け取れない番号があるときは `InvalidSignal` になる |
+| `termination` | 終了を求めるシグナル（`SIGINT` と `SIGTERM`）の受け取りを始める |
+| `receive` | 次のシグナルが届くまで待ち、その番号を返す |
+| `cancellation` | 購読を閉じると取り消される `Cancellation` を返す |
+| `restore` | 指定したシグナルの受け取りをやめる。ほかのシグナルの購読は続く |
+| `close` | 購読を終える |
 
-`ProcessId` は数値から作れず、番号を返す公開の操作もまだない。子を止めるときは [`Process.kill`](#3-stdosprocess) を使う。シグナルの受信は[実行プロファイル](../../../runtime/profiles/system/reference.md)で扱う。
+`ProcessId` は数値から作れず、番号を返す公開の操作もまだない。子を止めるときは [`Process.kill`](#3-stdosprocess) を使う。
+
+### シグナルの受信
+
+次の例は、`Ctrl-C` か `SIGTERM` が届くまで待つ。
+
+```reml
+use std.os.signal as Signals
+
+fn wait_for_shutdown(live: Cancellation) -> Result<Signal, SignalError> !{signal, io.async} {
+  let subscription = try Signals.termination()
+  let signal = try Signals.receive(subscription, live)
+  let _ = try Signals.close(subscription)
+  Ok(signal)
+}
+```
+
+- 購読している間、そのシグナルの既定の動作（プロセスの終了など）は起きない。
+- 購読はプロセス全体に効く。どのスレッドにシグナルが届いても受け取れ、`receive` は別のタスクから呼んでもよい。
+- 購読を始めた後に届いたシグナルは、`receive` を呼ぶ前のものも受け取れる。
+- `receive` までに同じ番号のシグナルが何度届いても、返すのは1回である。異なる番号は1つずつ、番号の小さい順に返す。
+- 同じシグナルを複数の購読で受け取れる。どの購読にも届く。
+- 最後の購読がシグナルを手放すと、購読する前の動作に戻る。`close` しなくても、最後の値がなくなると手放す。
+- `receive` は、渡した `Cancellation` か、実行中のタスクが取り消されると `TimedOut` で戻る。
+- 閉じた後の操作と2回目の `close` は `RuntimeFailure` になる。
+
+`SIGKILL` と `SIGSTOP`、`SIGSEGV` や `SIGABRT` のような異常を表すシグナルは受け取れない。
 
 `SignalError` はこのモジュールの操作だけが作る。
 
@@ -429,6 +451,15 @@ fn std.os.daemon.write_pid_file(path: Path, pid: ProcessId) -> Result<(), Daemon
 | `std.system.terminal.*` | `std.os.terminal.*` |
 | `std.system.process.*` | `std.os.process.*` |
 | `std.platform.system.signal.*`、`daemon.*`、`memory.*` | `std.os.signal.*`、`std.os.daemon.*`、`std.os.memory.*` |
+
+実行プロファイル `profile.system` の操作は `std.os.signal` に移した。パッケージ `reml-profile-system` の依存は要らない。
+
+| 以前の書き方 | 今の書き方 |
+| --- | --- |
+| `profile.system.signal.subscribe(signals, options)` | `Signal.subscribe(signals)`。`SignalOptions` はなくした |
+| `profile.system.signal.receive` が返す `SignalEvent` | シグナルの番号をそのまま返す |
+| `std.os.signal.wait(signals, timeout)` | `Signal.subscribe` の後に `Signal.receive` |
+| `std.os.signal.from_runtime_info`、`SignalInfo`、`SignalDetail` | なくした |
 
 `std.platform.system.process` と `std.platform.posix.process` は `std.os.process` にまとめた。`ProcessHandle` はなくなり、`Child` を使う。
 

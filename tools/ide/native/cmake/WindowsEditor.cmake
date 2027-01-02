@@ -96,7 +96,7 @@ set_target_properties(reml-ide PROPERTIES WIN32_EXECUTABLE TRUE)
 target_link_options(reml-ide PRIVATE /ENTRY:mainCRTStartup)
 if(IDE_ACCESSIBILITY)
     # The shared library, as the Rust lexer already brings a Rust runtime.
-    include("${REML_NATIVE}/accesskit-windows.cmake")
+    include("${REML_NATIVE}/../vendor/accesskit/windows.cmake")
     reml_windows_accesskit("${accesskit_DIR}")
     target_sources(reml-ide PRIVATE app/win32/accessibility.c)
     target_compile_definitions(reml-ide PRIVATE IDE_ACCESSIBILITY)

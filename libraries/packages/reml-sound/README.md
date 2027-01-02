@@ -127,11 +127,11 @@ rustc --edition 2021 libraries/packages/reml-sound/examples/tones.rs -o "$work/t
 "$work/tones" "$work/sounds"
 helper=tools/reml/target/debug/examples/gui_build
 "$helper" --capability io.fs.read libraries/packages/reml-sound/examples/confirm.reml "$work/confirm" \
-  libraries/packages/reml-gui/events.reml libraries/packages/reml-sound/sound.reml libraries/packages/reml-gui/gui.reml \
+  libraries/packages/reml-sound/sound.reml \
   libraries/packages/reml-sound/sound_ui.reml libraries/packages/reml-sound/sound_view.reml
 "$helper" --capability io.fs.read libraries/packages/reml-sound/examples/stars.reml "$work/stars" \
-  libraries/packages/reml-gui/events.reml libraries/packages/reml-sound/sound.reml \
-  libraries/packages/reml-draw/draw.reml libraries/packages/reml-game/game.reml libraries/packages/reml-sound/sound_ui.reml
+  libraries/packages/reml-sound/sound.reml \
+  libraries/packages/reml-game/game.reml libraries/packages/reml-sound/sound_ui.reml
 (
   cd "$work/sounds" || exit 1
   export REML_LAUNCH_CAPABILITIES=gui@experimental,io.fs.read@stable,audio.output@stable
@@ -157,7 +157,7 @@ helper=tools/reml/target/debug/examples/gui_build
 ```sh
 tools/reml/target/debug/examples/gui_build --virtual-audio --capability io.fs.write \
   libraries/packages/reml-sound/examples/diary.reml "$work/diary" \
-  libraries/packages/reml-gui/events.reml libraries/packages/reml-sound/sound.reml libraries/packages/reml-draw/draw.reml \
+  libraries/packages/reml-sound/sound.reml \
   libraries/packages/reml-sound/sound_ui.reml
 (
   cd "$work" || exit 1

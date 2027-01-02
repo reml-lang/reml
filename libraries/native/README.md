@@ -16,13 +16,13 @@ GUI の移設試験では14件に共通する [許諾](libraries/libimebridge/LI
 
 [libtextlayout](libraries/libtextlayout) と [libdraw](libraries/libdraw) は IDE と共有する文字配置と描画の実装。CPU は [libuisurface](libraries/libuisurface)、GPU は [libgpusurface](libraries/libgpusurface/README.md) に接続する。文字配置の C API には macOS の Core Text、Linux の Pango、Windows の [DirectWrite](libraries/libtextlayout/src/directwrite.cpp) を用意した。Windows SDK の COM アダプターは C++17 を使い、グリフの位置と UTF-8 オフセットを共通形式で返す。Windows では [C++20 の変換処理](libraries/libdraw/src/directwrite.cpp) を固定版の Reskia に追加し、DirectWrite のフォントを描画に使う。[試験手順](tests/README.md#windows-の-rust-ホスト) のうち Windows 上の最終リンク、描画と文字の照合は未確認。macOS での [C の統合試験](tests/README.md) は同じ命令で描いた画素と日本語の位置を比較する。
 
-[ランタイムの CPU フレーム試験](../../runtime/profiles/gui/src/frame.rs) は、[環境設定](../../dev/storage/README.md) 後に次のように実行する。`RESKIA_BUILD_DIR` には CPU 版の `libreskia.dylib` があるディレクトリを指定する。通常の実行環境ではこれらの変数を設定する必要はない。Reml の公開 API は [現行の実行契約](../../runtime/profiles/gpu-gui/reference.md#profilegui) を参照。
+[ランタイムの CPU フレーム試験](../../libraries/std/gui/src/frame.rs) は、[環境設定](../../dev/storage/README.md) 後に次のように実行する。`RESKIA_BUILD_DIR` には CPU 版の `libreskia.dylib` があるディレクトリを指定する。通常の実行環境ではこれらの変数を設定する必要はない。Reml の公開 API は [現行の実行契約](../../libraries/std/gui/reference.md#stdguinative) を参照。
 
 ```sh
 REML_GUI_RESKIA_SOURCE_DIR="$PWD/../reskia/skia" \
 REML_GUI_RESKIA_BUILD_DIR="$RESKIA_BUILD_DIR" \
 DYLD_LIBRARY_PATH="$RESKIA_BUILD_DIR" \
-cargo test --offline --locked --manifest-path runtime/Cargo.toml --lib profile_gui::
+cargo test --offline --locked --manifest-path runtime/Cargo.toml --lib std_gui::
 ```
 
 [GPU の実窓試験](../../runtime/tests/gui_frame_gpu.rs) は [C の試験手順](tests/README.md) で用意した Ganesh と GLES 対応の Reskia を使う。`b` はそのビルド先、`headers` は EGL と GLES3 のヘッダーがあるディレクトリ、`egl` は検証済みの EGL 動的ライブラリの絶対パス。いずれも macOS のデスクトップセッションで指定する。
@@ -37,9 +37,9 @@ cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_fram
 
 `REML_GUI_EGL` が未指定のときは実窓試験を省略する。試験中に意図したパニックを捕捉するため、「試験用の中断」の後に「2窓の提示・中止・世代・復旧・閉鎖を確認」と出て終了コードが0であることを確認する。
 
-[描画命令](../../runtime/profiles/gui/src/frame/commands.rs) は左上原点の論理座標で、色指定は乗算前の ARGB。画像の登録は通常の RGBA8 を受け付け、sRGB の乗算済み RGBA8 に一度だけ変換する。文字の位置は UTF-8 バイト位置で照合する。`FrameStats` が数えるのは `dr_execute` の呼び出し回数と Rust のバッファ容量の増分。C や GPU の内部割当量は含まない。
+[描画命令](../../libraries/std/gui/src/frame/commands.rs) は左上原点の論理座標で、色指定は乗算前の ARGB。画像の登録は通常の RGBA8 を受け付け、sRGB の乗算済み RGBA8 に一度だけ変換する。文字の位置は UTF-8 バイト位置で照合する。`FrameStats` が数えるのは `dr_execute` の呼び出し回数と Rust のバッファ容量の増分。C や GPU の内部割当量は含まない。
 
-[GPU デバイス](../../runtime/profiles/gui/src/frame/gpu.rs) はメインスレッドで一つだけ開く。窓を破棄する前に描画先を外す。描画中に閉鎖や寸法の変更が届いた場合、ハンドラーは `Closed` または `Stale` を返して提示を取り消す。通常は非同期で提出し、資源変更と解放前に完了を待つ。喪失後は全窓の描画を停止する。復旧成功後に描画先の世代を再取得する。
+[GPU デバイス](../../libraries/std/gui/src/frame/gpu.rs) はメインスレッドで一つだけ開く。窓を破棄する前に描画先を外す。描画中に閉鎖や寸法の変更が届いた場合、ハンドラーは `Closed` または `Stale` を返して提示を取り消す。通常は非同期で提出し、資源変更と解放前に完了を待つ。喪失後は全窓の描画を停止する。復旧成功後に描画先の世代を再取得する。
 
 ## Linux の窓と描画
 
@@ -74,13 +74,13 @@ cargo xtask native-sources check ../upstream
 
 初回取り込みやディレクトリの移動時には、元で追跡済みの無視対象にも注意する。`libcocoa/.gitignore` は `reference/` を除外する。新しいパスが未登録の場合は `git add -f -- libraries/native/libraries/libcocoa/reference/msgsend_minimal.c` でそのファイルだけを含める。取り込み元のファイルや無視規則は変更しない。
 
-[Reskia の部分取り込み](sync/reskia.md) は `libraries/native/overlays/reskia` に置く。登録情報の `tree` は元の全体、`subset_tree` は取り込み時の部分ツリーを示す。元の基準版に含まれない差分があるときだけ、変更後の部分ツリーを `local_tree` に記録する。元のリポジトリも指定すると、部分ツリー内の各ファイルが基準版と同じパス、内容、属性であることも調べる。取り込み時の Git オブジェクトが要るため、親を指定する検査は履歴を含むチェックアウトで行う。
+[Reskia の部分取り込み](../vendor/skia/sync.md) は `libraries/vendor/skia/reskia` に置く。登録情報の `tree` は元の全体、`subset_tree` は取り込み時の部分ツリーを示す。元の基準版に含まれない差分があるときだけ、変更後の部分ツリーを `local_tree` に記録する。元のリポジトリも指定すると、部分ツリー内の各ファイルが基準版と同じパス、内容、属性であることも調べる。取り込み時の Git オブジェクトが要るため、親を指定する検査は履歴を含むチェックアウトで行う。
 
 ## 変更を反映する
 
 差分の基準には、対象のライブラリを取り込んだ **Reml 側のコミット** を使う。[反映台帳](sync/README.md)で取り込み時の基準を確認する。再取り込み後は、ライブラリごとにその版を取り込んだコミットに切り替える。`sources.toml` の `revision` は取り込み元のコミットなので、ここでは使わない。
 
-汎用部分と試験をライブラリ単位でコミットし、変更後のツリー ID を登録情報の `local_tree` に記録する。全体取り込みでは `git rev-parse HEAD:libraries/native/libraries/<名前>`、Reskia では `git rev-parse HEAD:libraries/native/overlays/reskia` で取得する。`sync/<名前>.md` に変更番号、理由、試験、依存順、反映先と状態を記す。元の `tree`、`subset_tree`、`revision` は再取り込みまで固定する。
+汎用部分と試験をライブラリ単位でコミットし、変更後のツリー ID を登録情報の `local_tree` に記録する。全体取り込みでは `git rev-parse HEAD:libraries/native/libraries/<名前>`、Reskia では `git rev-parse HEAD:libraries/vendor/skia/reskia` で取得する。`sync/<名前>.md` に変更番号、理由、試験、依存順、反映先と状態を記す。元の `tree`、`subset_tree`、`revision` は再取り込みまで固定する。
 
 次は共通リポジトリへの切り替え時の3例。リポジトリ直下で実行する。基準コミット内のツリーが `tree`（部分取り込みでは `subset_tree`）と一致しない場合、コマンドは失敗する。
 
@@ -106,13 +106,13 @@ git apply --check --directory=libraries/libdraw "$out/libdraw.patch" &&
 
 ## デスクトップの部品と入力
 
-上の CPU または GPU 構成で、[部品の配置と操作](../../runtime/profiles/gui/src/ui.rs)、文字配置、[1行入力](../../runtime/profiles/gui/src/edit.rs) を使える。入力の実窓試験は `REML_TEST_GUI_EVENTS=1 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_events`。テスト窓を前面に出すのでログイン済みのデスクトップで実行する。
+上の CPU または GPU 構成で、[部品の配置と操作](../../libraries/std/gui/src/ui.rs)、文字配置、[1行入力](../../libraries/std/gui/src/edit.rs) を使える。入力の実窓試験は `REML_TEST_GUI_EVENTS=1 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_events`。テスト窓を前面に出すのでログイン済みのデスクトップで実行する。
 
 macOS arm64 で独自の部品を支援技術に公開する場合は [AccessKit C 0.23.0](https://github.com/AccessKit/accesskit-c/releases/tag/0.23.0) の ZIP を [固定版の説明](libraries/libaccessibilitybridge/README.md) に沿って照合・展開し、`accesskit-config.cmake` があるディレクトリを `REML_GUI_ACCESSKIT_DIR` に指定する。ビルドと AOT 実行物のリンクの両方に同じ設定を使う。Rust の標準ライブラリの重複を避けるため、Rust 実行物は公式共有版をリンクする。開発用の検索先は SDK 内の `lib/macos/arm64/shared`。CLI 単体ではこの SDK を必要としない。
 
-[Linux GNU arm64 の AT-SPI](tests/README.md#linux-gnu-arm64-の-at-spi) は AccessKit C 0.23.2 の検証用 SDK を同じ変数で指定する。部品の公開と操作を Wayland の待機処理に統合する。Linux x86_64 の公式 ZIP を使う場合も[共有版を照合](accesskit-linux.cmake)する。musl 用のライブラリは含めていない。
+[Linux GNU arm64 の AT-SPI](tests/README.md#linux-gnu-arm64-の-at-spi) は AccessKit C 0.23.2 の検証用 SDK を同じ変数で指定する。部品の公開と操作を Wayland の待機処理に統合する。Linux x86_64 の公式 ZIP を使う場合も[共有版を照合](../vendor/accesskit/linux.cmake)する。musl 用のライブラリは含めていない。
 
-[Windows x86_64 MSVC の検証用構成](tests/README.md#windows-の-rust-ホスト) でも同じ変数で UI Automation を有効にできる。`lib/windows/x86_64/msvc/shared` の `accesskit.lib` と `accesskit.dll` を[照合](accesskit-windows.cmake)し、実行時はこのディレクトリを PATH に追加する。MinGW 版は C の接続試験にだけ使う。
+[Windows x86_64 MSVC の検証用構成](tests/README.md#windows-の-rust-ホスト) でも同じ変数で UI Automation を有効にできる。`lib/windows/x86_64/msvc/shared` の `accesskit.lib` と `accesskit.dll` を[照合](../vendor/accesskit/windows.cmake)し、実行時はこのディレクトリを PATH に追加する。MinGW 版は C の接続試験にだけ使う。
 
 実窓試験は `Window::publish` で名前、役割、表示矩形、状態、操作を公開し、AppKit の公開ツリーから「増やす」を検索する。操作はコールバック復帰後に `Window::accessibility_action` で取り出し、ポインターやキーと同じ `Ui::input` へ渡す。`Gui.accessibility` は既存の窓の照会を担当する。
 

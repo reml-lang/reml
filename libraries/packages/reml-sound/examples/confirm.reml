@@ -1,5 +1,5 @@
 module Examples.Sound.Confirm
-use package(Gui).gui.{View, Column, Button, Text}
+use std.gui.{View, Column, Button, Text}
 use package(Sound).sound as Sound
 use package(SoundView).sound_view as Player
 use std.io as IO

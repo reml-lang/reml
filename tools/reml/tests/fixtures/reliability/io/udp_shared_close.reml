@@ -1,4 +1,4 @@
-use package(NetProfile).profile.net.udp as Udp
+use std.net.udp as Udp
 use std.concurrency.task as Task
 use std.time as Clock
 
@@ -29,12 +29,12 @@ fn run_udp(address: SocketAddress, live: Cancellation, cancelled: Cancellation, 
   var second = socket
   let payload = std.text.utf8.encode("queued")
   let amount = try Udp.send_to(socket, payload, address, None, live)
-  let before_receive = has_error(Udp.receive_from(second, 16 as uint, None, cancelled), "profile.net.cancelled")
-  let expired = has_error(Udp.receive_from(second, 16 as uint, Some(expires), live), "profile.net.deadline_expired")
+  let before_receive = has_error(Udp.receive_from(second, 16 as uint, None, cancelled), "net.cancelled")
+  let expired = has_error(Udp.receive_from(second, 16 as uint, Some(expires), live), "net.deadline_expired")
   let received = try Udp.receive_from(socket, 16 as uint, None, live)
-  let before_send = has_error(Udp.send_to(second, payload, address, None, cancelled), "profile.net.cancelled")
+  let before_send = has_error(Udp.send_to(second, payload, address, None, cancelled), "net.cancelled")
   let _ = try Udp.close(second)
-  let closed = "profile.net.socket.closed"
+  let closed = "net.socket.closed"
   let closed_receive = has_error(Udp.receive_from(socket, 16 as uint, None, live), closed)
   let closed_send = has_error(Udp.send_to(second, payload, address, None, live), closed)
   let closed_twice = has_error(Udp.close(socket), closed)

@@ -1,6 +1,6 @@
 module triangle
 use package(Scene3d).scene3d as Space
-use package(Draw).draw as Draw
+use std.draw as Draw
 use package(Game).game as Game
 use std.math.linear.{Quat, Vec3, vec3}
 

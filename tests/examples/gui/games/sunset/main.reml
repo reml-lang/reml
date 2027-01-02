@@ -1,8 +1,8 @@
 module Examples.Sunset
 use package(Game).game as Game
 use package(Game).game.{Binding, Display, bind}
-use package(Draw).draw as Draw
-use package(Draw).draw.{Rect, Color}
+use std.draw as Draw
+use std.draw.{Rect, Color}
 
 type Action = | Shutter
 type Model = { x: int, shots: int, score: int }

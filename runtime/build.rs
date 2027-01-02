@@ -107,7 +107,7 @@ fn build_gui(manifest: &Path, output: &Path, generator: &str, profile: &str, tar
         let (lib, adapter) = if linux {
             println!(
                 "cargo:rerun-if-changed={}",
-                native.join("accesskit-linux.cmake").display()
+                native.join("../vendor/accesskit/linux.cmake").display()
             );
             let arch = target.split('-').next().unwrap();
             (
@@ -117,7 +117,7 @@ fn build_gui(manifest: &Path, output: &Path, generator: &str, profile: &str, tar
         } else if windows {
             println!(
                 "cargo:rerun-if-changed={}",
-                native.join("accesskit-windows.cmake").display()
+                native.join("../vendor/accesskit/windows.cmake").display()
             );
             (
                 sdk.join(windows_gui::ACCESSKIT_DIR),

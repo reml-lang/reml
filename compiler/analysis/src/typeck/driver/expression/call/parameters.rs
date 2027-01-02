@@ -634,18 +634,10 @@ fn shared_ref_borrow_target<'a>(
     else {
         return None;
     };
-    let shared_socket = index == 0
-        && id.is_some_and(|id| {
-            id == StdApiId::from_canonical_path("profile.net.tcp.close")
-                || id == StdApiId::from_canonical_path("profile.net.udp.close")
-                || id == StdApiId::from_canonical_path("profile.net.tcp.local_address")
-                || id == StdApiId::from_canonical_path("profile.net.udp.local_address")
-        });
-    let graphics_borrow =
-        id.and_then(|id| graphics_parameter_ownership(id, index)) == Some(Ownership::Borrowed)
-            || (id.is_none() && graphics_handle(target, state));
-    if !(shared_socket
-        || graphics_borrow
+    let graphics_borrow = id.and_then(|id| graphics_parameter_ownership(id, index))
+        == Some(Ownership::Borrowed)
+        || (id.is_none() && graphics_handle(target, state));
+    if !(graphics_borrow
         || matches!(target.as_ref(), Type::App { constructor, .. } if constructor == "Ref"))
     {
         return None;
@@ -684,12 +676,6 @@ fn mutable_local_borrow_target<'a>(
         StdApiId::from_canonical_path("profile.host.event.resume"),
         StdApiId::from_canonical_path("official.archive.entries"),
         StdApiId::from_canonical_path("official.archive.extract"),
-        StdApiId::from_canonical_path("profile.net.tcp.accept"),
-        StdApiId::from_canonical_path("profile.net.tcp.read"),
-        StdApiId::from_canonical_path("profile.net.tcp.shutdown"),
-        StdApiId::from_canonical_path("profile.net.tcp.write"),
-        StdApiId::from_canonical_path("profile.net.udp.receive_from"),
-        StdApiId::from_canonical_path("profile.net.udp.send_to"),
     ];
     let Type::Ref {
         target,

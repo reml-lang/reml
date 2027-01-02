@@ -424,7 +424,7 @@ unsafe fn command_buffer(value: *mut c_void) -> Option<CommandBuffer> {
 
 unsafe fn error_value(error: GpuError) -> *mut c_void {
     unsafe {
-        crate::profile_graphics::error_record(
+        crate::native_record::error_record(
             error.kind as i32,
             error.code,
             error.message,
@@ -609,7 +609,7 @@ fn devices_for_abi(provider: Provider, launch: u64) -> *mut c_void {
                     .map(|codec| crate::runtime_box_string(codec))
                     .collect(),
             );
-            crate::profile_graphics::named_record(
+            crate::native_record::named_record(
                 vec![
                     crate::runtime_box_string(&item.id),
                     crate::runtime_box_string(&item.name),
@@ -891,7 +891,7 @@ mod tests {
         let (owner_launch, other_launch) = (u64::MAX - 1, u64::MAX);
         let local = devices_for_abi(Provider::Conformance, owner_launch);
         unsafe {
-            let requested = crate::profile_graphics::named_record(
+            let requested = crate::native_record::named_record(
                 vec![crate::reml_box_i64(16), crate::reml_box_i64(1)],
                 b"max_command_bytes\x1fmax_in_flight_submissions",
             );

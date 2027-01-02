@@ -1,0 +1,41 @@
+use std.os.signal as Signals
+use std.collections.set as Set
+use std.concurrency.task as Task
+use std.time as Clock
+
+fn text(result: Result<Signal, SignalError>) -> string {
+  match result with
+  | Ok(signal) -> "signal={signal}"
+  | Err(error) -> "error={error.message}"
+}
+
+fn use_signals(live: Cancellation) -> Result<(), SignalError> {
+  let both = try Signals.termination()
+  let second = try Signals.subscribe(Set.insert(Set.empty(), 15))
+  let _ = try Signals.raise(15)
+  println(text(Signals.receive(both, live)))
+  println(text(Signals.receive(second, live)))
+  let closed = Signals.cancellation(both)
+  println("closed={Result.is_err(Clock.sleep(Clock.duration.from_millis(1), closed))}")
+  scope {
+    let waiting = spawn { text(Signals.receive(both, live)) }
+    let _ = Clock.sleep(Clock.duration.from_millis(50), live)
+    let _ = Signals.raise(2)
+    println(join waiting)
+  }
+  let _ = try Signals.restore(both, 2)
+  let _ = try Signals.close(both)
+  println("closed={Result.is_err(Clock.sleep(Clock.duration.from_millis(1), closed))}")
+  println(text(Signals.receive(both, live)))
+  match Signals.close(both) with
+  | Err(error) -> println(error.message)
+  | Ok(_) -> println("?")
+  Ok(())
+}
+
+fn main() -> int {
+  let live = scope jobs { Task.cancellation(jobs) }
+  match use_signals(live) with
+  | Ok(_) -> 0
+  | Err(error) -> { println("{error.message} {error.kind == SignalErrorKind.Unsupported}"); 1 }
+}

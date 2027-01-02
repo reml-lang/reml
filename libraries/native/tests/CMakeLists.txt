@@ -81,7 +81,7 @@ if(WIN32)
         add_subdirectory(../libraries/libaccessibilitybridge libaccessibilitybridge)
         target_compile_definitions(window_win32 PRIVATE REML_TEST_ACCESSKIT)
         if(CMAKE_SIZEOF_VOID_P EQUAL 8 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(AMD64|amd64|x86_64|X86_64)$")
-            include(../accesskit-windows.cmake)
+            include(../../vendor/accesskit/windows.cmake)
             reml_windows_accesskit("${accesskit_DIR}")
             # 単体試験は静的版、共通窓は Rust と同じくアダプター本体と共有版をリンク。
             add_dependencies(window_win32 accessibilitybridge_win32)
@@ -192,7 +192,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             add_dependencies(ime_fixture ime_wayland_test)
             target_include_directories(ime_fixture PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/libimebridge/tests")
             target_link_libraries(ime_fixture PRIVATE imebridge::imebridge PkgConfig::WAYLAND_SERVER PkgConfig::WAYLAND)
-            set(frame "${CMAKE_CURRENT_SOURCE_DIR}/../../../runtime/profiles/gui/src/frame")
+            set(frame "${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/std/gui/src/frame")
             set(rust_test "${CMAKE_CURRENT_BINARY_DIR}/rust_wayland")
             if(REML_TEST_GANESH)
                 set(gpu_flags --cfg reml_gui_gpu "-Lnative=$<TARGET_FILE_DIR:gpusurface>"
@@ -222,7 +222,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             add_wayland_client(rust_wayland "${rust_test}" --test-threads=1 --skip rust_gpu_on_wayland)
             if(REML_TEST_GANESH)
                 add_wayland_client(rust_wayland_vulkan "${rust_test}" --test-threads=1 --nocapture
-                    --exact profile_gui::rust_gpu_on_wayland)
+                    --exact std_gui::rust_gpu_on_wayland)
                 set_tests_properties(rust_wayland_vulkan PROPERTIES TIMEOUT 30
                     FAIL_REGULAR_EXPRESSION "running 0 tests"
                     ENVIRONMENT "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:reskia>:${angle_dir};REML_TEST_EGL=${ANGLE_EGL_LIBRARY}")

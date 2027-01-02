@@ -1,5 +1,5 @@
 module Profiles.Tickets
-use package(GuiProfile).profile.gui as Gui
+use std.gui.native as Gui
 
 type Msg = Fewer | More
 

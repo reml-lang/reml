@@ -20,6 +20,7 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
     collect_types!(generated_v3_encode);
     collect_types!(generated_v3_errors);
     collect_types!(generated_v3_gpu);
+    collect_types!(generated_v3_gui);
     collect_types!(generated_v3_image);
     collect_types!(generated_v3_interop);
     collect_types!(generated_v3_interop_platform);
@@ -65,36 +66,51 @@ fn gpu_image_and_gui_resolve_direct_symbols_and_opaque_lifecycles() {
         ("std.gpu.zeros", "reml_std_gpu_zeros_v1"),
         ("std.image.decode", "reml_std_image_decode_v1"),
         (
-            "profile.gui.accessibility",
-            "reml_profile_gui_accessibility_v1",
+            "std.gui.native.accessibility",
+            "reml_std_gui_accessibility_v1",
         ),
-        ("profile.gui.activate", "reml_profile_gui_activate_v3"),
-        ("profile.gui.controls", "reml_profile_gui_controls_v3"),
-        ("profile.gui.tree", "reml_profile_gui_tree_v4"),
-        ("profile.gui.compose", "reml_profile_gui_compose_v4"),
-        ("profile.gui.layer", "reml_profile_gui_layer_v4"),
-        ("profile.gui.application", "reml_profile_gui_application_v2"),
-        ("profile.gui.clipboard", "reml_profile_gui_clipboard_v1"),
-        ("profile.gui.close", "reml_profile_gui_close_v1"),
-        ("profile.gui.dispatch", "reml_profile_gui_dispatch_v1"),
-        ("profile.gui.events", "reml_profile_gui_events_v1"),
-        ("profile.gui.notify", "reml_profile_gui_notify_v1"),
-        ("profile.gui.configure_game", "reml_profile_gui_configure_game_v4"),
-        ("profile.gui.game_frame", "reml_profile_gui_game_frame_v4"),
-        ("profile.gui.paint_image", "reml_profile_gui_paint_image_v3"),
-        ("profile.gui.paint_scene", "reml_profile_gui_paint_scene_v4"),
-        ("profile.gui.paint_text", "reml_profile_gui_paint_text_v3"),
-        ("profile.gui.stop_game", "reml_profile_gui_stop_game_v3"),
-        ("profile.gui.fill", "reml_profile_gui_fill_v3"),
-        ("profile.gui.receive", "reml_profile_gui_receive_v3"),
-        ("profile.gui.redraw", "reml_profile_gui_redraw_v3"),
-        ("profile.gui.request_close", "reml_profile_gui_request_close_v3"),
-        ("profile.gui.resolve_close", "reml_profile_gui_resolve_close_v3"),
-        ("profile.gui.select_renderer", "reml_profile_gui_select_renderer_v3"),
-        ("profile.gui.set_revision", "reml_profile_gui_set_revision_v3"),
-        ("profile.gui.window_key", "reml_profile_gui_window_key_v3"),
-        ("profile.gui.with_frame", "reml_profile_gui_with_frame_v3"),
-        ("profile.gui.window", "reml_profile_gui_window_v1"),
+        ("std.gui.native.activate", "reml_std_gui_activate_v1"),
+        ("std.gui.native.controls", "reml_std_gui_controls_v1"),
+        ("std.gui.native.tree", "reml_std_gui_tree_v1"),
+        ("std.gui.native.compose", "reml_std_gui_compose_v1"),
+        ("std.gui.native.layer", "reml_std_gui_layer_v1"),
+        ("std.gui.native.application", "reml_std_gui_application_v1"),
+        ("std.gui.native.clipboard", "reml_std_gui_clipboard_v1"),
+        ("std.gui.native.close", "reml_std_gui_close_v1"),
+        ("std.gui.native.dispatch", "reml_std_gui_dispatch_v1"),
+        ("std.gui.native.events", "reml_std_gui_events_v1"),
+        ("std.gui.native.notify", "reml_std_gui_notify_v1"),
+        (
+            "std.gui.native.configure_game",
+            "reml_std_gui_configure_game_v1",
+        ),
+        ("std.gui.native.game_frame", "reml_std_gui_game_frame_v1"),
+        ("std.gui.native.paint_image", "reml_std_gui_paint_image_v1"),
+        ("std.gui.native.paint_scene", "reml_std_gui_paint_scene_v1"),
+        ("std.gui.native.paint_text", "reml_std_gui_paint_text_v1"),
+        ("std.gui.native.stop_game", "reml_std_gui_stop_game_v1"),
+        ("std.gui.native.fill", "reml_std_gui_fill_v1"),
+        ("std.gui.native.receive", "reml_std_gui_receive_v1"),
+        ("std.gui.native.redraw", "reml_std_gui_redraw_v1"),
+        (
+            "std.gui.native.request_close",
+            "reml_std_gui_request_close_v1",
+        ),
+        (
+            "std.gui.native.resolve_close",
+            "reml_std_gui_resolve_close_v1",
+        ),
+        (
+            "std.gui.native.select_renderer",
+            "reml_std_gui_select_renderer_v1",
+        ),
+        (
+            "std.gui.native.set_revision",
+            "reml_std_gui_set_revision_v1",
+        ),
+        ("std.gui.native.window_key", "reml_std_gui_window_key_v1"),
+        ("std.gui.native.with_frame", "reml_std_gui_with_frame_v1"),
+        ("std.gui.native.window", "reml_std_gui_window_v1"),
     ] {
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(path)),
@@ -113,7 +129,7 @@ fn gpu_image_and_gui_resolve_direct_symbols_and_opaque_lifecycles() {
         let lifecycle = resolve_type_lifecycle(name).expect("GUI lifecycle");
         assert_eq!(
             lifecycle.release_symbol,
-            Some("reml_profile_gui_value_release_v1")
+            Some("reml_std_gui_value_release_v1")
         );
     }
 }
@@ -256,15 +272,12 @@ fn interop_records_and_closures_resolve_generic_refcount_lifecycles() {
 }
 
 #[test]
-fn three_platform_signal_records_resolve_generic_refcount_lifecycles() {
-    for token in ["SignalInfo", "SignalDetail", "SignalError"] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.carrier, "refcounted-runtime-record");
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-    }
+fn signal_errors_resolve_a_generic_refcount_lifecycle() {
+    let lifecycle = resolve_type_lifecycle("SignalError").expect("SignalError");
+    assert!(lifecycle.is_declared_shared_pointer());
+    assert_eq!(lifecycle.carrier, "refcounted-runtime-record");
+    assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
+    assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
 }
 
 #[test]

@@ -63,9 +63,9 @@ if [ "$mode" = --desktop ]; then
     # 同じ出力上で窓を2つ作り、両方を閉じた後も次のクライアントを受け付ける。
     "$1" --two
     if [ "$#" -ge 2 ]; then
-        "$2" --test-threads=1 --exact profile_gui::rust_canvas_on_wayland
+        "$2" --test-threads=1 --exact std_gui::rust_canvas_on_wayland
         if [ -n "${REML_TEST_EGL:-}" ]; then
-            "$2" --test-threads=1 --exact profile_gui::rust_gpu_on_wayland
+            "$2" --test-threads=1 --exact std_gui::rust_gpu_on_wayland
         fi
     fi
     "$1"

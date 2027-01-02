@@ -2,7 +2,7 @@
 
 <a name="signal-capability-プラグイン--inter-process-signals--handlers"></a>
 
-低レベルのシグナル送受信、ハンドラー登録、スレッドのマスク操作を扱うドラフトである。公開のシグナル型と操作には `std.os.signal`、ホストから明示的に権限を受ける OS シグナルの購読・取消し・マスクの復元には `profile.system` の契約を参照する。 [標準のシグナル操作](../../std/os/reference.md#4-stdossignal) [シグナルのランタイムプロファイル](../../../runtime/profiles/system/reference.md) [導入と実行の共通契約](../extension-plugin-runtime.md)
+低レベルのシグナル送受信、ハンドラー登録、スレッドのマスク操作を扱うドラフトである。公開のシグナル型と、送信・受信の操作には `std.os.signal` の契約を参照する。 [標準のシグナル操作](../../std/os/reference.md#4-stdossignal) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -71,7 +71,7 @@ pub type SignalHandler = fn(Signal) -> ()
 pub type SignalMask = Set<Signal>
 ```
 
-公開 API で用いる型は [std.os §4](../../std/os/reference.md#4-stdossignal)を参照する。同節の `Signal` は `int` の別名であり、`SignalInfo` と `SignalDetail` はレコード型である。
+公開 API で用いる型は [std.os §4](../../std/os/reference.md#4-stdossignal)を参照する。同節の `Signal` は `int` の別名である。`SignalInfo` に当たる公開の型はない。
 
 本節の型と公開型の同一性・変換、ハンドラの効果と寿命、マスクの所有と復元、`PreviousHandler` など参照先の型は、実行台帳の F700で追跡する。
 
@@ -122,7 +122,7 @@ fn wait_for_child() -> Result<SignalInfo, SignalError> {
 
 指定したタイムアウトが経過した場合は、`SignalErrorKind.TimedOut` を返す。
 
-配列記法 `[SIGCHLD]` と §1 の `Set<Signal>`、`Duration::from_secs` と時間型、成功時の `SignalInfo` と公開 API の `SignalDetail` の対応、受信 backend とタイムアウトの結果は、実行台帳の F703で追跡する。公開 API の型・待機条件は [std.os §4](../../std/os/reference.md#4-stdossignal)を参照する。
+配列記法 `[SIGCHLD]` と §1 の `Set<Signal>`、`Duration::from_secs` と時間型、成功時の `SignalInfo` の内容、受信 backend とタイムアウトの結果は、実行台帳の F703で追跡する。公開 API の型・待機条件は [std.os §4](../../std/os/reference.md#4-stdossignal)を参照する。
 
 <a name="5-今後の拡張"></a>
 

@@ -27,7 +27,7 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 - `std_concurrency/task/`: `std.concurrency.task` の `sleep` / `timeout` を使った最小例
 - `std_concurrency/stream/`: `std.concurrency.stream` の `from_iter` / `with_plan` を使った最小例
 - [並列処理の例](../../../docs/examples/README.ja.md#並列処理)では、`Par.generate`・`Par.reduce_chunks`・`Par.reduce_range` を使います。
-- `std_net/`: `std.net.url.parse`、`std.net.http.client` / `request`、`std.net.socket.udp.bind` / `send_to` を使う network practical representative
+- `std_net/`: `std.net.url`、`std.net.http`、`std.net.tcp`、`std.net.udp` を使った最小例
 
 live test/guide 導線は `tests/examples/practical/std_io/` / `tests/examples/practical/std_path/` / `tests/examples/practical/std_*` に集約します。旧top-level `examples/std_io/` / `examples/std_path/` は重複していたため廃止しました。
 
@@ -69,6 +69,6 @@ static discoveryとstable ID再実行の第一級test最小例です。通常の
 
 `std_math/linear_regression/` は `std.math` richer statistics の execution-confirmed practical representative です。[canonical.reml](std_math/linear_regression/canonical.reml) を `linear_regression` lane の success representative として扱い、insufficient data と vertical line invalid parameter は runtime owner 側で固定します。
 
-`std_net/` は `std.net.url.parse`、`std.net.http.client` / `request`、`std.net.socket.udp.bind` / `send_to` の current practical representative として扱います。[canonical.reml](std_net/http_get/canonical.reml) を HTTP representative、[canonical.reml](std_net/udp_send/canonical.reml) を UDP representativeとして固定します。oracle は `tests/expected/practical/std_net/*` に集約します。
+`std_net/` は `std.net.http`、`std.net.tcp`、`std.net.udp` の例です。[HTTP GET](std_net/http_get/canonical.reml) と [HTTP POST](std_net/http_post/canonical.reml) の監査の期待値は `tests/expected/practical/std_net/` にあります。[TCP](std_net/tcp_echo/canonical.reml) と [UDP](std_net/udp_echo/canonical.reml) の例は、1つのプログラムの中で送受信まで行います。
 
 `embedded_dsl/` は current frontend practical cluster として扱います。[markdown_reml_basic.reml](embedded_dsl/markdown_reml_basic.reml) と [markdown_reml_parallel.reml](embedded_dsl/markdown_reml_parallel.reml) は direct representative、[markdown_reml_conductor.reml](embedded_dsl/markdown_reml_conductor.reml) は旧ファイル名を保った明示 `@dsl_export` representative、[markdown_reml_error.reml](embedded_dsl/markdown_reml_error.reml) は埋め込み境界欠落時の挙動を残す practical behavior sample です。旧 tail による暗黙 parent link は廃止し、embedding map と export contract を独立して検証します。

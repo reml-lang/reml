@@ -188,8 +188,8 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 - **`std.net`** — URL、HTTP、socket、名前解決を扱う標準ライブラリ。URLの構文解析・構築は純粋な操作であり、接続・送受信等にはnet効果と必要なCapabilityを要求する。非同期実行や再試行の方針はconcurrencyの契約と合わせて読む。[std.net §1〜§4](../../../libraries/std/net/reference.md#1-位置付け)を参照。
 - **Url / UrlParts** — `Url` は正規化済みURL、`UrlParts` はURLを構築するための入力情報を表す。scheme・host・path・port等の規則を満たさない入力は `UrlError` となる。構文上有効であることと、宛先へ接続できることは別である。[std.net §5](../../../libraries/std/net/reference.md#5-stdneturl)を参照。
 - **NetError / HttpError / UrlError** — `NetError` は通信の共通失敗、`HttpError` はHTTPの失敗、`UrlError` はURLの解析・構築の失敗を表す型。`Result` と診断用の識別子で原因を保持し、失敗の層を分ける。再試行の可否はerror情報と呼出し側のpolicyで判断する。[std.net §6](../../../libraries/std/net/reference.md#6-stdnethttp)と[§9](../../../libraries/std/net/reference.md#9-neterror)を参照。
-- **TcpStream / TcpListener** — `TcpStream` はTCPの接続済みbyte stream、`TcpListener` は接続を受け付けるlistenerを表す。streamの読書き、listenerのaccept、shutdown、closeは別の操作である。互換std面と明示importするruntime profile面も分けて読む。[std.net §7](../../../libraries/std/net/reference.md#7-stdnetsocket-tcp)を参照。
-- **UdpSocket** — UDPの送受信に使うsocket資源のhandle。受信した1件のデータは、byte列と送信元peerを持つ別の `Datagram` 値で表す。socketの寿命と受信値の所有を区別する。[std.net §8](../../../libraries/std/net/reference.md#8-stdnetsocket-udp)を参照。
+- **TcpStream / TcpListener** — `TcpStream` はTCPの接続済みbyte stream、`TcpListener` は接続を受け付けるlistenerを表す。streamの読書き、listenerのaccept、shutdown、closeは別の操作である。[std.net §7](../../../libraries/std/net/reference.md#7-stdnettcp)を参照。
+- **UdpSocket** — UDPの送受信に使うsocket資源のhandle。受信した1件のデータは、byte列と送信元peerを持つ別の `Datagram` 値で表す。socketの寿命と受信値の所有を区別する。[std.net §8](../../../libraries/std/net/reference.md#8-stdnetudp)を参照。
 
 <a name="エラー処理と診断システム"></a>
 

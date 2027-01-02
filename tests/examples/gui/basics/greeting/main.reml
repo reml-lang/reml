@@ -1,6 +1,6 @@
 module Examples.Greeting
-use package(Gui).gui as Gui
-use package(Gui).gui.{View, Column, Row, Text, TextField, Button}
+use std.gui as Gui
+use std.gui.{View, Column, Row, Text, TextField, Button}
 
 type Msg = Edit(string) | Clear
 

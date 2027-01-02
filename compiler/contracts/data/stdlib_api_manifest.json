@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 968,
-    "types": 419,
-    "constructors": 460,
-    "total": 1847
+    "values": 1002,
+    "types": 447,
+    "constructors": 493,
+    "total": 1942
   },
   "entries": [
     {
@@ -1161,6 +1161,237 @@
       "sourcePath": "GpuErrorKind.Unsupported",
       "identityPath": "GpuErrorKind::Unsupported",
       "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.Closed",
+      "identityPath": "GuiErrorKind::Closed",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.Denied",
+      "identityPath": "GuiErrorKind::Denied",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.InvalidOptions",
+      "identityPath": "GuiErrorKind::InvalidOptions",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.LimitExceeded",
+      "identityPath": "GuiErrorKind::LimitExceeded",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.ProviderFailure",
+      "identityPath": "GuiErrorKind::ProviderFailure",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.Unavailable",
+      "identityPath": "GuiErrorKind::Unavailable",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.Unsupported",
+      "identityPath": "GuiErrorKind::Unsupported",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiErrorKind.WrongThread",
+      "identityPath": "GuiErrorKind::WrongThread",
+      "ownerNamespace": "std.gui.native.GuiErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiEvent.CloseRequested",
+      "identityPath": "GuiEvent::CloseRequested",
+      "ownerNamespace": "std.gui.native.GuiEvent",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiEvent.RedrawRequested",
+      "identityPath": "GuiEvent::RedrawRequested",
+      "ownerNamespace": "std.gui.native.GuiEvent",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiEvent.Wake",
+      "identityPath": "GuiEvent::Wake",
+      "ownerNamespace": "std.gui.native.GuiEvent",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Activated",
+      "identityPath": "GuiMessageKind::Activated",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.CloseNotice",
+      "identityPath": "GuiMessageKind::CloseNotice",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.CloseRequest",
+      "identityPath": "GuiMessageKind::CloseRequest",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Closed",
+      "identityPath": "GuiMessageKind::Closed",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Command",
+      "identityPath": "GuiMessageKind::Command",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Edited",
+      "identityPath": "GuiMessageKind::Edited",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Empty",
+      "identityPath": "GuiMessageKind::Empty",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.End",
+      "identityPath": "GuiMessageKind::End",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Focus",
+      "identityPath": "GuiMessageKind::Focus",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.InputLost",
+      "identityPath": "GuiMessageKind::InputLost",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.KeyDown",
+      "identityPath": "GuiMessageKind::KeyDown",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.KeyUp",
+      "identityPath": "GuiMessageKind::KeyUp",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.PointerDown",
+      "identityPath": "GuiMessageKind::PointerDown",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.PointerMove",
+      "identityPath": "GuiMessageKind::PointerMove",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.PointerUp",
+      "identityPath": "GuiMessageKind::PointerUp",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Redraw",
+      "identityPath": "GuiMessageKind::Redraw",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Resize",
+      "identityPath": "GuiMessageKind::Resize",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Scroll",
+      "identityPath": "GuiMessageKind::Scroll",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiMessageKind.Wake",
+      "identityPath": "GuiMessageKind::Wake",
+      "ownerNamespace": "std.gui.native.GuiMessageKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiRenderer.Auto",
+      "identityPath": "GuiRenderer::Auto",
+      "ownerNamespace": "std.gui.native.GuiRenderer",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiRenderer.Cpu",
+      "identityPath": "GuiRenderer::Cpu",
+      "ownerNamespace": "std.gui.native.GuiRenderer",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GuiRenderer.Gpu",
+      "identityPath": "GuiRenderer::Gpu",
+      "ownerNamespace": "std.gui.native.GuiRenderer",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2460,22 +2691,22 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "ShutdownMode.Both",
-      "identityPath": "ShutdownMode::Both",
+      "sourcePath": "ShutdownDirection.Both",
+      "identityPath": "ShutdownDirection::Both",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
-      "sourcePath": "ShutdownMode.Read",
-      "identityPath": "ShutdownMode::Read",
+      "sourcePath": "ShutdownDirection.Read",
+      "identityPath": "ShutdownDirection::Read",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
-      "sourcePath": "ShutdownMode.Write",
-      "identityPath": "ShutdownMode::Write",
+      "sourcePath": "ShutdownDirection.Write",
+      "identityPath": "ShutdownDirection::Write",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
     },
@@ -3230,6 +3461,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "AccessibilityTree",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "AdaptiveStrategy",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -3238,6 +3475,18 @@
       "category": "type",
       "sourcePath": "AddressError",
       "ownerNamespace": "std.net",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Application",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ApplicationOptions",
+      "ownerNamespace": "std.gui.native",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3404,6 +3653,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "Canvas",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "CaptureLimits",
       "ownerNamespace": "std.test.fixture",
       "runtimeOwner": "language.prelude"
@@ -3470,6 +3725,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "Clipboard",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Close",
       "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
@@ -3532,6 +3793,12 @@
       "category": "type",
       "sourcePath": "ConfigTriviaProfile",
       "ownerNamespace": "parse",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ConnectOptions",
+      "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3758,6 +4025,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "EventStream",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "ExecutionGraph",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -3926,6 +4199,24 @@
     },
     {
       "category": "type",
+      "sourcePath": "GameBinding",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GameFrame",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GameTick",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Generator",
       "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
@@ -4000,6 +4291,60 @@
       "category": "type",
       "sourcePath": "GraphemeStats",
       "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiControl",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiError",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiErrorKind",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiEvent",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiMessage",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiMessageKind",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiNode",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiRenderer",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GuiSelection",
+      "ownerNamespace": "std.gui.native",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4250,6 +4595,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "ListenOptions",
+      "ownerNamespace": "std.net",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "LocaleId",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
@@ -4418,6 +4769,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "Notification",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "NumericConversionError",
       "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
@@ -4462,6 +4819,36 @@
       "category": "type",
       "sourcePath": "Ownership",
       "ownerNamespace": "std.c",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "PaintImage",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "PaintMesh",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "PaintRect",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "PaintScene",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "PaintText",
+      "ownerNamespace": "std.gui.native",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4928,19 +5315,13 @@
     },
     {
       "category": "type",
-      "sourcePath": "ShutdownMode",
+      "sourcePath": "ShutdownDirection",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "Signal",
-      "ownerNamespace": "std.os.signal",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SignalDetail",
       "ownerNamespace": "std.os.signal",
       "runtimeOwner": "language.prelude"
     },
@@ -4958,7 +5339,7 @@
     },
     {
       "category": "type",
-      "sourcePath": "SignalInfo",
+      "sourcePath": "SignalSubscription",
       "ownerNamespace": "std.os.signal",
       "runtimeOwner": "language.prelude"
     },
@@ -4966,12 +5347,6 @@
       "category": "type",
       "sourcePath": "Slot",
       "ownerNamespace": "base.builtin.slot",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SocketAddr",
-      "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5330,6 +5705,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "UdpOptions",
+      "ownerNamespace": "std.net",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "UdpSocket",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
@@ -5464,6 +5845,24 @@
       "category": "type",
       "sourcePath": "WeightError",
       "ownerNamespace": "std.random",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Window",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "WindowKey",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "WindowOptions",
+      "ownerNamespace": "std.gui.native",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -8120,6 +8519,174 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.gui.native.accessibility",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.activate",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.application",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.clipboard",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.close",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.compose",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.configure_game",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.controls",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.dispatch",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.events",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.fill",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.game_frame",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.layer",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.notify",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.paint_image",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.paint_scene",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.paint_text",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.receive",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.redraw",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.request_close",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.resolve_close",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.select_renderer",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.set_revision",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.stop_game",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.tree",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.window",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.window_key",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gui.native.with_frame",
+      "ownerNamespace": "std.gui.native",
+      "runtimeOwner": "std.gui.native"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.identity.uuid.format",
       "ownerNamespace": "std.identity.uuid",
       "runtimeOwner": "std.identity.uuid"
@@ -8960,75 +9527,87 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.accept",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.accept",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.close",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.bind",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.connect",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.close",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.listen",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.close_listener",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.listener.close",
-      "ownerNamespace": "std.net.socket.tcp.listener",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.connect",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.read",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.local_address",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.shutdown",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.read",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.tcp.write",
-      "ownerNamespace": "std.net.socket.tcp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.shutdown",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.udp.bind",
-      "ownerNamespace": "std.net.socket.udp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.tcp.write",
+      "ownerNamespace": "std.net.tcp",
+      "runtimeOwner": "std.net.tcp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.udp.close",
-      "ownerNamespace": "std.net.socket.udp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.udp.bind",
+      "ownerNamespace": "std.net.udp",
+      "runtimeOwner": "std.net.udp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.udp.recv_from",
-      "ownerNamespace": "std.net.socket.udp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.udp.close",
+      "ownerNamespace": "std.net.udp",
+      "runtimeOwner": "std.net.udp"
     },
     {
       "category": "value",
-      "sourcePath": "std.net.socket.udp.send_to",
-      "ownerNamespace": "std.net.socket.udp",
-      "runtimeOwner": "std.net.socket"
+      "sourcePath": "std.net.udp.local_address",
+      "ownerNamespace": "std.net.udp",
+      "runtimeOwner": "std.net.udp"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.udp.receive_from",
+      "ownerNamespace": "std.net.udp",
+      "runtimeOwner": "std.net.udp"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.net.udp.send_to",
+      "ownerNamespace": "std.net.udp",
+      "runtimeOwner": "std.net.udp"
     },
     {
       "category": "value",
@@ -9326,7 +9905,13 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.os.signal.from_runtime_info",
+      "sourcePath": "std.os.signal.cancellation",
+      "ownerNamespace": "std.os.signal",
+      "runtimeOwner": "std.os.signal"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.os.signal.close",
       "ownerNamespace": "std.os.signal",
       "runtimeOwner": "std.os.signal"
     },
@@ -9338,13 +9923,31 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.os.signal.receive",
+      "ownerNamespace": "std.os.signal",
+      "runtimeOwner": "std.os.signal"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.os.signal.restore",
+      "ownerNamespace": "std.os.signal",
+      "runtimeOwner": "std.os.signal"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.os.signal.send",
       "ownerNamespace": "std.os.signal",
       "runtimeOwner": "std.os.signal"
     },
     {
       "category": "value",
-      "sourcePath": "std.os.signal.wait",
+      "sourcePath": "std.os.signal.subscribe",
+      "ownerNamespace": "std.os.signal",
+      "runtimeOwner": "std.os.signal"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.os.signal.termination",
       "ownerNamespace": "std.os.signal",
       "runtimeOwner": "std.os.signal"
     },

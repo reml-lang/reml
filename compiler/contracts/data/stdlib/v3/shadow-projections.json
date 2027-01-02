@@ -72,6 +72,16 @@
       "nativeSources": "runtime/native/generated/v3/gpu.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/gpu.mk"
     },
+    "gui": {
+      "surfaceCount": 88,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/gui.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/gui.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/gui.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/gui.h",
+      "nativeSources": "runtime/native/generated/v3/gui.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/gui.mk"
+    },
     "image": {
       "surfaceCount": 10,
       "migrationStage": "full_plane",
@@ -143,7 +153,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/math.mk"
     },
     "net": {
-      "surfaceCount": 91,
+      "surfaceCount": 95,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/net.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/net.rs",
@@ -153,7 +163,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/net.mk"
     },
     "os": {
-      "surfaceCount": 116,
+      "surfaceCount": 119,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/os.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/os.rs",

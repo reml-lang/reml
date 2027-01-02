@@ -495,12 +495,25 @@ fn direct_native_boundary_plan_checks_logical_signature_and_explicit_pointer_abi
         })
     ));
 
-    let tcp = super::super::native_record_boundary_plan("reml_profile_net_tcp_connect_v2").unwrap();
+    let tcp = super::super::native_record_boundary_plan("reml_std_net_tcp_connect_v1").unwrap();
     assert_eq!(
         tcp.parameters,
-        vec![None, Some(Plan::Record("ConnectOptions".into()))]
+        vec![
+            Some(Plan::Record("SocketAddress".into())),
+            Some(Plan::Record("ConnectOptions".into()))
+        ]
     );
-    assert_eq!(tcp.result, None);
+    assert!(matches!(
+        tcp.result,
+        Some(Plan::Result {
+            ok: None,
+            err: Some(_)
+        })
+    ));
+
+    // `official.db` の `ConnectOptions` は、`std.net` の同名の型とは別の項目を持つ。
+    let database = super::super::native_record_boundary_plan("reml_official_db_connect_v2");
+    assert!(database.is_none_or(|plan| plan.parameters == vec![None, None]));
 
     let send = super::super::native_record_boundary_plan("reml_official_net_http_send_v2").unwrap();
     assert_eq!(
@@ -676,6 +689,24 @@ fn official_text_compile_lowers_boxed_string_and_reorders_template_limits() {
 }
 
 #[test]
+fn gui_records_cross_the_native_boundary_in_the_order_the_program_built() {
+    // `std.gui.native` は引数のフィールドを名前で読む。並べ替えると名前と値の組が崩れる。
+    use super::super::RecordBoundaryConversion as Plan;
+    for ty in [
+        "GuiControl",
+        "List<GuiControl>",
+        "List<GuiNode>",
+        "WindowOptions",
+        "Result<GuiMessage, GuiError>",
+        "{ button: bool, enabled: bool, key: i64, label: Str }",
+    ] {
+        assert_eq!(Plan::for_type(ty), None, "{ty}");
+        assert_eq!(Plan::for_boundary_type(ty), None, "{ty}");
+    }
+    assert!(Plan::for_type("DeviceLimits").is_some());
+}
+
+#[test]
 fn cloned_builders_emit_the_io_boundary_helper_only_once() {
     let (mut codegen, mut first) = test_builder();
     let mut second = first.clone();
@@ -808,7 +839,7 @@ fn canonical_datagram_lowers_peer_access_to_record_index_one() {
 }
 
 #[test]
-fn qualified_shutdown_mode_constructor_lowers_to_a_fixed_tag() {
+fn qualified_shutdown_direction_constructor_lowers_to_a_fixed_tag() {
     let (_codegen, mut builder) = test_builder();
     let owner = MirExpr {
         id: 1,
@@ -817,13 +848,13 @@ fn qualified_shutdown_mode_constructor_lowers_to_a_fixed_tag() {
         std_api_id: None,
         runtime_call_id: None,
         kind: MirExprKind::Identifier {
-            summary: "ShutdownMode".into(),
+            summary: "ShutdownDirection".into(),
         },
     };
     let write = MirExpr {
         id: 2,
         span: None,
-        ty: "ShutdownMode".into(),
+        ty: "ShutdownDirection".into(),
         std_api_id: None,
         runtime_call_id: None,
         kind: MirExprKind::FieldAccess {
@@ -836,7 +867,7 @@ fn qualified_shutdown_mode_constructor_lowers_to_a_fixed_tag() {
     let emitted = emit_value_expr(2, &exprs, &mut builder);
     let rendered = format!("{:?}", emitted.instrs);
     assert!(
-        rendered.contains("ShutdownMode::Write -> tag 1"),
+        rendered.contains("ShutdownDirection::Write -> tag 1"),
         "{rendered}"
     );
     assert!(rendered.contains("callee: \"@reml_adt_new\""), "{rendered}");
@@ -848,18 +879,18 @@ fn qualified_shutdown_mode_constructor_lowers_to_a_fixed_tag() {
     let dotted = MirExpr {
         id: 3,
         span: None,
-        ty: "ShutdownMode".into(),
+        ty: "ShutdownDirection".into(),
         std_api_id: None,
         runtime_call_id: None,
         kind: MirExprKind::Identifier {
-            summary: "ShutdownMode.Write".into(),
+            summary: "ShutdownDirection.Write".into(),
         },
     };
     let dotted_exprs = HashMap::from([(3, &dotted)]);
     let dotted_emitted = emit_value_expr(3, &dotted_exprs, &mut builder);
     let dotted_rendered = format!("{:?}", dotted_emitted.instrs);
     assert!(
-        dotted_rendered.contains("ShutdownMode::Write -> tag 1"),
+        dotted_rendered.contains("ShutdownDirection::Write -> tag 1"),
         "{dotted_rendered}"
     );
     assert!(

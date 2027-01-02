@@ -491,8 +491,8 @@ mod tests {
     fn every_operation_has_a_signature() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        // 12 operations of this file, 18 on processes, and 22 on signals, daemons, and memory.
-        assert_eq!(contract.execution.len(), 12 + 18 + 22);
+        // 12 operations of this file, 18 on processes, and 26 on signals, daemons, and memory.
+        assert_eq!(contract.execution.len(), 12 + 18 + 26);
         for entry in &contract.execution {
             assert!(
                 matches!(entry.route, ExecutionRouteV3::DirectNative { .. }),

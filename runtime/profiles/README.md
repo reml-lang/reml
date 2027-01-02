@@ -4,11 +4,19 @@
 
 | 分野 | 契約・実装・試験 |
 | --- | --- |
-| 描画・音声 | [GUI](gui/README.md)、[音声](audio/README.md) |
-| 実行環境 | [ホスト](host/README.md)、[プラットフォーム](platform/README.md)、[シグナル](system/README.md)、[パッケージ](package/README.md) |
-| 通信 | [ネットワーク](net/README.md)、[サービス](service/README.md)、[Web](web/README.md) |
+| 音声 | [音声](audio/README.md) |
+| 実行環境 | [ホスト](host/README.md)、[プラットフォーム](platform/README.md)、[パッケージ](package/README.md) |
+| 通信 | [サービス](service/README.md)、[Web](web/README.md) |
 
-GUI の[型と経路](gpu-gui/api/catalog.rs)と[描画実装の選択](gpu-gui/src/mod.rs)は `gpu-gui/` に置く。各プロファイルの実体と解放処理は個別の `src/` に置く。
+各プロファイルの実体と解放処理は個別の `src/` に置く。GPU、画像、GUI は標準ライブラリの [`std.gpu`](../../libraries/std/gpu/README.md)、[`std.image`](../../libraries/std/image/README.md)、[`std.gui`](../../libraries/std/gui/README.md) に移した。
+
+<a name="artifact-identity"></a>
+
+## パッケージの照合
+
+プロファイルの名前を使うには、対応するパッケージをロックで解決する。フロントエンドは、解決したパッケージの識別情報、対応する版、チェックサム、成果物の SHA-256、ABI の名前を確かめた後に、型と関数を登録する。合わなければ、パッケージ名、期待した条件、実際の値を診断に書く。
+
+公開するときは `reml_frontend --emit-trait-artifact` の `--package-identity` に、識別情報と `runtime_profile` を渡す。例えば、音声の仮想の機器を選ぶ場合は `{"abi_variant":"reml-profile-audio-0.1-v1","provider":"conformance"}` とする。ロックには、この宣言を含む成果物の SHA-256 を書く。別のプロファイルや仮想の提供元に黙って切り替えることはない。
 
 ## 機器を使わない確認
 
@@ -17,18 +25,17 @@ GUI の[型と経路](gpu-gui/api/catalog.rs)と[描画実装の選択](gpu-gui/
 ```sh
 cargo test --locked -p reml_contracts --test jit_runtime_symbol_providers
 cargo test --locked --manifest-path runtime/Cargo.toml --test api abi_symbol_contract::
-cargo test --locked --manifest-path runtime/Cargo.toml --lib -- profile_gui:: profile_service::
+cargo test --locked --manifest-path runtime/Cargo.toml --lib -- profile_service::
 ```
 
 パッケージの整合性試験は、[公開 CLI](../../tools/reml/) の実行ファイルを `REML_PACKAGE_RESOLUTION_CLI` に絶対パスで指定し、`cargo test --locked --manifest-path runtime/Cargo.toml --lib -- profile_package::cli_parity:: --ignored` で実行する。
 
 ## 実機を使う確認
 
-環境が一致する試験だけを選ぶ。macOS arm64 の Metal デバイスでは [実機向けの計算試験](../../libraries/std/gpu/src/metal.rs)を明示して実行する。ウィンドウを開く [GUI イベントの試験](../tests/gui_events.rs)には [描画のビルド構成](../../libraries/native/README.md)が必要になる。
+環境が一致する試験だけを選ぶ。macOS arm64 の Metal デバイスでは [実機向けの計算試験](../../libraries/std/gpu/src/metal.rs)を明示して実行する。ウィンドウを開く試験の手順は [`std.gui`](../../libraries/std/gui/README.md) にある。
 
 ```sh
 cargo test --locked --manifest-path runtime/Cargo.toml --lib -- std_gpu:: --ignored
-REML_TEST_GUI_EVENTS=1 cargo test --locked --manifest-path runtime/Cargo.toml --test gui_events
 ```
 
 該当試験が未登録・省略された場合は実機の成功に数えない。対象 OS、機器、権限、結果を記録し、機器なしの結果と分けて扱う。

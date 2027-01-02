@@ -1,4 +1,4 @@
-//! Field order of the records that `std.gpu` and the graphics and audio profiles build in native code.
+//! Field order of the records that `std.gpu`, `std.gui`, and the audio profile build in native code.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{RecordField, StdlibContractV3, SurfaceDeclaration, TypeDeclarationKind};
@@ -47,6 +47,28 @@ pub fn named_lookup_record(name: &str) -> bool {
             name,
             "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey"
         )
+}
+
+/// Records of `std.gui.native`. The runtime reads the fields of its arguments by name, so the AOT
+/// backend passes them in whatever order the program built them.
+pub fn is_gui_record(name: &str) -> bool {
+    static NAMES: std::sync::OnceLock<BTreeSet<String>> = std::sync::OnceLock::new();
+    NAMES
+        .get_or_init(|| {
+            super::catalog_ref(super::gui_catalog_contract)
+                .surfaces
+                .iter()
+                .filter(|surface| {
+                    matches!(
+                        &surface.declaration,
+                        SurfaceDeclaration::Type(declaration)
+                            if matches!(declaration.declaration, TypeDeclarationKind::Record { .. })
+                    )
+                })
+                .map(|surface| type_name(&surface.key.0).to_owned())
+                .collect()
+        })
+        .contains(name.strip_prefix("std.gui.native.").unwrap_or(name))
 }
 
 /// Reports records returned by native operations whose fields the AOT backend would misread.
@@ -124,14 +146,14 @@ fn type_name(path: &str) -> &str {
 mod tests {
     use super::*;
     use crate::stdlib::v3::{
-        gpu_catalog_contract, profile_audio_catalog_contract, profile_gui_catalog_contract,
+        gpu_catalog_contract, gui_catalog_contract, profile_audio_catalog_contract,
     };
 
     #[test]
     fn returned_profile_records_use_an_order_the_backend_knows() {
         for contract in [
             gpu_catalog_contract(),
-            profile_gui_catalog_contract(),
+            gui_catalog_contract(),
             profile_audio_catalog_contract(),
         ] {
             validate_native_record_order(&contract).unwrap();

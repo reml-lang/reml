@@ -51,6 +51,15 @@ pub fn rows() -> Result<Vec<ExecutionAvailabilityRow<'static>>, String> {
         .collect()
 }
 
+/// `2027-01-02` の形か。
+fn is_date(text: &str) -> bool {
+    text.len() == 10
+        && text.bytes().enumerate().all(|(at, byte)| match at {
+            4 | 7 => byte == b'-',
+            _ => byte.is_ascii_digit(),
+        })
+}
+
 pub fn validate_rows(rows: &[ExecutionAvailabilityRow<'_>]) -> Result<(), String> {
     let canonical = manifest()
         .entries
@@ -95,7 +104,7 @@ pub fn validate_rows(rows: &[ExecutionAvailabilityRow<'_>]) -> Result<(), String
                 row.operation
             ));
         }
-        if row.verified_at.len() != 10 || !row.verified_at.starts_with("2026-") {
+        if !is_date(row.verified_at) {
             return Err(format!("RNDPECH verified_at不正: {}", row.operation));
         }
         engines.entry(row.operation).or_default().insert(row.engine);
@@ -117,13 +126,13 @@ mod tests {
     fn rndpech_availability_is_canonical_and_has_evidence_for_both_engines() {
         let rows = rows().expect("matrix parse");
         validate_rows(&rows).expect("matrix valid");
-        assert_eq!(rows.len(), 48);
+        assert_eq!(rows.len(), 52);
         assert_eq!(
             rows.iter()
                 .map(|row| row.operation)
                 .collect::<BTreeSet<_>>()
                 .len(),
-            24
+            26
         );
     }
 }

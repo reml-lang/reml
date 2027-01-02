@@ -1,0 +1,30 @@
+module Examples.Practical.StdNet.TcpEcho
+
+// 同じプロセスの中で待ち受けと接続を行い、送った内容を受け取って閉じる。
+use std.concurrency.task as Task
+use std.net.addr as Addr
+use std.net.tcp as Tcp
+use std.text as Text
+
+fn exchange(address: SocketAddress, cancellation: Cancellation) -> Result<string, NetError> !{net, io.async} {
+  let listener = try Tcp.bind(address, { backlog: 8, reuse_address: true })
+  let local = try Tcp.local_address(listener)
+  let client = try Tcp.connect(local, { deadline: None, cancellation: cancellation })
+  let (server, _) = try Tcp.accept(listener, cancellation)
+  let _ = try Tcp.write(client, Text.utf8.encode("ping"), cancellation)
+  let _ = try Tcp.shutdown(client, ShutdownDirection.Write)
+  let received = try Tcp.read(server, 1024 as uint, cancellation)
+  let _ = try Tcp.close(server)
+  let _ = try Tcp.close(client)
+  let _ = try Tcp.close_listener(listener)
+  Ok(Text.utf8.decode_lossy(received))
+}
+
+fn main() -> Result<(), string> {
+  let cancellation = scope jobs { Task.cancellation(jobs) }
+  match Addr.parse_socket("127.0.0.1:0") with
+  | Err(_) -> Err("invalid address")
+  | Ok(address) -> match exchange(address, cancellation) with
+    | Ok(text) -> { println(text); Ok(()) }
+    | Err(error) -> Err(error.diagnostic_key)
+}

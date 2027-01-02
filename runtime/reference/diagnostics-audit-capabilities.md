@@ -1059,7 +1059,7 @@ fn check_capability(id: CapabilityId, required_stage: StageId, target: string)
 
 ネイティブの照会では `"native"` を現在の実行対象として扱います。`"wasm32-unknown-unknown"`、`"wasm32-wasip2"`、`"wasm32-wasip3"` を指定した照会は `TargetUnsupported` になります。認識できない対象は `Indeterminate` になります。照会結果はその時点の判定であり、操作側は開始時に条件を再検査します。
 
-`net.tcp.connect` の照会では、登録したCapabilityの効果範囲に `net` が含まれることも確認します。`profile.net.tcp.connect` の提供元が同じ条件を接続開始時に照合します。 [TCP接続と監査の契約](../../libraries/std/net/reference.md#10-監査ログと診断キー)
+`net.tcp.connect` の照会では、登録したCapabilityの効果範囲に `net` が含まれることも確認します。`std.net.tcp.connect` の提供元が同じ条件を接続開始時に照合します。 [TCP接続と監査の契約](../../libraries/std/net/reference.md#10-監査ログと診断キー)
 
 ホストとプラットフォームのプロファイルは、次の二つの公開型を共有します。
 
@@ -1250,7 +1250,7 @@ type SignalCapability = {
 | 接続点 | 契約 |
 | --- | --- |
 | `audited_syscall` | 監査テンプレートと統合し、`audit` 効果を標準化する |
-| `std.os.signal` | ランタイム側の `SignalCapability` と `SignalInfo` を橋渡しする facade として扱う |
+| `std.os.signal` | 公開する操作と型は [std.os §4](../../libraries/std/os/reference.md#4-stdossignal) に従う。`SignalCapability` の `wait` と `SignalInfo` には対応する公開の操作がない |
 | `HardwareCapability`・`RealTimeCapability`・`SecurityCapability` | 本章の registry と Stage 検証に従う |
 
 機能表に示す操作、内部 handle が保持する metadata、個々の callback の接続・所有権・利用条件は分けて確認する。この擬似記法を、利用者による公開 opaque 型の構築方法や、全操作の実装完了を示す一覧として読まない。

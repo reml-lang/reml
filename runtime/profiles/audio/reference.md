@@ -10,7 +10,7 @@
 
 ## 導入と権限
 
-`profile.audio` は `reml-profile-audio` 0.1.x を解決したときにのみ使用できる。ABI は `reml-profile-audio-0.1-v1`。[パッケージの照合規則](../gpu-gui/reference.md#artifact-identity)に従い、ロックされた識別情報・チェックサム、公開成果物の SHA-256、提供元と ABI を確認する。音声の起動情報には `reml_capture_graphics_launch_v5` を用いる。ほかのプロファイルと同時に選択できる。
+`profile.audio` は `reml-profile-audio` 0.1.x を解決したときにのみ使用できる。ABI は `reml-profile-audio-0.1-v1`。[パッケージの照合規則](../README.md#artifact-identity)に従い、ロックされた識別情報・チェックサム、公開成果物の SHA-256、提供元と ABI を確認する。音声の起動情報には `reml_capture_graphics_launch_v5` を用いる。ほかのプロファイルと同時に選択できる。
 
 制御操作には `audio` 効果がある。`offline` では `system` と明示した `conformance` のどちらでも実際に PCM を計算する。メモリ上の WAV に対する操作は機器やファイルへのアクセス権限を必要としない。ファイルの入出力は [std.io](../../../libraries/std/io/reference.md) の `io.fs.read`、`io.fs.write` に従う。実機出力は `audio.output`、録音は `audio.input` の別の許可を必要とし、オフラインセッションから機器を開かない。
 
@@ -87,7 +87,7 @@
 
 ## GUI の待機解除
 
-公開 AOT で `profile.gui` と併用する場合、`profile.audio.wake_at_remaining(session, window, frames)` は `Result<(), AudioError>` を返す。セッションは排他借用、窓は共有借用で受け取り、`audio` と `gui` の両方の効果を持つ。MIR では窓を使うこの操作は未対応。
+公開 AOT で `std.gui.native` と併用する場合、`profile.audio.wake_at_remaining(session, window, frames)` は `Result<(), AudioError>` を返す。セッションは排他借用、窓は共有借用で受け取り、`audio` と `gui` の両方の効果を持つ。MIR では窓を使うこの操作は未対応。
 
 `pump` の後に呼ぶ。登録時点までに供給した音声が残り `frames` フレーム以下になったら、その窓へ `Wake` を一度送る。0 は供給分を機器が受け取るまで待つ指定。登録前に条件を満たしていても起こす。セッションごとの待機先は一つで、次の登録で置き換える。窓が閉じられた場合は世代の異なる窓に届けない。切断で待機を終了する。
 

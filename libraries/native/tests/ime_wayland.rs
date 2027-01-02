@@ -1,5 +1,5 @@
 //! 実際の text-input-v3 通信をローカルソケット上で模擬する。
-use crate::profile_gui::{
+use crate::std_gui::{
     edit::{Document, Edit, Field, Selection},
     frame::Rect,
     ime_wayland::Seat,

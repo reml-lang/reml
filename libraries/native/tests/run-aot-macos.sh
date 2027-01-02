@@ -64,4 +64,4 @@ PY
 esac
 test -x "${REML_FRONTEND:-compiler/frontend/target/debug/reml_frontend}"
 cargo test --offline --locked --manifest-path tools/reml/Cargo.toml --features orc-jit \
-    --test profile_gpu_gui "$filter" -- --include-ignored --nocapture --test-threads=1
+    --test std_gui "$filter" -- --include-ignored --nocapture --test-threads=1

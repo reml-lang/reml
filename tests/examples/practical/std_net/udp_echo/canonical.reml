@@ -1,0 +1,25 @@
+module Examples.Practical.StdNet.UdpEcho
+
+// 開いたソケットから自分自身へ送り、届いたデータグラムを受け取って閉じる。
+use std.concurrency.task as Task
+use std.net.addr as Addr
+use std.net.udp as Udp
+use std.text as Text
+
+fn exchange(address: SocketAddress, cancellation: Cancellation) -> Result<string, NetError> !{net, io.async} {
+  let socket = try Udp.bind(address, { reuse_address: false, broadcast: false })
+  let local = try Udp.local_address(socket)
+  let _ = try Udp.send_to(socket, Text.utf8.encode("ping"), local, None, cancellation)
+  let datagram = try Udp.receive_from(socket, 1024 as uint, None, cancellation)
+  let _ = try Udp.close(socket)
+  Ok(Text.utf8.decode_lossy(datagram.bytes))
+}
+
+fn main() -> Result<(), string> {
+  let cancellation = scope jobs { Task.cancellation(jobs) }
+  match Addr.parse_socket("127.0.0.1:0") with
+  | Err(_) -> Err("invalid address")
+  | Ok(address) -> match exchange(address, cancellation) with
+    | Ok(text) -> { println(text); Ok(()) }
+    | Err(error) -> Err(error.diagnostic_key)
+}

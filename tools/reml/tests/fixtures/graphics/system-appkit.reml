@@ -1,5 +1,5 @@
 module Profiles.SystemAppKit
-use package(GuiProfile).profile.gui as Gui
+use std.gui.native as Gui
 
 fn check_window(app: Application, child: Window) -> int {
   match Gui.accessibility(child) with
@@ -25,8 +25,8 @@ fn check_app(opened: Application) -> int {
   let note: Notification = { title: "Reml", body: "AppKit" }
   let notified = match Gui.notify(app, note) with
     | Err(error) -> {
-        (error.kind == GuiErrorKind.Unavailable && error.code == "profile.gui.notification_bundle_required") ||
-        (error.kind == GuiErrorKind.Denied && error.code == "profile.gui.notification_denied")
+        (error.kind == GuiErrorKind.Unavailable && error.code == "std.gui.notification_bundle_required") ||
+        (error.kind == GuiErrorKind.Denied && error.code == "std.gui.notification_denied")
       }
     | Ok(_) -> true
   let wanted: WindowOptions = { title: "Reml AppKit", width: 120, height: 64, visible: false }
@@ -36,7 +36,7 @@ fn check_app(opened: Application) -> int {
       | Err(_) -> 8
       | Ok(stream) -> {
           let duplicate = match Gui.events(app) with
-            | Err(error) -> error.code == "profile.gui.event_stream_active"
+            | Err(error) -> error.code == "std.gui.event_stream_active"
             | Ok(_) -> false
           let dispatched = Result.is_ok(Gui.dispatch(app, GuiEvent.Wake))
           let _ = stream
@@ -56,14 +56,14 @@ fn main() -> int {
   }
   match Gui.application(options) with
     | Err(error) -> {
-        if error.kind == GuiErrorKind.Denied && error.code == "profile.gui.denied" then 43
-        else if error.kind == GuiErrorKind.ProviderMissing then 44
-        else if error.kind == GuiErrorKind.Unavailable && error.code == "profile.gui.session_unavailable" then 45
+        if error.kind == GuiErrorKind.Denied && error.code == "std.gui.denied" then 43
+        else if error.kind == GuiErrorKind.Unsupported then 44
+        else if error.kind == GuiErrorKind.Unavailable && error.code == "std.gui.session_unavailable" then 45
         else 1
       }
     | Ok(app) -> {
         let primary = match Gui.application(options) with
-          | Err(error) -> error.kind == GuiErrorKind.LimitExceeded && error.code == "profile.gui.primary_active"
+          | Err(error) -> error.kind == GuiErrorKind.LimitExceeded && error.code == "std.gui.primary_active"
           | Ok(_) -> false
         if primary then check_app(app) else 6
       }

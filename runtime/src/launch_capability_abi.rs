@@ -61,26 +61,10 @@ fn parse_launch_grants(input: &str) -> Option<Grants> {
 /// 利用者コードに入る前に付与を取り込み、ワーカーとも共有できる実行IDを返す。
 #[no_mangle]
 pub extern "C" fn reml_capture_launch_capabilities_v1() -> u64 {
-    reml_capture_graphics_launch_v1(0)
+    reml_capture_graphics_launch_v5(0)
 }
 
-/// 検証済み成果物が選んだ仮想提供元を、起動時付与とともに固定する。
-#[no_mangle]
-pub extern "C" fn reml_capture_graphics_launch_v1(graphics_providers: u64) -> u64 {
-    use reml_contracts::stdlib::v3::GUI_CONFORMANCE_MASK;
-    reml_capture_graphics_launch_v4(graphics_providers & GUI_CONFORMANCE_MASK)
-}
-
-/// AppKit提供元を選んだ成果物が対応済みランタイムを要求する起動ABI。
-#[no_mangle]
-pub extern "C" fn reml_capture_graphics_launch_v4(graphics_providers: u64) -> u64 {
-    use reml_contracts::stdlib::v3::{AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK};
-    reml_capture_graphics_launch_v5(
-        graphics_providers & !(AUDIO_CONFORMANCE_MASK | AUDIO_SYSTEM_MASK),
-    )
-}
-
-/// 音声を含む提供元の選択を保持する。権限は別に記録する。
+/// 検証済み成果物が選んだ音声の提供元を、起動時の付与とともに固定する。
 #[no_mangle]
 pub extern "C" fn reml_capture_graphics_launch_v5(graphics_providers: u64) -> u64 {
     let input = HOST_INPUT
@@ -330,26 +314,20 @@ mod tests {
     }
 
     #[test]
-    fn graphics_launch_versions_publish_only_their_provider_selections() {
-        use reml_contracts::stdlib::v3::{
-            AUDIO_SYSTEM_MASK, GUI_CONFORMANCE_MASK, GUI_SYSTEM_MASK,
-        };
+    fn launches_keep_the_selected_provider_apart_from_the_grants() {
+        use reml_contracts::stdlib::v3::AUDIO_SYSTEM_MASK;
 
-        let gui = GUI_CONFORMANCE_MASK | GUI_SYSTEM_MASK;
-        let selected = gui | AUDIO_SYSTEM_MASK;
-        with_native_launch_capabilities("gui@experimental".into(), || {
-            for (capture, expected) in [
+        with_native_launch_capabilities("audio.output@stable".into(), || {
+            for (launch, provider) in [
+                (reml_capture_launch_capabilities_v1(), 0),
                 (
-                    reml_capture_graphics_launch_v1 as extern "C" fn(u64) -> u64,
-                    GUI_CONFORMANCE_MASK,
+                    reml_capture_graphics_launch_v5(AUDIO_SYSTEM_MASK),
+                    AUDIO_SYSTEM_MASK,
                 ),
-                (reml_capture_graphics_launch_v4, gui),
-                (reml_capture_graphics_launch_v5, selected),
             ] {
-                let launch = capture(selected);
                 assert_eq!(
-                    native_graphics_launch(launch, "gui"),
-                    Some((expected, Some(CapabilityStage::Experimental))),
+                    native_graphics_launch(launch, "audio.output"),
+                    Some((provider, Some(CapabilityStage::Stable))),
                 );
                 reml_release_launch_capabilities_v1(launch);
             }

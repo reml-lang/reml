@@ -46,6 +46,8 @@ mod lsp_versioned_publish;
 mod manifest;
 #[path = "../metrics_capability.rs"]
 mod metrics_capability;
+#[path = "../net_connect_recheck.rs"]
+mod net_connect_recheck;
 #[path = "../normalization_conformance.rs"]
 mod normalization_conformance;
 #[path = "../p13_system_fifth.rs"]
@@ -86,8 +88,6 @@ mod plugin_loader;
 mod plugin_manager;
 #[path = "../plugin_registry.rs"]
 mod plugin_registry;
-#[path = "../profile_net_recheck.rs"]
-mod profile_net_recheck;
 #[path = "../requirement_set.rs"]
 mod requirement_set;
 #[path = "../run_config_integration.rs"]

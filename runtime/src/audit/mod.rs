@@ -103,7 +103,7 @@ pub struct NetHttpAuditInfo<'a> {
     pub elapsed_ms: Option<u64>,
 }
 
-/// Audit event kind for `std.net.socket.udp`.
+/// Audit event kind for `std.net.udp`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum NetUdpAuditEvent {
     /// Records a UDP send.
@@ -122,7 +122,7 @@ impl NetUdpAuditEvent {
     }
 }
 
-/// Input for building `std.net.socket.udp` audit metadata.
+/// Input for building `std.net.udp` audit metadata.
 #[derive(Debug, Clone, Default)]
 pub struct NetUdpAuditInfo<'a> {
     /// Kind of event to record.
@@ -135,15 +135,6 @@ pub struct NetUdpAuditInfo<'a> {
     pub response_bytes: Option<u64>,
     /// Elapsed time.
     pub elapsed_ms: Option<u64>,
-}
-
-/// Input for building `std.net.socket.tcp.listen` audit metadata.
-#[derive(Debug, Clone, Default)]
-pub struct NetTcpListenAuditInfo<'a> {
-    /// Target URL.
-    pub url: Option<&'a str>,
-    /// Bound listen port.
-    pub listen_port: Option<u16>,
 }
 
 pub fn latest_runtime_abi_audit_event_kind() -> Option<String> {
@@ -231,29 +222,34 @@ pub fn insert_net_udp_audit_metadata(envelope: &mut AuditEnvelope, info: &NetUdp
     envelope.insert_metadata("net.elapsed_ms", optional_u64_value(info.elapsed_ms));
 }
 
-/// Inserts `std.net.socket.tcp.connect` audit metadata.
+/// Inserts the outcome of `std.net.tcp.connect`. `error_key` is the diagnostic key of a failure.
 pub fn insert_net_tcp_connect_audit_metadata(
     envelope: &mut AuditEnvelope,
-    url: Option<&str>,
     peer: Option<&str>,
     elapsed_ms: Option<u64>,
+    error_key: Option<&str>,
 ) {
     envelope.insert_metadata("event.kind", Value::String("net.tcp.connect".into()));
     envelope.insert_metadata("event.domain", Value::String("std.net".into()));
-    envelope.insert_metadata("net.url", optional_str_value(url));
+    envelope.insert_metadata("capability.id", Value::String("net.tcp.connect".into()));
     envelope.insert_metadata("net.peer", optional_str_value(peer));
     envelope.insert_metadata("net.elapsed_ms", optional_u64_value(elapsed_ms));
+    let outcome = if error_key.is_some() {
+        "error"
+    } else {
+        "success"
+    };
+    envelope.insert_metadata("net.outcome", Value::String(outcome.into()));
+    if let Some(key) = error_key {
+        envelope.insert_metadata("error.code", Value::String(key.into()));
+    }
 }
 
-/// Inserts `std.net.socket.tcp.listen` audit metadata.
-pub fn insert_net_tcp_listen_audit_metadata(
-    envelope: &mut AuditEnvelope,
-    info: &NetTcpListenAuditInfo<'_>,
-) {
+/// Inserts the port that `std.net.tcp.bind` opened.
+pub fn insert_net_tcp_listen_audit_metadata(envelope: &mut AuditEnvelope, port: u16) {
     envelope.insert_metadata("event.kind", Value::String("net.tcp.listen".into()));
     envelope.insert_metadata("event.domain", Value::String("std.net".into()));
-    envelope.insert_metadata("net.url", optional_str_value(info.url));
-    envelope.insert_metadata("net.listen_port", optional_u16_value(info.listen_port));
+    envelope.insert_metadata("net.listen_port", Value::from(port));
 }
 
 const NET_HTTP_REQUEST_REQUIRED_KEYS: &[&str] = &[
@@ -271,8 +267,8 @@ const NET_HTTP_RESPONSE_REQUIRED_KEYS: &[&str] = &[
 const NET_UDP_SEND_REQUIRED_KEYS: &[&str] = &["net.peer", "net.request_bytes", "net.elapsed_ms"];
 const NET_UDP_RECEIVE_REQUIRED_KEYS: &[&str] =
     &["net.peer", "net.response_bytes", "net.elapsed_ms"];
-const NET_TCP_CONNECT_REQUIRED_KEYS: &[&str] = &["net.url", "net.elapsed_ms"];
-const NET_TCP_LISTEN_REQUIRED_KEYS: &[&str] = &["net.url", "net.listen_port"];
+const NET_TCP_CONNECT_REQUIRED_KEYS: &[&str] = &["net.peer", "net.elapsed_ms", "net.outcome"];
+const NET_TCP_LISTEN_REQUIRED_KEYS: &[&str] = &["net.listen_port"];
 
 fn required_net_keys_for_event(kind: &str) -> Option<&'static [&'static str]> {
     match kind {

@@ -25,12 +25,9 @@ Use this index to choose an execution mode and check which features your environ
 | [`profile.host`](../../../runtime/profiles/host/reference.md) | Requesting, granting, and querying host capabilities, event loops |
 | [`profile.web`](../../../runtime/profiles/web/reference.md) | Fetch and storage for testing, structured cloning, URL resolution |
 | [`profile.package`](../../../runtime/profiles/package/reference.md) | Dependency resolution, locking, artifact retrieval and verification |
-| [`profile.net`](../../../libraries/std/net/reference.md#72-profilenetlocal--profilenettcp-正準契約) | Local sockets and TCP. For UDP, see [migration and operating requirements](../../../libraries/std/net/reference.md#81-profilenetudp-への製品境界). |
 | [Root `std.platform` API in `reml-profile-platform`](../../../libraries/std/platform/reference.md#2-操作と契約) | Portable adapters and capability queries |
-| [`profile.gui`](../../../runtime/profiles/gpu-gui/reference.md) | Windows and events |
 | [`profile.audio`](../../../runtime/profiles/audio/reference.md) | Audio sessions, scheduling notes, recording, WAV, timbres, waveform processing, and device permissions |
 | [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP servers, shutdown, and child task management |
-| [`profile.system`](../../../runtime/profiles/system/reference.md) | Subscribing to OS signals, cancellation, and restoring signal masks |
 
 Core Wasm for browsers does not import host Web APIs. The native test API in `profile.web` and the browser loader each have their own contract. See [browser deployment and `profile.web`](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile).
 

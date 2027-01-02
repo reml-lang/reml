@@ -1,6 +1,6 @@
 module Examples.Notes
-use package(Gui).gui as Gui
-use package(Gui).gui.{View, Column, Row, Stack, Scroll, TextField, Button, Text}
+use std.gui as Gui
+use std.gui.{View, Column, Row, Stack, Scroll, TextField, Button, Text}
 
 type Note = { id: int, text: string }
 type Model = { rows: List<Note>, next: int, filled: bool }

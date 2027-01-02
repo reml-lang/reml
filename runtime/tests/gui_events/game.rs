@@ -1,5 +1,5 @@
 //! 実窓で同じゲームを単独実行とホスト駆動の両方で表示する。
-use reml_runtime::profile_gui::{
+use reml_runtime::std_gui::{
     frame::{ImageId, TextId},
     game::{self, Assets, Button, Control, Delegate, Game, Scene, Sprite},
     ui::{Action, Pointer, Size, Ui, View},
@@ -105,7 +105,7 @@ struct Demo {
     label: TextId,
     sound: Sound,
     deadline: Instant,
-    key: reml_runtime::profile_gui::WindowKey,
+    key: reml_runtime::std_gui::WindowKey,
 }
 impl Delegate<u8> for Demo {
     fn event(&mut self, event: &Event) -> Result<Control, GuiError> {

@@ -49,60 +49,38 @@ fn profile_host_resolves_to_versioned_symbols_outside_generated_core_routes() {
 }
 
 #[test]
-fn profile_net_resolves_to_separate_versioned_symbols_and_release_functions() {
-    for (path, symbol) in [
-        ("profile.net.local.bind", "reml_profile_net_local_bind_v1"),
-        (
-            "profile.net.local.connect",
-            "reml_profile_net_local_connect_v1",
-        ),
-        ("profile.net.tcp.accept", "reml_profile_net_tcp_accept_v1"),
-        ("profile.net.tcp.bind", "reml_profile_net_tcp_bind_v1"),
-        ("profile.net.tcp.close", "reml_profile_net_tcp_close_v2"),
-        ("profile.net.tcp.connect", "reml_profile_net_tcp_connect_v2"),
-        (
-            "profile.net.tcp.local_address",
-            "reml_profile_net_tcp_local_address_v1",
-        ),
-        ("profile.net.tcp.read", "reml_profile_net_tcp_read_v1"),
-        (
-            "profile.net.tcp.shutdown",
-            "reml_profile_net_tcp_shutdown_v1",
-        ),
-        ("profile.net.tcp.write", "reml_profile_net_tcp_write_v1"),
-        ("profile.net.udp.bind", "reml_profile_net_udp_bind_v1"),
-        (
-            "profile.net.udp.receive_from",
-            "reml_profile_net_udp_receive_from_v2",
-        ),
-        ("profile.net.udp.close", "reml_profile_net_udp_close_v1"),
-        (
-            "profile.net.udp.local_address",
-            "reml_profile_net_udp_local_address_v1",
-        ),
-        ("profile.net.udp.send_to", "reml_profile_net_udp_send_to_v2"),
+fn socket_operations_resolve_versioned_symbols_and_share_their_handles() {
+    for name in [
+        "tcp.accept",
+        "tcp.bind",
+        "tcp.close",
+        "tcp.close_listener",
+        "tcp.connect",
+        "tcp.local_address",
+        "tcp.read",
+        "tcp.shutdown",
+        "tcp.write",
+        "udp.bind",
+        "udp.close",
+        "udp.local_address",
+        "udp.receive_from",
+        "udp.send_to",
     ] {
+        let path = format!("std.net.{name}");
         assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol),
+            resolve_direct_symbol(StdApiId::from_canonical_path(&path)),
+            Some(format!("reml_std_net_{}_v1", name.replace('.', "_")).as_str()),
             "{path}"
         );
     }
-    for ty in [
-        "LocalListener",
-        "profile.net.LocalStream",
-        "Result<TcpStream, NetError>",
-        "Result<(), NetError>",
-    ] {
-        assert_eq!(
-            resolve_type_lifecycle(ty).and_then(|lifecycle| lifecycle.release_symbol),
-            Some("reml_profile_net_value_release_v1"),
-            "{ty}"
-        );
+    for ty in ["TcpListener", "TcpStream", "UdpSocket"] {
+        let lifecycle = resolve_type_lifecycle(ty).expect(ty);
+        assert!(lifecycle.is_declared_shared_pointer(), "{ty}");
+        assert_eq!(lifecycle.release_symbol, Some("dec_ref"), "{ty}");
     }
     assert!(generated_v3_net::ROUTES
         .iter()
-        .all(|route| !route.canonical_path.starts_with("profile.net.")));
+        .all(|route| !route.canonical_path.starts_with("std.net.socket.")));
 }
 
 #[test]

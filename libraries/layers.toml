@@ -40,14 +40,14 @@ builtin_names = [
 "std.text" = "std.value"
 
 "errors" = "std.os"
-"profile.net" = "std.os"
-"profile.system" = "std.os"
 "std.concurrency" = "std.os"
 "std.c" = "std.os"
 "std.io" = "std.os"
 "std.net" = "std.os"
 "std.os" = "std.os"
+"std.draw" = "std.app"
 "std.gpu" = "std.app"
+"std.gui" = "std.app"
 "std.image" = "std.app"
 "std.log" = "std.os"
 "std.platform" = "std.os"
@@ -57,6 +57,8 @@ builtin_names = [
 "std.time" = "std.os"
 
 "profile" = "std.app"
+
+"vendor" = "vendor"
 
 "official" = "package"
 "profile.service" = "package"
@@ -93,21 +95,39 @@ windows = ["advapi32", "bcrypt", "comctl32", "dwrite", "gdi32", "imm32", "ntdll"
 [system_frameworks]
 macos = ["AppKit", "AudioToolbox", "CoreAudio", "CoreFoundation", "CoreGraphics", "CoreServices", "CoreText", "Foundation", "GameController", "ImageIO", "Metal", "QuartzCore", "UniformTypeIdentifiers", "UserNotifications"]
 
-# OS が標準で備えないが、今はランタイムがリンクするライブラリと、それを使うモジュールか層。`std` の条件に合わない。
+# OS が標準で備えないが、ランタイムがリンクするライブラリと、置き場所になる `vendor` のモジュール。
 [external_libraries]
-accesskit = ["profile.gui"]
-fontconfig = ["profile.gui"]
-"glib-2.0" = ["profile.gui"]
-"gobject-2.0" = ["profile.gui"]
-"pango-1.0" = ["profile.gui"]
-"pangoft2-1.0" = ["profile.gui"]
-reskia = ["profile.gui"]
-xkbcommon = ["profile.gui"]
+accesskit = "vendor.accesskit"
+fontconfig = "vendor.pango"
+"glib-2.0" = "vendor.pango"
+"gobject-2.0" = "vendor.pango"
+"pango-1.0" = "vendor.pango"
+"pangoft2-1.0" = "vendor.pango"
+reskia = "vendor.skia"
+xkbcommon = "vendor.xkbcommon"
+
+# 外部ライブラリのヘッダーと、置き場所になる `vendor` のモジュール。`/` で終わる行はディレクトリを表す。
+[external_headers]
+"EGL/" = "vendor.angle"
+"GLES3/" = "vendor.angle"
+"accesskit.h" = "vendor.accesskit"
+"capi/" = "vendor.skia"
+"handles/" = "vendor.skia"
+"pango/" = "vendor.pango"
+"xkbcommon/" = "vendor.xkbcommon"
+
+# 上のヘッダーを使う自作の C ライブラリ（`native/libraries`）と、それを使う標準モジュール。
+[native_libraries]
+libaccessibilitybridge = "std.gui"
+libdraw = "std.gui"
+libgpusurface = "std.gui"
+libtextlayout = "std.gui"
+libwindowhost = "std.gui"
 
 # ランタイムが直接依存する外部のクレートと、使ってよいソースの場所。`*` はどこでもよい。空は、ソースに名前が現れないもの。
 [crates]
 base64 = ["libraries/std/encode"]
-block2 = ["libraries/std/gpu", "runtime/profiles/gui"]
+block2 = ["libraries/std/gpu", "libraries/std/gui"]
 ed25519-dalek = ["runtime/profiles/package", "runtime/src/runtime"]
 fixed_decimal = ["runtime/src/official_locale.rs"]
 getrandom = ["runtime/hosts/adapter", "runtime/src/official_archive/staging.rs"]
@@ -125,7 +145,6 @@ idna = ["compiler/text-core/src"]
 indexmap = ["libraries/std/collections", "libraries/std/parse"]
 libc = [
   "runtime/core/src",
-  "runtime/profiles/system",
   "runtime/src/launch_capability_abi.rs",
   "runtime/src/net_socket_abi.rs",
   "runtime/src/official_archive/staging.rs",
@@ -133,6 +152,7 @@ libc = [
   "runtime/src/runtime",
   "runtime/src/stdlib/interop/native_ffi.rs",
   "runtime/src/stdlib/io/file_changes.rs",
+  "runtime/src/system/signal_subscription.rs",
   "runtime/src/system_process_abi.rs",
   "runtime/src/system_process_abi/control.rs",
   "runtime/src/system_terminal_abi.rs",
@@ -142,11 +162,11 @@ libloading = ["runtime/profiles/audio", "runtime/src/runtime"]
 notify = ["runtime/hosts/io"]
 num-bigint = ["libraries/std/numeric"]
 num-rational = ["libraries/std/numeric"]
-objc2 = ["runtime/profiles/audio", "libraries/std/gpu", "runtime/profiles/gui"]
-objc2-app-kit = ["runtime/profiles/gui"]
-objc2-core-foundation = ["runtime/profiles/gui", "libraries/std/image"]
-objc2-core-graphics = ["runtime/profiles/gui", "libraries/std/image"]
-objc2-foundation = ["runtime/profiles/audio", "libraries/std/gpu", "runtime/profiles/gui"]
+objc2 = ["runtime/profiles/audio", "libraries/std/gpu", "libraries/std/gui"]
+objc2-app-kit = ["libraries/std/gui"]
+objc2-core-foundation = ["libraries/std/gui", "libraries/std/image"]
+objc2-core-graphics = ["libraries/std/gui", "libraries/std/image"]
+objc2-foundation = ["runtime/profiles/audio", "libraries/std/gpu", "libraries/std/gui"]
 objc2-metal = ["libraries/std/gpu"]
 once_cell = ["*"]
 ordered-float = ["libraries/std/numeric"]
@@ -166,7 +186,7 @@ serde_json = ["*"]
 serde_yaml = ["runtime/core/src"]
 sha2 = [
   "libraries/std/parse",
-  "runtime/profiles/gui",
+  "libraries/std/gui",
   "runtime/profiles/package",
   "runtime/src/crypto_digest.rs",
   "runtime/src/official_net.rs",
@@ -177,7 +197,7 @@ smallvec = ["libraries/std/parse"]
 tempfile = [
   "libraries/std/io",
   "runtime/profiles/audio",
-  "runtime/profiles/gui",
+  "libraries/std/gui",
   "runtime/profiles/package",
   "runtime/src/platform",
   "runtime/src/runtime",
@@ -206,7 +226,7 @@ unicode-segmentation = [
   "compiler/text-core/src",
   "libraries/std/parse",
   "libraries/std/text",
-  "runtime/profiles/gui",
+  "libraries/std/gui",
   "runtime/src/text_iteration_abi.rs",
   "runtime/src/text_unicode_abi.rs",
 ]
@@ -229,3 +249,7 @@ Collector = ["IntoDiagnostic"]
 "official.encode.mime.next_part" = ["!{io}"]
 "official.encode.mime.reader" = ["Reader"]
 "official.encode.mime.write_part" = ["Writer", "!{io}"]
+
+# GUI を外部ライブラリなしで作り直すまでの間だけ認める。ほかの `std` は `vendor` を使えない。
+[exceptions.vendor]
+"std.gui" = ["vendor.accesskit", "vendor.angle", "vendor.pango", "vendor.skia", "vendor.xkbcommon"]

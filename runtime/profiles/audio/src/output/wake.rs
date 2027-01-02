@@ -1,6 +1,6 @@
 //! 通知先は制御側だけが所有する。機器のコールバックには追加の呼び出しを置かない。
 use super::{Error, Queue, Session};
-use crate::profile_gui::{Window, WindowWaker};
+use crate::std_gui::{Window, WindowWaker};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
     Arc,
@@ -12,7 +12,7 @@ const IDLE: u64 = u64::MAX;
 const END: u64 = u64::MAX - 1;
 
 pub(super) struct Notifier {
-    key: crate::profile_gui::WindowKey,
+    key: crate::std_gui::WindowKey,
     target: Arc<AtomicU64>,
     worker: Option<JoinHandle<()>>,
 }
@@ -31,7 +31,7 @@ impl Notifier {
     fn new(
         queue: Arc<Queue>,
         window: WindowWaker,
-        key: crate::profile_gui::WindowKey,
+        key: crate::std_gui::WindowKey,
     ) -> Result<Self, Error> {
         let target = Arc::new(AtomicU64::new(IDLE));
         let requested = target.clone();
@@ -116,7 +116,7 @@ impl Session {
 mod tests {
     use super::*;
     use crate::profile_audio::{Cue, EventKind};
-    use crate::profile_gui::{self as gui, ApplicationOptions, Input, Received, Wait};
+    use crate::std_gui::{self as gui, ApplicationOptions, Input, Received, Wait};
     use reml_contracts::stdlib::v3::GraphicsProfileProvider;
 
     #[test]

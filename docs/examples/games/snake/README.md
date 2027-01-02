@@ -65,6 +65,6 @@ python3 docs/examples/gui/run.py snake --stdout
 
 ## 関連する文書
 
-- [ゲームの実行ループと埋め込み](../../../../runtime/profiles/gpu-gui/reference.md#ゲームの実行ループと埋め込み)
+- [ゲームの実行ループと埋め込み](../../../../libraries/std/gui/reference.md#ゲームの実行ループと埋め込み)
 - [リストの生成節](../../../../spec/values/expressions.md#list-items)
 - [リバーシ](../reversi/README.md) — 盤面をリストで表し、8方向に石を探す

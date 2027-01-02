@@ -18,19 +18,16 @@
 
 ## ランタイムプロファイル
 
-[実行プロファイル](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)は、`normal` や `deterministic` など、エンジンの動作条件を指定します。ランタイムプロファイルは、音声やネットワークなどの機能をパッケージとして提供します。利用する前に、対応環境と必要な権限を確認してください。
+[実行プロファイル](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile)は、`normal` や `deterministic` など、エンジンの動作条件を指定します。ランタイムプロファイルは、音声などの機能をパッケージとして提供します。利用する前に、対応環境と必要な権限を確認してください。
 
 | 名前空間 | 提供する機能 |
 | --- | --- |
 | [`profile.host`](../../../runtime/profiles/host/reference.md) | ホスト権限の要求・付与・照会、イベントループ |
 | [`profile.web`](../../../runtime/profiles/web/reference.md) | テスト用の fetch とストレージ、構造値の複製、URL の解決 |
 | [`profile.package`](../../../runtime/profiles/package/reference.md) | 依存解決、ロック、成果物の取得と検証 |
-| [`profile.net`](../../../libraries/std/net/reference.md#72-profilenetlocal--profilenettcp-正準契約) | ローカルソケットと TCP。UDP は[個別の移行と操作条件](../../../libraries/std/net/reference.md#81-profilenetudp-への製品境界)を参照 |
 | [`reml-profile-platform` の `std.platform` ルート API](../../../libraries/std/platform/reference.md#2-操作と契約) | ポータブルアダプターと Capability の照会 |
-| [`profile.gui`](../../../runtime/profiles/gpu-gui/reference.md) | ウィンドウとイベント |
 | [`profile.audio`](../../../runtime/profiles/audio/reference.md) | 音声セッション、発音の予約、録音、WAV、音色と波形処理、機器の権限 |
 | [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP サーバー、停止管理、子処理の管理 |
-| [`profile.system`](../../../runtime/profiles/system/reference.md) | OS シグナルの購読、取消し、マスクの復元 |
 
 ブラウザー配布の Core Wasm はホストの Web API を取り込みません。`profile.web` のネイティブ検証用 API とブラウザー用ローダーは、それぞれの契約に従います。 [ブラウザー配布と `profile.web`](../../../compiler/backend/wasm/reference.md#8-browser-deployment-profile)
 

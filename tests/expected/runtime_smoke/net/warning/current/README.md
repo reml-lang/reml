@@ -7,6 +7,5 @@
   `runtime/src/lib.rs` の `net_bridge_*warning*` runtime test
 - current scope:
   - HTTP request metadata 欠落
-  - UDP send metadata 欠落
 
 `null` は warning 条件ではなく、キー自体が存在しない場合だけ warning を返す。

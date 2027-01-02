@@ -79,6 +79,8 @@ mod net_declarations_catalog;
 mod net_values_catalog;
 #[path = "../../../../../libraries/std/gpu/api/values.rs"]
 mod gpu_catalog;
+#[path = "../../../../../libraries/std/gui/api/values.rs"]
+mod gui_catalog;
 #[path = "../../../../../libraries/std/image/api/values.rs"]
 mod image_catalog;
 #[path = "../../../../../libraries/std/log/api/values.rs"]
@@ -107,20 +109,16 @@ mod official_time_catalog;
 mod parse_values_catalog;
 #[path = "../../../../../libraries/std/path/api/values.rs"]
 mod path_catalog;
-#[path = "../../../../../runtime/profiles/gpu-gui/api/catalog.rs"]
-mod profile_gpu_gui_catalog;
+#[path = "../../../../../runtime/profiles/audio/api/catalog.rs"]
+mod profile_audio_catalog;
 #[path = "../../../../../runtime/profiles/host/api/catalog.rs"]
 mod profile_host_catalog;
-#[path = "../../../../../runtime/profiles/net/api/catalog.rs"]
-mod profile_net_catalog;
 #[path = "../../../../../runtime/profiles/package/api/catalog.rs"]
 mod profile_package_catalog;
 #[path = "../../../../../runtime/profiles/platform/api/catalog.rs"]
 mod profile_platform_catalog;
 #[path = "../../../../../runtime/profiles/service/api/catalog.rs"]
 mod profile_service_catalog;
-#[path = "../../../../../runtime/profiles/system/api/catalog.rs"]
-mod profile_system_catalog;
 #[path = "../../../../../runtime/profiles/web/api/catalog.rs"]
 mod profile_web_catalog;
 mod provider_members;
@@ -197,6 +195,9 @@ pub use encode_catalog::catalog_contract as encode_catalog_contract;
 pub use errors_catalog::catalog_contract as errors_catalog_contract;
 pub use execution::*;
 pub use frontend::*;
+pub use gpu_catalog::catalog_contract as gpu_catalog_contract;
+pub use gui_catalog::{catalog_contract as gui_catalog_contract, gui_target_supported};
+pub use image_catalog::catalog_contract as image_catalog_contract;
 pub use interop_declarations_catalog::catalog_contract as interop_declarations_catalog_contract;
 pub use interop_declarations_catalog::{
     C_OUTPUT_BUFFER_TYPE, C_OUTPUT_ERROR_TAGS, C_OUTPUT_ERROR_TYPE, C_STRING_ERROR_TAGS,
@@ -213,9 +214,9 @@ pub use math_values_catalog::{
     catalog_contract as math_values_catalog_contract, math_angle_constant,
 };
 pub use net_declarations_catalog::catalog_contract as net_declarations_catalog_contract;
-pub use net_values_catalog::catalog_contract as net_values_catalog_contract;
-pub use gpu_catalog::catalog_contract as gpu_catalog_contract;
-pub use image_catalog::catalog_contract as image_catalog_contract;
+pub use net_values_catalog::{
+    catalog_contract as net_values_catalog_contract, LAUNCH_ROUTES as NET_LAUNCH_ROUTES,
+};
 pub use observability_catalog::catalog_contract as observability_catalog_contract;
 pub use official_db_catalog::catalog_contract as official_db_catalog_contract;
 pub use official_db_catalog::{
@@ -285,30 +286,22 @@ pub use parse_values_catalog::{
 };
 pub use path_catalog::catalog_contract as path_catalog_contract;
 pub use path_catalog::PATH_RELATIVE_TO_PARAMETER_NAMES;
-pub use profile_gpu_gui_catalog::{
-    audio_contract as profile_audio_catalog_contract, gui_contract as profile_gui_catalog_contract,
+pub use profile_audio_catalog::{
+    audio_contract as profile_audio_catalog_contract,
     AUDIO_ABI_VARIANT as PROFILE_AUDIO_ABI_VARIANT, AUDIO_CONFORMANCE_MASK,
     AUDIO_NAMESPACE as PROFILE_AUDIO_NAMESPACE, AUDIO_PROFILE_ID as PROFILE_AUDIO_ID,
     AUDIO_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL,
 };
-pub use profile_gpu_gui_catalog::{
-    direct_symbol as profile_gpu_gui_direct_symbol, graphics_conformance_mask,
-    graphics_desktop_target, graphics_launch_route, graphics_parameter_ownership,
-    graphics_profile_abi, graphics_profile_version_supported, graphics_provider_mask,
-    graphics_target_supported, GraphicsProfileArtifact, GraphicsProfileProvider,
-    GRAPHICS_PROFILE_VERSION, GUI_ABI_VARIANT as PROFILE_GUI_ABI_VARIANT, GUI_CONFORMANCE_MASK,
-    GUI_NAMESPACE as PROFILE_GUI_NAMESPACE, GUI_PROFILE_ID as PROFILE_GUI_ID, GUI_SYSTEM_MASK,
-    SYSTEM_GUI_LAUNCH_SYMBOL,
+pub use profile_audio_catalog::{
+    direct_symbol as profile_audio_direct_symbol, graphics_conformance_mask, graphics_launch_route,
+    graphics_parameter_ownership, graphics_profile_abi, graphics_profile_version_supported,
+    graphics_provider_mask, graphics_target_supported, GraphicsProfileArtifact,
+    GraphicsProfileProvider, GRAPHICS_PROFILE_VERSION,
 };
 pub use profile_host_catalog::catalog_contract as profile_host_catalog_contract;
 pub use profile_host_catalog::{
     direct_symbol as profile_host_direct_symbol, ABI_VARIANT as PROFILE_HOST_ABI_VARIANT,
     PROFILE_ID as PROFILE_HOST_ID, PROFILE_NAMESPACE as PROFILE_HOST_NAMESPACE,
-};
-pub use profile_net_catalog::catalog_contract as profile_net_catalog_contract;
-pub use profile_net_catalog::{
-    direct_symbol as profile_net_direct_symbol, ABI_VARIANT as PROFILE_NET_ABI_VARIANT,
-    PROFILE_ID as PROFILE_NET_ID, PROFILE_NAMESPACE as PROFILE_NET_NAMESPACE,
 };
 pub use profile_package_catalog::catalog_contract as profile_package_catalog_contract;
 pub use profile_package_catalog::{
@@ -326,11 +319,6 @@ pub use profile_service_catalog::{
     NAMED_RESPONSE_STATUSES, PROFILE_ID as PROFILE_SERVICE_ID,
     PROFILE_NAMESPACE as PROFILE_SERVICE_NAMESPACE, RESPONSE_STATUS_FROM_INT,
     RESPONSE_STATUS_OTHER_TAG,
-};
-pub use profile_system_catalog::catalog_contract as profile_system_catalog_contract;
-pub use profile_system_catalog::{
-    direct_symbol as profile_system_direct_symbol, ABI_VARIANT as PROFILE_SYSTEM_ABI_VARIANT,
-    PROFILE_ID as PROFILE_SYSTEM_ID, PROFILE_NAMESPACE as PROFILE_SYSTEM_NAMESPACE,
 };
 pub use profile_web_catalog::catalog_contract as profile_web_catalog_contract;
 pub use profile_web_catalog::{
@@ -471,6 +459,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     net_values_catalog_contract,
     observability_catalog_contract,
     gpu_catalog_contract,
+    gui_catalog_contract,
     image_catalog_contract,
     path_catalog_contract,
     parse_values_catalog_contract,
@@ -538,6 +527,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let net_values = catalog_ref(net_values_catalog_contract).clone();
     let observability = catalog_ref(observability_catalog_contract).clone();
     let gpu = catalog_ref(gpu_catalog_contract).clone();
+    let gui = catalog_ref(gui_catalog_contract).clone();
     let image = catalog_ref(image_catalog_contract).clone();
     let path = catalog_ref(path_catalog_contract).clone();
     let parse_values = catalog_ref(parse_values_catalog_contract).clone();
@@ -610,6 +600,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(gpu.frontend);
     contract.execution.extend(gpu.execution);
     contract.artifact_abis.extend(gpu.artifact_abis);
+    contract.surfaces.extend(gui.surfaces);
+    contract.frontend.extend(gui.frontend);
+    contract.execution.extend(gui.execution);
+    contract.artifact_abis.extend(gui.artifact_abis);
     contract.surfaces.extend(image.surfaces);
     contract.frontend.extend(image.frontend);
     contract.execution.extend(image.execution);

@@ -64,6 +64,6 @@ python3 docs/examples/gui/run.py minesweeper --stdout
 
 ## 関連する文書
 
-- [ゲームの実行ループと埋め込み](../../../../runtime/profiles/gpu-gui/reference.md#ゲームの実行ループと埋め込み)
+- [ゲームの実行ループと埋め込み](../../../../libraries/std/gui/reference.md#ゲームの実行ループと埋め込み)
 - [幅優先探索で最短経路](../../collections/shortest_path/README.md) — 隣接する頂点を近い順に調べる
 - [リバーシ](../reversi/README.md) — 8方向に石の並びを調べる

@@ -6,16 +6,14 @@ use super::super::{
     emit_io_diagnostic_result_conversion, emit_io_metadata_field_access,
     emit_native_callback_layout, emit_native_io_result_conversion, emit_native_service_handler,
     emit_official_parse_descriptor_bundle, emit_parse_result_owner_call,
-    emit_profile_net_descriptor_bundle, emit_profile_platform_descriptor_bundle,
-    emit_string_literal_ptr, emit_url_field_access, emit_value_expr, ensure_record_field_pointer,
-    extract_local_name_from_summary, infer_expr_source_type, instantiated_function_type,
-    intrinsic_unbox_for_type, is_official_parse_generic_symbol, is_profile_net_generic_symbol,
-    is_profile_platform_generic_symbol, map_type_token_to_llvm, native_callback_context_record,
-    native_closure_signature, native_function_arity, native_io_diagnostic_result,
-    native_io_error_result, native_record_boundary_plan, native_result_callback_error,
-    native_service_handler_index, panic_flow,
-    parse_result_llvm_type, platform_resource_consumes_first_argument, propagating_io_symbol,
-    reads_temporary_record,
+    emit_profile_platform_descriptor_bundle, emit_string_literal_ptr, emit_url_field_access,
+    emit_value_expr, ensure_record_field_pointer, extract_local_name_from_summary,
+    infer_expr_source_type, instantiated_function_type, intrinsic_unbox_for_type,
+    is_official_parse_generic_symbol, is_profile_platform_generic_symbol, map_type_token_to_llvm,
+    native_callback_context_record, native_closure_signature, native_function_arity,
+    native_io_diagnostic_result, native_io_error_result, native_record_boundary_plan,
+    native_result_callback_error, native_service_handler_index, panic_flow, parse_result_llvm_type,
+    platform_resource_consumes_first_argument, propagating_io_symbol, reads_temporary_record,
     register_closure_new_decl, register_direct_call_decl, register_field_access_decl,
     register_foreign_owner_decls, register_refcount_decls, register_unbox_decl,
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
@@ -686,10 +684,6 @@ fn native_factory(
     );
     if is_profile_platform_generic_symbol(symbol) {
         let descriptor = emit_profile_platform_descriptor_bundle(&mut wrapper);
-        instrs.extend(descriptor.instrs);
-        call_args.push((descriptor.ty, descriptor.operand));
-    } else if is_profile_net_generic_symbol(symbol) {
-        let descriptor = emit_profile_net_descriptor_bundle(&mut wrapper);
         instrs.extend(descriptor.instrs);
         call_args.push((descriptor.ty, descriptor.operand));
     } else if is_official_parse_generic_symbol(symbol) {

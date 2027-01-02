@@ -25,6 +25,9 @@ mod generated_v3_errors;
 #[path = "generated/v3/gpu.rs"]
 mod generated_v3_gpu;
 #[cfg(test)]
+#[path = "generated/v3/gui.rs"]
+mod generated_v3_gui;
+#[cfg(test)]
 #[path = "generated/v3/image.rs"]
 mod generated_v3_image;
 #[cfg(test)]
@@ -186,6 +189,16 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
                 }),
         )
         .chain(
+            generated_v3_gui::EXPORTS
+                .iter()
+                .map(|export| GeneratedExpectedExport {
+                    canonical_path: export.canonical_path,
+                    symbol: export.symbol,
+                    abi_kind: export.abi_kind,
+                    checked_symbol: export.checked_symbol,
+                }),
+        )
+        .chain(
             generated_v3_image::EXPORTS
                 .iter()
                 .map(|export| GeneratedExpectedExport {
@@ -317,6 +330,7 @@ mod tests {
         check!(generated_v3_math);
         check!(generated_v3_net);
         check!(generated_v3_gpu);
+        check!(generated_v3_gui);
         check!(generated_v3_image);
         check!(generated_v3_log);
         check!(generated_v3_parse);
@@ -376,6 +390,7 @@ mod tests {
                 || super::errors::abi::owns(&export)
                 || super::cli::abi::owns(&export)
                 || crate::std_gpu::owns(&export)
+                || crate::std_gui::owns(&export)
                 || crate::std_image::owns(&export)
                 || super::os::abi::owns(&export)
                 || super::path::abi::owns(&export)

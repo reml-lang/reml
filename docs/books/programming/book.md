@@ -39362,22 +39362,22 @@ TCPの`connect`成功が示すのは、transport（通信路）の接続を確�
 ```reml
 module Book.V11.SocketSurface
 
-use std.net.socket.tcp as Tcp
-use std.net.socket.udp as Udp
+use std.net.tcp as Tcp
+use std.net.udp as Udp
 
 fn main() -> int {
-  let _: Url -> Result<TcpStream, NetError> = Tcp.connect
-  let _: Url -> Result<TcpListener, NetError> = Tcp.listen
-  let _: Url -> Result<UdpSocket, NetError> = Udp.bind
+  let _: (SocketAddress, ConnectOptions) -> Result<TcpStream, NetError> = Tcp.connect
+  let _: (SocketAddress, ListenOptions) -> Result<TcpListener, NetError> = Tcp.bind
+  let _: (SocketAddress, UdpOptions) -> Result<UdpSocket, NetError> = Udp.bind
   0
 }
 ```
 
-このコードはTCPとUDPの公開型表面を一か所で確認します。`Tcp.connect`は`Url`から`Result<TcpStream, NetError>`、`Tcp.listen`は`Result<TcpListener, NetError>`、`Udp.bind`は`Result<UdpSocket, NetError>`を返す関数として束縛します。ここでは関数を呼ばず、期待するsignatureと一致することを型検査します。
+このコードはTCPとUDPの公開型表面を一か所で確認します。3つの関数は、どれも数値の`SocketAddress`と設定を受け取ります。`Tcp.connect`は`Result<TcpStream, NetError>`、`Tcp.bind`は`Result<TcpListener, NetError>`、`Udp.bind`は`Result<UdpSocket, NetError>`を返す関数として束縛します。ここでは関数を呼ばず、期待するsignatureと一致することを型検査します。
 
 現行の公開`check`と`test`は通ります。この関数値fixture自体は通信を行いませんが、別のdirect fixtureで`Tcp.connect`と`Udp.bind`へ到達すると、公開MIRは対象operation IDを保持した`execution.mir.operation_unsupported`で停止します。socket作成や通信の成功を主張せず、engine境界を明示します。
 
-別の固定パイプラインには、TCPのconnect、listen、accept、close、lifecycleと、UDPのsend、receive、close、lifecycleをloopbackで確認するruntime責任層があります。さらにTCPは`read(stream, max_bytes)`、`write(stream, bytes)`、`shutdown(stream, ShutdownMode)`を公開し、partial read、write count、EOF、half-close、close後失効を動的loopback portで固定します。
+別の固定パイプラインには、TCPのconnect、bind、accept、close、lifecycleと、UDPのsend、receive、close、lifecycleをloopbackで確認するruntime責任層があります。さらにTCPは`read(stream, max_bytes, cancellation)`、`write(stream, bytes, cancellation)`、`shutdown(stream, direction)`を公開し、partial read、write count、EOF、half-close、close後失効を動的loopback portで固定します。
 
 loopback成功はinternet reachabilityを証明しません。DNS、router、firewall、proxy、TLS、外部serverは経路に含まれません。また、一つのnative対象で通ったことをAOT、JIT、Wasmなど公開engine間のparityへ一般化しません。
 

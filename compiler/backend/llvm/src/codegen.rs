@@ -694,12 +694,9 @@ fn native_artifact_shape(symbol: &str) -> Option<&'static reml_contracts::stdlib
             .chain(reml_contracts::stdlib::v3::official_testing_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_text_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_host_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_gui_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_audio_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_net_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_package_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_service_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_system_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_platform_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_web_catalog_contract().artifact_abis)
         {
@@ -728,10 +725,7 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
     else {
         return None;
     };
-    if is_profile_platform_generic_symbol(symbol)
-        || is_profile_net_generic_symbol(symbol)
-        || is_official_parse_generic_symbol(symbol)
-    {
+    if is_profile_platform_generic_symbol(symbol) || is_official_parse_generic_symbol(symbol) {
         let descriptor = parameters.pop()?;
         if descriptor.name != "descriptor_bundle" {
             return None;
@@ -745,13 +739,11 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
     }
     let runtime_profile_abi = symbol.starts_with("reml_profile_host_")
         || symbol.starts_with("reml_std_gpu_")
-        || symbol.starts_with("reml_profile_gui_")
+        || symbol.starts_with("reml_std_gui_")
         || symbol.starts_with("reml_profile_audio_")
         || symbol.starts_with("reml_std_image_")
-        || symbol.starts_with("reml_profile_net_")
         || symbol.starts_with("reml_profile_package_")
         || symbol.starts_with("reml_profile_service_")
-        || symbol.starts_with("reml_profile_system_")
         || symbol.starts_with("reml_profile_platform_")
         || symbol.starts_with("reml_profile_web_");
     let transfers_owned_parameter = runtime_profile_abi
@@ -793,12 +785,8 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
                         | "reml_official_db_value_v1"
                         | "reml_official_locale_value_v1"
                         | "reml_profile_host_value_v1"
-                        | "reml_profile_gui_value_v1"
-                        | "reml_profile_net_value_v1"
-                        | "reml_profile_net_descriptor_bundle_v1"
                         | "reml_profile_package_value_v1"
                         | "reml_profile_service_value_v1"
-                        | "reml_profile_system_value_v1"
                         | "reml_profile_platform_value_v1"
                         | "reml_profile_platform_descriptor_bundle_v1"
                         | "reml_official_parse_value_v1"
@@ -847,13 +835,6 @@ fn is_profile_platform_generic_symbol(symbol: &str) -> bool {
     )
 }
 
-fn is_profile_net_generic_symbol(symbol: &str) -> bool {
-    matches!(
-        symbol,
-        "reml_profile_net_tcp_close_v1" | "reml_profile_net_tcp_close_v2"
-    )
-}
-
 fn is_official_parse_generic_symbol(symbol: &str) -> bool {
     symbol.starts_with("reml_official_parse_tooling_")
 }
@@ -863,23 +844,6 @@ fn emit_profile_platform_descriptor_bundle(ssa: &mut LlvmBuilder) -> EmittedValu
     let symbol = "@reml_profile_platform_descriptor_bundle_v1";
     ssa.register_decl(format!("declare {pointer} {symbol}()"));
     let result = ssa.new_tmp("profile_platform_descriptor");
-    EmittedValue {
-        ty: pointer.clone(),
-        operand: result.clone(),
-        instrs: vec![LlvmInstr::Call {
-            result: Some(result),
-            ret_ty: pointer,
-            callee: symbol.into(),
-            args: Vec::new(),
-        }],
-    }
-}
-
-fn emit_profile_net_descriptor_bundle(ssa: &mut LlvmBuilder) -> EmittedValue {
-    let pointer = ssa.pointer_type();
-    let symbol = "@reml_profile_net_descriptor_bundle_v1";
-    ssa.register_decl(format!("declare {pointer} {symbol}()"));
-    let result = ssa.new_tmp("profile_net_descriptor");
     EmittedValue {
         ty: pointer.clone(),
         operand: result.clone(),
@@ -1002,7 +966,6 @@ enum BoundaryCatalog {
     OfficialText,
     OfficialTesting,
     ProfileService,
-    ProfileNet,
 }
 
 impl BoundaryCatalog {
@@ -1036,7 +999,6 @@ impl BoundaryCatalog {
             Self::OfficialText => shared!(v3::official_text_catalog_contract),
             Self::OfficialTesting => shared!(v3::official_testing_catalog_contract),
             Self::ProfileService => shared!(v3::profile_service_catalog_contract),
-            Self::ProfileNet => shared!(v3::profile_net_catalog_contract),
         }
     }
 }
@@ -1059,6 +1021,38 @@ fn native_record_boundary_plan(symbol: &str) -> Option<NativeRecordBoundaryPlan>
     plan
 }
 
+/// この操作を提供するパッケージが、標準の型と同じ名前で項目の違うレコードを宣言しているか。
+/// そのときは、標準の型の並びに直してはいけない。
+fn provider_redeclares_record(symbol: &str, ty: &str) -> bool {
+    use reml_contracts::stdlib::v3::{SurfaceDeclaration, TypeDeclarationKind};
+    let record = |catalog: &BoundaryCatalog| {
+        let surfaces = &catalog.contract().surfaces;
+        surfaces.iter().find_map(|surface| {
+            let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
+                return None;
+            };
+            match &declaration.declaration {
+                TypeDeclarationKind::Record { fields } if surface.canonical_path == ty => {
+                    Some(fields)
+                }
+                _ => None,
+            }
+        })
+    };
+    let Some(standard) = record(&BoundaryCatalog::Authored) else {
+        return false;
+    };
+    BoundaryCatalog::BASE[1..].iter().any(|catalog| {
+        record(catalog).is_some_and(|fields| fields != standard)
+            && catalog
+                .contract()
+                .artifact_abis
+                .iter()
+                .flat_map(|abi| &abi.providers)
+                .any(|provider| provider.symbol == symbol)
+    })
+}
+
 fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoundaryPlan> {
     use reml_contracts::stdlib::v3::{AbiOwnerKey, AbiShape, AbiType};
     if keeps_structural_records(symbol) {
@@ -1069,16 +1063,11 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
     let official_testing = symbol.starts_with("reml_official_testing_");
     let profile_service_record = symbol.starts_with("reml_profile_service_http_")
         || symbol == "reml_profile_service_supervisor_supervisor_v1";
-    let profile_address_options = matches!(
-        symbol,
-        PROFILE_TCP_CONNECT_SYMBOL | "reml_profile_net_udp_bind_v1"
-    );
     let catalogs = BoundaryCatalog::BASE
         .iter()
         .chain(official_text.then_some(&BoundaryCatalog::OfficialText))
         .chain(official_testing.then_some(&BoundaryCatalog::OfficialTesting))
         .chain(profile_service_record.then_some(&BoundaryCatalog::ProfileService))
-        .chain(profile_address_options.then_some(&BoundaryCatalog::ProfileNet))
         .map(|catalog| catalog.contract())
         .collect::<Vec<_>>();
     let abi = catalogs
@@ -1114,8 +1103,6 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
         RecordBoundaryConversion::for_official_locale_type
     } else if profile_service_record {
         RecordBoundaryConversion::for_profile_service_type
-    } else if profile_address_options {
-        RecordBoundaryConversion::for_profile_address_options
     } else if matches!(
         symbol,
         "reml_official_time_parse_rfc3339_v1"
@@ -1129,7 +1116,9 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
         RecordBoundaryConversion::for_type
     };
     let pointer_plan = |abi_ty: &AbiType, logical_ty: &reml_contracts::stdlib::TypeExpr| {
-        matches!(abi_ty, AbiType::Pointer { .. })
+        let redeclared = matches!(logical_ty, reml_contracts::stdlib::TypeExpr::Named { path, .. }
+            if provider_redeclares_record(symbol, path));
+        (matches!(abi_ty, AbiType::Pointer { .. }) && !redeclared)
             .then(|| RecordBoundaryConversion::for_type_expr_with(logical_ty, plan_type))
             .flatten()
     };
@@ -4823,8 +4812,10 @@ impl CodegenContext {
                                 .is_some_and(reml_contracts::stdlib::v3::graphics_launch_route)
                             || builtin_api_routes::resolve_direct_symbol(id)
                                 == Some(reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL)
+                            || reml_contracts::stdlib::v3::NET_LAUNCH_ROUTES
+                                .iter()
+                                .any(|(path, _)| id == StdApiId::from_canonical_path(path))
                             || [
-                                "profile.net.tcp.connect",
                                 "std.io.watch",
                                 "std.io.watch_with_limits",
                                 "official.archive.extract",
@@ -7407,7 +7398,6 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
 }
 
 const LAUNCH_CAPABILITIES_GLOBAL: &str = "@__reml_launch_capabilities";
-const PROFILE_TCP_CONNECT_SYMBOL: &str = "reml_profile_net_tcp_connect_v2";
 
 fn platform_resource_consumes_first_argument(symbol: &str) -> bool {
     matches!(
@@ -7428,13 +7418,13 @@ fn platform_resource_uses_native_launch_id(symbol: &str) -> bool {
 fn uses_native_launch_id(symbol: &str) -> bool {
     reml_contracts::stdlib::v3::FFI_LAUNCH_ROUTES
         .iter()
+        .chain(&reml_contracts::stdlib::v3::NET_LAUNCH_ROUTES)
         .any(|(_, guarded)| symbol == *guarded)
         || platform_resource_uses_native_launch_id(symbol)
         || reml_contracts::stdlib::v3::graphics_launch_route(symbol)
         || matches!(
             symbol,
-            PROFILE_TCP_CONNECT_SYMBOL
-                | reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL
+            reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL
                 | "reml_std_io_watch"
                 | "reml_std_io_watch_with_limits"
                 | "reml_official_archive_extract_v2"
@@ -7603,18 +7593,10 @@ fn build_c_main_wrapper(
             ssa.register_decl(format!("declare i64 {symbol}()"));
             (symbol.to_owned(), Vec::new())
         } else {
-            use reml_contracts::stdlib::v3::{
-                AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK, GUI_SYSTEM_MASK,
-                SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GUI_LAUNCH_SYMBOL,
-            };
-            let symbol =
-                if graphics_provider_mask & (AUDIO_SYSTEM_MASK | AUDIO_CONFORMANCE_MASK) != 0 {
-                    format!("@{SYSTEM_AUDIO_LAUNCH_SYMBOL}")
-                } else if graphics_provider_mask & GUI_SYSTEM_MASK != 0 {
-                    format!("@{SYSTEM_GUI_LAUNCH_SYMBOL}")
-                } else {
-                    "@reml_capture_graphics_launch_v1".into()
-                };
+            let symbol = format!(
+                "@{}",
+                reml_contracts::stdlib::v3::SYSTEM_AUDIO_LAUNCH_SYMBOL
+            );
             ssa.register_decl(format!("declare i64 {symbol}(i64)"));
             (
                 symbol,
@@ -24010,7 +23992,7 @@ fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
     static RECORDS: std::sync::OnceLock<HashSet<Vec<String>>> = std::sync::OnceLock::new();
     RECORDS.get_or_init(|| {
         use reml_contracts::stdlib::v3::{
-            gpu_catalog_contract, profile_audio_catalog_contract, profile_gui_catalog_contract,
+            gpu_catalog_contract, gui_catalog_contract, profile_audio_catalog_contract,
             SurfaceDeclaration, TypeDeclarationKind,
         };
 
@@ -24018,7 +24000,7 @@ fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
         let profiles = [
             profile_audio_catalog_contract(),
             gpu_catalog_contract(),
-            profile_gui_catalog_contract(),
+            gui_catalog_contract(),
         ]
         .into_iter()
         .flat_map(|contract| contract.surfaces)
@@ -24043,11 +24025,15 @@ fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
     })
 }
 
-use reml_contracts::stdlib::v3::declaration_order_audio_record as is_audio_abi_record;
-
 // プロファイルの値レコードは runtime_owned_record で確保する。
 // match で Result から取り出した値を引き継ぐときにも同じ ARC 規則を使う。
 use reml_contracts::stdlib::v3::declaration_order_record as is_graphics_abi_record;
+
+/// ランタイムとの受け渡しで並べ替えないレコードか調べる。
+/// 宣言順で作るレコードと、ランタイムがフィールド名で読む `std.gui.native` のレコードが当たる。
+fn keeps_record_layout(name: &str) -> bool {
+    is_graphics_abi_record(name) || reml_contracts::stdlib::v3::is_gui_record(name)
+}
 
 /// Public functions and resource method bridges that return a native IoError.
 /// Codec calls use the Diagnostic contract.
@@ -24524,9 +24510,8 @@ impl RecordBoundaryConversion {
         if nominal_name == reml_contracts::float_math::complex::TYPE_NAME {
             return None;
         }
-        // GPU のレコードは宣言順のまま読む。`GpuDeviceInfo` は値の番地で出どころを確かめるので、
-        // 並べ替えて別の値にすると開けなくなる。
-        if is_graphics_abi_record(nominal_name) {
+        // `GpuDeviceInfo` は値の番地で出どころを確かめるので、並べ替えて別の値にすると開けなくなる。
+        if keeps_record_layout(nominal_name) {
             return None;
         }
         let (canonical_path, declaration) = reml_contracts::stdlib::v3::authored_contract_ref()
@@ -24564,7 +24549,7 @@ impl RecordBoundaryConversion {
             .iter()
             .filter(|surface| {
                 surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME
-                    && !is_graphics_abi_record(&surface.canonical_path)
+                    && !keeps_record_layout(&surface.canonical_path)
             })
             .filter_map(|surface| {
                 let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
@@ -24629,10 +24614,6 @@ impl RecordBoundaryConversion {
         } else {
             Self::for_type(path)
         }
-    }
-
-    fn for_profile_address_options(path: &str) -> Option<Self> {
-        matches!(path, "ConnectOptions" | "UdpOptions").then(|| Self::Record(path.into()))
     }
 
     fn for_type_expr_with(
@@ -25070,7 +25051,7 @@ fn authored_record_for_structural_type(ty: &str) -> Option<String> {
         .iter()
         .filter(|surface| {
             surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME
-                && !is_graphics_abi_record(&surface.canonical_path)
+                && !keeps_record_layout(&surface.canonical_path)
         })
         .filter_map(|surface| {
             let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
@@ -25108,8 +25089,7 @@ fn emit_record_layout_leaf_conversion(
         official_locale_catalog_contract, official_math_catalog_contract,
         official_net_catalog_contract, official_testing_catalog_contract,
         official_text_catalog_contract, official_time_catalog_contract,
-        profile_net_catalog_contract, profile_service_catalog_contract, RecordLayout,
-        SurfaceDeclaration, TypeDeclarationKind,
+        profile_service_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
     };
     let official_time = is_official_time_record(name);
     let official_testing = is_official_testing_record(name);
@@ -25125,8 +25105,6 @@ fn emit_record_layout_leaf_conversion(
         official_locale_catalog_contract().surfaces
     } else if name == "RequestOptions" {
         official_net_catalog_contract().surfaces
-    } else if matches!(name, "ConnectOptions" | "UdpOptions") {
-        profile_net_catalog_contract().surfaces
     } else if PROFILE_SERVICE_RECORD_TYPES.contains(&name) {
         profile_service_catalog_contract().surfaces
     } else {
@@ -25363,8 +25341,8 @@ fn collect_record_layouts(functions: &[MirFunction]) -> HashMap<String, Vec<Stri
         .entry("Datagram".to_string())
         .or_insert_with(|| vec!["bytes".to_string(), "peer".to_string()]);
     layouts
-        .entry("SocketAddr".to_string())
-        .or_insert_with(|| vec!["host".to_string(), "port".to_string()]);
+        .entry("SocketAddress".to_string())
+        .or_insert_with(|| vec!["address".to_string(), "port".to_string()]);
     // 利用者が標準の型と同じ名前で別の項目を持つ型を作ったときは、利用者の項目で読む。
     for function in functions {
         for expr in &function.exprs {
@@ -25425,8 +25403,8 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         official_math_catalog_contract, official_parse_catalog_contract,
         official_testing_catalog_contract, official_text_catalog_contract,
         official_time_catalog_contract, profile_audio_catalog_contract,
-        profile_gui_catalog_contract, profile_host_catalog_contract,
-        profile_service_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
+        profile_host_catalog_contract, profile_service_catalog_contract, RecordLayout,
+        SurfaceDeclaration, TypeDeclarationKind,
     };
 
     let mut layouts = HashMap::new();
@@ -25444,17 +25422,14 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         profile_host_catalog_contract(),
         profile_service_catalog_contract(),
     ];
-    let graphics_abi_records = [
-        profile_gui_catalog_contract(),
-        profile_audio_catalog_contract(),
-    ]
-    .into_iter()
-    .flat_map(|contract| contract.surfaces)
-    .filter(|surface| !uses_structural_record_layout(&surface.canonical_path));
+    let audio_abi_records = profile_audio_catalog_contract()
+        .surfaces
+        .into_iter()
+        .filter(|surface| !uses_structural_record_layout(&surface.canonical_path));
     for surface in contracts
         .into_iter()
         .flat_map(|contract| contract.surfaces)
-        .chain(graphics_abi_records)
+        .chain(audio_abi_records)
     {
         let SurfaceDeclaration::Type(declaration) = surface.declaration else {
             continue;
@@ -25777,10 +25752,10 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             | "AudioTakeReason"
     ) {
         use reml_contracts::stdlib::v3::{
-            gpu_catalog_contract, interop_declarations_catalog_contract,
+            gpu_catalog_contract, gui_catalog_contract, interop_declarations_catalog_contract,
             official_archive_catalog_contract, profile_audio_catalog_contract,
-            profile_gui_catalog_contract, profile_host_catalog_contract,
-            profile_service_catalog_contract, profile_web_catalog_contract, SurfaceDeclaration,
+            profile_host_catalog_contract, profile_service_catalog_contract,
+            profile_web_catalog_contract, SurfaceDeclaration,
         };
         let path = format!("{time_owner}::{ctor}");
         let contract = match time_owner {
@@ -25788,7 +25763,7 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             "WebErrorKind" => profile_web_catalog_contract(),
             "GpuErrorKind" => gpu_catalog_contract(),
             "GuiErrorKind" | "GuiEvent" | "GuiMessageKind" | "GuiRenderer" => {
-                profile_gui_catalog_contract()
+                gui_catalog_contract()
             }
             "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => {
                 profile_audio_catalog_contract()
@@ -25948,7 +25923,7 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
         }
         return None;
     }
-    if owner == "ShutdownMode" || owner.ends_with(".ShutdownMode") {
+    if owner == "ShutdownDirection" || owner.ends_with(".ShutdownDirection") {
         return match ctor {
             "Read" => Some(0),
             "Write" => Some(1),

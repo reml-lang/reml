@@ -1,5 +1,5 @@
 module Profiles.Star
-use package(GuiProfile).profile.gui as Gui
+use std.gui.native as Gui
 
 fn score_text(score: int) -> PaintText =
   { x: 16, baseline: 30, size: 18, argb: 4294967295, label: "得点 {score}" }

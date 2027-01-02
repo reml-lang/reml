@@ -1,5 +1,5 @@
 module Profiles.SystemCanvas
-use package(GuiProfile).profile.gui as Gui
+use std.gui.native as Gui
 
 fn draw(canvas: &write Canvas, left: int) -> Result<(), GuiError> !{gui, write} {
     let background: PaintRect = { x: 0, y: 0, width: 192, height: 128, argb: 4278190335 }
@@ -72,7 +72,7 @@ fn start(automatic: bool) -> int {
     | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 1
     | Ok(app) -> match run(app, automatic) with
         | Ok(status) -> status
-        | Err(error) -> if error.kind == GuiErrorKind.ProviderMissing then 44 else 2
+        | Err(error) -> if error.code == "std.gui.renderer_missing" then 44 else 2
 }
 
 fn main() -> int { start(false) }

@@ -58,6 +58,6 @@ python3 docs/examples/gui/run.py temperature --stdout
 
 ## 関連する文書
 
-- [GUI のイベント受信と描画](../../../../runtime/profiles/gpu-gui/reference.md#イベント受信と描画)
+- [GUI のイベント受信と描画](../../../../libraries/std/gui/reference.md#イベント受信と描画)
 - [文字列と数値の変換](../../../../libraries/std/text/reference.md#54-portable検索scalar変換契約)
 - [標準ライブラリの数値演算](../../../../libraries/std/math/reference.md)

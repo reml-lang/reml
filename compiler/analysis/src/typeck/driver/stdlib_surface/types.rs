@@ -536,14 +536,6 @@ pub(in super::super) fn apply_profile_host_types(env: &mut TypeEnv) {
     );
 }
 
-pub(in super::super) fn apply_profile_net_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_net_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_profile_package_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
@@ -557,22 +549,6 @@ pub(in super::super) fn apply_profile_service_types(env: &mut TypeEnv) {
         env,
         Span::default(),
         &reml_contracts::stdlib::v3::profile_service_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_system_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_system_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_gui_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_gui_catalog_contract(),
     );
 }
 
@@ -989,26 +965,11 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         span,
         &catalog_ref(v3::concurrency_channel_atomic_catalog_contract),
     );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::declaration_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::observability_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::gpu_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::image_catalog_contract),
-    );
+    apply_contract_types(env, span, &catalog_ref(v3::declaration_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::observability_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::gpu_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::gui_catalog_contract));
+    apply_contract_types(env, span, &catalog_ref(v3::image_catalog_contract));
 
     apply_contract_types(
         env,

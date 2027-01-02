@@ -42,10 +42,10 @@ def run_aot(env, mode):
     host = {key: val for key, val in env.items()
             if not key.startswith("REML_GUI_") and key not in
             ("REML_RUNTIME_PATH", "REML_RUST_RUNTIME_PATH")}
-    messages = build_tests("tools/reml/Cargo.toml", "profile_gpu_gui", host,
+    messages = build_tests("tools/reml/Cargo.toml", "std_gui", host,
                            ("orc-jit", PROBE))
     tests = [item["executable"] for item in messages if item.get("executable")
-             and item.get("target", {}).get("name") == "profile_gpu_gui"]
+             and item.get("target", {}).get("name") == "std_gui"]
     if len(tests) != 1:
         raise ValueError("公開 AOT の試験プログラムを特定できません")
     names = ["build_desktop_examples"] if mode == "examples" else [

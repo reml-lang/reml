@@ -645,7 +645,7 @@ typed contract projectionはcanonical path、type fingerprint、failure envelope
 
 ### 現行補足――RNDPECH追補: network/data operation identity
 
-frontend value registryはTCP data-plane三操作を正準pathで型付けし、`read`は`(TcpStream, Int) -> Result<Bytes, NetError>`、`write`は`(TcpStream, Bytes) -> Result<Int, NetError>`、`shutdown`は`(TcpStream, ShutdownMode) -> Result<Unit, NetError>`とします。MIR wireへ運ぶoperation IDはcanonical manifestから導出し、alias綴りをengine固有名として固定しません。
+frontend value registryはTCP data-plane三操作を正準pathで型付けし、`read`は`(TcpStream, uint, Cancellation) -> Result<bytes, NetError>`、`write`は`(TcpStream, bytes, Cancellation) -> Result<uint, NetError>`、`shutdown`は`(TcpStream, ShutdownDirection) -> Result<(), NetError>`とします。MIR wireへ運ぶoperation IDはcanonical manifestから導出し、alias綴りをengine固有名として固定しません。
 
 URL/JSON/Schema/Migrationは同じIDでinterpreter dispatchへ接続しています。HTTP/socketはIDを認識したうえでunsupportedとなるため、lowering成功と意味実装成功をavailability projectionで分けます。
 

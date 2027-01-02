@@ -1,6 +1,6 @@
 //! Implements operations for the `std.os.signal` facade.
 //!
-//! Wave C Patch M-1 consolidates sending, receiving, capability checks, and platform integration here.
+//! Sending, subscribing, capability checks, and platform integration are here.
 //! The POSIX bridge is in `platform/posix/signal.rs`, the runtime type is in
 //! `runtime/signal.rs`, and capability metadata is in
 //! `capability/signal.rs`.
@@ -13,14 +13,7 @@ use crate::runtime::{Signal, SignalError, SignalErrorKind};
 use crate::stage::{StageId, StageRequirement};
 
 use super::process::ProcessId;
-use super::signal::{
-    SignalDetail, CAP_SIGNAL, EFFECTS_SIGNAL, EFFECTS_SIGNAL_BLOCKING, EFFECTS_SIGNAL_PROCESS,
-};
-
-#[cfg(any(feature = "time", feature = "metrics"))]
-use crate::time::{Duration, Timestamp};
-#[cfg(not(any(feature = "time", feature = "metrics")))]
-use std::time::{Duration, SystemTime as Timestamp};
+use super::signal::{SignalSubscription, CAP_SIGNAL, EFFECTS_SIGNAL, EFFECTS_SIGNAL_PROCESS};
 
 /// Sends a signal to the specified process.
 pub fn send(pid: ProcessId, signal: Signal) -> Result<(), SignalError> {
@@ -44,26 +37,19 @@ pub fn send(pid: ProcessId, signal: Signal) -> Result<(), SignalError> {
     ))
 }
 
-/// Waits for the specified signal.
-pub fn wait(signals: &[Signal], timeout: Option<Duration>) -> Result<SignalDetail, SignalError> {
-    ensure_signal_capability(EFFECTS_SIGNAL_BLOCKING)?;
-    if signals.is_empty() {
-        return Err(SignalError::new(
-            SignalErrorKind::InvalidSignal,
-            "wait 対象シグナルが空です",
-        ));
+/// Starts receiving the signals that reach this process.
+pub(crate) fn subscribe(signals: Vec<Signal>) -> Result<SignalSubscription, SignalError> {
+    ensure_signal_capability(EFFECTS_SIGNAL)?;
+    #[cfg(unix)]
+    return SignalSubscription::new(signals);
+    #[cfg(not(unix))]
+    {
+        drop(signals);
+        Err(SignalError::new(
+            SignalErrorKind::Unsupported,
+            "signal subscriptions are not available on this target",
+        ))
     }
-    if timeout.is_some_and(|value| value.is_zero()) {
-        return Err(SignalError::new(
-            SignalErrorKind::TimedOut,
-            "timeout が経過しました",
-        ));
-    }
-
-    Err(SignalError::new(
-        SignalErrorKind::Unsupported,
-        "signal wait backend is not available on this runtime",
-    ))
 }
 
 /// Sends a signal to the current process.
@@ -117,16 +103,4 @@ fn map_platform_signal_error(error: platform::PlatformError) -> SignalError {
         }
     };
     SignalError::new(kind, error.to_string())
-}
-
-/// Returns the current time.
-pub(super) fn current_timestamp() -> Timestamp {
-    #[cfg(any(feature = "time", feature = "metrics"))]
-    {
-        crate::time::now().unwrap_or_else(|_| Timestamp::unix_epoch())
-    }
-    #[cfg(not(any(feature = "time", feature = "metrics")))]
-    {
-        Timestamp::now()
-    }
 }

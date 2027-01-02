@@ -1,6 +1,6 @@
 //! 公開 AOT の値を検査してから制御側の Session へ渡す。
 use super::{Clip, Cue, Error, Session, Voice};
-use crate::profile_graphics::{error_record, named_record};
+use crate::native_record::{error_record, named_record};
 use reml_contracts::stdlib::v3::{AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK};
 use std::collections::BTreeMap;
 use std::ffi::{c_void, CStr};
@@ -363,7 +363,7 @@ pub extern "C" fn reml_profile_audio_wake_at_remaining_v1(
 ) -> Ptr {
     boundary(|| {
         let frames = number(frames)?;
-        let window = crate::profile_gui::audio_window(window).map_err(|_| Error::StaleId)?;
+        let window = crate::std_gui::audio_window(window).map_err(|_| Error::StaleId)?;
         with_session(session, |s| {
             s.watch_window(&window)?;
             s.wake_at_remaining(frames)

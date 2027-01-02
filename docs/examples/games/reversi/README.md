@@ -62,5 +62,5 @@ python3 docs/examples/gui/run.py reversi --stdout
 
 ## 関連する文書
 
-- [ゲームの実行ループと埋め込み](../../../../runtime/profiles/gpu-gui/reference.md#ゲームの実行ループと埋め込み)
+- [ゲームの実行ループと埋め込み](../../../../libraries/std/gui/reference.md#ゲームの実行ループと埋め込み)
 - [マインスイーパー](../minesweeper/README.md) — 周囲8マスの地雷を数える

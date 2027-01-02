@@ -33,3 +33,5 @@ mod env_lane;
 mod platform_info_lane;
 mod process_lane;
 mod signal_lane;
+#[cfg(unix)]
+mod signal_subscription;

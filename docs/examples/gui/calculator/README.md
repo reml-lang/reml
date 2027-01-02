@@ -59,5 +59,5 @@ python3 docs/examples/gui/run.py calculator --stdout
 
 ## 関連する文書
 
-- [GUI のイベント受信と描画](../../../../runtime/profiles/gpu-gui/reference.md#イベント受信と描画)
+- [GUI のイベント受信と描画](../../../../libraries/std/gui/reference.md#イベント受信と描画)
 - [四則演算の電卓](../../parsing/calculator/README.md) — 式を読み取り、演算子の優先順位に従って計算する

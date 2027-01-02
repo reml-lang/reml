@@ -41,7 +41,7 @@ fn net_operation_generated_records_allow_field_reads() {
     let report = check(
         r#"
 fn datagram_bytes(value: Datagram) -> bytes { value.bytes }
-fn datagram_peer(value: Datagram) -> SocketAddr { value.peer }
+fn datagram_peer(value: Datagram) -> SocketAddress { value.peer }
 fn http_kind(value: HttpError) -> HttpErrorKind { value.kind }
 fn http_cause(value: HttpError) -> Option<NetError> { value.cause }
 fn net_kind(value: NetError) -> NetErrorKind { value.kind }
@@ -54,7 +54,7 @@ fn net_url(value: NetError) -> Option<Url> { value.url }
 #[test]
 fn net_operation_generated_records_reject_raw_literals() {
     for source in [
-        r#"fn bad(bytes: bytes, peer: SocketAddr) -> Datagram { { bytes: bytes, peer: peer } }"#,
+        r#"fn bad(bytes: bytes, peer: SocketAddress) -> Datagram { { bytes: bytes, peer: peer } }"#,
         r#"fn bad(kind: HttpErrorKind, cause: Option<NetError>) -> HttpError { { kind: kind, message: "x", diagnostic_key: "x", status: None, cause: cause } }"#,
         r#"fn bad(kind: NetErrorKind, url: Option<Url>) -> NetError { { kind: kind, message: "x", diagnostic_key: "x", retryable: false, url: url } }"#,
     ] {
@@ -120,15 +120,15 @@ fn twice(client: Client, first: Request, second: Request) !{net} {
 }
 
 #[test]
-fn request_and_socket_addr_allow_readonly_input_record_construction() {
+fn request_and_socket_address_allow_readonly_input_record_construction() {
     let report = check(
         r#"
 fn request(method: HttpMethod, url: Url, headers: Map<string, string>, body: bytes) -> Request {
   { method: method, url: url, headers: headers, body: body }
 }
-fn peer(host: string, port: int) -> SocketAddr { { host: host, port: port } }
+fn peer(address: IpAddress, port: uint) -> SocketAddress { { address: address, port: port } }
 fn request_url(value: Request) -> Url { value.url }
-fn peer_port(value: SocketAddr) -> int { value.port }
+fn peer_port(value: SocketAddress) -> uint { value.port }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -171,7 +171,7 @@ fn net_response_and_url_records_reject_field_reassignment() {
     for source in [
         "fn bad(value: Request, body: bytes) !{write} { value.body =  body }",
         "fn bad(value: Response) !{write} { value.status =  200 }",
-        "fn bad(value: SocketAddr) !{write} { value.port =  80 }",
+        "fn bad(value: SocketAddress, port: uint) !{write} { value.port =  port }",
         "fn bad(value: Url) !{write} { value.path =  \"/\" }",
     ] {
         let report = check(source);
@@ -184,13 +184,13 @@ fn net_response_and_url_records_reject_field_reassignment() {
 }
 
 #[test]
-fn shutdown_mode_accepts_only_three_canonical_constructors() {
+fn shutdown_direction_accepts_only_three_canonical_constructors() {
     let report = check(
         r#"
-fn read() -> ShutdownMode { ShutdownMode.Read }
-fn write() -> ShutdownMode { ShutdownMode.Write }
-fn both() -> ShutdownMode { ShutdownMode.Both }
-fn bad() -> ShutdownMode { 1 }
+fn read() -> ShutdownDirection { ShutdownDirection.Read }
+fn write() -> ShutdownDirection { ShutdownDirection.Write }
+fn both() -> ShutdownDirection { ShutdownDirection.Both }
+fn bad() -> ShutdownDirection { 1 }
 "#,
     );
     assert_eq!(codes(&report), ["type.mismatch"], "{:?}", report.violations);
@@ -215,36 +215,6 @@ fn tcp_and_udp_handles_can_be_copied_and_reused() {
             report.violations
         );
     }
-}
-
-#[test]
-fn tcp_and_udp_operations_borrow_shared_handles_for_repeated_use() {
-    let report = check(
-        r#"
-use std.net.socket.tcp as Tcp
-use std.net.socket.tcp.listener as TcpListener
-use std.net.socket.udp as Udp
-
-fn stream_ops(stream: TcpStream, bytes: bytes) !{net} {
-  let _ = Tcp.write(stream, bytes)
-  let _ = Tcp.read(stream, 1)
-  let _ = Tcp.shutdown(stream, ShutdownMode.Both)
-  let _ = Tcp.close(stream)
-}
-
-fn listener_ops(listener: TcpListener) !{net} {
-  let _ = Tcp.accept(listener)
-  let _ = TcpListener.close(listener)
-}
-
-fn udp_ops(socket: UdpSocket, bytes: bytes, peer: SocketAddr) !{net} {
-  let _ = Udp.send_to(socket, bytes, peer)
-  let _ = Udp.recv_from(socket)
-  let _ = Udp.close(socket)
-}
-"#,
-    );
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
 }
 
 #[test]

@@ -1,6 +1,5 @@
-//! Signal information and errors for the runtime.
+//! Signal numbers and errors for the runtime.
 //!
-//! [`SignalInfo`] describes a received OS signal.
 //! [`SignalError`] describes failures of signal operations.
 
 use serde::{Deserialize, Serialize};
@@ -31,57 +30,6 @@ const CAP_SIGNAL: &str = "signal";
 ///
 /// The platform defines the meaning of the signal number.
 pub type Signal = i64;
-
-/// Information about a received signal and its sender PID.
-///
-/// # Examples
-///
-/// ```
-/// # use reml_runtime::runtime::{Signal, SignalInfo};
-/// let info = SignalInfo::new(2, Some(100));
-/// assert_eq!(info.signal, 2);
-/// assert_eq!(info.sender, Some(100));
-/// ```
-///
-/// # Notes
-///
-/// - When no sender is reported, uses `sender = None`.
-/// - Holds only `Copy` data.
-/// - The value contains no references that constrain its lifetime.
-/// - Access through shared references is thread-safe.
-///
-/// `sender` contains the PID reported by the OS when available.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SignalInfo {
-    /// Received signal.
-    pub signal: Signal,
-    /// Sender process ID.
-    pub sender: Option<i64>,
-}
-
-impl SignalInfo {
-    /// Builds signal information from a signal number and sender PID.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// # use reml_runtime::runtime::SignalInfo;
-    /// let info = SignalInfo::new(15, Some(42));
-    /// assert_eq!(info.sender, Some(42));
-    /// ```
-    ///
-    /// # Notes
-    ///
-    /// - The caller owns the result.
-    /// - The value contains no references that constrain its lifetime.
-    /// - Access through shared references is thread-safe.
-    pub fn new(signal: Signal, sender: impl Into<Option<i64>>) -> Self {
-        Self {
-            signal,
-            sender: sender.into(),
-        }
-    }
-}
 
 /// Error returned by signal APIs.
 ///

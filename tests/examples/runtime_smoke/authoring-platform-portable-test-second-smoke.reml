@@ -1,18 +1,26 @@
 module Runtime.Smoke.AuthoringPlatformPortableTestSecond
 
 use std.collections.set as Set
+use std.concurrency.task as Task
 use std.os.env as Env
 use std.os.process as Process
 use std.os.signal as SignalOps
 use std.path as Path
 
-fn main() -> int !{io, security, audit, process, signal, io.blocking} {
+fn receives_own_signal(live: Cancellation) -> bool !{signal, io.async} {
+  match SignalOps.termination() with
+  | Err(_) -> false
+  | Ok(subscription) -> match (SignalOps.raise(15), SignalOps.receive(subscription, live)) with
+    | (Ok(_), Ok(signal)) -> signal == 15 && Result.is_ok(SignalOps.close(subscription))
+    | _ -> false
+}
+
+fn main() -> int !{io, security, audit, process, signal, io.blocking, io.async, scheduler} {
   match Env.set("REML_P50_PLATFORM_SECOND_AOT", "ok") with
   | Err(_) -> 1
   | Ok(_) -> {
-      let info: SignalInfo = { signal : 15, sender : None }
-      let detail = SignalOps.from_runtime_info(info)
-      if detail.info.signal != 15 then return 2
+      let live = scope jobs { Task.cancellation(jobs) }
+      if !receives_own_signal(live) then return 2
 
       let sleep = Process.arg(Process.command(Path.from_string("/bin/sleep")), "5")
       match Process.spawn(sleep) with
@@ -22,7 +30,7 @@ fn main() -> int !{io, security, audit, process, signal, io.blocking} {
         | Ok(_) -> {
             match SignalOps.raise(999) with
             | Ok(_) -> 5
-            | Err(_) -> match SignalOps.wait(Set.empty(), None) with
+            | Err(_) -> match SignalOps.subscribe(Set.empty()) with
               | Ok(_) -> 6
               | Err(_) -> {
                   println("portable platform test second=ok")

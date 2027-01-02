@@ -2,6 +2,7 @@ libraries/std/encode/src
 libraries/std/io/src
 libraries/std/numeric/src
 libraries/std/gpu/src
+libraries/std/gui/src
 libraries/std/image/src
 libraries/std/log/src
 libraries/std/parse/src
@@ -10,13 +11,9 @@ libraries/std/text/src
 libraries/std/time/src
 runtime/hosts/io/src
 runtime/profiles/audio/src
-runtime/profiles/gpu-gui/src
-runtime/profiles/gui/src
 runtime/profiles/host/src
-runtime/profiles/net/src
 runtime/profiles/package/src
 runtime/profiles/platform/src
 runtime/profiles/service/src
-runtime/profiles/system/src
 runtime/profiles/web/src
 runtime/src

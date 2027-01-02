@@ -1,9 +1,9 @@
-module std.net.socket
+module std.net.tcp
 
 pub type TcpStream
 pub type TcpListener
 
-pub type SocketAddr = {
-  host: string,
-  port: int,
+pub type SocketAddress = {
+  address: IpAddress,
+  port: uint,
 }

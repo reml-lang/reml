@@ -1,8 +1,8 @@
 module Examples.StarCatch
 use package(Game).game as Game
 use package(Game).game.{Binding, Display, bind}
-use package(Draw).draw as Draw
-use package(Draw).draw.{Color}
+use std.draw as Draw
+use std.draw.{Color}
 
 type Action = Left | Right | Start
 type Model = { basket: int, x: int, y: int, score: int, misses: int, playing: bool }

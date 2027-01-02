@@ -1,5 +1,8 @@
 //! Network audit metadata, event and warning ordering, and host recording dependencies.
 use super::{runtime_abi_string_from_abi, RuntimeAbiString};
+use crate::runtime::api::{
+    TCP_CONNECT_CAPABILITY, TCP_LISTEN_CAPABILITY, UDP_RECEIVE_CAPABILITY, UDP_SEND_CAPABILITY,
+};
 use ::time::{format_description::well_known::Rfc3339, OffsetDateTime};
 pub(super) fn record_net_audit_event(
     mut envelope: crate::audit::AuditEnvelope,
@@ -62,66 +65,32 @@ pub extern "C" fn reml_runtime_net_http_response_audit(
     );
     record_network_envelope(envelope, "std.net.http", "net.http.client")
 }
-#[no_mangle]
-pub extern "C" fn reml_runtime_net_udp_send_audit(
-    peer: RuntimeAbiString,
-    request_bytes: i64,
-    elapsed_ms: i64,
-) -> i32 {
-    let peer = runtime_abi_string_from_abi(peer);
+pub(super) fn record_udp(
+    event: crate::audit::NetUdpAuditEvent,
+    peer: std::net::SocketAddr,
+    bytes: usize,
+    elapsed: std::time::Duration,
+) {
+    use crate::audit::NetUdpAuditEvent::{Receive, Send};
+    let (capability, request_bytes, response_bytes) = match event {
+        Send => (UDP_SEND_CAPABILITY, Some(bytes as u64), None),
+        Receive => (UDP_RECEIVE_CAPABILITY, None, Some(bytes as u64)),
+    };
     let mut envelope = crate::audit::AuditEnvelope::new();
     crate::audit::insert_net_udp_audit_metadata(
         &mut envelope,
         &crate::audit::NetUdpAuditInfo {
-            event: crate::audit::NetUdpAuditEvent::Send,
-            peer: peer.as_deref(),
-            request_bytes: u64::try_from(request_bytes).ok(),
-            response_bytes: None,
-            elapsed_ms: u64::try_from(elapsed_ms).ok(),
+            event,
+            peer: Some(&peer.to_string()),
+            request_bytes,
+            response_bytes,
+            elapsed_ms: u64::try_from(elapsed.as_millis()).ok(),
         },
     );
-    record_network_envelope(envelope, "std.net.socket.udp", "net.udp.send")
-}
-#[no_mangle]
-pub extern "C" fn reml_runtime_net_udp_receive_audit(
-    peer: RuntimeAbiString,
-    response_bytes: i64,
-    elapsed_ms: i64,
-) -> i32 {
-    let peer = runtime_abi_string_from_abi(peer);
-    let mut envelope = crate::audit::AuditEnvelope::new();
-    crate::audit::insert_net_udp_audit_metadata(
-        &mut envelope,
-        &crate::audit::NetUdpAuditInfo {
-            event: crate::audit::NetUdpAuditEvent::Receive,
-            peer: peer.as_deref(),
-            request_bytes: None,
-            response_bytes: u64::try_from(response_bytes).ok(),
-            elapsed_ms: u64::try_from(elapsed_ms).ok(),
-        },
-    );
-    record_network_envelope(envelope, "std.net.socket.udp", "net.udp.receive")
-}
-#[no_mangle]
-pub extern "C" fn reml_runtime_net_tcp_connect_audit(
-    url: RuntimeAbiString,
-    peer: RuntimeAbiString,
-    elapsed_ms: i64,
-) -> i32 {
-    let url = runtime_abi_string_from_abi(url);
-    let peer = runtime_abi_string_from_abi(peer);
-    let mut envelope = crate::audit::AuditEnvelope::new();
-    crate::audit::insert_net_tcp_connect_audit_metadata(
-        &mut envelope,
-        url.as_deref(),
-        peer.as_deref(),
-        u64::try_from(elapsed_ms).ok(),
-    );
-    record_network_envelope(envelope, "std.net.socket.tcp", "net.tcp.connect")
+    record_network_envelope(envelope, "std.net.udp", capability);
 }
 
-pub(super) fn record_profile_tcp_connect(
-    capability: &'static str,
+pub(super) fn record_tcp_connect(
     peer: Option<std::net::SocketAddr>,
     elapsed: std::time::Duration,
     error_key: Option<&str>,
@@ -130,38 +99,17 @@ pub(super) fn record_profile_tcp_connect(
     let mut envelope = crate::audit::AuditEnvelope::new();
     crate::audit::insert_net_tcp_connect_audit_metadata(
         &mut envelope,
-        None,
         peer.as_deref(),
         u64::try_from(elapsed.as_millis()).ok(),
+        error_key,
     );
-    envelope.insert_metadata("capability.id", serde_json::json!(capability));
-    let outcome = if error_key.is_some() {
-        "error"
-    } else {
-        "success"
-    };
-    envelope.insert_metadata("net.outcome", serde_json::json!(outcome));
-    if let Some(key) = error_key {
-        envelope.insert_metadata("error.code", serde_json::json!(key));
-    }
-    record_network_envelope(envelope, "profile.net.tcp", capability);
+    record_network_envelope(envelope, "std.net.tcp", TCP_CONNECT_CAPABILITY);
 }
 
-#[no_mangle]
-pub extern "C" fn reml_runtime_net_tcp_listen_audit(
-    url: RuntimeAbiString,
-    listen_port: i64,
-) -> i32 {
-    let url = runtime_abi_string_from_abi(url);
+pub(super) fn record_tcp_listen(port: u16) {
     let mut envelope = crate::audit::AuditEnvelope::new();
-    crate::audit::insert_net_tcp_listen_audit_metadata(
-        &mut envelope,
-        &crate::audit::NetTcpListenAuditInfo {
-            url: url.as_deref(),
-            listen_port: u16::try_from(listen_port).ok(),
-        },
-    );
-    record_network_envelope(envelope, "std.net.socket.tcp", "net.tcp.listen")
+    crate::audit::insert_net_tcp_listen_audit_metadata(&mut envelope, port);
+    record_network_envelope(envelope, "std.net.tcp", TCP_LISTEN_CAPABILITY);
 }
 
 /// Records the regular event first and gets a new timestamp for the missing-metadata warning.
@@ -181,9 +129,6 @@ pub(super) fn record_network_envelope(
 #[cfg(all(test, not(feature = "metrics")))]
 mod audit_runtime_tests {
     use super::*;
-    use crate::net_socket_abi::socket_runtime_tests::{
-        normalize_tcp_connect_event, normalize_tcp_listen_event,
-    };
     use serde_json::Value;
     use std::{fs, path::PathBuf};
     #[test]
@@ -229,7 +174,7 @@ mod audit_runtime_tests {
     }
 
     #[test]
-    fn net_audit_ffi_helpers_record_http_and_udp_events() {
+    fn http_and_udp_events_match_the_recorded_metadata() {
         crate::capability::registry::reset_for_tests();
         let registry = crate::capability::registry::CapabilityRegistry::registry();
         let baseline = registry.capability_checks().len();
@@ -242,19 +187,20 @@ mod audit_runtime_tests {
             data: "GET".as_ptr() as *const i8,
             length: "GET".len() as i64,
         };
-        let peer = RuntimeAbiString {
-            data: "127.0.0.1:9000".as_ptr() as *const i8,
-            length: "127.0.0.1:9000".len() as i64,
-        };
-        let recv_peer = RuntimeAbiString {
-            data: "127.0.0.1:9001".as_ptr() as *const i8,
-            length: "127.0.0.1:9001".len() as i64,
-        };
-
         assert_eq!(reml_runtime_net_http_request_audit(url, method, 0, 12), 1);
         assert_eq!(reml_runtime_net_http_response_audit(url, 200, 128, 15), 1);
-        assert_eq!(reml_runtime_net_udp_send_audit(peer, 4, 3), 1);
-        assert_eq!(reml_runtime_net_udp_receive_audit(recv_peer, 8, 5), 1);
+        for (event, port, bytes, elapsed) in [
+            (crate::audit::NetUdpAuditEvent::Send, 9000, 4, 3),
+            (crate::audit::NetUdpAuditEvent::Receive, 9001, 8, 5),
+        ] {
+            let peer = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+            record_udp(
+                event,
+                peer,
+                bytes,
+                std::time::Duration::from_millis(elapsed),
+            );
+        }
 
         let events = registry.capability_checks();
         let new_events = &events[baseline..];
@@ -326,72 +272,6 @@ mod audit_runtime_tests {
             "net audit current oracle drifted"
         );
     }
-    #[test]
-    fn net_audit_ffi_helpers_record_tcp_connect_event() {
-        crate::capability::registry::reset_for_tests();
-        let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
-
-        let url = RuntimeAbiString {
-            data: "http://127.0.0.1:20001/".as_ptr() as *const i8,
-            length: "http://127.0.0.1:20001/".len() as i64,
-        };
-        let peer = RuntimeAbiString {
-            data: "127.0.0.1:20001".as_ptr() as *const i8,
-            length: "127.0.0.1:20001".len() as i64,
-        };
-
-        assert_eq!(reml_runtime_net_tcp_connect_audit(url, peer, 0), 1);
-
-        let events = registry.capability_checks();
-        let new_events = &events[baseline..];
-        assert_eq!(new_events.len(), 1);
-        assert_eq!(new_events[0].event_kind(), Some("net.tcp.connect"));
-        let normalized: Vec<Value> = new_events.iter().map(normalize_tcp_connect_event).collect();
-        let expected_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-            "../tests/expected/runtime_smoke/net/current/std-canonical-net-tcp-connect.audit.json",
-        );
-        let expected = fs::read_to_string(&expected_path)
-            .unwrap_or_else(|err| panic!("failed to read {expected_path:?}: {err}"));
-        let expected: Value = serde_json::from_str(&expected)
-            .unwrap_or_else(|err| panic!("failed to parse {expected_path:?}: {err}"));
-        assert_eq!(
-            Value::Array(normalized),
-            expected,
-            "tcp audit helper oracle drifted"
-        );
-    }
-    #[test]
-    fn net_audit_ffi_helpers_record_tcp_listen_event() {
-        crate::capability::registry::reset_for_tests();
-        let registry = crate::capability::registry::CapabilityRegistry::registry();
-        let baseline = registry.capability_checks().len();
-
-        let url = RuntimeAbiString {
-            data: "http://127.0.0.1:20002/".as_ptr() as *const i8,
-            length: "http://127.0.0.1:20002/".len() as i64,
-        };
-
-        assert_eq!(reml_runtime_net_tcp_listen_audit(url, 20002), 1);
-
-        let events = registry.capability_checks();
-        let new_events = &events[baseline..];
-        assert_eq!(new_events.len(), 1);
-        assert_eq!(new_events[0].event_kind(), Some("net.tcp.listen"));
-        let normalized: Vec<Value> = new_events.iter().map(normalize_tcp_listen_event).collect();
-        let expected_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-            "../tests/expected/runtime_smoke/net/current/std-canonical-net-tcp-listen.audit.json",
-        );
-        let expected = fs::read_to_string(&expected_path)
-            .unwrap_or_else(|err| panic!("failed to read {expected_path:?}: {err}"));
-        let expected: Value = serde_json::from_str(&expected)
-            .unwrap_or_else(|err| panic!("failed to parse {expected_path:?}: {err}"));
-        assert_eq!(
-            Value::Array(normalized),
-            expected,
-            "tcp listen audit helper oracle drifted"
-        );
-    }
 }
 
 #[cfg(test)]
@@ -408,13 +288,10 @@ mod audit_boundary_tests {
         };
         assert_eq!(reml_runtime_net_http_request_audit(null, null, -1, -1), 1);
         assert_eq!(reml_runtime_net_http_response_audit(null, 65536, -1, -1), 1);
-        assert_eq!(reml_runtime_net_udp_send_audit(null, -1, -1), 1);
-        assert_eq!(reml_runtime_net_udp_receive_audit(null, -1, -1), 1);
-        assert_eq!(reml_runtime_net_tcp_connect_audit(null, null, -1), 1);
-        assert_eq!(reml_runtime_net_tcp_listen_audit(null, 65536), 1);
+        record_tcp_connect(None, std::time::Duration::MAX, Some("net.address.invalid"));
         let events =
             crate::capability::registry::CapabilityRegistry::registry().capability_checks();
-        assert_eq!(events.len(), 6);
+        assert_eq!(events.len(), 3);
         for (event, (kind, capability, keys)) in events.iter().zip([
             (
                 "net.http.request",
@@ -437,24 +314,9 @@ mod audit_boundary_tests {
                 ][..],
             ),
             (
-                "net.udp.send",
-                "net.udp.send",
-                &["net.peer", "net.request_bytes", "net.elapsed_ms"][..],
-            ),
-            (
-                "net.udp.receive",
-                "net.udp.receive",
-                &["net.peer", "net.response_bytes", "net.elapsed_ms"][..],
-            ),
-            (
                 "net.tcp.connect",
                 "net.tcp.connect",
-                &["net.url", "net.peer", "net.elapsed_ms"][..],
-            ),
-            (
-                "net.tcp.listen",
-                "net.tcp.listen",
-                &["net.url", "net.listen_port"][..],
+                &["net.peer", "net.elapsed_ms"][..],
             ),
         ]) {
             assert_eq!(event.event_kind(), Some(kind));
@@ -473,18 +335,11 @@ mod audit_boundary_tests {
     fn incomplete_metadata_is_recorded_before_warning_with_the_same_capability() {
         crate::capability::registry::reset_for_tests();
         let mut envelope = crate::audit::AuditEnvelope::new();
-        crate::audit::insert_net_tcp_listen_audit_metadata(
-            &mut envelope,
-            &crate::audit::NetTcpListenAuditInfo {
-                url: Some("http://localhost:80"),
-                listen_port: Some(80),
-            },
-        );
-        envelope.metadata.remove("net.url");
+        crate::audit::insert_net_tcp_listen_audit_metadata(&mut envelope, 80);
         envelope.metadata.remove("net.listen_port");
         envelope.capability = Some("previous.capability".into());
         assert_eq!(
-            record_network_envelope(envelope, "std.net.socket.tcp", "net.tcp.listen"),
+            record_network_envelope(envelope, "std.net.tcp", TCP_LISTEN_CAPABILITY),
             1
         );
         let events =
@@ -502,11 +357,11 @@ mod audit_boundary_tests {
         );
         assert_eq!(
             events[1].envelope.metadata.get("helper"),
-            Some(&Value::String("std.net.socket.tcp".into()))
+            Some(&Value::String("std.net.tcp".into()))
         );
         assert_eq!(
             events[1].envelope.metadata.get("missing.keys"),
-            Some(&serde_json::json!(["net.listen_port", "net.url"]))
+            Some(&serde_json::json!(["net.listen_port"]))
         );
     }
 }

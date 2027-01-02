@@ -66,4 +66,4 @@ pub use plugin_contract::{
     PluginVerificationResult, PluginVerifyResponse,
 };
 /// Re-exports signal types.
-pub use signal::{Signal, SignalError, SignalErrorKind, SignalInfo};
+pub use signal::{Signal, SignalError, SignalErrorKind};

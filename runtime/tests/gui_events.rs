@@ -67,17 +67,16 @@ fn main() {
 }
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod live {
-    use reml_contracts::stdlib::v3::GUI_SYSTEM_MASK;
-    use reml_runtime::{profile_gui::*, with_native_launch_capabilities};
+    use reml_runtime::{std_gui::*, with_native_launch_capabilities};
     use std::time::{Duration, Instant};
 
     extern "C" {
-        fn reml_capture_graphics_launch_v4(mask: u64) -> u64;
+        fn reml_capture_launch_capabilities_v1() -> u64;
         fn reml_release_launch_capabilities_v1(launch: u64);
     }
-    fn open(grants: &str, mask: u64) -> Result<Application, GuiError> {
+    fn open(grants: &str) -> Result<Application, GuiError> {
         let launch = with_native_launch_capabilities(grants.to_owned(), || unsafe {
-            reml_capture_graphics_launch_v4(mask)
+            reml_capture_launch_capabilities_v1()
         });
         let result = application_from_launch(
             launch,
@@ -323,10 +322,10 @@ mod live {
                     .unwrap();
             }
         };
-        use reml_runtime::profile_gui::frame::{Canvas, FrameError, Rect};
+        use reml_runtime::std_gui::frame::{Canvas, FrameError, Rect};
         assert_eq!(
             b.configure_renderer(Usage::Game, None).unwrap_err().code,
-            "profile.gui.gpu_unavailable"
+            "std.gui.gpu_unavailable"
         );
         let bundled = option_env!("REML_GUI_EGL").is_some_and(|s| s.starts_with("bundle:"));
         #[cfg(reml_gui_gpu)]
@@ -398,7 +397,7 @@ mod live {
                     })
                     .unwrap_err()
                     .code,
-                "profile.gui.cancelled"
+                "std.gui.cancelled"
             );
             assert_eq!(window.with_frame(None, scene), Ok(Some(())));
             assert_eq!(
@@ -406,7 +405,7 @@ mod live {
                     .configure_renderer(Usage::Game, Some(Renderer::Cpu))
                     .unwrap_err()
                     .code,
-                "profile.gui.busy"
+                "std.gui.busy"
             );
         }
         // 長い描画試験では AppKit が途中の全画面更新を表示済みの場合がある。
@@ -617,17 +616,10 @@ mod live {
     }
 
     pub fn run() {
-        assert_eq!(
-            open("", GUI_SYSTEM_MASK).unwrap_err().kind,
-            GuiErrorKind::Denied
-        );
-        assert_eq!(
-            open("gui@experimental", 0).unwrap_err().kind,
-            GuiErrorKind::ProviderMissing
-        );
+        assert_eq!(open("").unwrap_err().kind, GuiErrorKind::Denied);
         #[cfg(reml_gui_canvas)]
         let start = Instant::now();
-        let mut app = open("gui@experimental", GUI_SYSTEM_MASK).unwrap();
+        let mut app = open("gui@experimental").unwrap();
         let s = events(&app).unwrap();
         assert_eq!(events(&app).unwrap_err().kind, GuiErrorKind::LimitExceeded);
         let mut options = WindowOptions {

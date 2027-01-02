@@ -1,7 +1,7 @@
 use builtin.std as Core;
 use builtin.std.net;
-use builtin.std.net.socket.tcp;
-use builtin.std.net.socket.udp;
+use builtin.std.net.addr;
+use builtin.std.net.udp;
 use builtin.std.net.url;
 use builtin.std.text;
 
@@ -17,11 +17,10 @@ fn parse_udp_url(text: string) -> Result<Url, Net.NetError> {
     })
 }
 
-fn send_ping() -> Result<int, Net.NetError>  // effect {net}
+fn send_ping(bind_address: SocketAddress, peer: SocketAddress, cancellation: Cancellation) -> Result<uint, Net.NetError>  // effect {net, io.async}
 {
-  let bind_url = try parse_udp_url("udp://0.0.0.0:0/");
-  let socket = try std.net.socket.udp.bind(bind_url);
+  let options: UdpOptions = { reuse_address: false, broadcast: false };
+  let socket = try std.net.udp.bind(bind_address, options);
   let payload = std.text.utf8.encode("ping");
-  let peer: Tcp.SocketAddr = { host: "127.0.0.1", port: 9000 };
-  std.net.socket.udp.send_to(socket, payload, peer)
+  std.net.udp.send_to(socket, payload, peer, None, cancellation)
 }

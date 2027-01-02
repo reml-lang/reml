@@ -58,14 +58,6 @@
   {
     "family": "generated_v3_os",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalDetail\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": true,
-    "type": "std.os.signal.SignalDetail",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_os",
-    "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalError\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
     "type": "std.os.signal.SignalError",
@@ -74,9 +66,9 @@
   {
     "family": "generated_v3_os",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalInfo\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalSubscription\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.os.signal.SignalInfo",
+    "type": "std.os.signal.SignalSubscription",
     "unique": false
   },
   {
@@ -381,6 +373,46 @@
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.Submission\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
     "shared": false,
     "type": "std.gpu.Submission",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gui",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Application\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gui.native.Application",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gui",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Canvas\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gui.native.Canvas",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gui",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Clipboard\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gui.native.Clipboard",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gui",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.EventStream\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gui.native.EventStream",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gui",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Window\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gui.native.Window",
     "unique": true
   },
   {
@@ -754,17 +786,33 @@
   {
     "family": "generated_v3_net",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ShutdownMode\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ShutdownDirection\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.net.ShutdownMode",
+    "type": "std.net.ShutdownDirection",
     "unique": false
   },
   {
     "family": "generated_v3_net",
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.SocketAddr\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ListenOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": true,
-    "type": "std.net.SocketAddr",
+    "type": "std.net.ListenOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ConnectOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.ConnectOptions",
+    "unique": false
+  },
+  {
+    "family": "generated_v3_net",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.UdpOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "shared": true,
+    "type": "std.net.UdpOptions",
     "unique": false
   },
   {
@@ -1260,7 +1308,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.AbortController"
+    "token": "std.net.AbortController"
   },
   {
     "managed": null,
@@ -1280,7 +1328,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Advisory"
+    "token": "std.net.Advisory"
   },
   {
     "managed": null,
@@ -1300,7 +1348,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.AdvisoryDatabase"
+    "token": "std.net.AdvisoryDatabase"
   },
   {
     "managed": null,
@@ -1309,7 +1357,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Application\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
     "token": "Application"
   },
   {
@@ -1320,7 +1368,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Application"
+    "token": "std.net.Application"
   },
   {
     "managed": null,
@@ -1340,7 +1388,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.CachedArtifact"
+    "token": "std.net.CachedArtifact"
   },
   {
     "managed": null,
@@ -1360,7 +1408,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.CapabilityGrant"
+    "token": "std.net.CapabilityGrant"
   },
   {
     "managed": null,
@@ -1380,7 +1428,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.CapabilityManifest"
+    "token": "std.net.CapabilityManifest"
   },
   {
     "managed": null,
@@ -1400,7 +1448,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.CapabilityStatus"
+    "token": "std.net.CapabilityStatus"
   },
   {
     "managed": null,
@@ -1420,7 +1468,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.ChildSpec"
+    "token": "std.net.ChildSpec"
   },
   {
     "managed": null,
@@ -1440,7 +1488,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.CleanupReport"
+    "token": "std.net.CleanupReport"
   },
   {
     "managed": null,
@@ -1449,7 +1497,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Clipboard\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
     "token": "Clipboard"
   },
   {
@@ -1460,7 +1508,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Clipboard"
+    "token": "std.net.Clipboard"
   },
   {
     "managed": null,
@@ -1480,7 +1528,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.DownloadedArtifact"
+    "token": "std.net.DownloadedArtifact"
   },
   {
     "managed": null,
@@ -1500,7 +1548,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.EventLoop"
+    "token": "std.net.EventLoop"
   },
   {
     "managed": null,
@@ -1520,7 +1568,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.EventLoopOptions"
+    "token": "std.net.EventLoopOptions"
   },
   {
     "managed": null,
@@ -1529,7 +1577,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.EventStream\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
     "token": "EventStream"
   },
   {
@@ -1540,7 +1588,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.EventStream"
+    "token": "std.net.EventStream"
   },
   {
     "managed": null,
@@ -1560,7 +1608,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.GpuDevice"
+    "token": "std.net.GpuDevice"
   },
   {
     "managed": null,
@@ -1580,7 +1628,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Host"
+    "token": "std.net.Host"
   },
   {
     "managed": null,
@@ -1600,7 +1648,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.HostError"
+    "token": "std.net.HostError"
   },
   {
     "managed": null,
@@ -1608,8 +1656,8 @@
     "token": "std.platform.HostError"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.net.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_net_value_release_v1\") })",
+    "managed": null,
+    "resolved": "None",
     "token": "LocalListener"
   },
   {
@@ -1618,9 +1666,9 @@
     "token": "profile.host.LocalListener"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.net.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_net_value_release_v1\") })",
-    "token": "profile.net.LocalListener"
+    "managed": null,
+    "resolved": "None",
+    "token": "std.net.LocalListener"
   },
   {
     "managed": null,
@@ -1628,8 +1676,8 @@
     "token": "std.platform.LocalListener"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.net.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_net_value_release_v1\") })",
+    "managed": null,
+    "resolved": "None",
     "token": "LocalStream"
   },
   {
@@ -1638,9 +1686,9 @@
     "token": "profile.host.LocalStream"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.net.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_net_value_release_v1\") })",
-    "token": "profile.net.LocalStream"
+    "managed": null,
+    "resolved": "None",
+    "token": "std.net.LocalStream"
   },
   {
     "managed": null,
@@ -1660,7 +1708,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Lockfile"
+    "token": "std.net.Lockfile"
   },
   {
     "managed": null,
@@ -1680,7 +1728,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.LockfileStore"
+    "token": "std.net.LockfileStore"
   },
   {
     "managed": null,
@@ -1700,7 +1748,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.LockfileWriteOptions"
+    "token": "std.net.LockfileWriteOptions"
   },
   {
     "managed": null,
@@ -1720,7 +1768,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.ManifestValidationPolicy"
+    "token": "std.net.ManifestValidationPolicy"
   },
   {
     "managed": null,
@@ -1738,9 +1786,9 @@
     "token": "profile.host.NetError"
   },
   {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.net.NetError"
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.NetError\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "std.net.NetError"
   },
   {
     "managed": null,
@@ -1760,7 +1808,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageError"
+    "token": "std.net.PackageError"
   },
   {
     "managed": null,
@@ -1780,7 +1828,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageIndex"
+    "token": "std.net.PackageIndex"
   },
   {
     "managed": null,
@@ -1800,7 +1848,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageManifest"
+    "token": "std.net.PackageManifest"
   },
   {
     "managed": null,
@@ -1820,7 +1868,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageName"
+    "token": "std.net.PackageName"
   },
   {
     "managed": null,
@@ -1840,7 +1888,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageProfileId"
+    "token": "std.net.PackageProfileId"
   },
   {
     "managed": null,
@@ -1860,7 +1908,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageRelease"
+    "token": "std.net.PackageRelease"
   },
   {
     "managed": null,
@@ -1880,7 +1928,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageRequirement"
+    "token": "std.net.PackageRequirement"
   },
   {
     "managed": null,
@@ -1900,7 +1948,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageResolution"
+    "token": "std.net.PackageResolution"
   },
   {
     "managed": null,
@@ -1920,7 +1968,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageTree"
+    "token": "std.net.PackageTree"
   },
   {
     "managed": null,
@@ -1940,7 +1988,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PackageVersion"
+    "token": "std.net.PackageVersion"
   },
   {
     "managed": null,
@@ -1960,7 +2008,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PlatformError"
+    "token": "std.net.PlatformError"
   },
   {
     "managed": true,
@@ -1980,7 +2028,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PlatformOperation"
+    "token": "std.net.PlatformOperation"
   },
   {
     "managed": true,
@@ -2000,7 +2048,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.PlatformRequest"
+    "token": "std.net.PlatformRequest"
   },
   {
     "managed": true,
@@ -2020,7 +2068,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Provenance"
+    "token": "std.net.Provenance"
   },
   {
     "managed": null,
@@ -2040,7 +2088,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.RegistryAuthority"
+    "token": "std.net.RegistryAuthority"
   },
   {
     "managed": null,
@@ -2060,7 +2108,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.RegistryMutationOptions"
+    "token": "std.net.RegistryMutationOptions"
   },
   {
     "managed": null,
@@ -2080,7 +2128,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.ReleaseChannel"
+    "token": "std.net.ReleaseChannel"
   },
   {
     "managed": null,
@@ -2100,7 +2148,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.ResolvePolicy"
+    "token": "std.net.ResolvePolicy"
   },
   {
     "managed": null,
@@ -2120,7 +2168,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Router"
+    "token": "std.net.Router"
   },
   {
     "managed": null,
@@ -2140,7 +2188,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Server"
+    "token": "std.net.Server"
   },
   {
     "managed": null,
@@ -2160,7 +2208,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.ShutdownController"
+    "token": "std.net.ShutdownController"
   },
   {
     "managed": null,
@@ -2180,7 +2228,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.SignalError"
+    "token": "std.net.SignalError"
   },
   {
     "managed": null,
@@ -2189,7 +2237,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.system.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_system_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.os.signal.SignalSubscription\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "token": "SignalSubscription"
   },
   {
@@ -2200,7 +2248,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.SignalSubscription"
+    "token": "std.net.SignalSubscription"
   },
   {
     "managed": null,
@@ -2220,7 +2268,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Submission"
+    "token": "std.net.Submission"
   },
   {
     "managed": null,
@@ -2240,7 +2288,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Supervisor"
+    "token": "std.net.Supervisor"
   },
   {
     "managed": null,
@@ -2260,7 +2308,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.SuspendToken"
+    "token": "std.net.SuspendToken"
   },
   {
     "managed": null,
@@ -2280,7 +2328,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.TrustPolicy"
+    "token": "std.net.TrustPolicy"
   },
   {
     "managed": null,
@@ -2300,7 +2348,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.UpdateRequest"
+    "token": "std.net.UpdateRequest"
   },
   {
     "managed": null,
@@ -2320,7 +2368,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.ValidatedManifest"
+    "token": "std.net.ValidatedManifest"
   },
   {
     "managed": null,
@@ -2340,7 +2388,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.VerifiedArtifact"
+    "token": "std.net.VerifiedArtifact"
   },
   {
     "managed": null,
@@ -2360,7 +2408,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.VersionReq"
+    "token": "std.net.VersionReq"
   },
   {
     "managed": null,
@@ -2380,7 +2428,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.WebResponse"
+    "token": "std.net.WebResponse"
   },
   {
     "managed": null,
@@ -2400,7 +2448,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.WebStorage"
+    "token": "std.net.WebStorage"
   },
   {
     "managed": null,
@@ -2409,7 +2457,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Window\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
     "token": "Window"
   },
   {
@@ -2420,7 +2468,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Window"
+    "token": "std.net.Window"
   },
   {
     "managed": null,
@@ -2440,7 +2488,7 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.net.Worker"
+    "token": "std.net.Worker"
   },
   {
     "managed": null,
@@ -2448,9 +2496,9 @@
     "token": "std.platform.Worker"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.system.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_system_value_release_v1\") })",
-    "token": "profile.system.SignalSubscription"
+    "managed": null,
+    "resolved": "None",
+    "token": "std.os.SignalSubscription"
   },
   {
     "managed": null,
@@ -2500,21 +2548,21 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.GuiApplication"
+    "token": "std.gui.native.GuiApplication"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
-    "token": "profile.gui.Application"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Application\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "token": "std.gui.native.Application"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.system.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_system_value_release_v1\") })",
+    "managed": null,
+    "resolved": "None",
     "token": "Result<SignalError>"
   },
   {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.net.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_net_value_release_v1\") })",
+    "managed": null,
+    "resolved": "None",
     "token": "Result<NetError>"
   },
   {
@@ -3145,297 +3193,297 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.AbortController"
+    "token": "std.os.AbortController"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Advisory"
+    "token": "std.os.Advisory"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.AdvisoryDatabase"
+    "token": "std.os.AdvisoryDatabase"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Application"
+    "token": "std.os.Application"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.CachedArtifact"
+    "token": "std.os.CachedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.CapabilityGrant"
+    "token": "std.os.CapabilityGrant"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.CapabilityManifest"
+    "token": "std.os.CapabilityManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.CapabilityStatus"
+    "token": "std.os.CapabilityStatus"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.ChildSpec"
+    "token": "std.os.ChildSpec"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.CleanupReport"
+    "token": "std.os.CleanupReport"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Clipboard"
+    "token": "std.os.Clipboard"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.DownloadedArtifact"
+    "token": "std.os.DownloadedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.EventLoop"
+    "token": "std.os.EventLoop"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.EventLoopOptions"
+    "token": "std.os.EventLoopOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.EventStream"
+    "token": "std.os.EventStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.GpuDevice"
+    "token": "std.os.GpuDevice"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Host"
+    "token": "std.os.Host"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.HostError"
+    "token": "std.os.HostError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.LocalListener"
+    "token": "std.os.LocalListener"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.LocalStream"
+    "token": "std.os.LocalStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Lockfile"
+    "token": "std.os.Lockfile"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.LockfileStore"
+    "token": "std.os.LockfileStore"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.LockfileWriteOptions"
+    "token": "std.os.LockfileWriteOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.ManifestValidationPolicy"
+    "token": "std.os.ManifestValidationPolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.NetError"
+    "token": "std.os.NetError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageError"
+    "token": "std.os.PackageError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageIndex"
+    "token": "std.os.PackageIndex"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageManifest"
+    "token": "std.os.PackageManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageName"
+    "token": "std.os.PackageName"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageProfileId"
+    "token": "std.os.PackageProfileId"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageRelease"
+    "token": "std.os.PackageRelease"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageRequirement"
+    "token": "std.os.PackageRequirement"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageResolution"
+    "token": "std.os.PackageResolution"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageTree"
+    "token": "std.os.PackageTree"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PackageVersion"
+    "token": "std.os.PackageVersion"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PlatformError"
+    "token": "std.os.PlatformError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PlatformOperation"
+    "token": "std.os.PlatformOperation"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.PlatformRequest"
+    "token": "std.os.PlatformRequest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Provenance"
+    "token": "std.os.Provenance"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.RegistryAuthority"
+    "token": "std.os.RegistryAuthority"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.RegistryMutationOptions"
+    "token": "std.os.RegistryMutationOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.ReleaseChannel"
+    "token": "std.os.ReleaseChannel"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.ResolvePolicy"
+    "token": "std.os.ResolvePolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Router"
+    "token": "std.os.Router"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Server"
+    "token": "std.os.Server"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.ShutdownController"
+    "token": "std.os.ShutdownController"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.SignalError"
+    "token": "std.os.SignalError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Submission"
+    "token": "std.os.Submission"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Supervisor"
+    "token": "std.os.Supervisor"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.SuspendToken"
+    "token": "std.os.SuspendToken"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.TrustPolicy"
+    "token": "std.os.TrustPolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.UpdateRequest"
+    "token": "std.os.UpdateRequest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.ValidatedManifest"
+    "token": "std.os.ValidatedManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.VerifiedArtifact"
+    "token": "std.os.VerifiedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.VersionReq"
+    "token": "std.os.VersionReq"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.WebResponse"
+    "token": "std.os.WebResponse"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.WebStorage"
+    "token": "std.os.WebStorage"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Window"
+    "token": "std.os.Window"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.Worker"
+    "token": "std.os.Worker"
   },
   {
     "managed": null,
@@ -4015,296 +4063,341 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.AbortController"
+    "token": "std.gui.native.AbortController"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Advisory"
+    "token": "std.gui.native.Advisory"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.AdvisoryDatabase"
+    "token": "std.gui.native.AdvisoryDatabase"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.CachedArtifact"
+    "token": "std.gui.native.CachedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.CapabilityGrant"
+    "token": "std.gui.native.CapabilityGrant"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.CapabilityManifest"
+    "token": "std.gui.native.CapabilityManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.CapabilityStatus"
+    "token": "std.gui.native.CapabilityStatus"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.ChildSpec"
+    "token": "std.gui.native.ChildSpec"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.CleanupReport"
+    "token": "std.gui.native.CleanupReport"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
-    "token": "profile.gui.Clipboard"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Clipboard\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "token": "std.gui.native.Clipboard"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.DownloadedArtifact"
+    "token": "std.gui.native.DownloadedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.EventLoop"
+    "token": "std.gui.native.EventLoop"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.EventLoopOptions"
+    "token": "std.gui.native.EventLoopOptions"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
-    "token": "profile.gui.EventStream"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.EventStream\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "token": "std.gui.native.EventStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.GpuDevice"
+    "token": "std.gui.native.GpuDevice"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Host"
+    "token": "std.gui.native.Host"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.HostError"
+    "token": "std.gui.native.HostError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.LocalListener"
+    "token": "std.gui.native.LocalListener"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.LocalStream"
+    "token": "std.gui.native.LocalStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Lockfile"
+    "token": "std.gui.native.Lockfile"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.LockfileStore"
+    "token": "std.gui.native.LockfileStore"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.LockfileWriteOptions"
+    "token": "std.gui.native.LockfileWriteOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.ManifestValidationPolicy"
+    "token": "std.gui.native.ManifestValidationPolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.NetError"
+    "token": "std.gui.native.NetError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageError"
+    "token": "std.gui.native.PackageError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageIndex"
+    "token": "std.gui.native.PackageIndex"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageManifest"
+    "token": "std.gui.native.PackageManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageName"
+    "token": "std.gui.native.PackageName"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageProfileId"
+    "token": "std.gui.native.PackageProfileId"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageRelease"
+    "token": "std.gui.native.PackageRelease"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageRequirement"
+    "token": "std.gui.native.PackageRequirement"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageResolution"
+    "token": "std.gui.native.PackageResolution"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageTree"
+    "token": "std.gui.native.PackageTree"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PackageVersion"
+    "token": "std.gui.native.PackageVersion"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PlatformError"
+    "token": "std.gui.native.PlatformError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PlatformOperation"
+    "token": "std.gui.native.PlatformOperation"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.PlatformRequest"
+    "token": "std.gui.native.PlatformRequest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Provenance"
+    "token": "std.gui.native.Provenance"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.RegistryAuthority"
+    "token": "std.gui.native.RegistryAuthority"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.RegistryMutationOptions"
+    "token": "std.gui.native.RegistryMutationOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.ReleaseChannel"
+    "token": "std.gui.native.ReleaseChannel"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.ResolvePolicy"
+    "token": "std.gui.native.ResolvePolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Router"
+    "token": "std.gui.native.Router"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Server"
+    "token": "std.gui.native.Server"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.ShutdownController"
+    "token": "std.gui.native.ShutdownController"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.SignalError"
+    "token": "std.gui.native.SignalError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.SignalSubscription"
+    "token": "std.gui.native.SignalSubscription"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Submission"
+    "token": "std.gui.native.Submission"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Supervisor"
+    "token": "std.gui.native.Supervisor"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.SuspendToken"
+    "token": "std.gui.native.SuspendToken"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.TrustPolicy"
+    "token": "std.gui.native.TrustPolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.UpdateRequest"
+    "token": "std.gui.native.UpdateRequest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.ValidatedManifest"
+    "token": "std.gui.native.ValidatedManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.VerifiedArtifact"
+    "token": "std.gui.native.VerifiedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.VersionReq"
+    "token": "std.gui.native.VersionReq"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.WebResponse"
+    "token": "std.gui.native.WebResponse"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.WebStorage"
+    "token": "std.gui.native.WebStorage"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
-    "token": "profile.gui.Window"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gui.native.Window\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gui_value_release_v1\") })",
+    "token": "std.gui.native.Window"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gui.Worker"
+    "token": "std.gui.native.Worker"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.TcpStream\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "TcpStream"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.TcpListener\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "TcpListener"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.UdpSocket\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "UdpSocket"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.Datagram\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "Datagram"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.SocketAddress\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "SocketAddress"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ShutdownDirection\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "ShutdownDirection"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ListenOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "ListenOptions"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.ConnectOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "ConnectOptions"
+  },
+  {
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.net.UdpOptions\", carrier: \"typed-arc\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
+    "token": "UdpOptions"
   }
 ]

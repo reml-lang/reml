@@ -1,10 +1,10 @@
 module Examples.Todo
 
-use package(Gui).gui as Gui
-use package(Gui).gui.{
+use std.gui as Gui
+use std.gui.{
   View, Column, Row, Scroll, Text, TextField, Button, CanvasView
 }
-use package(Draw).draw as Draw
+use std.draw as Draw
 use std.text as Str
 use base.builtin.list as List
 

@@ -7,7 +7,7 @@ use reml_runtime::{
     capability::registry::{reset_for_tests, CapabilityRegistry},
     path::PathBuf,
     prelude::ensure::IntoDiagnostic,
-    runtime::{SignalErrorKind, SignalInfo},
+    runtime::SignalErrorKind,
     system::{daemon, env, process, signal},
 };
 use tempfile::tempdir;
@@ -54,48 +54,9 @@ fn signal_returns_unsupported_when_capability_missing() {
 }
 
 #[test]
-fn signal_detail_from_runtime_info_sets_defaults() {
-    let _guard = system_api_lock();
-    let info = SignalInfo::new(15, Some(42));
-    let detail = signal::from_runtime_info(info);
-    assert_eq!(detail.info, info);
-    assert_eq!(detail.source_pid, Some(42));
-    assert!(detail.timestamp.is_some());
-    assert!(detail.payload.is_none());
-    assert!(detail.raw_code.is_none());
-}
-
-#[test]
-fn signal_info_preserves_unknown_sender_without_a_sentinel() {
-    let info = SignalInfo::new(2, None);
-    let detail = signal::from_runtime_info(info);
-    assert_eq!(info.sender, None);
-    assert_eq!(detail.source_pid, None);
-}
-
-#[test]
-fn signal_detail_preserves_the_public_json_payload() {
-    let info = SignalInfo::new(2, Some(42));
-    let payload = serde_json::json!({"reason": "shutdown", "attempt": 3});
-    let mut detail = signal::from_runtime_info(info);
-    detail.payload = Some(payload.clone());
-    assert_eq!(detail.payload, Some(payload));
-}
-
-#[test]
-fn cloned_signal_detail_and_error_retain_nested_owners_and_private_context() {
+fn cloned_signal_error_retains_its_private_context() {
     let _guard = system_api_lock();
     reset_for_tests();
-    let info = SignalInfo::new(2, Some(42));
-    let mut original = signal::from_runtime_info(info);
-    original.payload = Some(serde_json::json!({"nested": ["one", "two"]}));
-    let mut copied = original.clone();
-    copied.payload = Some(serde_json::json!({"nested": ["changed"]}));
-    assert_eq!(
-        original.payload,
-        Some(serde_json::json!({"nested": ["one", "two"]}))
-    );
-
     let registry = CapabilityRegistry::registry();
     registry
         .unregister("signal")
@@ -119,16 +80,6 @@ fn signal_send_and_raise_succeed_when_capability_present() {
     let pid = std_process::id() as i64;
     signal::send(pid, 0).expect("signal check send should succeed");
     signal::raise(0).expect("signal check raise should succeed");
-}
-
-#[cfg(unix)]
-#[test]
-fn signal_wait_fails_closed_without_wait_backend() {
-    let _guard = system_api_lock();
-    reset_for_tests();
-
-    let error = signal::wait(&[0], None).expect_err("unconnected signal wait must fail closed");
-    assert_eq!(error.kind, SignalErrorKind::Unsupported);
 }
 
 #[test]

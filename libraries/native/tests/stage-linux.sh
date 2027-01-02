@@ -73,7 +73,7 @@ case "$mode" in
             : "${REML_GUI_ANGLE_SDK:?固定ソースから作成した SDK}"
             test "$angle" -ef "$REML_GUI_ANGLE_SDK/lib"
             test "$REML_GUI_ANGLE_INCLUDE_DIR" -ef "$REML_GUI_ANGLE_SDK/include"
-            pin=$(python3 -B libraries/native/tests/angle-source/wayland.py --verify "$REML_GUI_ANGLE_SDK")
+            pin=$(python3 -B libraries/vendor/angle/source/wayland.py --verify "$REML_GUI_ANGLE_SDK")
         fi
         egl=$(sha256sum < "$angle/libEGL.so" | cut -d' ' -f1)
         loader=$(sha256sum < "$angle/libvulkan.so.1" | cut -d' ' -f1)
@@ -91,7 +91,7 @@ else
 fi
 sdk=${REML_GUI_ACCESSKIT_DIR:-}
 if [ -n "$sdk" ]; then
-    cmake "-Dsdk=$sdk" -Darch=aarch64 -P libraries/native/accesskit-linux.cmake
+    cmake "-Dsdk=$sdk" -Darch=aarch64 -P libraries/vendor/accesskit/linux.cmake
 fi
 for name do
     test -x "$src/$name"

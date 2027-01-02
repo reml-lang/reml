@@ -59,6 +59,6 @@ python3 docs/examples/gui/run.py todo --stdout
 
 ## 関連する文書
 
-- [GUI のイベント受信と描画](../../../../runtime/profiles/gpu-gui/reference.md#イベント受信と描画)
+- [GUI のイベント受信と描画](../../../../libraries/std/gui/reference.md#イベント受信と描画)
 - [リストの生成節](../../../../spec/values/expressions.md#list-items)
 - [標準ライブラリのコレクション](../../../../libraries/std/collections/reference.md)

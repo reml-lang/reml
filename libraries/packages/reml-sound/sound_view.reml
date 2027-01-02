@@ -1,7 +1,7 @@
 module sound_view
-use package(GuiProfile).profile.gui as Low
-use package(Events).events as Events
-use package(Gui).gui as Gui
+use std.gui.native as Low
+use std.gui.events as Events
+use std.gui as Gui
 use package(Sound).sound as Sound
 use package(SoundUi).sound_ui as Ui
 

@@ -26,9 +26,7 @@
 - [ホスト権限とイベントループのランタイムプロファイル](../../runtime/profiles/host/reference.md)
 - [パッケージのランタイムプロファイル](../../runtime/profiles/package/reference.md)
 - [HTTP サービスのランタイムプロファイル](../../runtime/profiles/service/reference.md)
-- [OS シグナルのランタイムプロファイル](../../runtime/profiles/system/reference.md)
 - [Web ランタイムプロファイル](../../runtime/profiles/web/reference.md)
-- [GUI のランタイムプロファイル](../../runtime/profiles/gpu-gui/reference.md)
 
 ## 標準ライブラリ
 
@@ -54,6 +52,7 @@
 - [`std.math`](../../libraries/std/math/reference.md)
 - [`std.net`](../../libraries/std/net/reference.md)
 - [`std.gpu`](../../libraries/std/gpu/reference.md)
+- [`std.gui` / `std.draw`](../../libraries/std/gui/reference.md)
 - [`std.image`](../../libraries/std/image/reference.md)
 - [`std.log` 仕様](../../libraries/std/log/reference.md)
 - [`std.os`](../../libraries/std/os/reference.md)

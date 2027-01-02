@@ -98,6 +98,8 @@ fn run(engine: &str, sample: &Path) -> (String, String) {
         "environment",
         "io.fs.read",
         "io.fs.write",
+        "net",
+        "net.tcp.connect",
     ] {
         command.args(["--capability", capability]);
     }

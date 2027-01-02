@@ -1,6 +1,5 @@
 //! Wayland と Win32 で、待機・合成入力・描画命令の提出までを計測する。
-use reml_contracts::stdlib::v3::GUI_SYSTEM_MASK;
-use reml_runtime::{profile_gui::*, with_native_launch_capabilities};
+use reml_runtime::{std_gui::*, with_native_launch_capabilities};
 use std::time::{Duration, Instant};
 #[cfg(target_os = "linux")]
 #[path = "wayland_mozc.rs"]
@@ -10,7 +9,7 @@ mod mozc;
 mod windows_metrics;
 
 extern "C" {
-    fn reml_capture_graphics_launch_v4(mask: u64) -> u64;
+    fn reml_capture_launch_capabilities_v1() -> u64;
     fn reml_release_launch_capabilities_v1(launch: u64);
 }
 
@@ -115,7 +114,7 @@ fn check_sound(stream: &EventStream) {
 pub(super) fn run() {
     let start = Instant::now();
     let launch = with_native_launch_capabilities("gui@experimental".into(), || unsafe {
-        reml_capture_graphics_launch_v4(GUI_SYSTEM_MASK)
+        reml_capture_launch_capabilities_v1()
     });
     let app = application_from_launch(
         launch,

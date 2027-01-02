@@ -24,30 +24,34 @@ void* reml_std_net_naming_resolve_v1(reml_string_t arg0, void* arg1, void* arg2)
 void* reml_std_net_naming_resolve_async_v1(reml_string_t arg0, void* arg1, void* arg2);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_NAMING_REVERSE_0 "reml_std_net_naming_reverse_v1"
 void* reml_std_net_naming_reverse_v1(void* arg0, void* arg1);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_ACCEPT_0 "Tcp_u002Eaccept"
-void* Tcp_u002Eaccept(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_CLOSE_0 "Tcp_u002Eclose"
-void* Tcp_u002Eclose(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_CONNECT_0 "Tcp_u002Econnect"
-void* Tcp_u002Econnect(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_LISTEN_0 "Tcp_u002Elisten"
-void* Tcp_u002Elisten(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_LISTENER_CLOSE_0 "TcpListener_u002Eclose"
-void* TcpListener_u002Eclose(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_READ_0 "Tcp_u002Eread"
-void* Tcp_u002Eread(void* arg0, int64_t arg1);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_SHUTDOWN_0 "Tcp_u002Eshutdown"
-void* Tcp_u002Eshutdown(void* arg0, void* arg1);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_TCP_WRITE_0 "Tcp_u002Ewrite"
-void* Tcp_u002Ewrite(void* arg0, void* arg1);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_UDP_BIND_0 "Udp_u002Ebind"
-void* Udp_u002Ebind(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_UDP_CLOSE_0 "Udp_u002Eclose"
-void* Udp_u002Eclose(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_UDP_RECV_FROM_0 "Udp_u002Erecv_from"
-void* Udp_u002Erecv_from(void* arg0);
-#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_SOCKET_UDP_SEND_TO_0 "Udp_u002Esend_to"
-void* Udp_u002Esend_to(void* arg0, void* arg1, void* arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_ACCEPT_0 "reml_std_net_tcp_accept_v1"
+void* reml_std_net_tcp_accept_v1(void* arg0, void* arg1);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_BIND_0 "reml_std_net_tcp_bind_v1"
+void* reml_std_net_tcp_bind_v1(void* arg0, void* arg1, uint64_t launch_id);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_CLOSE_0 "reml_std_net_tcp_close_v1"
+void* reml_std_net_tcp_close_v1(void* arg0);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_CLOSE_LISTENER_0 "reml_std_net_tcp_close_listener_v1"
+void* reml_std_net_tcp_close_listener_v1(void* arg0);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_CONNECT_0 "reml_std_net_tcp_connect_v1"
+void* reml_std_net_tcp_connect_v1(void* arg0, void* arg1, uint64_t launch_id);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_LOCAL_ADDRESS_0 "reml_std_net_tcp_local_address_v1"
+void* reml_std_net_tcp_local_address_v1(void* arg0);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_READ_0 "reml_std_net_tcp_read_v1"
+void* reml_std_net_tcp_read_v1(void* arg0, uint64_t arg1, void* arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_SHUTDOWN_0 "reml_std_net_tcp_shutdown_v1"
+void* reml_std_net_tcp_shutdown_v1(void* arg0, void* arg1);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_TCP_WRITE_0 "reml_std_net_tcp_write_v1"
+void* reml_std_net_tcp_write_v1(void* arg0, void* arg1, void* arg2);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_UDP_BIND_0 "reml_std_net_udp_bind_v1"
+void* reml_std_net_udp_bind_v1(void* arg0, void* arg1, uint64_t launch_id);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_UDP_CLOSE_0 "reml_std_net_udp_close_v1"
+void* reml_std_net_udp_close_v1(void* arg0);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_UDP_LOCAL_ADDRESS_0 "reml_std_net_udp_local_address_v1"
+void* reml_std_net_udp_local_address_v1(void* arg0);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_UDP_RECEIVE_FROM_0 "reml_std_net_udp_receive_from_v1"
+void* reml_std_net_udp_receive_from_v1(void* arg0, uint64_t arg1, void* arg2, void* arg3, uint64_t launch_id);
+#define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_UDP_SEND_TO_0 "reml_std_net_udp_send_to_v1"
+void* reml_std_net_udp_send_to_v1(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4, uint64_t launch_id);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_URL_BUILD_0 "reml_std_net_url_build_v2"
 void* reml_std_net_url_build_v2(void* arg0);
 #define REML_V3_SYMBOL_NET_ABI_VALUE_STD_NET_URL_PARSE_0 "reml_std_net_url_parse_v2"

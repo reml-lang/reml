@@ -18,8 +18,8 @@ if [ "$mode" = all ]; then
     if [ -n "${REML_GUI_ANGLE_SDK:-}" ]; then
         test "$REML_GUI_ANGLE_INCLUDE_DIR" -ef "$REML_GUI_ANGLE_SDK/include"
         test "$REML_GUI_EGL" -ef "$REML_GUI_ANGLE_SDK/lib/libEGL.dylib"
-        python3 -B libraries/native/tests/angle-source/build.py --verify "$REML_GUI_ANGLE_SDK"
-        python3 -B libraries/native/tests/angle-source/test_sdk.py
+        python3 -B libraries/vendor/angle/source/build.py --verify "$REML_GUI_ANGLE_SDK"
+        python3 -B libraries/vendor/angle/source/test_sdk.py
     fi
 fi
 
@@ -48,7 +48,7 @@ for library in libuicomponents libatomicwrite libfiledialogbridge libpathwatch; 
 done
 if [ "$mode" = ci ]; then
     : "${REML_GUI_ANGLE_SDK:?Metal 用 SDK}"
-    python3 -B libraries/native/tests/angle-source/test_sdk.py
+    python3 -B libraries/vendor/angle/source/test_sdk.py
     check_cmake libraries/native/tests "$out/window" -DREML_TEST_MACOS_RESKIA=OFF \
         "-DANGLE_INCLUDE_DIR=$REML_GUI_ANGLE_SDK/include"
     for library in processbridge textbuffer; do
@@ -82,9 +82,9 @@ without_gui_sdk() {
 # Rust の実窓試験だけが読み込む共有ライブラリ。
 export DYLD_FALLBACK_LIBRARY_PATH="$REML_GUI_ACCESSKIT_DIR/lib/macos/arm64/shared:$REML_GUI_RESKIA_BUILD_DIR:$(dirname "$REML_GUI_EGL"):${DYLD_FALLBACK_LIBRARY_PATH:-/usr/local/lib:/usr/lib}"
 export DYLD_FRAMEWORK_PATH="$REML_GUI_RESKIA_SOURCE_DIR/third_party/externals${DYLD_FRAMEWORK_PATH:+:$DYLD_FRAMEWORK_PATH}"
-cargo test --offline --locked --manifest-path runtime/Cargo.toml --lib profile_gui:: -- --test-threads=1
+cargo test --offline --locked --manifest-path runtime/Cargo.toml --lib std_gui:: -- --test-threads=1
 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_frame_gpu
 REML_TEST_GUI_EVENTS=1 cargo test --offline --locked --manifest-path runtime/Cargo.toml --test gui_events
 # フロントエンドの型検査は GUI をリンクせずに行う。
 without_gui_sdk
-cargo test --offline --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_profile_gpu_gui_boundaries::
+cargo test --offline --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_std_gui::

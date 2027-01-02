@@ -56,4 +56,4 @@ PNG は、ブロックごとの検査値まで調べる。JPEG は検査値を�
 
 2027年1月2日に、macOS arm64 の LLVM AOT で[展開とエラーの試験](../../../tools/reml/tests/fixtures/image/decode.reml)を動かした。MIR インタプリタ、JIT、Wasm は対象にしていない。
 
-`std.image` は、以前は実行プロファイル `profile.media` だった。パッケージ `reml-profile-media`、提供元の指定、権限 `media` は要らない。`decoders`、`decoder`、`finish` と、分けて渡す入力はなくした。入力をつなげてから `decode` に渡す。設計の経緯は[描画系のプロファイルの記録](../../../runtime/profiles/gpu-gui/decisions/)にある。
+`std.image` は、以前は実行プロファイル `profile.media` だった。パッケージ `reml-profile-media`、提供元の指定、権限 `media` は要らない。`decoders`、`decoder`、`finish` と、分けて渡す入力はなくした。入力をつなげてから `decode` に渡す。設計の経緯は[描画系のプロファイルの記録](../../../libraries/std/gui/decisions/)にある。

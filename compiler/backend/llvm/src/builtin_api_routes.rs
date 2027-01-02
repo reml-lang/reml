@@ -42,6 +42,8 @@ mod generated_v3_encode;
 mod generated_v3_errors;
 #[path = "generated/stdlib_v3/gpu.rs"]
 mod generated_v3_gpu;
+#[path = "generated/stdlib_v3/gui.rs"]
+mod generated_v3_gui;
 #[path = "generated/stdlib_v3/image.rs"]
 mod generated_v3_image;
 #[path = "generated/stdlib_v3/interop.rs"]

@@ -1,8 +1,8 @@
 module Examples.Sound.Timbre
 use package(SoundUi).sound_ui as Ui
-use package(GuiProfile).profile.gui as Low
-use package(Draw).draw as Draw
-use package(Events).events as Events
+use std.gui.native as Low
+use std.draw as Draw
+use std.gui.events as Events
 use package(Graph).graph as Graph
 use package(Sound).sound as Sound
 

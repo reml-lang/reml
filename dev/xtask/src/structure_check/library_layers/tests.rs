@@ -25,7 +25,7 @@ macos = ["objc"]
 [system_frameworks]
 macos = ["Metal"]
 [external_libraries]
-skia = ["vendor.skia"]
+skia = "vendor.skia"
 "#;
 
 fn layers(extra: &str) -> Layers {

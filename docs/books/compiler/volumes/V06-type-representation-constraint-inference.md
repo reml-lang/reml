@@ -720,11 +720,11 @@ envへ`base.runtime.text_builder.builder : Unit`をinsert_with_surfaceし、visi
 
 <!-- racpeh-current-edition-20260825 -->
 
-### 現行補足――RNDPECH追補: MigrationPlanとShutdownModeの型契約
+### 現行補足――RNDPECH追補: MigrationPlanとShutdownDirectionの型契約
 
 migrationの正準型はfrontendの実在契約に合わせて`MigrationPlan<T>`へ統一しています。型引数なしの仕様表記を別のnominal typeとして残しません。MIRで公開した最小plannerは`Schema<Json>`から`MigrationPlan<Json>`を返しますが、generic型表面を任意の`T`に対するnative実行保証へ読み替えません。
 
-TCPの方向別終了は`ShutdownMode::{Read, Write, Both}`というsum typeで表します。`close`と同じUnit操作へ畳まず、half-closeの方向を型付きconstructorとしてruntime ABI tagへ渡します。
+TCPの方向別終了は`ShutdownDirection::{Read, Write, Both}`というsum typeで表します。`close`と同じUnit操作へ畳まず、half-closeの方向を型付きconstructorとしてruntime ABI tagへ渡します。
 
 ### 現行補足――RDEPETH追補: Plugin.invokeとDSL descriptorの型境界 {#rdepeth-v06-plugin-types}
 

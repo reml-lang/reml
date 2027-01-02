@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1847,
-    "packages": 856,
-    "total": 2703
+    "library": 1942,
+    "packages": 732,
+    "total": 2674
   },
   "entries": [
     {
@@ -22,11 +22,11 @@
       "canonicalName": "AccessibilityTree",
       "sourcePath": "AccessibilityTree",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -77,22 +77,22 @@
       "canonicalName": "Application",
       "sourcePath": "Application",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "ApplicationOptions",
       "sourcePath": "ApplicationOptions",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -862,7 +862,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -873,7 +873,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -884,7 +884,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -895,7 +895,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -906,7 +906,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -917,7 +917,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -928,7 +928,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -939,7 +939,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -950,7 +950,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -961,7 +961,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -972,7 +972,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -983,7 +983,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -994,7 +994,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1005,7 +1005,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1016,7 +1016,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1027,7 +1027,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1038,7 +1038,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1049,7 +1049,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1060,7 +1060,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1071,7 +1071,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1082,7 +1082,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1093,7 +1093,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1104,7 +1104,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1115,7 +1115,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1126,7 +1126,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1137,7 +1137,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1148,7 +1148,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1159,7 +1159,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1170,7 +1170,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1181,7 +1181,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1192,7 +1192,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1203,7 +1203,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1214,7 +1214,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1225,7 +1225,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1236,7 +1236,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1247,7 +1247,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1258,7 +1258,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1269,7 +1269,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1280,7 +1280,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1291,7 +1291,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1302,7 +1302,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1313,7 +1313,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1324,7 +1324,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1335,7 +1335,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1346,7 +1346,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1357,7 +1357,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1368,7 +1368,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1379,7 +1379,7 @@
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../runtime/profiles/audio/reference.md"
       }
     },
     {
@@ -1936,11 +1936,11 @@
       "canonicalName": "Canvas",
       "sourcePath": "Canvas",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -2299,11 +2299,11 @@
       "canonicalName": "Clipboard",
       "sourcePath": "Clipboard",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -2607,11 +2607,11 @@
       "canonicalName": "ConnectOptions",
       "sourcePath": "ConnectOptions",
       "kind": "type",
-      "namespace": "official.db",
-      "stability": "experimental",
+      "namespace": "std.net",
+      "stability": "stable",
       "availability": {},
       "discovery": {
-        "definition": "../../../libraries/std/db/reference.md"
+        "definition": "../../../libraries/std/net/reference.md"
       }
     },
     {
@@ -3784,11 +3784,11 @@
       "canonicalName": "EventStream",
       "sourcePath": "EventStream",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -4587,33 +4587,33 @@
       "canonicalName": "GameBinding",
       "sourcePath": "GameBinding",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GameFrame",
       "sourcePath": "GameFrame",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GameTick",
       "sourcePath": "GameTick",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -4950,473 +4950,462 @@
       "canonicalName": "GuiControl",
       "sourcePath": "GuiControl",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiError",
       "sourcePath": "GuiError",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind",
       "sourcePath": "GuiErrorKind",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::Closed",
       "sourcePath": "GuiErrorKind.Closed",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::Denied",
       "sourcePath": "GuiErrorKind.Denied",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::InvalidOptions",
       "sourcePath": "GuiErrorKind.InvalidOptions",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::LimitExceeded",
       "sourcePath": "GuiErrorKind.LimitExceeded",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::ProviderFailure",
       "sourcePath": "GuiErrorKind.ProviderFailure",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "GuiErrorKind::ProviderMissing",
-      "sourcePath": "GuiErrorKind.ProviderMissing",
-      "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::Unavailable",
       "sourcePath": "GuiErrorKind.Unavailable",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::Unsupported",
       "sourcePath": "GuiErrorKind.Unsupported",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiErrorKind::WrongThread",
       "sourcePath": "GuiErrorKind.WrongThread",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiErrorKind",
+      "namespace": "std.gui.native.GuiErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiEvent",
       "sourcePath": "GuiEvent",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiEvent::CloseRequested",
       "sourcePath": "GuiEvent.CloseRequested",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiEvent",
+      "namespace": "std.gui.native.GuiEvent",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiEvent::RedrawRequested",
       "sourcePath": "GuiEvent.RedrawRequested",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiEvent",
+      "namespace": "std.gui.native.GuiEvent",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiEvent::Wake",
       "sourcePath": "GuiEvent.Wake",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiEvent",
+      "namespace": "std.gui.native.GuiEvent",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessage",
       "sourcePath": "GuiMessage",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind",
       "sourcePath": "GuiMessageKind",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Activated",
       "sourcePath": "GuiMessageKind.Activated",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::CloseNotice",
       "sourcePath": "GuiMessageKind.CloseNotice",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::CloseRequest",
       "sourcePath": "GuiMessageKind.CloseRequest",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Closed",
       "sourcePath": "GuiMessageKind.Closed",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Command",
       "sourcePath": "GuiMessageKind.Command",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Edited",
       "sourcePath": "GuiMessageKind.Edited",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Empty",
       "sourcePath": "GuiMessageKind.Empty",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::End",
       "sourcePath": "GuiMessageKind.End",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Focus",
       "sourcePath": "GuiMessageKind.Focus",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::InputLost",
       "sourcePath": "GuiMessageKind.InputLost",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::KeyDown",
       "sourcePath": "GuiMessageKind.KeyDown",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::KeyUp",
       "sourcePath": "GuiMessageKind.KeyUp",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::PointerDown",
       "sourcePath": "GuiMessageKind.PointerDown",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::PointerMove",
       "sourcePath": "GuiMessageKind.PointerMove",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::PointerUp",
       "sourcePath": "GuiMessageKind.PointerUp",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Redraw",
       "sourcePath": "GuiMessageKind.Redraw",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Resize",
       "sourcePath": "GuiMessageKind.Resize",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Scroll",
       "sourcePath": "GuiMessageKind.Scroll",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiMessageKind::Wake",
       "sourcePath": "GuiMessageKind.Wake",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiMessageKind",
+      "namespace": "std.gui.native.GuiMessageKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiNode",
       "sourcePath": "GuiNode",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiRenderer",
       "sourcePath": "GuiRenderer",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiRenderer::Auto",
       "sourcePath": "GuiRenderer.Auto",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiRenderer",
+      "namespace": "std.gui.native.GuiRenderer",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiRenderer::Cpu",
       "sourcePath": "GuiRenderer.Cpu",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiRenderer",
+      "namespace": "std.gui.native.GuiRenderer",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiRenderer::Gpu",
       "sourcePath": "GuiRenderer.Gpu",
       "kind": "constructor",
-      "namespace": "profile.gui.GuiRenderer",
+      "namespace": "std.gui.native.GuiRenderer",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "GuiSelection",
       "sourcePath": "GuiSelection",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -6743,8 +6732,8 @@
       "canonicalName": "ListenOptions",
       "sourcePath": "ListenOptions",
       "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
+      "namespace": "std.net",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md"
@@ -6759,39 +6748,6 @@
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/plugins/time/reference.md"
-      }
-    },
-    {
-      "canonicalName": "LocalListener",
-      "sourcePath": "LocalListener",
-      "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "LocalSocketName",
-      "sourcePath": "LocalSocketName",
-      "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "LocalStream",
-      "sourcePath": "LocalStream",
-      "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
       }
     },
     {
@@ -8206,11 +8162,11 @@
       "canonicalName": "Notification",
       "sourcePath": "Notification",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -8943,55 +8899,55 @@
       "canonicalName": "PaintImage",
       "sourcePath": "PaintImage",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "PaintMesh",
       "sourcePath": "PaintMesh",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "PaintRect",
       "sourcePath": "PaintRect",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "PaintScene",
       "sourcePath": "PaintScene",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "PaintText",
       "sourcePath": "PaintText",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -11539,8 +11495,8 @@
       "canonicalName": "ShutdownDirection",
       "sourcePath": "ShutdownDirection",
       "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
+      "namespace": "std.net",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md"
@@ -11550,8 +11506,8 @@
       "canonicalName": "ShutdownDirection::Both",
       "sourcePath": "ShutdownDirection.Both",
       "kind": "constructor",
-      "namespace": "profile.net",
-      "stability": "experimental",
+      "namespace": "std.net",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md"
@@ -11561,8 +11517,8 @@
       "canonicalName": "ShutdownDirection::Read",
       "sourcePath": "ShutdownDirection.Read",
       "kind": "constructor",
-      "namespace": "profile.net",
-      "stability": "experimental",
+      "namespace": "std.net",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md"
@@ -11571,50 +11527,6 @@
     {
       "canonicalName": "ShutdownDirection::Write",
       "sourcePath": "ShutdownDirection.Write",
-      "kind": "constructor",
-      "namespace": "profile.net",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ShutdownMode",
-      "sourcePath": "ShutdownMode",
-      "kind": "type",
-      "namespace": "std.net",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ShutdownMode::Both",
-      "sourcePath": "ShutdownMode.Both",
-      "kind": "constructor",
-      "namespace": "std.net",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ShutdownMode::Read",
-      "sourcePath": "ShutdownMode.Read",
-      "kind": "constructor",
-      "namespace": "std.net",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "ShutdownMode::Write",
-      "sourcePath": "ShutdownMode.Write",
       "kind": "constructor",
       "namespace": "std.net",
       "stability": "stable",
@@ -11712,17 +11624,6 @@
       }
     },
     {
-      "canonicalName": "SignalDetail",
-      "sourcePath": "SignalDetail",
-      "kind": "type",
-      "namespace": "std.os.signal",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/os/reference.md"
-      }
-    },
-    {
       "canonicalName": "SignalError",
       "sourcePath": "SignalError",
       "kind": "type",
@@ -11800,47 +11701,14 @@
       }
     },
     {
-      "canonicalName": "SignalEvent",
-      "sourcePath": "SignalEvent",
-      "kind": "type",
-      "namespace": "profile.system",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md"
-      }
-    },
-    {
-      "canonicalName": "SignalInfo",
-      "sourcePath": "SignalInfo",
+      "canonicalName": "SignalSubscription",
+      "sourcePath": "SignalSubscription",
       "kind": "type",
       "namespace": "std.os.signal",
       "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/os/reference.md"
-      }
-    },
-    {
-      "canonicalName": "SignalOptions",
-      "sourcePath": "SignalOptions",
-      "kind": "type",
-      "namespace": "profile.system",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md"
-      }
-    },
-    {
-      "canonicalName": "SignalSubscription",
-      "sourcePath": "SignalSubscription",
-      "kind": "type",
-      "namespace": "profile.system",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md"
       }
     },
     {
@@ -11899,33 +11767,11 @@
       }
     },
     {
-      "canonicalName": "SocketAddr",
-      "sourcePath": "SocketAddr",
-      "kind": "type",
-      "namespace": "std.net",
-      "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
       "canonicalName": "SocketAddress",
       "sourcePath": "SocketAddress",
       "kind": "type",
       "namespace": "std.net",
       "stability": "stable",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md"
-      }
-    },
-    {
-      "canonicalName": "SocketResource",
-      "sourcePath": "SocketResource",
-      "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md"
@@ -14089,8 +13935,8 @@
       "canonicalName": "UdpOptions",
       "sourcePath": "UdpOptions",
       "kind": "type",
-      "namespace": "profile.net",
-      "stability": "experimental",
+      "namespace": "std.net",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md"
@@ -14969,33 +14815,33 @@
       "canonicalName": "Window",
       "sourcePath": "Window",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "WindowKey",
       "sourcePath": "WindowKey",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
       "canonicalName": "WindowOptions",
       "sourcePath": "WindowOptions",
       "kind": "type",
-      "namespace": "profile.gui",
+      "namespace": "std.gui.native",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gui/reference.md"
       }
     },
     {
@@ -21551,7 +21397,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21575,7 +21421,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21599,7 +21445,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21623,7 +21469,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21647,7 +21493,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21671,7 +21517,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21695,7 +21541,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21719,7 +21565,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21743,7 +21589,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21767,7 +21613,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21791,7 +21637,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21815,7 +21661,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21839,7 +21685,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21863,7 +21709,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21887,7 +21733,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21911,7 +21757,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21935,7 +21781,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21959,7 +21805,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -21983,7 +21829,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22007,7 +21853,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22031,7 +21877,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22055,7 +21901,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22079,7 +21925,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22103,7 +21949,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22127,7 +21973,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22151,7 +21997,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22175,7 +22021,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22199,7 +22045,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22223,7 +22069,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22247,7 +22093,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22271,7 +22117,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22295,7 +22141,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22319,7 +22165,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22343,7 +22189,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22367,7 +22213,7 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
@@ -22391,712 +22237,12 @@
         "wasm_wasi": "not_audited"
       },
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "definition": "../../../runtime/profiles/audio/reference.md",
         "module": "profile.audio",
         "alias": "AudioApi",
         "use": "use package(Audio).profile.audio as AudioApi",
         "package": "reml-profile-audio",
         "dependencyAlias": "Audio"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.accessibility",
-      "sourcePath": "profile.gui.accessibility",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "unsupported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.activate",
-      "sourcePath": "profile.gui.activate",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.application",
-      "sourcePath": "profile.gui.application",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.clipboard",
-      "sourcePath": "profile.gui.clipboard",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "unsupported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.close",
-      "sourcePath": "profile.gui.close",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.compose",
-      "sourcePath": "profile.gui.compose",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.configure_game",
-      "sourcePath": "profile.gui.configure_game",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.controls",
-      "sourcePath": "profile.gui.controls",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.dispatch",
-      "sourcePath": "profile.gui.dispatch",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.events",
-      "sourcePath": "profile.gui.events",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.fill",
-      "sourcePath": "profile.gui.fill",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.game_frame",
-      "sourcePath": "profile.gui.game_frame",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.layer",
-      "sourcePath": "profile.gui.layer",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.notify",
-      "sourcePath": "profile.gui.notify",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "unsupported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.paint_image",
-      "sourcePath": "profile.gui.paint_image",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.paint_scene",
-      "sourcePath": "profile.gui.paint_scene",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.paint_text",
-      "sourcePath": "profile.gui.paint_text",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.receive",
-      "sourcePath": "profile.gui.receive",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.redraw",
-      "sourcePath": "profile.gui.redraw",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.request_close",
-      "sourcePath": "profile.gui.request_close",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.resolve_close",
-      "sourcePath": "profile.gui.resolve_close",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.select_renderer",
-      "sourcePath": "profile.gui.select_renderer",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.set_revision",
-      "sourcePath": "profile.gui.set_revision",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.stop_game",
-      "sourcePath": "profile.gui.stop_game",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.tree",
-      "sourcePath": "profile.gui.tree",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.window",
-      "sourcePath": "profile.gui.window",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.window_key",
-      "sourcePath": "profile.gui.window_key",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
-      }
-    },
-    {
-      "canonicalName": "profile.gui.with_frame",
-      "sourcePath": "profile.gui.with_frame",
-      "kind": "value",
-      "namespace": "profile.gui",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "linux": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gui",
-        "alias": "GuiApi",
-        "use": "use package(Gui).profile.gui as GuiApi",
-        "package": "reml-profile-gui",
-        "dependencyAlias": "Gui"
       }
     },
     {
@@ -23304,366 +22450,6 @@
         "use": "use package(Host).profile.host.event as Event",
         "package": "reml-profile-host",
         "dependencyAlias": "Host"
-      }
-    },
-    {
-      "canonicalName": "profile.net.local.bind",
-      "sourcePath": "profile.net.local.bind",
-      "kind": "value",
-      "namespace": "profile.net.local",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.local",
-        "alias": "Local",
-        "use": "use package(Net).profile.net.local as Local",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.local.connect",
-      "sourcePath": "profile.net.local.connect",
-      "kind": "value",
-      "namespace": "profile.net.local",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.local",
-        "alias": "Local",
-        "use": "use package(Net).profile.net.local as Local",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.accept",
-      "sourcePath": "profile.net.tcp.accept",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.bind",
-      "sourcePath": "profile.net.tcp.bind",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.close",
-      "sourcePath": "profile.net.tcp.close",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.connect",
-      "sourcePath": "profile.net.tcp.connect",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.local_address",
-      "sourcePath": "profile.net.tcp.local_address",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.read",
-      "sourcePath": "profile.net.tcp.read",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.shutdown",
-      "sourcePath": "profile.net.tcp.shutdown",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.tcp.write",
-      "sourcePath": "profile.net.tcp.write",
-      "kind": "value",
-      "namespace": "profile.net.tcp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.tcp",
-        "alias": "Tcp",
-        "use": "use package(Net).profile.net.tcp as Tcp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.udp.bind",
-      "sourcePath": "profile.net.udp.bind",
-      "kind": "value",
-      "namespace": "profile.net.udp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.udp",
-        "alias": "Udp",
-        "use": "use package(Net).profile.net.udp as Udp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.udp.close",
-      "sourcePath": "profile.net.udp.close",
-      "kind": "value",
-      "namespace": "profile.net.udp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.udp",
-        "alias": "Udp",
-        "use": "use package(Net).profile.net.udp as Udp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.udp.local_address",
-      "sourcePath": "profile.net.udp.local_address",
-      "kind": "value",
-      "namespace": "profile.net.udp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.udp",
-        "alias": "Udp",
-        "use": "use package(Net).profile.net.udp as Udp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.udp.receive_from",
-      "sourcePath": "profile.net.udp.receive_from",
-      "kind": "value",
-      "namespace": "profile.net.udp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.udp",
-        "alias": "Udp",
-        "use": "use package(Net).profile.net.udp as Udp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
-      }
-    },
-    {
-      "canonicalName": "profile.net.udp.send_to",
-      "sourcePath": "profile.net.udp.send_to",
-      "kind": "value",
-      "namespace": "profile.net.udp",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "profile.net.udp",
-        "alias": "Udp",
-        "use": "use package(Net).profile.net.udp as Udp",
-        "package": "reml-profile-net",
-        "dependencyAlias": "Net"
       }
     },
     {
@@ -25176,150 +23962,6 @@
         "use": "use package(Service).profile.service.supervisor as Supervisor",
         "package": "reml-profile-service",
         "dependencyAlias": "Service"
-      }
-    },
-    {
-      "canonicalName": "profile.system.signal.cancellation",
-      "sourcePath": "profile.system.signal.cancellation",
-      "kind": "value",
-      "namespace": "profile.system.signal",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md",
-        "module": "profile.system.signal",
-        "alias": "Signal",
-        "use": "use package(System).profile.system.signal as Signal",
-        "package": "reml-profile-system",
-        "dependencyAlias": "System"
-      }
-    },
-    {
-      "canonicalName": "profile.system.signal.close",
-      "sourcePath": "profile.system.signal.close",
-      "kind": "value",
-      "namespace": "profile.system.signal",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md",
-        "module": "profile.system.signal",
-        "alias": "Signal",
-        "use": "use package(System).profile.system.signal as Signal",
-        "package": "reml-profile-system",
-        "dependencyAlias": "System"
-      }
-    },
-    {
-      "canonicalName": "profile.system.signal.receive",
-      "sourcePath": "profile.system.signal.receive",
-      "kind": "value",
-      "namespace": "profile.system.signal",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md",
-        "module": "profile.system.signal",
-        "alias": "Signal",
-        "use": "use package(System).profile.system.signal as Signal",
-        "package": "reml-profile-system",
-        "dependencyAlias": "System"
-      }
-    },
-    {
-      "canonicalName": "profile.system.signal.restore",
-      "sourcePath": "profile.system.signal.restore",
-      "kind": "value",
-      "namespace": "profile.system.signal",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md",
-        "module": "profile.system.signal",
-        "alias": "Signal",
-        "use": "use package(System).profile.system.signal as Signal",
-        "package": "reml-profile-system",
-        "dependencyAlias": "System"
-      }
-    },
-    {
-      "canonicalName": "profile.system.signal.subscribe",
-      "sourcePath": "profile.system.signal.subscribe",
-      "kind": "value",
-      "namespace": "profile.system.signal",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md",
-        "module": "profile.system.signal",
-        "alias": "Signal",
-        "use": "use package(System).profile.system.signal as Signal",
-        "package": "reml-profile-system",
-        "dependencyAlias": "System"
-      }
-    },
-    {
-      "canonicalName": "profile.system.signal.termination",
-      "sourcePath": "profile.system.signal.termination",
-      "kind": "value",
-      "namespace": "profile.system.signal",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/system/reference.md",
-        "module": "profile.system.signal",
-        "alias": "Signal",
-        "use": "use package(System).profile.system.signal as Signal",
-        "package": "reml-profile-system",
-        "dependencyAlias": "System"
       }
     },
     {
@@ -30971,6 +29613,650 @@
       }
     },
     {
+      "canonicalName": "std.gui.native.accessibility",
+      "sourcePath": "std.gui.native.accessibility",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "unsupported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.activate",
+      "sourcePath": "std.gui.native.activate",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.application",
+      "sourcePath": "std.gui.native.application",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.clipboard",
+      "sourcePath": "std.gui.native.clipboard",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "unsupported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.close",
+      "sourcePath": "std.gui.native.close",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.compose",
+      "sourcePath": "std.gui.native.compose",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.configure_game",
+      "sourcePath": "std.gui.native.configure_game",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.controls",
+      "sourcePath": "std.gui.native.controls",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.dispatch",
+      "sourcePath": "std.gui.native.dispatch",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.events",
+      "sourcePath": "std.gui.native.events",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.fill",
+      "sourcePath": "std.gui.native.fill",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.game_frame",
+      "sourcePath": "std.gui.native.game_frame",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.layer",
+      "sourcePath": "std.gui.native.layer",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.notify",
+      "sourcePath": "std.gui.native.notify",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "unsupported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.paint_image",
+      "sourcePath": "std.gui.native.paint_image",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.paint_scene",
+      "sourcePath": "std.gui.native.paint_scene",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.paint_text",
+      "sourcePath": "std.gui.native.paint_text",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.receive",
+      "sourcePath": "std.gui.native.receive",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.redraw",
+      "sourcePath": "std.gui.native.redraw",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.request_close",
+      "sourcePath": "std.gui.native.request_close",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.resolve_close",
+      "sourcePath": "std.gui.native.resolve_close",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.select_renderer",
+      "sourcePath": "std.gui.native.select_renderer",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.set_revision",
+      "sourcePath": "std.gui.native.set_revision",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.stop_game",
+      "sourcePath": "std.gui.native.stop_game",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.tree",
+      "sourcePath": "std.gui.native.tree",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.window",
+      "sourcePath": "std.gui.native.window",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.window_key",
+      "sourcePath": "std.gui.native.window_key",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
+      "canonicalName": "std.gui.native.with_frame",
+      "sourcePath": "std.gui.native.with_frame",
+      "kind": "value",
+      "namespace": "std.gui.native",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "linux": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gui/reference.md",
+        "module": "std.gui.native",
+        "alias": "Native",
+        "use": "use std.gui.native as Native"
+      }
+    },
+    {
       "canonicalName": "std.identity.uuid.format",
       "sourcePath": "std.identity.uuid.format",
       "kind": "value",
@@ -33705,10 +32991,10 @@
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.accept",
-      "sourcePath": "std.net.socket.tcp.accept",
+      "canonicalName": "std.net.tcp.accept",
+      "sourcePath": "std.net.tcp.accept",
       "kind": "value",
-      "namespace": "std.net.socket.tcp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33717,16 +33003,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.close",
-      "sourcePath": "std.net.socket.tcp.close",
+      "canonicalName": "std.net.tcp.bind",
+      "sourcePath": "std.net.tcp.bind",
       "kind": "value",
-      "namespace": "std.net.socket.tcp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33735,16 +33021,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.connect",
-      "sourcePath": "std.net.socket.tcp.connect",
+      "canonicalName": "std.net.tcp.close",
+      "sourcePath": "std.net.tcp.close",
       "kind": "value",
-      "namespace": "std.net.socket.tcp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33753,16 +33039,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.listen",
-      "sourcePath": "std.net.socket.tcp.listen",
+      "canonicalName": "std.net.tcp.close_listener",
+      "sourcePath": "std.net.tcp.close_listener",
       "kind": "value",
-      "namespace": "std.net.socket.tcp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33771,16 +33057,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.listener.close",
-      "sourcePath": "std.net.socket.tcp.listener.close",
+      "canonicalName": "std.net.tcp.connect",
+      "sourcePath": "std.net.tcp.connect",
       "kind": "value",
-      "namespace": "std.net.socket.tcp.listener",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33789,34 +33075,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp.listener",
-        "alias": "Listener",
-        "use": "use std.net.socket.tcp.listener as Listener"
-      }
-    },
-    {
-      "canonicalName": "std.net.socket.tcp.read",
-      "sourcePath": "std.net.socket.tcp.read",
-      "kind": "value",
-      "namespace": "std.net.socket.tcp",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.shutdown",
-      "sourcePath": "std.net.socket.tcp.shutdown",
+      "canonicalName": "std.net.tcp.local_address",
+      "sourcePath": "std.net.tcp.local_address",
       "kind": "value",
-      "namespace": "std.net.socket.tcp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33825,16 +33093,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.tcp.write",
-      "sourcePath": "std.net.socket.tcp.write",
+      "canonicalName": "std.net.tcp.read",
+      "sourcePath": "std.net.tcp.read",
       "kind": "value",
-      "namespace": "std.net.socket.tcp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33843,16 +33111,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.tcp",
+        "module": "std.net.tcp",
         "alias": "Tcp",
-        "use": "use std.net.socket.tcp as Tcp"
+        "use": "use std.net.tcp as Tcp"
       }
     },
     {
-      "canonicalName": "std.net.socket.udp.bind",
-      "sourcePath": "std.net.socket.udp.bind",
+      "canonicalName": "std.net.tcp.shutdown",
+      "sourcePath": "std.net.tcp.shutdown",
       "kind": "value",
-      "namespace": "std.net.socket.udp",
+      "namespace": "std.net.tcp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33861,37 +33129,52 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.udp",
+        "module": "std.net.tcp",
+        "alias": "Tcp",
+        "use": "use std.net.tcp as Tcp"
+      }
+    },
+    {
+      "canonicalName": "std.net.tcp.write",
+      "sourcePath": "std.net.tcp.write",
+      "kind": "value",
+      "namespace": "std.net.tcp",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/reference.md",
+        "module": "std.net.tcp",
+        "alias": "Tcp",
+        "use": "use std.net.tcp as Tcp"
+      }
+    },
+    {
+      "canonicalName": "std.net.udp.bind",
+      "sourcePath": "std.net.udp.bind",
+      "kind": "value",
+      "namespace": "std.net.udp",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/reference.md",
+        "module": "std.net.udp",
         "alias": "Udp",
-        "use": "use std.net.socket.udp as Udp"
+        "use": "use std.net.udp as Udp"
       }
     },
     {
-      "canonicalName": "std.net.socket.udp.close",
-      "sourcePath": "std.net.socket.udp.close",
+      "canonicalName": "std.net.udp.close",
+      "sourcePath": "std.net.udp.close",
       "kind": "value",
-      "namespace": "std.net.socket.udp",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "mir": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.udp",
-        "alias": "Udp",
-        "use": "use std.net.socket.udp as Udp"
-      }
-    },
-    {
-      "canonicalName": "std.net.socket.udp.recv_from",
-      "sourcePath": "std.net.socket.udp.recv_from",
-      "kind": "value",
-      "namespace": "std.net.socket.udp",
+      "namespace": "std.net.udp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33900,16 +33183,16 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.udp",
+        "module": "std.net.udp",
         "alias": "Udp",
-        "use": "use std.net.socket.udp as Udp"
+        "use": "use std.net.udp as Udp"
       }
     },
     {
-      "canonicalName": "std.net.socket.udp.send_to",
-      "sourcePath": "std.net.socket.udp.send_to",
+      "canonicalName": "std.net.udp.local_address",
+      "sourcePath": "std.net.udp.local_address",
       "kind": "value",
-      "namespace": "std.net.socket.udp",
+      "namespace": "std.net.udp",
       "stability": "stable",
       "availability": {
         "direct_runtime": "supported",
@@ -33918,9 +33201,45 @@
       },
       "discovery": {
         "definition": "../../../libraries/std/net/reference.md",
-        "module": "std.net.socket.udp",
+        "module": "std.net.udp",
         "alias": "Udp",
-        "use": "use std.net.socket.udp as Udp"
+        "use": "use std.net.udp as Udp"
+      }
+    },
+    {
+      "canonicalName": "std.net.udp.receive_from",
+      "sourcePath": "std.net.udp.receive_from",
+      "kind": "value",
+      "namespace": "std.net.udp",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/reference.md",
+        "module": "std.net.udp",
+        "alias": "Udp",
+        "use": "use std.net.udp as Udp"
+      }
+    },
+    {
+      "canonicalName": "std.net.udp.send_to",
+      "sourcePath": "std.net.udp.send_to",
+      "kind": "value",
+      "namespace": "std.net.udp",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/net/reference.md",
+        "module": "std.net.udp",
+        "alias": "Udp",
+        "use": "use std.net.udp as Udp"
       }
     },
     {
@@ -34953,8 +34272,26 @@
       }
     },
     {
-      "canonicalName": "std.os.signal.from_runtime_info",
-      "sourcePath": "std.os.signal.from_runtime_info",
+      "canonicalName": "std.os.signal.cancellation",
+      "sourcePath": "std.os.signal.cancellation",
+      "kind": "value",
+      "namespace": "std.os.signal",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/os/reference.md",
+        "module": "std.os.signal",
+        "alias": "Signal",
+        "use": "use std.os.signal as Signal"
+      }
+    },
+    {
+      "canonicalName": "std.os.signal.close",
+      "sourcePath": "std.os.signal.close",
       "kind": "value",
       "namespace": "std.os.signal",
       "stability": "stable",
@@ -34989,6 +34326,42 @@
       }
     },
     {
+      "canonicalName": "std.os.signal.receive",
+      "sourcePath": "std.os.signal.receive",
+      "kind": "value",
+      "namespace": "std.os.signal",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/os/reference.md",
+        "module": "std.os.signal",
+        "alias": "Signal",
+        "use": "use std.os.signal as Signal"
+      }
+    },
+    {
+      "canonicalName": "std.os.signal.restore",
+      "sourcePath": "std.os.signal.restore",
+      "kind": "value",
+      "namespace": "std.os.signal",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/os/reference.md",
+        "module": "std.os.signal",
+        "alias": "Signal",
+        "use": "use std.os.signal as Signal"
+      }
+    },
+    {
       "canonicalName": "std.os.signal.send",
       "sourcePath": "std.os.signal.send",
       "kind": "value",
@@ -35007,8 +34380,26 @@
       }
     },
     {
-      "canonicalName": "std.os.signal.wait",
-      "sourcePath": "std.os.signal.wait",
+      "canonicalName": "std.os.signal.subscribe",
+      "sourcePath": "std.os.signal.subscribe",
+      "kind": "value",
+      "namespace": "std.os.signal",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/os/reference.md",
+        "module": "std.os.signal",
+        "alias": "Signal",
+        "use": "use std.os.signal as Signal"
+      }
+    },
+    {
+      "canonicalName": "std.os.signal.termination",
+      "sourcePath": "std.os.signal.termination",
       "kind": "value",
       "namespace": "std.os.signal",
       "stability": "stable",

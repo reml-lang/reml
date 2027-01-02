@@ -11,14 +11,14 @@ fn main() {
 }
 
 #[cfg(all(reml_gui_gpu, target_os = "linux"))]
-use reml_runtime::profile_gui;
+use reml_runtime::std_gui;
 #[cfg(all(reml_gui_gpu, target_os = "linux"))]
 #[path = "../../libraries/native/tests/wayland_client.rs"]
 mod live;
 
 #[cfg(all(reml_gui_gpu, any(target_os = "macos", windows)))]
 mod live {
-    use reml_runtime::profile_gui::frame::*;
+    use reml_runtime::std_gui::frame::*;
     use std::{
         cell::Cell,
         ffi::{c_char, c_void},

@@ -1,6 +1,6 @@
 //! ランタイムと同じフレーム処理を、公開 AOT の対応判定とは独立に試す。
-#[path = "../../../runtime/profiles/gui/src"]
-mod profile_gui {
+#[path = "../../../libraries/std/gui/src"]
+mod std_gui {
     #[path = "../../../libraries/native/tests/wayland_client.rs"]
     mod client;
     mod edit;

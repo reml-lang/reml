@@ -1,5 +1,5 @@
 module Examples.Tickets
-use package(GuiProfile).profile.gui as Gui
+use std.gui.native as Gui
 
 fn total(n: int) -> int = n * 800 - (if n == 4 then 400 else 0)
 

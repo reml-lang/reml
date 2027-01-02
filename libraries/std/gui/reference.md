@@ -1,0 +1,285 @@
+# std.gui の窓と画面
+
+窓を開き、部品と図形を描き、操作を受け取る。macOS arm64 と Linux GNU arm64 で使える。
+
+| モジュール | 役割 |
+| --- | --- |
+| [`std.gui`](gui.reml) | 部品を組み立てて画面を作る。窓の生成、待機、再描画、解放を受け持つ |
+| [`std.gui.events`](events.reml) | 受け取った通知を、種類ごとの値に分ける |
+| [`std.draw`](../draw/README.md) | 色、点、矩形の値と、描画の命令 |
+| `std.gui.native` | 上の3つの土台。窓、イベント、描画を1操作ずつ呼ぶ |
+
+普段は `std.gui` を使う。[作例](../../../tests/examples/gui/README.md)に、部品、画像、任意の描画の使い方がある。このページの残りは、`std.gui.native` の操作、資源の所有権、上限を定める。
+
+音声の操作は [`profile.audio`](../../../runtime/profiles/audio/reference.md)、GPU の計算は [`std.gpu`](../gpu/reference.md)、画像の展開は [`std.image`](../image/reference.md) にある。
+
+## 権限
+
+窓を開くには権限 `gui` が要る。`reml` には `--capability gui` を渡す。ビルドしたプログラムを直接起動するときは `REML_LAUNCH_CAPABILITIES=gui@experimental` を渡す。権限がなければ `Denied` を返す。パッケージの依存と提供元の指定は要らない。
+
+描画は、[描画を組み込んだランタイム](../../native/README.md#描画の構成)だけで使える。組み込んでいないランタイムでは `Unavailable` と `std.gui.renderer_missing` を返す。
+
+<a name="stdguinative"></a>
+
+## `std.gui.native`
+
+```reml
+pub fn application(options: &ApplicationOptions)
+  -> Result<Application, GuiError> !{gui}
+pub fn clipboard(application: &Application)
+  -> Result<Clipboard, GuiError> !{gui}
+pub fn accessibility(window: &Window)
+  -> Result<AccessibilityTree, GuiError> !{gui}
+```
+
+### Application の作成条件
+
+`ApplicationOptions`は、`identifier`、`display_name`、`background`を持つ利用者構築recordである。
+
+`application`は、identifierが次のいずれかに該当する場合に拒否する。
+
+長さは文字数ではなくUTF-8 bytesで数える。
+
+| 拒否条件 | 境界 |
+| --- | --- |
+| 空 | 長さ0 byte |
+| NULを含む | 長さにかかわらず拒否 |
+| 過長 | 255 bytesを超える |
+
+`Application`はcopy不能なunique resourceである。
+
+作成したスレッドに固定され、同時に1つだけ作れる。生存中のものがある場合は `LimitExceeded` と `std.gui.primary_active` を返す。`display_name` の空文字列と長さの扱いは引き続き確認する。 課題 F176
+
+### 子資源とスナップショット
+
+Applicationの生存期間を保持する子resourceと、取得後に独立して読めるsnapshotを区別する。
+
+| 型 | Application・Windowとの関係 |
+| --- | --- |
+| `Window`、`Clipboard` | Application leaseを保持するopaque child resource |
+| `AccessibilityTree` | Windowから独立したreadonly snapshot。`root_role`、`node_count`、`generation`、`text`を持つ |
+
+`accessibility`が返すsnapshotは、最大4,096 node、UTF-8 text 1 MiBに制限する。
+
+作成後にWindowを閉じても、既存snapshotは読める。その読取りのためにWindowや環境のtreeを再照会しない。
+
+**所有権と失敗:** `clipboard`のApplication引数と`accessibility`のWindow引数は、呼出中だけborrowする。
+
+公開型の `&` とABIの借用指定は対応する。この2操作の呼び出し後も引数のハンドルを利用できる。
+
+`GuiError`は、操作が生成するreadonly recordであり、`kind`、`code`、`message`、`context`を持つ。
+
+`GuiErrorKind` は次の8つで、宣言した順に 0〜7 の番号を持つ。
+
+```reml
+pub type GuiErrorKind =
+  | Unsupported | Unavailable | Denied
+  | InvalidOptions | WrongThread | Closed | LimitExceeded
+  | ProviderFailure
+```
+
+| 種類 | 起きるとき |
+| --- | --- |
+| `Unsupported` | この OS と CPU では使えない |
+| `Unavailable` | 起動時の権限を確認できない。デスクトップのセッションがない。描画を組み込んでいない |
+| `Denied` | 権限 `gui` を渡していない |
+| `InvalidOptions` | 引数の値が範囲の外 |
+| `WrongThread` | 作ったスレッドの外で使った |
+| `Closed` | 終わったハンドルを使った |
+| `LimitExceeded` | 同時に使える数や、待ち行列の長さを超えた |
+| `ProviderFailure` | OS や描画の処理に失敗した |
+
+ほかの環境や、別の描画方式に黙って切り替えることはない。
+
+`code` は `std.gui.wrong_thread` のように、`kind` を細かくした文字列である。
+
+### ウィンドウ、イベント、通知、終了
+
+```reml
+pub fn window(application: &write Application, options: &WindowOptions)
+  -> Result<Window, GuiError> !{gui}
+pub fn events(application: &Application)
+  -> Result<EventStream<GuiEvent>, GuiError> !{gui}
+pub fn dispatch(application: &write Application, event: &GuiEvent)
+  -> Result<(), GuiError> !{gui}
+pub fn notify(application: &Application, notification: &Notification)
+  -> Result<(), GuiError> !{gui}
+pub fn close(application: Application) -> Result<(), GuiError> !{gui}
+```
+
+**所有権と終了:** 次の表は第1引数の所有権を示す。
+
+共有借用と可変借用は呼出中だけ有効であり、公開型に `&` または `&write` を記す。可変借用の引数には `var` の束縛を渡せる。
+
+| 操作 | 第1引数 | 所有権と終了条件 |
+| --- | --- | --- |
+| `window`、`dispatch` | `Application` | mutable borrow |
+| `events`、`notify` | `Application` | borrow |
+| `close` | `Application` | 成功・失敗のどちらでもconsumeし、子resourceを終端にする |
+
+**GUIの型と制限:** `WindowOptions`は`title`、`width`、`height`、`visible`を持つ利用者構築recordである。
+
+`Notification`も利用者構築recordであり、`title`、`body`を持つ。
+
+| 対象 | 制限・規則 |
+| --- | --- |
+| windowの各辺 | 1以上、16,384以下 |
+| notificationのtext | titleとbodyを合わせて65,536 UTF-8 bytes以下 |
+| `EventStream<GuiEvent>` | copy不能なopaque child resource。Application leaseを保持し、単一active streamとする |
+| event queue | 通常入力は発生順に256件。超過時は `LimitExceeded` と欠落通知。閉鎖と描画には別枠を用意する |
+
+`close` のすべての結果で、子WindowとEventStreamを終端にする。別スレッドからの `close` は `WrongThread` を返し、論理的な終端を直ちに反映する。所有スレッドで次にGUI操作を実行するとき、または所有スレッドの終了時に、残る資源を解放する。
+
+`GuiEvent`のtagは`Wake=0`、`CloseRequested=1`、`RedrawRequested=2`とする。
+
+`notify`はApplicationをconsumeせず、権限拒否を`Denied`として保持する。
+
+同時に2本目のEventStreamを取得しようとすると `LimitExceeded` と `std.gui.event_stream_active` を返す。先に取得したEventStreamを破棄すれば、新たに取得できる。
+
+WindowOptionsのtitle制限の根拠は、options条件の課題 F176で併せて確認する。
+
+### イベント受信と描画
+
+[実行例](../../../tools/reml/tests/fixtures/graphics/system-canvas.reml) ・ [描画の構築手順](../../native/README.md#描画の構成) ・ [宣言](api/values.rs)
+
+```reml
+pub fn window_key(window: &Window) -> Result<WindowKey, GuiError> !{gui}
+pub fn controls(window: &Window, items: &List<GuiControl>) -> Result<(), GuiError> !{gui, write}
+pub fn compose(canvas: &write Canvas, nodes: &List<GuiNode>) -> Result<(), GuiError> !{gui, write}
+pub fn layer(canvas: &write Canvas, key: int) -> Result<(), GuiError> !{gui, write}
+pub fn tree(window: &Window, nodes: &List<GuiNode>) -> Result<(), GuiError> !{gui, write}
+pub fn activate(window: &Window, key: int) -> Result<bool, GuiError> !{gui, write}
+pub fn receive(stream: &EventStream<GuiEvent>, timeout_ms: int) -> Result<GuiMessage, GuiError> !{gui}
+pub fn redraw(window: &Window) -> Result<(), GuiError> !{gui}
+pub fn request_close(window: &Window) -> Result<(), GuiError> !{gui}
+pub fn set_revision(window: &Window, revision: int) -> Result<(), GuiError> !{gui, write}
+pub fn resolve_close(window: &Window, request: &GuiMessage, accept: bool) -> Result<bool, GuiError> !{gui}
+pub fn select_renderer(window: &Window, renderer: GuiRenderer) -> Result<GuiSelection, GuiError> !{gui}
+pub fn fill(canvas: &write Canvas, rect: &PaintRect) -> Result<(), GuiError> !{gui, write}
+pub fn paint_image(canvas: &write Canvas, item: &PaintImage) -> Result<(), GuiError> !{gui, write}
+pub fn paint_text(canvas: &write Canvas, item: &PaintText) -> Result<(), GuiError> !{gui, write}
+pub fn paint_scene(canvas: &write Canvas, item: &PaintScene) -> Result<(), GuiError> !{gui, write}
+pub fn configure_game(window: &Window, hz: int, bindings: &List<GameBinding>) -> Result<(), GuiError> !{gui, write}
+pub fn game_frame(window: &Window, stream: &EventStream<GuiEvent>, paused: bool) -> Result<GameFrame, GuiError> !{gui}
+pub fn stop_game(window: &Window) -> Result<(), GuiError> !{gui}
+```
+
+`receive` の待ち時間はミリ秒で指定する。0 は待たずに1回、正数は指定時間まで、−1 は通知まで待つ。それ以外は `InvalidOptions`。通知がない場合は `GuiMessageKind.Empty`、アプリの終了後は `End`、失敗は `Err` を返す。通知には発生順の `sequence` と、`window_key` で照合する `window_id` と `generation` がある。窓に属さない通知では両方0。種類ごとの追加フィールドを次に示す。使用しない値は0、偽または空文字列とする。
+
+| `GuiMessage.kind` | 追加フィールドと動作 |
+| --- | --- |
+| `Wake`、`Redraw` | 起床と再描画。窓単位で再描画をまとめる |
+| `Resize`、`Focus` | 物理画素の `width`、`height` と `scale`、または `focused` |
+| `KeyDown`、`KeyUp`、`Command` | `code`、`modifiers`、`characters`、`repeat` または編集コマンドの `code` と `extend`。macOS の共通入力ビューは押下と解放を別に通知し、解放を文字入力に渡さない |
+| `PointerDown`、`PointerMove`、`PointerUp` | `pointer_id`、`x`、`y`、`button`、`clicks`、`modifiers`。同じ窓・ポインターでボタンと修飾キーも同じ連続移動だけを集約する |
+| `Scroll` | `x`、`y`、`dx`、`dy`、`precise`、`modifiers` |
+| `Edited` | `code` に入力欄の安定キー、`characters` に最新の確定本文を返す。選択や未確定文字のみの変更時は送らない |
+| `Activated` | `controls` に渡した非負の部品キーを `code` で返す。ポインターやキーの生入力とは別に1操作につき1回だけ処理する |
+| `InputLost` | `lost` 件が欠落。押下と捕捉を解除し、受信側も入力状態をリセットする |
+| `CloseNotice` | `dispatch` で送った窓番号のない通知。閉鎖への回答には使えない |
+| `CloseRequest`、`Closed` | 閉鎖要求は `serial`、`revision` 付き。確定は別通知 |
+
+[Events](events.reml) の `receive` は1回の受信結果を `Delivery` に変換する。`game_frame` の場合は `Events.decode(frame.event)` で同じ変換を行う。`belongs_to` は窓 ID と世代を照合する。`body` の `Notice` は上表の19種類をそれぞれの付随情報だけで表す。`KeyDown(Key)` の文字列はキーに伴う情報。確定本文は `Edited(key, text)` から受け取る。`CloseRequest(Ticket)` は窓 ID・世代・通番・本文版を保持し、`Events.reply` に渡す。
+
+[重ね描画](../../../tests/examples/gui/layers.reml) の `Gui.Image` と `Gui.CanvasView` は `with_frame` 内で `compose` に配置を渡し、`layer` で指定したキーの領域に後続の命令を記録する。原点は部品の左上。祖先のクリップと部品の範囲をともに適用する。画像はそのフレームの終了または中断まで保持し、借用した描画先や利用者の関数を OS に保存しない。
+
+`tree` は先行順で根を1個だけ受け取る。`GuiNode` は `kind, children, width, height, padding, gap, grow, offset, key, align` が非負の `int`、`label` が `string`、`enabled` が `bool`。`kind` は順に0が文字、1がボタン、2が横、3が縦、4が重ね合わせ、5が空き、6が縦スクロール、7が1行入力。8の画像と9の任意描画は `compose` 専用で、正の固有キーと空でない代替ラベルを要求する。スクロールと入力欄には正の固有キーが必要。入力欄の本文は UTF-8 で最大65536バイト。スクロールは初期値を変更すると指定位置に戻り、他の再構築では同じキーの現在位置を表示可能範囲に収める。`children` は直接の子の数。全体で最大4096ノード、深さ128。`align` は横と縦で0が先頭、1が中央、2が末尾。`offset` はスクロールのみに指定する。`controls` と同じ描画・入力・操作配送を使う。
+
+[チケットの例](../../../tools/reml/tests/fixtures/graphics/system-tickets.reml) の `View<Msg>` は利用者が定義する型。`controls` には `key: int`、`label: string`、`button: bool`、`enabled: bool` を持つ `GuiControl` を縦の表示順に渡す。ラベルは改行と NUL を含まない1行。一つの窓内でキーを重複させない。同じキー・役割を保つと、表示を更新しても押下状態とフォーカスが残る。`activate` は表示中で有効なボタンを指定すると `Activated` を発生させて真を返す。部品を表示するだけでは発生しない。キーが重複した場合は `std.gui.duplicate_key` と `context` 内の `key` を返す。`Activated` を受信した窓で次に `controls` が成功した時点で新しい操作表に切り替え、同じ窓のキューに残る旧画面の `Activated` を破棄する。操作を受信する前の再描画、別の窓、閉鎖要求には適用しない。描画を組み込んだ macOS arm64 と Linux GNU arm64 で使える。`REML_GUI_ACCESSKIT_DIR` を設定した構成では同じ部品を支援技術にも公開する。
+
+編集を反映したら `set_revision` で非負の本文版を設定する。保留中の要求は窓ごとに一つ。`resolve_close` は通知の窓 ID、世代、要求番号、本文版を照合し、回答を適用した場合に真を返す。古い回答や重複回答は偽。確認中に版が変わっていれば承認せず取り消す。利用者が保持するハンドルから確定済みの窓は操作できない。
+
+`with_frame(window) <| canvas => { … }` の本体は `&write Canvas` を受け取り `Result<T, GuiError>` を返す。呼び出し全体の戻り値は同じ型で、`gui` と本体の効果が必要。Canvas を返す、保存する、非同期処理で捕捉することはできない。`fill` は `PaintRect` の整数フィールド `x`、`y`、`width`、`height`、`argb` を読む。原点は左上、寸法は非負の論理座標、色は乗算前の32ビット ARGB。本体の成功時だけ命令列を提示する。失敗、取消、窓の世代や寸法の変化による失効時には提示しない。コールバックの実行中は C の描画先や所有表のロックを保持しない。
+
+最初の描画前に一度だけ `GuiRenderer.Cpu`、`Gpu`、`Auto` を指定できる。指定を省略した通常の窓は CPU。`GuiSelection.renderer` に実際の方式、`reason` に `requested`、`auto_gpu`、`gpu_unavailable` のいずれかを返す。明示した `Auto` だけが GPU 利用不能時に同じ実窓の CPU を選ぶ。権限拒否や運転中の喪失では切り替えない。描画には `gui` 権限が必要で、汎用 GPU 計算の `gpu` 権限は付与されない。描画を組み込まない構成では `Unavailable` と `std.gui.renderer_missing` を返す。
+
+macOS と Linux の移設試験用に EGL と GLES を同梱する場合、ホストは `Gui.application` で権限を検査した後、実行物と同じ場所の `lib` 内の各ファイルをビルド時の SHA-256 と照合する。macOS は `libEGL.dylib` と `libGLESv2.dylib`、Linux は `libEGL.so`、`libGLESv2.so`、`libvulkan.so.1` が対象。欠落、シンボリックリンク、内容の相違は `ProviderFailure`（`std.gui.angle_integrity`）。この場合は描画方式の選択前に失敗する。開発時に指定した絶対パスを使う構成とはビルド時に分け、Reml のコードや起動時の環境変数から読み込み先を変更する API は提供しない。試験用の構成 を参照。macOS arm64 は 固定ソースから構築した Metal 版 で3例の移設まで確認した。署名は開発用に限る。Linux GNU arm64 は 同じソースから構築した Vulkan 版 と同梱の Vulkan ローダーを用い、Ubuntu 仮想端末の Weston と Mesa のソフトウェア実装で3例の移設と起動を確認した。物理 GPU と署名済み配布物は未検証。
+
+[実窓の例](../../../tools/reml/tests/fixtures/graphics/system-canvas.reml) は、キー入力またはクリックで矩形の位置を切り替える。操作を待つ間は `receive(stream, -1)` を使う。[公開 AOT 試験](../../../tools/reml/tests/std_gui.rs) は同じ例の `start(true)` で起床、再描画、閉鎖を順に実行する。描画中に `std.time.instant_now` を使うなら `time`、`std.io.fs.metadata` を使うなら `io` と `io_blocking` の効果も必要。起動時の `gui` は `time`、`io.fs.read`、`gpu` に対する付与を含まない。
+
+### ゲームの実行ループと埋め込み
+
+[Reml のゲーム例](../../../tools/reml/tests/fixtures/graphics/system-game.reml) は窓と同じアプリの受信口を使い、`game_frame` を繰り返す。この呼び出しがイベント待機を担当する。最初の呼び出しと休止状態の変更時には待機しない。描画方式が未選択ならゲーム用の既定値 `Gpu` を使う。CPU も許可する例では、最初に `select_renderer` で `Auto` を指定する。ゲーム中も他の窓の通知を受け取るので、複数窓を使うときは識別子と世代を照合する。`stop_game` はゲームの表示更新通知と入力を解除する。窓が有効な間は繰り返し呼べる。次の `game_frame` で新しく開始する。窓の破棄時にも解除する。表示更新通知を利用できない場合は `Unavailable`、描画を組み込んでいないときも `Unavailable` を返す。
+
+[Game.run](../../packages/reml-game/game.reml) は初回の `game_frame` より前に `configure_game` を呼ぶ。毎秒1〜1000更新（既定60）、割り当ては0〜512組。`GameBinding` の `source` は1〜7が空白・Enter・Escape・左・右・上・下、8〜13がパッドの決定・戻る・左・右・上・下。各入力元は1回だけ指定し、複数の入力元に同じ `action`（1〜512）を割り当てられる。
+
+| `GameFrame` のフィールド | 使い方 |
+| --- | --- |
+| `event: GuiMessage` | 通常の窓のイベント。更新期限だけで起きたときやパッドの続きは `Empty` |
+| `updates: int`、`skipped: int` | この回で適用する固定更新の回数（0〜5）と上限超過で省いた回数。1更新は1/60秒 |
+| `draw: bool`、`running: bool` | 表示可能なときに描画する。休止画面を描く場合は更新が停止中でも `draw` は真になる |
+| `reset: bool` | フォーカス喪失、全画面変更、休止切替、入力欠落などを受けてアプリ側でも押下状態を解除する |
+| `poll: int`、`pending: bool` | 受信の番号と今回の入力が更新待ちかどうか。待ちのある回は提示済みモデルを保管する |
+| `ticks: List<GameTick>` | 更新順の `number`、保持中の操作番号 `held`、押下を正、解放を負で表した `edges` と各変化の受信番号 `polls`。後二者は同じ長さで同順。`Game.at_press` はこの番号から押したときの表示を引く |
+| `device: int`、`button: int`、`down: bool`、`disconnected: bool` | パッドの接続番号、ボタン番号、押下状態、切断。操作なしなら番号は0。休止中はメニューに必要な操作だけを扱う |
+
+`paint_image` は `PaintImage` の整数 `x`、`y`、`width`、`height`、`scale`、左上から行順の `pixels: List<int>` を読む。幅と高さは各1〜256、整数倍率は1〜64、色は乗算前の32ビット ARGB。画素数が一致しなければ `InvalidOptions`。`paint_text` は `PaintText` の整数 `x`、`baseline`、`size`（1〜1024）、`argb` と1行の `label` を読む。改行や NUL は不可。`fill` とともに記録順に実行し、画像・フォントはフレームごとに解放する。
+
+<a name="立体の場面"></a>
+
+`paint_scene` は描画先全体に立体の場面を描く。先に記録した描画は隠れ、後に記録した描画は手前に重なる。通常は [reml-3d](../../packages/reml-3d/README.md) から使う。`PaintScene` の欄を次に示す。数値が有限でない、または個数が合わないときは `InvalidOptions`（`std.gui.invalid_scene`）。CPU 描画の窓では、提示するときに `Unavailable` を返す。
+
+| 欄 | 内容 |
+| --- | --- |
+| `view: List<float>` | 世界から視点への 4×4 行列。行優先で16個 |
+| `fov_y`、`near`、`far` | 縦の画角（ラジアン、0〜π）と、描く距離の範囲。横は描画先の縦横比から決まる |
+| `ambient: float`、`background: int` | 0以上の環境光と、`0xRRGGBB` の背景 |
+| `lights: List<float>` | 1個につき7個の数。位置または光へ向かう方向、線形の RGB の強さ、種類（1は全方向、0は平行光）。8個まで |
+| `meshes: List<PaintMesh>` | `vertices` は位置と法線の6個ずつ、`indices` は三角形の番号、`instances` は1個につき18個の数（行列の上3行、sRGB の 0〜1 の色、発光、反射、鋭さ） |
+
+`vertices` と `indices` の値が前のフレームと同じなら読み直さない。別の値でも、中身が同じなら GPU へ送り直さない。使われなくなったメッシュは、次の描画で解放する。
+
+以下は [Rust の Game](src/game.rs) と [実窓例](../../../runtime/tests/gui_events/game.rs) の動作。音声、永続化する画像 ID、`Scene`、埋め込み用の直接呼び出しは Rust 側で扱う。
+
+- `Game::step` は単調時計の原点からの経過時間を受け取る。更新の既定値は毎秒60回、呼び出しごとの上限は5回。上限を超えた回数を `Stats.skipped` に返す。休止・フォーカス喪失中は更新時間を加算しない。同時刻の入力は該当する更新の直前までに登録する。
+- `Game::run` は次の固定更新か入力まで既存の `EventStream` で待機する。`Runner::poll` は待機せず、1回に最大1件の GUI 通知を渡す。アプリが他の窓への通知と閉鎖の応答を扱う。macOS 14 以降の実窓では `CADisplayLink` で表示を許可し、静止時は休止する。再描画要求でも表示できる。IDE の試験ペインは IDE 所有の時刻・入力から `step` を呼ぶ。
+- Rust の `Window::request_fullscreen(enabled)` は切り替えを要求し、`Window::is_fullscreen()` が OS の確定済み状態を返す。遷移中もイベントの受信を続ける。Wayland では `xdg_surface.configure` に応答した時点で確定し、解除時にサイズを指定されなければ元の寸法へ戻す。ゲームは切り替えを検出して保持入力を解除し、描画を要求する。
+- `Button::Key` はOS の物理キー番号、`Button::Pad` は接続ごとの機器番号とボタン番号を組にする。macOS の拡張ゲームパッドは A、B、左、右、上、下を順に 1〜6 に割り当てる。Linux の [ジョイスティック入力](../../native/libraries/libgamehost/joystick.c) では南・東ボタンと方向キーを同じ順に割り当てる。方向キーのボタンとハット軸が同じ方向を示す場合も1回の押下とする。メニューで消費した押下をゲームへ流さない。フォーカス喪失・全画面切替・入力欠落時に押下を解除する。
+- `Scene` は親の平行移動・回転・拡大縮小に子の変換を合成し、兄弟を重なり順の昇順、同値なら追加順で描く。`Assets` で作業スレッドへ送るのは読み取り・復号。完了した ID と世代が一致した場合にだけ UI スレッドで資源を作る。音声の再生・一時停止・再開はアプリが要求し、破棄で再生を止める。macOS の音声対応構成では [音声プロファイル](../../../runtime/profiles/audio/reference.md)の `Session` と `Output` を使う。Rust の `Output::pause` は機器の読み出しを止めて供給済みのデータを保ち、`resume` は残りから再開する。休止中は新たに供給しない。旧 `NSSound` は比較用の `LegacySound` として残し、実行中に経路を切り替えない。音声 SDK を指定しなかった macOS の既存構成、Linux の [OpenAL Soft](../../native/tests/README.md#ゲーム音声) では従来の Rust の `Sound` を使う。Linux では PCM WAV のモノラル・ステレオ、8・16ビットを受け付ける。音声用のビルドや出力先がないとき、または入力を復号できないときは `Sound::new` が `None` を返す。
+
+### Windows の検証範囲
+
+[Windows の Rust ホスト](../../native/tests/README.md#windows-の-rust-ホスト) は開発中の検証用構成。Win32、DirectWrite、IMM32、任意の UI Automation、XInput、WinMM と CPU・ANGLE への接続を検査する。Windows での通常ビルドの `std.gui` は引き続き対象外。[AOT 試験用構成](../../native/tests/README.md#windows-の-gui-aot-試験) では x86_64 MSVC、Reskia、`windows-gui-probe` を組み合わせたときに限り、`std.gui` の起動と権限検査を試せる。Windows 上でのリンクと起動は未確認。
+
+### macOS
+
+macOS arm64のLLVM AOTでは、Quartzのログイン済みGUIセッションを照会し、AppKitでApplicationを作成する。Applicationとネイティブの子資源はメインスレッドが所有する。メインスレッド外からの作成は `WrongThread` を返す。GUIセッションが利用できない場合は `Unavailable` と `std.gui.session_unavailable` を返す。公開Clipboardはシステムのペーストボードへのopaque handleである。 [Quartzのセッション照会](https://developer.apple.com/documentation/coregraphics/cgsessioncopycurrentdictionary()) [AppKitのペーストボード](https://developer.apple.com/documentation/appkit/nspasteboard)
+
+描画を組み込む構成では `libwindowhost` が窓と入力ビューを所有し、`accessibility` は同じ窓の役割、子要素、ラベルやタイトルを照会する。通常構成では Rust が AppKit の窓を所有し、終了と更新をアプリ単位で通知する。どちらも UI スレッドでイベントを取得する。 [AppKitのウィンドウ](https://developer.apple.com/documentation/appkit/nswindow) [アクセシビリティプロトコル](https://developer.apple.com/documentation/appkit/nsaccessibilityprotocol)
+
+`notify` は実行物のアプリケーションバンドルの既存の通知権限を照会し、許可済みの要求をUserNotificationsへ渡す。未許可の場合は `Denied` を返す。通知を受け付けられる識別子付きバンドルがない場合は `Unavailable` と `std.gui.notification_bundle_required` を返す。 [macOSの通知API](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter)
+
+### Linux の Wayland
+
+Linux GNU arm64 の LLVM AOT で、Wayland と Reskia を組み込んだランタイムを使える。[高水準版の試験](../../native/tests/README.md#high-wayland)で確認した `tree`、`compose`、`layer`、`configure_game`、`game_frame` を含めて24操作を確認した。`clipboard`、`notify`、`accessibility` は使えない。対応するランタイムとリンクに同じ `REML_GUI_RESKIA_BUILD_DIR` を指定する。[検証手順](../../native/tests/README.md#linux-gnu-arm64-の公開-aot) を参照。ハードウェアや OS の異なる構成では確かめていない。
+
+[AccessKit C を組み込む構成](../../native/tests/README.md#linux-gnu-arm64-の-at-spi) では、`controls` と `tree` が表示する部品の名前、役割、有効状態、窓に対する論理矩形と操作を AT-SPI に公開する。[横並びのチケット](../../../tests/examples/gui/tickets_high.reml)では、二つのボタンの座標、操作の有効状態、割引表示を AT-SPI から確認し、Orca、Enter、ポインターで操作した。操作通知は Wayland の待機処理で受け取り、対象が有効ならポインターやキーと同じ `Activated` を送る。これは他の要素を照会する `accessibility` とは別の機能で、同操作の対応判定は変わらない。
+
+起動には GUI の権限と Wayland セッションが必要。窓と入力を所有する UI スレッドがイベントを受信し、CPU では Reskia の画素を共有メモリで提示する。接続できない場合は `Unavailable` と `std.gui.session_unavailable` を返す。未接続の `clipboard`、`notify`、`accessibility` は `GuiErrorKind.Unsupported` で、いずれもコードは `std.gui.unsupported`。部品の `activate` はアプリケーション内の操作であり、OS の読み上げ機能を通した操作とは区別する。
+
+CPU 描画で2枚の共有バッファがどちらも使用中の間は、最新の画素と未提示の変更範囲を窓ごとに保持する。イベント処理でバッファが戻ると、同じ窓・寸法のままなら提示する。描画本体を再度呼ばず、閉鎖や倍率変更の前の画像は送らない。`with_frame` の成功は描画の完了を示す。実際の画面への反映を待つものではない。
+
+## 使える環境
+
+| 環境 | 状態 |
+| --- | --- |
+| macOS arm64、LLVM AOT | 実際の窓で確かめた |
+| Linux GNU arm64、LLVM AOT | Wayland の仮想の画面で24操作を確かめた。名前を `std.gui` に変えた後は動かしていない |
+| Windows x86-64 | 開発中。通常のビルドでは `Unsupported` を返す |
+| MIR インタプリタ、JIT、Wasm | 使えない。MIR は `execution.mir.operation_unsupported`、Wasm のビルドは `target.wasm.runtime_symbol_unavailable` で拒否する |
+
+## 以前の名前からの書き換え
+
+`std.gui` は、以前は実行プロファイル `profile.gui` と、パッケージ `reml-gui`、`reml-draw` だった。
+
+| 以前 | 今 |
+| --- | --- |
+| `use profile.gui as Low` | `use std.gui.native as Low` |
+| `use package(Gui).gui as Gui` | `use std.gui as Gui` |
+| `use package(Events).events as Events` | `use std.gui.events as Events` |
+| `use package(Draw).draw as Draw` | `use std.draw as Draw` |
+| 依存 `reml-profile-gui`、`reml-gui`、`reml-draw` と提供元の指定 | 要らない |
+| `GuiErrorKind.ProviderMissing` | `Unavailable`（`code` は `std.gui.renderer_missing`） |
+| `profile.gui.` で始まる `code` | `std.gui.` で始まる |
+
+設計の経緯は[描画系のプロファイルの記録](decisions/)にある。

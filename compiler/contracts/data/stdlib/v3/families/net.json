@@ -509,8 +509,8 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "constructor:ShutdownMode::Both",
-        "canonicalPath": "ShutdownMode::Both",
+        "key": "constructor:ShutdownDirection::Both",
+        "canonicalPath": "ShutdownDirection::Both",
         "category": "constructor",
         "stability": "stable",
         "namespace": "std.net",
@@ -519,7 +519,7 @@
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:ShutdownMode",
+          "ownerType": "type:ShutdownDirection",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 2
@@ -527,8 +527,8 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "constructor:ShutdownMode::Read",
-        "canonicalPath": "ShutdownMode::Read",
+        "key": "constructor:ShutdownDirection::Read",
+        "canonicalPath": "ShutdownDirection::Read",
         "category": "constructor",
         "stability": "stable",
         "namespace": "std.net",
@@ -537,7 +537,7 @@
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:ShutdownMode",
+          "ownerType": "type:ShutdownDirection",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 0
@@ -545,8 +545,8 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "constructor:ShutdownMode::Write",
-        "canonicalPath": "ShutdownMode::Write",
+        "key": "constructor:ShutdownDirection::Write",
+        "canonicalPath": "ShutdownDirection::Write",
         "category": "constructor",
         "stability": "stable",
         "namespace": "std.net",
@@ -555,7 +555,7 @@
         "aliases": [],
         "declaration": {
           "kind": "constructor",
-          "ownerType": "type:ShutdownMode",
+          "ownerType": "type:ShutdownDirection",
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 1
@@ -827,6 +827,50 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
+        "key": "type:ConnectOptions",
+        "canonicalPath": "ConnectOptions",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.net",
+        "catalogFamily": "net",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "deadline",
+                "ty": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Deadline",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "cancellation",
+                "ty": {
+                  "kind": "named",
+                  "path": "Cancellation",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
         "key": "type:Datagram",
         "canonicalPath": "Datagram",
         "category": "type",
@@ -854,7 +898,7 @@
                 "name": "peer",
                 "ty": {
                   "kind": "named",
-                  "path": "SocketAddr",
+                  "path": "SocketAddress",
                   "arguments": []
                 },
                 "layoutIndex": 1
@@ -1070,6 +1114,44 @@
           "declaration": {
             "kind": "opaque",
             "layout_owner": "runtime/src/stdlib/net"
+          }
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "type:ListenOptions",
+        "canonicalPath": "ListenOptions",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.net",
+        "catalogFamily": "net",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "backlog",
+                "ty": {
+                  "kind": "named",
+                  "path": "Int",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "reuse_address",
+                "ty": {
+                  "kind": "named",
+                  "path": "Bool",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
           }
         },
         "specificationOwner": "libraries/std/net/reference.md"
@@ -1390,8 +1472,8 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "type:ShutdownMode",
-        "canonicalPath": "ShutdownMode",
+        "key": "type:ShutdownDirection",
+        "canonicalPath": "ShutdownDirection",
         "category": "type",
         "stability": "stable",
         "namespace": "std.net",
@@ -1404,47 +1486,9 @@
           "declaration": {
             "kind": "sum",
             "constructors": [
-              "constructor:ShutdownMode::Read",
-              "constructor:ShutdownMode::Write",
-              "constructor:ShutdownMode::Both"
-            ]
-          }
-        },
-        "specificationOwner": "libraries/std/net/reference.md"
-      },
-      {
-        "key": "type:SocketAddr",
-        "canonicalPath": "SocketAddr",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.net",
-        "catalogFamily": "net",
-        "subfamily": "declarations",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "record",
-            "fields": [
-              {
-                "name": "host",
-                "ty": {
-                  "kind": "named",
-                  "path": "Str",
-                  "arguments": []
-                },
-                "layoutIndex": 0
-              },
-              {
-                "name": "port",
-                "ty": {
-                  "kind": "named",
-                  "path": "Int",
-                  "arguments": []
-                },
-                "layoutIndex": 1
-              }
+              "constructor:ShutdownDirection::Read",
+              "constructor:ShutdownDirection::Write",
+              "constructor:ShutdownDirection::Both"
             ]
           }
         },
@@ -1522,6 +1566,44 @@
           "declaration": {
             "kind": "opaque",
             "layout_owner": "runtime/src/stdlib/net"
+          }
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "type:UdpOptions",
+        "canonicalPath": "UdpOptions",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.net",
+        "catalogFamily": "net",
+        "subfamily": "declarations",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "reuse_address",
+                "ty": {
+                  "kind": "named",
+                  "path": "Bool",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "broadcast",
+                "ty": {
+                  "kind": "named",
+                  "path": "Bool",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
           }
         },
         "specificationOwner": "libraries/std/net/reference.md"
@@ -1991,11 +2073,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.accept",
-        "canonicalPath": "std.net.socket.tcp.accept",
+        "key": "value:std.net.tcp.accept",
+        "canonicalPath": "std.net.tcp.accept",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2005,11 +2087,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.close",
-        "canonicalPath": "std.net.socket.tcp.close",
+        "key": "value:std.net.tcp.bind",
+        "canonicalPath": "std.net.tcp.bind",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2019,11 +2101,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.connect",
-        "canonicalPath": "std.net.socket.tcp.connect",
+        "key": "value:std.net.tcp.close",
+        "canonicalPath": "std.net.tcp.close",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2033,11 +2115,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.listen",
-        "canonicalPath": "std.net.socket.tcp.listen",
+        "key": "value:std.net.tcp.close_listener",
+        "canonicalPath": "std.net.tcp.close_listener",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2047,11 +2129,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.listener.close",
-        "canonicalPath": "std.net.socket.tcp.listener.close",
+        "key": "value:std.net.tcp.connect",
+        "canonicalPath": "std.net.tcp.connect",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp.listener",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2061,11 +2143,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.read",
-        "canonicalPath": "std.net.socket.tcp.read",
+        "key": "value:std.net.tcp.local_address",
+        "canonicalPath": "std.net.tcp.local_address",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2075,11 +2157,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.shutdown",
-        "canonicalPath": "std.net.socket.tcp.shutdown",
+        "key": "value:std.net.tcp.read",
+        "canonicalPath": "std.net.tcp.read",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2089,11 +2171,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.tcp.write",
-        "canonicalPath": "std.net.socket.tcp.write",
+        "key": "value:std.net.tcp.shutdown",
+        "canonicalPath": "std.net.tcp.shutdown",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.tcp",
+        "namespace": "std.net.tcp",
         "catalogFamily": "net",
         "subfamily": "tcp",
         "aliases": [],
@@ -2103,11 +2185,25 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.udp.bind",
-        "canonicalPath": "std.net.socket.udp.bind",
+        "key": "value:std.net.tcp.write",
+        "canonicalPath": "std.net.tcp.write",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.udp",
+        "namespace": "std.net.tcp",
+        "catalogFamily": "net",
+        "subfamily": "tcp",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "value:std.net.udp.bind",
+        "canonicalPath": "std.net.udp.bind",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.udp",
         "catalogFamily": "net",
         "subfamily": "udp",
         "aliases": [],
@@ -2117,11 +2213,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.udp.close",
-        "canonicalPath": "std.net.socket.udp.close",
+        "key": "value:std.net.udp.close",
+        "canonicalPath": "std.net.udp.close",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.udp",
+        "namespace": "std.net.udp",
         "catalogFamily": "net",
         "subfamily": "udp",
         "aliases": [],
@@ -2131,11 +2227,11 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.udp.recv_from",
-        "canonicalPath": "std.net.socket.udp.recv_from",
+        "key": "value:std.net.udp.local_address",
+        "canonicalPath": "std.net.udp.local_address",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.udp",
+        "namespace": "std.net.udp",
         "catalogFamily": "net",
         "subfamily": "udp",
         "aliases": [],
@@ -2145,11 +2241,25 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "value:std.net.socket.udp.send_to",
-        "canonicalPath": "std.net.socket.udp.send_to",
+        "key": "value:std.net.udp.receive_from",
+        "canonicalPath": "std.net.udp.receive_from",
         "category": "value",
         "stability": "stable",
-        "namespace": "std.net.socket.udp",
+        "namespace": "std.net.udp",
+        "catalogFamily": "net",
+        "subfamily": "udp",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/net/reference.md"
+      },
+      {
+        "key": "value:std.net.udp.send_to",
+        "canonicalPath": "std.net.udp.send_to",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.net.udp",
         "catalogFamily": "net",
         "subfamily": "udp",
         "aliases": [],
@@ -2581,7 +2691,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:ShutdownMode::Both",
+        "surfaceKey": "constructor:ShutdownDirection::Both",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2594,7 +2704,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:ShutdownMode::Read",
+        "surfaceKey": "constructor:ShutdownDirection::Read",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2607,7 +2717,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:ShutdownMode::Write",
+        "surfaceKey": "constructor:ShutdownDirection::Write",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2776,6 +2886,19 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
+        "surfaceKey": "type:ConnectOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
         "surfaceKey": "type:Datagram",
         "signature": null,
         "binding": {
@@ -2842,6 +2965,19 @@
       },
       {
         "surfaceKey": "type:IpAddress",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:ListenOptions",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2932,20 +3068,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:ShutdownMode",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "type:SocketAddr",
+        "surfaceKey": "type:ShutdownDirection",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -2985,6 +3108,19 @@
       },
       {
         "surfaceKey": "type:TcpStream",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+      },
+      {
+        "surfaceKey": "type:UdpOptions",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -3605,9 +3741,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.accept",
+        "surfaceKey": "value:std.net.tcp.accept",
         "signature": {
-          "id": "std-net-socket-tcp-accept-v1",
+          "id": "std-net-tcp-accept-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -3615,6 +3751,14 @@
               "ty": {
                 "kind": "named",
                 "path": "TcpListener",
+                "arguments": []
+              }
+            },
+            {
+              "name": "cancellation",
+              "ty": {
+                "kind": "named",
+                "path": "Cancellation",
                 "arguments": []
               }
             }
@@ -3633,7 +3777,7 @@
                   },
                   {
                     "kind": "named",
-                    "path": "SocketAddr",
+                    "path": "SocketAddress",
                     "arguments": []
                   }
                 ]
@@ -3647,12 +3791,14 @@
           },
           "effects": {
             "effects": [
-              "net"
+              "net",
+              "io.async"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
+              "borrowed",
               "borrowed"
             ],
             "result": "owned"
@@ -3669,9 +3815,72 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.close",
+        "surfaceKey": "value:std.net.tcp.bind",
         "signature": {
-          "id": "std-net-socket-tcp-close-v1",
+          "id": "std-net-tcp-bind-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "address",
+              "ty": {
+                "kind": "named",
+                "path": "SocketAddress",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "ListenOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "TcpListener",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "NetError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.tcp.close",
+        "signature": {
+          "id": "std-net-tcp-close-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -3722,117 +3931,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.connect",
+        "surfaceKey": "value:std.net.tcp.close_listener",
         "signature": {
-          "id": "std-net-socket-tcp-connect-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "url",
-              "ty": {
-                "kind": "named",
-                "path": "Url",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "TcpStream",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "NetError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "net"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
-      },
-      {
-        "surfaceKey": "value:std.net.socket.tcp.listen",
-        "signature": {
-          "id": "std-net-socket-tcp-listen-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "url",
-              "ty": {
-                "kind": "named",
-                "path": "Url",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "TcpListener",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "NetError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "net"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
-      },
-      {
-        "surfaceKey": "value:std.net.socket.tcp.listener.close",
-        "signature": {
-          "id": "std-net-socket-tcp-listener-close-v1",
+          "id": "std-net-tcp-close_listener-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -3883,24 +3984,25 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.read",
+        "surfaceKey": "value:std.net.tcp.connect",
         "signature": {
-          "id": "std-net-socket-tcp-read-v1",
+          "id": "std-net-tcp-connect-v1",
           "typeParameters": [],
           "parameters": [
             {
-              "name": "stream",
+              "name": "address",
               "ty": {
                 "kind": "named",
-                "path": "TcpStream",
+                "path": "SocketAddress",
                 "arguments": []
               }
             },
             {
-              "name": "max_bytes",
+              "name": "options",
               "ty": {
-                "kind": "primitive",
-                "primitive": "int"
+                "kind": "named",
+                "path": "ConnectOptions",
+                "arguments": []
               }
             }
           ],
@@ -3909,8 +4011,9 @@
             "path": "Result",
             "arguments": [
               {
-                "kind": "primitive",
-                "primitive": "bytes"
+                "kind": "named",
+                "path": "TcpStream",
+                "arguments": []
               },
               {
                 "kind": "named",
@@ -3921,7 +4024,8 @@
           },
           "effects": {
             "effects": [
-              "net"
+              "net",
+              "io.async"
             ],
             "openRow": null
           },
@@ -3944,9 +4048,63 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.shutdown",
+        "surfaceKey": "value:std.net.tcp.local_address",
         "signature": {
-          "id": "std-net-socket-tcp-shutdown-v1",
+          "id": "std-net-tcp-local_address-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "listener",
+              "ty": {
+                "kind": "named",
+                "path": "TcpListener",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "SocketAddress",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "NetError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.tcp.read",
+        "signature": {
+          "id": "std-net-tcp-read-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -3958,10 +4116,82 @@
               }
             },
             {
-              "name": "mode",
+              "name": "max_bytes",
               "ty": {
                 "kind": "named",
-                "path": "ShutdownMode",
+                "path": "UInt",
+                "arguments": []
+              }
+            },
+            {
+              "name": "cancellation",
+              "ty": {
+                "kind": "named",
+                "path": "Cancellation",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "bytes"
+              },
+              {
+                "kind": "named",
+                "path": "NetError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net",
+              "io.async"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.tcp.shutdown",
+        "signature": {
+          "id": "std-net-tcp-shutdown-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "stream",
+              "ty": {
+                "kind": "named",
+                "path": "TcpStream",
+                "arguments": []
+              }
+            },
+            {
+              "name": "direction",
+              "ty": {
+                "kind": "named",
+                "path": "ShutdownDirection",
                 "arguments": []
               }
             }
@@ -4006,9 +4236,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.write",
+        "surfaceKey": "value:std.net.tcp.write",
         "signature": {
-          "id": "std-net-socket-tcp-write-v1",
+          "id": "std-net-tcp-write-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -4025,6 +4255,14 @@
                 "kind": "primitive",
                 "primitive": "bytes"
               }
+            },
+            {
+              "name": "cancellation",
+              "ty": {
+                "kind": "named",
+                "path": "Cancellation",
+                "arguments": []
+              }
             }
           ],
           "result": {
@@ -4032,8 +4270,74 @@
             "path": "Result",
             "arguments": [
               {
-                "kind": "primitive",
-                "primitive": "int"
+                "kind": "named",
+                "path": "UInt",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "NetError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net",
+              "io.async"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.udp.bind",
+        "signature": {
+          "id": "std-net-udp-bind-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "address",
+              "ty": {
+                "kind": "named",
+                "path": "SocketAddress",
+                "arguments": []
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "UdpOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "UdpSocket",
+                "arguments": []
               },
               {
                 "kind": "named",
@@ -4067,63 +4371,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.udp.bind",
+        "surfaceKey": "value:std.net.udp.close",
         "signature": {
-          "id": "std-net-socket-udp-bind-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "url",
-              "ty": {
-                "kind": "named",
-                "path": "Url",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "UdpSocket",
-                "arguments": []
-              },
-              {
-                "kind": "named",
-                "path": "NetError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "net"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
-      },
-      {
-        "surfaceKey": "value:std.net.socket.udp.close",
-        "signature": {
-          "id": "std-net-socket-udp-close-v1",
+          "id": "std-net-udp-close-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -4174,9 +4424,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.udp.recv_from",
+        "surfaceKey": "value:std.net.udp.local_address",
         "signature": {
-          "id": "std-net-socket-udp-recv_from-v1",
+          "id": "std-net-udp-local_address-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -4184,6 +4434,90 @@
               "ty": {
                 "kind": "named",
                 "path": "UdpSocket",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "SocketAddress",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "NetError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "net"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
+      },
+      {
+        "surfaceKey": "value:std.net.udp.receive_from",
+        "signature": {
+          "id": "std-net-udp-receive_from-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "socket",
+              "ty": {
+                "kind": "named",
+                "path": "UdpSocket",
+                "arguments": []
+              }
+            },
+            {
+              "name": "limit",
+              "ty": {
+                "kind": "named",
+                "path": "UInt",
+                "arguments": []
+              }
+            },
+            {
+              "name": "deadline",
+              "ty": {
+                "kind": "named",
+                "path": "Option",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "Deadline",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "cancellation",
+              "ty": {
+                "kind": "named",
+                "path": "Cancellation",
                 "arguments": []
               }
             }
@@ -4206,12 +4540,16 @@
           },
           "effects": {
             "effects": [
-              "net"
+              "net",
+              "io.async"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed",
               "borrowed"
             ],
             "result": "owned"
@@ -4228,9 +4566,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_net"
       },
       {
-        "surfaceKey": "value:std.net.socket.udp.send_to",
+        "surfaceKey": "value:std.net.udp.send_to",
         "signature": {
-          "id": "std-net-socket-udp-send_to-v1",
+          "id": "std-net-udp-send_to-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -4252,7 +4590,29 @@
               "name": "peer",
               "ty": {
                 "kind": "named",
-                "path": "SocketAddr",
+                "path": "SocketAddress",
+                "arguments": []
+              }
+            },
+            {
+              "name": "deadline",
+              "ty": {
+                "kind": "named",
+                "path": "Option",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "Deadline",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "cancellation",
+              "ty": {
+                "kind": "named",
+                "path": "Cancellation",
                 "arguments": []
               }
             }
@@ -4262,8 +4622,9 @@
             "path": "Result",
             "arguments": [
               {
-                "kind": "primitive",
-                "primitive": "int"
+                "kind": "named",
+                "path": "UInt",
+                "arguments": []
               },
               {
                 "kind": "named",
@@ -4274,12 +4635,15 @@
           },
           "effects": {
             "effects": [
-              "net"
+              "net",
+              "io.async"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
+              "borrowed",
+              "borrowed",
               "borrowed",
               "borrowed",
               "borrowed"
@@ -5435,10 +5799,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.accept",
+        "surfaceKey": "value:std.net.tcp.accept",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.accept"
+          "abi_key": "abi:value:std.net.tcp.accept"
         },
         "availability": {
           "engines": [
@@ -5509,10 +5873,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.close",
+        "surfaceKey": "value:std.net.tcp.bind",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.close"
+          "abi_key": "abi:value:std.net.tcp.bind"
         },
         "availability": {
           "engines": [
@@ -5583,10 +5947,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.connect",
+        "surfaceKey": "value:std.net.tcp.close",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.connect"
+          "abi_key": "abi:value:std.net.tcp.close"
         },
         "availability": {
           "engines": [
@@ -5657,10 +6021,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.listen",
+        "surfaceKey": "value:std.net.tcp.close_listener",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.listen"
+          "abi_key": "abi:value:std.net.tcp.close_listener"
         },
         "availability": {
           "engines": [
@@ -5731,10 +6095,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.listener.close",
+        "surfaceKey": "value:std.net.tcp.connect",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.listener.close"
+          "abi_key": "abi:value:std.net.tcp.connect"
         },
         "availability": {
           "engines": [
@@ -5805,10 +6169,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.read",
+        "surfaceKey": "value:std.net.tcp.local_address",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.read"
+          "abi_key": "abi:value:std.net.tcp.local_address"
         },
         "availability": {
           "engines": [
@@ -5879,10 +6243,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.shutdown",
+        "surfaceKey": "value:std.net.tcp.read",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.shutdown"
+          "abi_key": "abi:value:std.net.tcp.read"
         },
         "availability": {
           "engines": [
@@ -5953,10 +6317,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.tcp.write",
+        "surfaceKey": "value:std.net.tcp.shutdown",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.tcp.write"
+          "abi_key": "abi:value:std.net.tcp.shutdown"
         },
         "availability": {
           "engines": [
@@ -6027,10 +6391,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.udp.bind",
+        "surfaceKey": "value:std.net.tcp.write",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.udp.bind"
+          "abi_key": "abi:value:std.net.tcp.write"
         },
         "availability": {
           "engines": [
@@ -6101,126 +6465,10 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.udp.close",
+        "surfaceKey": "value:std.net.udp.bind",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.udp.close"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-                ],
-                "reopenCondition": "provider/target capability変更"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml"
-                ],
-                "reopenCondition": "provider/target capability変更"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs"
-                ],
-                "reopenCondition": "provider/target capability変更"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "provider/target capability変更"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "unsupported",
-                "reason": "core wasm codegenは保持するが、net capabilityとforeign ownerを含むfull runtimeは未提供",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "reports/build-artifacts/stdlib-rebuild-pipeline/p50-net-portable-test-first/portable-net-test-first-core.wasm"
-                ],
-                "reopenCondition": "wasm net capabilityとruntime archiveが提供された時"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "aarch64-apple-darwin",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 net test-first contractとnative lifecycleを実装・検証済み",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "reports/build-artifacts/stdlib-rebuild-pipeline/p50-net-portable-test-first/portable-net-test-first"
-                ],
-                "reopenCondition": "provider/target capability変更"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "unsupported",
-                "reason": "core wasm codegenは保持するが、net capabilityとforeign ownerを含むfull runtimeは未提供",
-                "owner": "P50-net-portable-std-test-only-001-C2",
-                "evidence": [
-                  "runtime/build.rs"
-                ],
-                "reopenCondition": "wasm net capabilityとruntime archiveが提供された時"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
-            "runtime/src/lib.rs",
-            "tests/examples/runtime_smoke/p50-net-portable-test-first-aot-smoke.reml"
-          ],
-          "requiredEngines": [
-            "frontend",
-            "public_mir",
-            "llvm_aot",
-            "direct_runtime"
-          ],
-          "owner": "P50-net-portable-std-test-only-001-C2"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "runtime/src/lib.rs"
-      },
-      {
-        "surfaceKey": "value:std.net.socket.udp.recv_from",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.udp.recv_from"
+          "abi_key": "abi:value:std.net.udp.bind"
         },
         "availability": {
           "engines": [
@@ -6291,10 +6539,232 @@
         "backendOwner": "runtime/src/lib.rs"
       },
       {
-        "surfaceKey": "value:std.net.socket.udp.send_to",
+        "surfaceKey": "value:std.net.udp.close",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.net.socket.udp.send_to"
+          "abi_key": "abi:value:std.net.udp.close"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.udp.local_address",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.udp.local_address"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.udp.receive_from",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.udp.receive_from"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact Rust providerを確認",
+                "owner": "SIC2-W11-net-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "provider/target capability変更"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/stdlib/net",
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W11-net-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "runtime/src/lib.rs"
+      },
+      {
+        "surfaceKey": "value:std.net.udp.send_to",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.net.udp.send_to"
         },
         "availability": {
           "engines": [
@@ -7302,247 +7772,12 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.net.socket.tcp.accept",
+        "abiKey": "abi:value:std.net.tcp.accept",
         "owner": {
           "kind": "surface",
-          "key": "value:std.net.socket.tcp.accept"
+          "key": "value:std.net.tcp.accept"
         },
-        "logicalOperation": "std.net.socket.tcp.accept",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Tcp_u002Eaccept",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.tcp.close",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.tcp.close"
-        },
-        "logicalOperation": "std.net.socket.tcp.close",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Tcp_u002Eclose",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.tcp.connect",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.tcp.connect"
-        },
-        "logicalOperation": "std.net.socket.tcp.connect",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Tcp_u002Econnect",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.tcp.listen",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.tcp.listen"
-        },
-        "logicalOperation": "std.net.socket.tcp.listen",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Tcp_u002Elisten",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.tcp.listener.close",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.tcp.listener.close"
-        },
-        "logicalOperation": "std.net.socket.tcp.listener.close",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "TcpListener_u002Eclose",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.tcp.read",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.tcp.read"
-        },
-        "logicalOperation": "std.net.socket.tcp.read",
+        "logicalOperation": "std.net.tcp.accept",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -7559,8 +7794,73 @@
             {
               "name": "arg1",
               "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_tcp_accept_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.tcp.bind",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.tcp.bind"
+        },
+        "logicalOperation": "std.net.tcp.bind",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
                 "kind": "scalar",
-                "scalar": "i64"
+                "scalar": "u64"
               },
               "ownership": "copy"
             }
@@ -7580,7 +7880,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "Tcp_u002Eread",
+            "symbol": "reml_std_net_tcp_bind_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-net-v1",
@@ -7592,12 +7892,281 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.net.socket.tcp.shutdown",
+        "abiKey": "abi:value:std.net.tcp.close",
         "owner": {
           "kind": "surface",
-          "key": "value:std.net.socket.tcp.shutdown"
+          "key": "value:std.net.tcp.close"
         },
-        "logicalOperation": "std.net.socket.tcp.shutdown",
+        "logicalOperation": "std.net.tcp.close",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_tcp_close_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.tcp.close_listener",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.tcp.close_listener"
+        },
+        "logicalOperation": "std.net.tcp.close_listener",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_tcp_close_listener_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.tcp.connect",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.tcp.connect"
+        },
+        "logicalOperation": "std.net.tcp.connect",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_tcp_connect_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.tcp.local_address",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.tcp.local_address"
+        },
+        "logicalOperation": "std.net.tcp.local_address",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_tcp_local_address_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.tcp.read",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.tcp.read"
+        },
+        "logicalOperation": "std.net.tcp.read",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_tcp_read_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.tcp.shutdown",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.tcp.shutdown"
+        },
+        "logicalOperation": "std.net.tcp.shutdown",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -7636,7 +8205,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "Tcp_u002Eshutdown",
+            "symbol": "reml_std_net_tcp_shutdown_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-net-v1",
@@ -7648,209 +8217,12 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.net.socket.tcp.write",
+        "abiKey": "abi:value:std.net.tcp.write",
         "owner": {
           "kind": "surface",
-          "key": "value:std.net.socket.tcp.write"
+          "key": "value:std.net.tcp.write"
         },
-        "logicalOperation": "std.net.socket.tcp.write",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Tcp_u002Ewrite",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.udp.bind",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.udp.bind"
-        },
-        "logicalOperation": "std.net.socket.udp.bind",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Udp_u002Ebind",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.udp.close",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.udp.close"
-        },
-        "logicalOperation": "std.net.socket.udp.close",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Udp_u002Eclose",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.udp.recv_from",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.udp.recv_from"
-        },
-        "logicalOperation": "std.net.socket.udp.recv_from",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "Udp_u002Erecv_from",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-net-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/stdlib/net",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.net.socket.udp.send_to",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.net.socket.udp.send_to"
-        },
-        "logicalOperation": "std.net.socket.udp.send_to",
+        "logicalOperation": "std.net.tcp.write",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -7898,7 +8270,337 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "Udp_u002Esend_to",
+            "symbol": "reml_std_net_tcp_write_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.udp.bind",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.udp.bind"
+        },
+        "logicalOperation": "std.net.udp.bind",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_udp_bind_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.udp.close",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.udp.close"
+        },
+        "logicalOperation": "std.net.udp.close",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_udp_close_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.udp.local_address",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.udp.local_address"
+        },
+        "logicalOperation": "std.net.udp.local_address",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_udp_local_address_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.udp.receive_from",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.udp.receive_from"
+        },
+        "logicalOperation": "std.net.udp.receive_from",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg3",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_udp_receive_from_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-net-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/net",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.net.udp.send_to",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.net.udp.send_to"
+        },
+        "logicalOperation": "std.net.udp.send_to",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg3",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg4",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_net_udp_send_to_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-net-v1",

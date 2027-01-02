@@ -23,6 +23,19 @@ macro_rules! memory_value {
     };
 }
 
+macro_rules! signal_value {
+    ($name:literal) => {
+        (
+            concat!("std.os.signal.", $name),
+            "signal",
+            Route(
+                concat!("reml_std_platform_system_signal_", $name, "_v1"),
+                "unix",
+            ),
+        )
+    };
+}
+
 const VALUES: &[(&str, &str, Route)] = &[
     (
         "std.os.daemon.daemonize",
@@ -50,29 +63,14 @@ const VALUES: &[(&str, &str, Route)] = &[
     memory_value!("shared_write"),
     memory_value!("unmap"),
     memory_value!("write"),
-    (
-        "std.os.signal.from_runtime_info",
-        "signal",
-        Route(
-            "reml_std_platform_system_signal_from_runtime_info_v1",
-            "native",
-        ),
-    ),
-    (
-        "std.os.signal.raise",
-        "signal",
-        Route("reml_std_platform_system_signal_raise_v1", "unix"),
-    ),
-    (
-        "std.os.signal.send",
-        "signal",
-        Route("reml_std_platform_system_signal_send_v1", "unix"),
-    ),
-    (
-        "std.os.signal.wait",
-        "signal",
-        Route("reml_std_platform_system_signal_wait_v1", "native"),
-    ),
+    signal_value!("cancellation"),
+    signal_value!("close"),
+    signal_value!("raise"),
+    signal_value!("receive"),
+    signal_value!("restore"),
+    signal_value!("send"),
+    signal_value!("subscribe"),
+    signal_value!("termination"),
 ];
 
 pub fn catalog_contract() -> StdlibContractV3 {
@@ -156,11 +154,44 @@ fn platform_signature(path: &str) -> Signature {
                 Ownership::Owned,
             ),
         ),
-        "std.os.signal.from_runtime_info" => (
-            vec![named("SignalInfo")],
-            named("SignalDetail"),
+        "std.os.signal.cancellation" => (
+            vec![named("SignalSubscription")],
+            named("Cancellation"),
             Vec::new(),
             (vec![Ownership::Borrowed], Ownership::Owned),
+        ),
+        "std.os.signal.close" => (
+            vec![named("SignalSubscription")],
+            result(unit(), named("SignalError")),
+            vec!["signal"],
+            (vec![Ownership::Borrowed], Ownership::Owned),
+        ),
+        "std.os.signal.receive" => (
+            vec![named("SignalSubscription"), named("Cancellation")],
+            result(named("Signal"), named("SignalError")),
+            vec!["signal", "io.async"],
+            (
+                vec![Ownership::Borrowed, Ownership::Borrowed],
+                Ownership::Owned,
+            ),
+        ),
+        "std.os.signal.restore" => (
+            vec![named("SignalSubscription"), named("Signal")],
+            result(unit(), named("SignalError")),
+            vec!["signal"],
+            (vec![Ownership::Borrowed, Ownership::Copy], Ownership::Owned),
+        ),
+        "std.os.signal.subscribe" => (
+            vec![TypeExpr::named("Set", vec![named("Signal")])],
+            result(named("SignalSubscription"), named("SignalError")),
+            vec!["signal"],
+            (vec![Ownership::Borrowed], Ownership::Owned),
+        ),
+        "std.os.signal.termination" => (
+            Vec::new(),
+            result(named("SignalSubscription"), named("SignalError")),
+            vec!["signal"],
+            (Vec::new(), Ownership::Owned),
         ),
         "std.os.signal.raise" => (
             vec![named("Signal")],
@@ -173,18 +204,6 @@ fn platform_signature(path: &str) -> Signature {
             result(unit(), named("SignalError")),
             vec!["signal", "process"],
             (vec![Ownership::Borrowed, Ownership::Copy], Ownership::Owned),
-        ),
-        "std.os.signal.wait" => (
-            vec![
-                TypeExpr::named("Set", vec![named("Signal")]),
-                TypeExpr::named("Option", vec![named("Duration")]),
-            ],
-            result(named("SignalDetail"), named("SignalError")),
-            vec!["signal", "io.blocking"],
-            (
-                vec![Ownership::Borrowed, Ownership::Borrowed],
-                Ownership::Owned,
-            ),
         ),
         _ => unreachable!("authored platform signature"),
     };
@@ -490,7 +509,15 @@ fn shape(path: &str) -> AbiShape {
             },
             Ownership::Owned,
         ),
-        "std.os.signal.from_runtime_info" => (
+        "std.os.signal.termination" => (
+            Vec::new(),
+            AbiType::Pointer {
+                mutable: true,
+                pointee: "reml_value".into(),
+            },
+            Ownership::Owned,
+        ),
+        "std.os.signal.cancellation" | "std.os.signal.close" | "std.os.signal.subscribe" => (
             vec![p(0, P::Ptr)],
             AbiType::Pointer {
                 mutable: true,
@@ -512,7 +539,7 @@ fn shape(path: &str) -> AbiShape {
             },
             Ownership::Owned,
         ),
-        "std.os.signal.send" => (
+        "std.os.signal.restore" | "std.os.signal.send" => (
             vec![
                 p(0, P::Ptr),
                 AbiParameter {
@@ -529,7 +556,7 @@ fn shape(path: &str) -> AbiShape {
             },
             Ownership::Owned,
         ),
-        "std.os.signal.wait" => (
+        "std.os.signal.receive" => (
             vec![p(0, P::Ptr), p(1, P::Ptr)],
             AbiType::Pointer {
                 mutable: true,
@@ -646,9 +673,9 @@ mod tests {
     #[test]
     fn every_operation_calls_the_runtime_directly() {
         let contract = catalog_contract();
-        assert_eq!(contract.surfaces.len(), 22);
+        assert_eq!(contract.surfaces.len(), 26);
         // The daemon keeps two internal ABIs besides its two public operations.
-        assert_eq!(contract.artifact_abis.len(), 24);
+        assert_eq!(contract.artifact_abis.len(), 28);
         for execution in &contract.execution {
             assert!(
                 matches!(execution.route, ExecutionRouteV3::DirectNative { .. }),
@@ -659,9 +686,9 @@ mod tests {
     }
 
     #[test]
-    fn waiting_for_a_signal_blocks_and_borrows_its_arguments() {
-        let wait = platform_signature("std.os.signal.wait");
-        assert_eq!(wait.effects.effects, ["signal", "io.blocking"]);
-        assert_eq!(wait.ownership.parameters, [Ownership::Borrowed; 2]);
+    fn receiving_a_signal_can_be_cancelled_and_borrows_its_arguments() {
+        let receive = platform_signature("std.os.signal.receive");
+        assert_eq!(receive.effects.effects, ["signal", "io.async"]);
+        assert_eq!(receive.ownership.parameters, [Ownership::Borrowed; 2]);
     }
 }

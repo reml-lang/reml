@@ -1,10 +1,11 @@
 //! Classifies ownership and lifecycles from borrowed type tokens and generated contracts.
 use super::{
-    generated_v3_builtin, generated_v3_cli, generated_v3_os, generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
-    generated_v3_errors, generated_v3_gpu, generated_v3_image, generated_v3_interop, generated_v3_interop_platform,
-    generated_v3_intrinsics, generated_v3_io,
-    generated_v3_math, generated_v3_net, generated_v3_parse, generated_v3_path,
-    generated_v3_random_crypto_identity, generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
+    generated_v3_builtin, generated_v3_cli, generated_v3_collections, generated_v3_concurrency,
+    generated_v3_encode, generated_v3_errors, generated_v3_gpu, generated_v3_gui,
+    generated_v3_image, generated_v3_interop, generated_v3_interop_platform,
+    generated_v3_intrinsics, generated_v3_io, generated_v3_math, generated_v3_net, generated_v3_os,
+    generated_v3_parse, generated_v3_path, generated_v3_random_crypto_identity,
+    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 
 /// Ownership ABI for backend lowering, generated from the type lifecycle table.
@@ -86,6 +87,7 @@ fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_encode);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_errors);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_gpu);
+    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_gui);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_image);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_interop);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_interop_platform);
@@ -216,49 +218,12 @@ fn resolve_official_testing_type_lifecycle(type_token: &str) -> Option<TypeLifec
 
 fn resolve_runtime_profile_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
     let token = type_token.trim();
-    resolve_system_profile_lifecycle(token)
-        .or_else(|| resolve_net_profile_lifecycle(token))
-        .or_else(|| resolve_package_profile_lifecycle(token))
+    resolve_package_profile_lifecycle(token)
         .or_else(|| resolve_service_profile_lifecycle(token))
         .or_else(|| resolve_platform_profile_lifecycle(token))
         .or_else(|| resolve_web_profile_lifecycle(token))
-        .or_else(|| resolve_gui_profile_lifecycle(token))
         .or_else(|| resolve_audio_profile_lifecycle(token))
         .or_else(|| resolve_host_profile_lifecycle(token))
-}
-
-fn resolve_system_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let system_nominal = token.strip_prefix("profile.system.").unwrap_or(token);
-    if system_nominal == "SignalSubscription"
-        || system_nominal.starts_with("Result<") && system_nominal.contains("SignalError")
-    {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.system.owned-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_system_value_release_v1"),
-        });
-    }
-    None
-}
-
-fn resolve_net_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let net_nominal = token.strip_prefix("profile.net.").unwrap_or(token);
-    let net_direct_value = matches!(net_nominal, "LocalListener" | "LocalStream")
-        || net_nominal.starts_with("Result<") && net_nominal.contains("NetError");
-    if net_direct_value {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.net.opaque-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_net_value_release_v1"),
-        });
-    }
-    None
 }
 
 fn resolve_package_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
@@ -379,25 +344,6 @@ fn resolve_web_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "last-owner-release",
             retain_symbol: Some("inc_ref"),
             release_symbol: Some("dec_ref"),
-        });
-    }
-    None
-}
-
-fn resolve_gui_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
-    let gui_nominal = token.strip_prefix("profile.gui.").unwrap_or(token);
-    let gui_nominal = gui_nominal.split_once('<').map_or(gui_nominal, |(name, _)| name.trim());
-    if matches!(
-        gui_nominal,
-        "Application" | "Window" | "Clipboard" | "EventStream" | "Canvas"
-    ) {
-        return Some(TypeLifecycleAbi {
-            canonical_name: "profile.gui.opaque-value",
-            carrier: "unique-owned-handle",
-            clone_strategy: "forbidden",
-            drop_strategy: "scope-release",
-            retain_symbol: None,
-            release_symbol: Some("reml_profile_gui_value_release_v1"),
         });
     }
     None

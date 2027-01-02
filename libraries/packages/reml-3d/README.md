@@ -1,6 +1,6 @@
 # Reml の立体描画
 
-[実装](scene3d.reml) ・ [低水準の契約](../../../runtime/profiles/gpu-gui/reference.md#立体の場面) ・ [作例](../../../tests/examples/gui/README.md#立体の作例)
+[実装](scene3d.reml) ・ [低水準の契約](../../../libraries/std/gui/reference.md#立体の場面) ・ [作例](../../../tests/examples/gui/README.md#立体の作例)
 
 状態から場面の値を作り、[Game.run](../reml-game/game.reml) の `draw` で描く。窓、入力、時刻は `Game.run` が受け持つ。`use package(Scene3d).scene3d as Space` で読み込む。[reml-gltf](../reml-gltf/README.md) に依存する。
 

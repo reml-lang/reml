@@ -173,7 +173,7 @@ mod tests {
     fn 許可していないライブラリと読み込まなくなったライブラリを報告する() {
         let layers: Layers = toml::from_str(
             "[c_libraries]\nmacos = [\"System\"]\n[system_libraries]\nmacos = [\"objc\"]\n\
-             [system_frameworks]\nmacos = [\"Metal\"]\n[external_libraries]\n\"xkbcommon\" = []",
+             [system_frameworks]\nmacos = [\"Metal\"]\n[external_libraries]\n\"xkbcommon\" = \"vendor.xkbcommon\"",
         )
         .unwrap();
         let output = "program:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n\

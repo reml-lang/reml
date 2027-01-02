@@ -80,21 +80,13 @@ fn libraries(layers: &Layers, linked: &BTreeSet<String>) -> Vec<String> {
         .filter(|name| !system.contains(name) && !layers.external_libraries.contains_key(*name))
         .map(|name| format!("{LINKER} が、登録のないライブラリ {name} をリンクしています"))
         .collect();
-    for (name, users) in &layers.external_libraries {
-        if !linked.contains(name) {
-            problems.push(format!(
-                "[external_libraries] の {name} はリンクしていません"
-            ));
-        }
-        problems.extend(
-            users
-                .iter()
-                .filter(|user| *user != "base" && layers.assignment(user).is_none())
-                .map(|user| {
-                    format!("[external_libraries] の {name} を使う {user} の層がありません")
-                }),
-        );
-    }
+    problems.extend(
+        layers
+            .external_libraries
+            .keys()
+            .filter(|name| !linked.contains(*name))
+            .map(|name| format!("[external_libraries] の {name} はリンクしていません")),
+    );
     problems
 }
 
@@ -262,7 +254,8 @@ mod tests {
         let linked = linked(source).unwrap();
         assert!(linked.contains("z") && linked.contains("c") && linked.contains("reskia"));
         assert!(!linked.contains("audio dir"));
-        let layers = layers("[external_libraries]\nold = []\n[c_libraries]\nlinux = [\"c\"]");
+        let layers =
+            layers("[external_libraries]\nold = \"vendor.old\"\n[c_libraries]\nlinux = [\"c\"]");
         let problems = libraries(&layers, &BTreeSet::from(["c".into(), "z".into()]));
         assert_eq!(problems.len(), 2, "{problems:?}");
         assert!(problems[0].contains("ライブラリ z") && problems[1].contains("old"));

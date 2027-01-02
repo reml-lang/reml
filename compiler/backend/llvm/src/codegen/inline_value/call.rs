@@ -2,11 +2,10 @@
 use crate::codegen::{
     append_native_launch_id, builtin_api_routes, emit_array_element_expr, emit_call_args_ptr,
     emit_inline_builtin_call, emit_inline_map_namespace_call, emit_native_option_some,
-    emit_official_parse_descriptor_bundle, emit_profile_net_descriptor_bundle,
-    emit_profile_platform_descriptor_bundle, emit_raw_string_owner_call,
-    emit_tuple_value_from_args, ensure_call_arg_pointer, ensure_string_value,
-    ensure_tuple_element_pointer, extract_inline_ident_name, function_wrapper_symbol,
-    inline_creates_arc_value, is_official_parse_generic_symbol, is_profile_net_generic_symbol,
+    emit_official_parse_descriptor_bundle, emit_profile_platform_descriptor_bundle,
+    emit_raw_string_owner_call, emit_tuple_value_from_args, ensure_call_arg_pointer,
+    ensure_string_value, ensure_tuple_element_pointer, extract_inline_ident_name,
+    function_wrapper_symbol, inline_creates_arc_value, is_official_parse_generic_symbol,
     is_profile_platform_generic_symbol, is_runtime_closure_provider, native_closure_signature,
     register_call_decl, register_closure_new_decl, register_direct_call_decl,
     register_refcount_decls, release_inline_arc, resolve_inline_identifier_operand,
@@ -305,11 +304,9 @@ fn user_constructor(
 
 fn profile_symbol(name: &str) -> Option<&'static str> {
     reml_contracts::stdlib::v3::profile_host_direct_symbol(name)
-        .or_else(|| reml_contracts::stdlib::v3::profile_gpu_gui_direct_symbol(name))
+        .or_else(|| reml_contracts::stdlib::v3::profile_audio_direct_symbol(name))
         .or_else(|| reml_contracts::stdlib::v3::profile_platform_direct_symbol(name))
-        .or_else(|| reml_contracts::stdlib::v3::profile_net_direct_symbol(name))
         .or_else(|| reml_contracts::stdlib::v3::profile_service_direct_symbol(name))
-        .or_else(|| reml_contracts::stdlib::v3::profile_system_direct_symbol(name))
         .or_else(|| reml_contracts::stdlib::v3::profile_web_direct_symbol(name))
 }
 
@@ -333,10 +330,6 @@ fn profile_arguments(
     }
     if is_profile_platform_generic_symbol(symbol) {
         let descriptor = emit_profile_platform_descriptor_bundle(ssa);
-        instrs.extend(descriptor.instrs);
-        call_args.push((descriptor.ty, descriptor.operand));
-    } else if is_profile_net_generic_symbol(symbol) {
-        let descriptor = emit_profile_net_descriptor_bundle(ssa);
         instrs.extend(descriptor.instrs);
         call_args.push((descriptor.ty, descriptor.operand));
     } else if is_official_parse_generic_symbol(symbol) {

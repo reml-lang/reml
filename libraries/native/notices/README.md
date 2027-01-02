@@ -32,7 +32,7 @@ C ライブラリの個別許諾は [反映台帳](../sync/README.md) で別に�
 
 ## AccessKit C の Linux GNU arm64 用ソース
 
-[検証用の構築](../tests/accesskit-linux-source.cmake) で展開したソースを指定する。Cargo のキャッシュと同じロックファイルを使える環境で一覧を作る。別の開発機で作成した場合は出力ディレクトリを移し、移設試験の `REML_ACCESSKIT_NOTICES` に指定する。
+[検証用の構築](../../vendor/accesskit/linux-source.cmake) で展開したソースを指定する。Cargo のキャッシュと同じロックファイルを使える環境で一覧を作る。別の開発機で作成した場合は出力ディレクトリを移し、移設試験の `REML_ACCESSKIT_NOTICES` に指定する。
 
 ```sh
 cargo xtask native-notices accesskit aarch64-unknown-linux-gnu "$W/ax-notices" \

@@ -8,7 +8,10 @@ use std::sync::OnceLock;
 /// The old names are not aliases. They exist only so that a diagnostic can name the replacement.
 const MOVED_MODULES: &[(&str, &str)] = &[
     ("profile.gpu", "std.gpu"),
+    ("profile.gui", "std.gui.native"),
     ("profile.media", "std.image"),
+    ("profile.net", "std.net"),
+    ("profile.system", "std.os"),
     ("std.errors.option", "base.builtin.option"),
     ("std.errors.result", "base.builtin.result"),
     ("std.identity.uuid.v4", "std.random.uuid.v4"),
@@ -38,6 +41,12 @@ const MOVED_MODULES: &[(&str, &str)] = &[
     ("std.math.convert", "base.intrinsics.convert"),
     ("std.math.saturating", "base.intrinsics.saturating"),
     ("std.math.wrapping", "base.intrinsics.wrapping"),
+    (
+        "std.net.socket.tcp.listener.close",
+        "std.net.tcp.close_listener",
+    ),
+    ("std.net.socket.tcp.listener", "std.net.tcp"),
+    ("std.net.socket", "std.net"),
     ("std.observability.log", "std.log"),
     ("std.observability", "std.log"),
     ("std.path.exists", "std.io.fs.exists"),
@@ -461,6 +470,24 @@ pub fn retired_process_operation_message(id: StdApiId) -> Option<&'static str> {
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
 }
 
+const RETIRED_SIGNAL_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.os.signal.from_runtime_info",
+        "Signal.from_runtime_info は廃止されました。Signal.receive が届いたシグナルの番号を返します。",
+    ),
+    (
+        "std.os.signal.wait",
+        "Signal.wait は廃止されました。Signal.subscribe で購読し、Signal.receive で受け取ってください。",
+    ),
+];
+
+/// 廃止したシグナルの操作に対応する案内を返す。
+pub fn retired_signal_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_SIGNAL_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
 // Both returned the same `File` as the operations of `std.io`.
 const RETIRED_IO_OPERATIONS: &[(&str, &str)] = &[
     (
@@ -502,10 +529,29 @@ pub fn retired_time_operation_message(id: StdApiId) -> Option<&'static str> {
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
 }
 
-const RETIRED_NET_OPERATIONS: &[(&str, &str)] = &[(
-    "std.net.http.try_client",
-    "std.net.http.try_client は廃止されました。std.net.http.client に移行してください。設定を調べ、同じ Result を返します。",
-)];
+const RETIRED_NET_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.net.http.try_client",
+        "std.net.http.try_client は廃止されました。std.net.http.client に移行してください。設定を調べ、同じ Result を返します。",
+    ),
+    // `std.net.socket` and `profile.net.local` had these names.
+    (
+        "std.net.local.bind",
+        "Local.bind は廃止されました。接続を受け取る操作がなかったため、代わりの操作はありません。",
+    ),
+    (
+        "std.net.local.connect",
+        "Local.connect は廃止されました。読み書きの操作がなかったため、代わりの操作はありません。",
+    ),
+    (
+        "std.net.tcp.listen",
+        "Tcp.listen は廃止されました。Tcp.bind(address, options) に移行してください。",
+    ),
+    (
+        "std.net.udp.recv_from",
+        "Udp.recv_from は廃止されました。Udp.receive_from(socket, limit, deadline, cancellation) に移行してください。",
+    ),
+];
 
 /// 廃止したネットワークの操作に対応する案内を返す。
 pub fn retired_net_operation_message(id: StdApiId) -> Option<&'static str> {
@@ -523,6 +569,7 @@ pub fn retired_operation_message(path: &str) -> Option<&'static str> {
         .or_else(|| retired_parse_operation_message(id))
         .or_else(|| retired_cli_operation_message(id))
         .or_else(|| retired_env_operation_message(id))
+        .or_else(|| retired_signal_operation_message(id))
         .or_else(|| retired_process_operation_message(id))
         .or_else(|| retired_io_operation_message(id))
         .or_else(|| retired_time_operation_message(id))
@@ -684,7 +731,10 @@ impl StdApiTargetAvailability {
             || is_pointer_intrinsic(path)
             || path.starts_with("std.os.")
             || path.starts_with("std.gpu.")
+            || path.starts_with("std.gui.native.")
             || path.starts_with("std.image.")
+            || path.starts_with("std.net.tcp.")
+            || path.starts_with("std.net.udp.")
             || matches!(
                 path,
                 "std.io.watch"
@@ -932,10 +982,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 968);
-        assert_eq!(manifest.counts.types, 419);
-        assert_eq!(manifest.counts.constructors, 460);
-        assert_eq!(manifest.counts.total, 1_847);
+        assert_eq!(manifest.counts.values, 1_002);
+        assert_eq!(manifest.counts.types, 447);
+        assert_eq!(manifest.counts.constructors, 493);
+        assert_eq!(manifest.counts.total, 1_942);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -1001,8 +1051,8 @@ mod tests {
             BTreeMap::from([
                 (StdApiTargetAvailability::Pure, 476),
                 (StdApiTargetAvailability::WasiP2, 52),
-                (StdApiTargetAvailability::NativeOnly, 149),
-                (StdApiTargetAvailability::UnsupportedInitial, 291),
+                (StdApiTargetAvailability::NativeOnly, 195),
+                (StdApiTargetAvailability::UnsupportedInitial, 279),
             ])
         );
     }

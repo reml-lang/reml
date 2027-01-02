@@ -10,7 +10,7 @@ mod tests {
 
     #[test]
     fn os_provider_profile_has_canonical_and_internal_exports() {
-        assert_eq!(generated_v3_os::EXPORTS.len(), 52);
+        assert_eq!(generated_v3_os::EXPORTS.len(), 56);
         let count = |selected: &dyn Fn(&generated_v3_os::GeneratedV3Provider) -> bool| {
             generated_v3_os::PROVIDERS
                 .iter()
@@ -19,12 +19,11 @@ mod tests {
         };
         // The daemon keeps two internal ABIs besides its two public operations.
         assert_eq!(count(&|provider| provider.role == "internal"), 2);
-        assert_eq!(count(&|provider| provider.role == "canonical"), 52);
-        // `signal.from_runtime_info` and `signal.wait` exist on every native target.
-        assert_eq!(count(&|provider| provider.strength == "strong_rust"), 34);
+        assert_eq!(count(&|provider| provider.role == "canonical"), 56);
+        assert_eq!(count(&|provider| provider.strength == "strong_rust"), 32);
         assert_eq!(
             count(&|provider| provider.strength == "platform_specific"),
-            20
+            26
         );
     }
 }

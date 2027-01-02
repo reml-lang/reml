@@ -1,9 +1,9 @@
 module Book.V11.TcpWriteDirect
 
-use std.net.socket.tcp as Tcp
+use std.net.tcp as Tcp
 
-fn probe(stream: TcpStream, bytes: bytes) -> Result<int, NetError> {  // effect {net}
-  Tcp.write(stream, bytes)
+fn probe(stream: TcpStream, bytes: bytes, cancellation: Cancellation) -> Result<uint, NetError> {  // effect {net, io.async}
+  Tcp.write(stream, bytes, cancellation)
 }
 
 fn main() -> int { 0 }

@@ -1,8 +1,8 @@
 module Examples.Lanterns
 use package(Game).game as Game
 use package(Game).game.{Binding, Display, bind}
-use package(Draw).draw as Draw
-use package(Draw).draw.{Color}
+use std.draw as Draw
+use std.draw.{Color}
 
 type Action = Left | Right | Switch | Reset
 type Model = { cursor: int, lamps: List<bool>, moves: int }

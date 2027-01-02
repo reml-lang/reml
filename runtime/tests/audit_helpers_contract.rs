@@ -39,8 +39,6 @@ fn system_audit_helpers_fill_required_metadata_keys() {
         event: SignalAuditEvent::Raise,
         signal: 2 as Signal,
         target_pid: None,
-        detail: None,
-        raw_code_policy: None,
     };
     insert_signal_audit_metadata(&mut envelope, &signal_info);
     assert_eq!(
@@ -48,7 +46,7 @@ fn system_audit_helpers_fill_required_metadata_keys() {
         Some(&Value::String("signal.raise".into()))
     );
     assert!(envelope.metadata.contains_key("signal.signal"));
-    assert_eq!(envelope.metadata.get("signal.raw_code"), Some(&Value::Null));
+    assert!(!envelope.metadata.contains_key("signal.raw_code"));
 }
 
 #[test]

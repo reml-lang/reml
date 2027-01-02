@@ -34,7 +34,7 @@ class WindowsRunner(unittest.TestCase):
                "REML_GUI_RESKIA_BUILD_DIR": "GUI", "PATH": "bin"}
         names = [f"system_gui_{name}_through_public_aot" for name in ("canvas", "tickets", "game")]
         listing = "\n".join(f"{name}: test" for name in names)
-        exe = dict(executable="test.exe", target=dict(name="profile_gpu_gui"))
+        exe = dict(executable="test.exe", target=dict(name="std_gui"))
         run = runner["run_aot"]
         with patch.dict(run.__globals__, build_tests=self.build_test), \
                 patch("subprocess.check_output", return_value=listing) as output, \
@@ -77,7 +77,7 @@ class WindowsRunner(unittest.TestCase):
 
     def build_test(self, manifest, target, env, features):
         self.assertEqual(manifest, "tools/reml/Cargo.toml")
-        self.assertEqual(target, "profile_gpu_gui")
+        self.assertEqual(target, "std_gui")
         self.assertEqual(env, {"PATH": "bin"})
         self.assertIn("reml_contracts/windows-gui-probe", features)
         return self.programs

@@ -1,6 +1,6 @@
 module game
-use package(GuiProfile).profile.gui as Low
-use package(Events).events as Events
+use std.gui.native as Low
+use std.gui.events as Events
 
 pub type Source = Space | Enter | Escape | Left | Right | Up | Down |
   PadA | PadB | PadLeft | PadRight | PadUp | PadDown

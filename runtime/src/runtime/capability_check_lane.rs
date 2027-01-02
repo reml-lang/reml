@@ -6,6 +6,18 @@ use crate::stage::StageId;
 use reml_mir::CapabilityStage;
 
 pub(crate) const TCP_CONNECT_CAPABILITY: &str = "net.tcp.connect";
+pub(crate) const TCP_LISTEN_CAPABILITY: &str = "net.tcp.listen";
+pub(crate) const UDP_BIND_CAPABILITY: &str = "net.udp.bind";
+pub(crate) const UDP_RECEIVE_CAPABILITY: &str = "net.udp.receive";
+pub(crate) const UDP_SEND_CAPABILITY: &str = "net.udp.send";
+
+const SOCKET_CAPABILITIES: [&str; 5] = [
+    TCP_CONNECT_CAPABILITY,
+    TCP_LISTEN_CAPABILITY,
+    UDP_BIND_CAPABILITY,
+    UDP_RECEIVE_CAPABILITY,
+    UDP_SEND_CAPABILITY,
+];
 
 /// 公開 `CapabilityCheckErrorKind` と一致する構築タグ。
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -99,7 +111,7 @@ pub(crate) fn check_registered_capability_for_launch(
             policy_denied: false,
         });
     }
-    if id == TCP_CONNECT_CAPABILITY && !descriptor.effect_scope().contains("net") {
+    if SOCKET_CAPABILITIES.contains(&id) && !descriptor.effect_scope().contains("net") {
         return Err(CapabilityCheckFailure {
             policy_denied: true,
             ..failure(PermissionDenied)

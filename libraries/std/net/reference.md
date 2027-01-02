@@ -45,7 +45,7 @@
 | async transport、timeout / retry、scheduler / pool運用 | [`std.concurrency`](../concurrency/reference.md) | ネットワーク操作と非同期運用の境界 |
 | OS固有のsocket・handleと内部provider | [`std.os`](../os/reference.md) | 移植的な意味論とOS固有契約の接続 |
 
-**基本章と製品仕様の境界。** HTTPのcompatibility forwarderとpackageの利用条件は[§6](#6-stdnethttp)・[`official.net`](../../plugins/net/reference.md)を読み合わせる。TCP / UDPと明示importするruntime-profileの関係は[§7.1](#71-profilenettcp-への製品境界)・[§7.2](#72-profilenetlocal--profilenettcp-正準契約)・[§8.1](#81-profilenetudp-への製品境界)を参照する。上の拡張方針、個別に確定したpackage / profileの契約、targetごとの実証範囲を区別し、名前の対応だけで提供済みとは判断しない。
+**基本章と製品仕様の境界。** HTTPのcompatibility forwarderとpackageの利用条件は[§6](#6-stdnethttp)・[`official.net`](../../plugins/net/reference.md)を読み合わせる。上の拡張方針、個別に確定したpackageの契約、targetごとの実証範囲を区別し、名前の対応だけで提供済みとは判断しない。
 
 文書の成熟度、基本APIと製品境界、型・効果・capability・ownerとengine / targetの実装対応は実行台帳のF362で追跡する。内部Rust moduleやcatalogの登録、過去の限定的な検証記録は、それぞれが示す範囲で確認する。
 
@@ -64,7 +64,7 @@
 | 効果と通信に必要なcapability | [§4](#4-効果タグと-capability) |
 | URL、アドレス、名前解決 | [URL の解析と構築](#url-の解析と構築)・[アドレスと名前解決](#アドレスと名前解決) |
 | HTTPの基本型とclient | [§6](#6-stdnethttp) |
-| TCP / UDPの資源と操作 | [§7](#7-stdnetsocket-tcp)・[§8](#8-stdnetsocket-udp) |
+| TCP / UDPの資源と操作 | [§7](#7-stdnettcp)・[§8](#8-stdnetudp) |
 | 共通の失敗・監査・診断キー | [§9](#9-neterror)・[§10](#10-監査ログと診断キー) |
 
 ## 3. 初期 API 範囲
@@ -75,7 +75,8 @@
 
 - `std.net.url`
 - `std.net.http`
-- `std.net.socket`
+- `std.net.tcp`
+- `std.net.udp`
 - `std.net.naming`
 
 主要シグネチャと error 契約は本章へ移管済みである。
@@ -85,7 +86,7 @@
 
 **下位領域の見取り図。** 次の名前は責務を探すための分類であり、独立した仕様ファイルや、全APIが提供済みであることを示す一覧ではない。
 
-- 下位章の見取り図: `std.net.addr`, `std.net.socket`, `std.net.url`, `std.net.http`, `std.net.websocket`, `std.net.mime`, `std.net.naming`
+- 下位章の見取り図: `std.net.addr`, `std.net.tcp`, `std.net.udp`, `std.net.url`, `std.net.http`, `std.net.websocket`, `std.net.mime`, `std.net.naming`
 
 見取り図のWebSocket・MIMEを含む分類と、実際の公開パス・正本・提供範囲の対応は実行台帳のF363で照合する。記載した系列名だけから、互換aliasや新しい公開入口を補わない。
 
@@ -95,7 +96,7 @@
 
 - URL の構文・正規化・authority は `std.net.url` を前提に読む。
 - request / response / header / status / client 基本契約は `std.net.http` を前提に読む。
-- TCP / UDP / socket address / socket option は `std.net.socket` を前提に読む。
+- TCP / UDP と、そのオプションは `std.net.tcp` と `std.net.udp` を前提に読む。
 - DNS や名前解決ポリシーは `std.net.naming` 側へ送る。
 - transport 実体や raw socket は `std.sys.*` または internal 実装側へ送る。
 
@@ -104,7 +105,7 @@
 | URL | [URL の解析と構築](#url-の解析と構築) | 構文・正規化・authorityと、通信に依存する操作の条件 |
 | アドレスと名前解決 | [アドレスと名前解決](#アドレスと名前解決) | 純粋な解析・整形と、DNS / resolverを利用する操作 |
 | HTTP | [§6](#6-stdnethttp)・[`official.net`](../../plugins/net/reference.md) | 基本型とclient、別IDを持つpackageの公開契約・明示import条件 |
-| TCP / UDP | [§7](#7-stdnetsocket-tcp)・[§8](#8-stdnetsocket-udp) | socketの基本契約と、各節で示すruntime-profileの利用条件 |
+| TCP / UDP | [§7](#7-stdnettcp)・[§8](#8-stdnetudp) | 接続、送受信、終了の契約 |
 | WebSocket | [公式ネットワークパッケージ §6](../../plugins/net/reference.md#6-websocket-api) | 見取り図の区分と、`official.net.websocket`の具体的な公開名・package条件 |
 | MIME | F363の照合事項 | 本章には個別署名を列挙していないため、正本・公開面・提供範囲の対応を確認する |
 
@@ -120,7 +121,9 @@
 
 - `effect {net}` を伴う操作は監査の記録の metadata に `net.*` キーを残す。
 - `std.net.url.parse` / `build` は `@pure` とし、URL 解析だけでは `effect {net}` を要求しない。
-- 初期 capability は `net.http.client`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.bind`, `net.udp.send` を対象とする。
+- 初期 capability は `net.http.client`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.bind`, `net.udp.send`, `net.udp.receive` を対象とする。起動時に `--capability net --capability net.tcp.connect` のように渡す。ビルドしたプログラムを直接起動するときは、環境変数で `REML_LAUNCH_CAPABILITIES=net@stable,net.tcp.connect@stable` のように渡す。
+  - `Tcp.connect` は `net.tcp.connect`、`Tcp.bind` は `net.tcp.listen`、`Udp.bind`、`Udp.send_to`、`Udp.receive_from` は `net.udp.bind`、`net.udp.send`、`net.udp.receive` を確かめる。許可がないと `NetErrorKind.PermissionDenied` になり、診断キーは `execution.capability.denied` になる。
+  - すでに開いているストリームの読み書き、`accept`、`local_address`、`shutdown`、`close` は新しく許可を求めない。
 - capability gate の詳細は能力の検査を参照し、本章はネットワーク側の最小 capability 語彙を定義する。
 
 | 確認する条件 | 読み分けること | 詳細への入口 |
@@ -128,7 +131,7 @@
 | `effect {net}` | DNS・接続・送受信などの作用と、純粋な解析・整形を区別する | [URL の解析と構築](#url-の解析と構築)・[アドレスと名前解決](#アドレスと名前解決)と各操作の契約 |
 | `effect {io}` / `effect {io.async}` | 必要な追加効果を操作ごとに確認する。本章の3タグを全呼出しへ一律に課さない | 個別APIの署名・利用条件、[効果と Capability](../../../spec/control/effects.md) |
 | `@pure` | 上記の`parse` / `build`はURL解析だけでは`net`を要求しない。他の操作も個別の純粋性の規定を読む | [URL の解析と構築](#url-の解析と構築)と[アドレスと名前解決](#アドレスと名前解決) |
-| capability | 初期5語彙、各操作の要求、実際のgrantとStageを分けて確認する | [std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)と各操作の契約 |
+| capability | 初期6語彙、各操作の要求、実際のgrantとStageを分けて確認する | [std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)と各操作の契約 |
 | 監査 | `net`を伴う操作の監査metadataと、通信そのものの結果を区別する | [§10の監査ログと診断キー](#10-監査ログと診断キー)、[監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 実行環境 | 効果・権限の条件に加え、利用するAPI・provider・engine / targetの提供範囲を確認する | 個別APIの契約と[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証) |
 
@@ -187,10 +190,10 @@ fn error_kind(error: ResolveError) -> string // `@pure`
 fn reverse(address: IpAddress, deadline: Option<Deadline>) -> Result<string, ResolveError> // `effect {net}`
 ```
 
-**数値アドレスと型。** `SocketAddress`と`ResolveOptions`は、利用者が公開record literalで構築できる読み取り専用の値であり、フィールド再代入を認めない。数値IPを保持する型と、DNS名を保持できる互換型を区別する。
+**数値アドレスと型。** `SocketAddress`と`ResolveOptions`は、利用者が公開record literalで構築できる読み取り専用の値であり、フィールド再代入を認めない。DNS名は保持できない。
 
 - `IpAddress`はDNS名を含まない正準IPv4/IPv6値である。IPv4は先頭0を持たないdotted decimal、IPv6はRFC 5952の小文字・最長zero-run圧縮へ正規化する。IPv6 zone identifierはportable面では受理しない。
-- `SocketAddress`は`IpAddress`と`0..=65535`のportを所有する。IPv6の文字列表現は必ず`[address]:port`、IPv4は`address:port`とする。既存transport APIの`SocketAddr { host: string, port: int }`は互換面として保持し、暗黙変換しない。
+- `SocketAddress`は`IpAddress`と`0..=65535`のportを所有する。IPv6の文字列表現は必ず`[address]:port`、IPv4は`address:port`とする。`std.net.tcp`と`std.net.udp`もこの型を使う。
 - address入力は64 KiB以下とする。空白、DNS名、符号付きport、範囲外port、非正準でなくても解析不能なIPv4/IPv6はowned `AddressError`を返す。`AddressError`はruntime所有のopaque typed diagnosticである。
 
 **照合中の入力条件。** 上記の「非正準でなくても解析不能」が指す範囲と、正規化前の綴りを受理する条件は、末尾のF366で照合する。正準表現の規則と入力の受理条件を同一視しない。
@@ -293,7 +296,7 @@ fn Url.resolve(base: Url, reference: string) -> Result<Url, UrlError> // `@pure`
 - `path` は空なら `"/"` に正規化する。明示ポートの範囲は `1..=65535` で、`0` を `InvalidPort` と `net.url.invalid_port` で拒否する。
 - `http` と `ws` の既定ポートは `80`、`https` と `wss` は `443`。明示した既定ポートも整形時に省く。`tcp` と `udp` の URL には非ゼロのポートを明示する。`https://[::1]/` と `https://[::1]:443/` の `authority.port` はともに `Some(443)` で、正規化した文字列は `https://[::1]/` になる。
 
-待ち受けを設定する `listen_address` には `"127.0.0.1:0"` を指定できる。接続先を設定する `url` には `"https://[::1]/"` のような URL を指定する。待ち受けのポート番号は `SocketAddress` とプロファイルの `local_address` で扱う。 [数値アドレス](#51-stdnetaddr-と-stdnetnaming) [UDPの移行例](#81-profilenetudp-への製品境界)
+待ち受けを設定する `listen_address` には `"127.0.0.1:0"` を指定できる。接続先を設定する `url` には `"https://[::1]/"` のような URL を指定する。待ち受けのポート番号は `SocketAddress` と `local_address` で扱う。 [数値アドレス](#51-stdnetaddr-と-stdnetnaming) [`std.net.udp`](#8-stdnetudp)
 
 **所有権と返却値。** 4操作の入力は呼出し中だけ借用し、返却値は所有された値として受け取る。`parse` / `build`の成功・失敗後も入力値を再利用できる。共有所有、返却文字列、失敗値の解放は次の規則で読む。
 
@@ -455,261 +458,138 @@ LLVM はネイティブの `HttpError` と `cause` 内の `NetError` を公開�
 
 標準と公式の送信入口はいずれも `Client` と `Request` を呼出し中だけ借用する。設定の誤りは、どちらもクライアントを作るときの `Err` で受け取る。公式HTTPへ移行する場合は `official.net.http.client` の `Err` を処理し、`official.net.http.request` で要求を構築して `official.net.http.send(client, request, options)` で送る。本文の上限や取消しは `RequestOptions` に指定する。 [公式HTTPの移行例](../../plugins/net/reference.md#41-標準httpからの移行)
 
-**タスクの取消し。** 実行中のタスクが取り消されると、標準と公式のHTTP送信は、接続・送信・受信のどの待機からも `HttpErrorKind.Timeout` と診断キー `official.net.http.cancelled` を持つ `Err` で戻る。`std.net.http.request` には取消しの引数がないが、同じように戻る。`Tcp.connect`、`Tcp.accept`、`Tcp.read`、`Tcp.write`、`Udp.send_to`、`Udp.recv_from` は `NetErrorKind.Timeout` と `net.cancelled` を返す。`profile.net` の通信は `Cancellation` の取消しと同じエラーを返す。 [通信の待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_network.reml)
+**タスクの取消し。** 実行中のタスクが取り消されると、標準と公式のHTTP送信は、接続・送信・受信のどの待機からも `HttpErrorKind.Timeout` と診断キー `official.net.http.cancelled` を持つ `Err` で戻る。`std.net.http.request` には取消しの引数がないが、同じように戻る。`Tcp.connect`、`Tcp.accept`、`Tcp.read`、`Tcp.write`、`Udp.send_to`、`Udp.receive_from` は、渡した `Cancellation` の取消しと同じ `NetErrorKind.Timeout` と `net.cancelled` を返す。 [通信の待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_network.reml)
 
 元の互換方針と具体的な署名の適合、config検証・timeout/redirect、capability、成功/失敗のownerとengine / targetの対応は実行台帳のF367で照合する。adapterの意味を新たに選んだり、限定的なHTTP/TLS証拠を全transportの保証へ広げたりしない。
 
-## 7. `std.net.socket`: TCP
+## 7. `std.net.tcp`
 
-本節は基本/互換面のTCP操作を定める。§7.1ではprofileへの製品境界、§7.2では明示importするlocal/TCP契約を読む。効果・capabilityは[§4](#4-効果タグと-capability)、数値アドレスと互換型の違いは[アドレスと名前解決](#アドレスと名前解決)を参照する。
-
-| 基本操作 | 役割 | 所有権・結果の入口 |
-| --- | --- | --- |
-| `Tcp.connect` | URLへ接続する | 借用した`Url`から、streamを所有する`Result`を得る |
-| `Tcp.listen` | URLで待ち受ける | 借用した`Url`から、listenerを所有する`Result`を得る |
-| `Tcp.accept` | 接続を受け付ける | listenerを借用し、streamと`SocketAddr`を所有する`Result`を得る |
-| `Tcp.read` | 最大件数を指定して読む | streamを借用する。partial readとEOFを区別する |
-| `Tcp.write` | バイト列を書く | streamと入力`bytes`を借用し、partial writeを許容する |
-| `Tcp.shutdown` | transportのread/write側を終了する | handleを借用する。資源を解放するcloseとは区別する |
-| `Tcp.close` | stream payloadを閉じる | 外側ownerは消費しない。二重closeは失敗する |
-| `TcpListener.close` | listener payloadを閉じる | 外側ownerは消費しない。二重closeは失敗する |
-
-以下は公開型と署名の宣言断片である。本文で規定済みのlistener closeも、8面の一つとして列挙する。
+TCP で接続し、待ち受け、読み書きする。接続先は [`std.net.addr`](#アドレスと名前解決) の `SocketAddress` で渡す。ホスト名は、先に `std.net.naming` で解決する。
 
 ```reml
 type TcpStream
 type TcpListener
 
-enum ShutdownMode = Read | Write | Both
-
-type SocketAddr = {
-  host: string,
-  port: int,
-}
-
-fn Tcp.connect(url: Url) -> Result<TcpStream, NetError>                       // `effect {net}`
-fn Tcp.listen(url: Url) -> Result<TcpListener, NetError>                      // `effect {net}`
-fn Tcp.accept(listener: TcpListener) -> Result<(TcpStream, SocketAddr), NetError> // `effect {net}`
-fn Tcp.read(stream: TcpStream, max_bytes: int) -> Result<bytes, NetError>          // `effect {net}`
-fn Tcp.write(stream: TcpStream, bytes: bytes) -> Result<int, NetError>             // `effect {net}`
-fn Tcp.shutdown(stream: TcpStream, mode: ShutdownMode) -> Result<(), NetError>     // `effect {net}`
-fn Tcp.close(stream: TcpStream) -> Result<(), NetError>                       // `effect {net}`
-fn TcpListener.close(listener: TcpListener) -> Result<(), NetError>          // `effect {net}`
-```
-
-**読み書きとtransport終了。**
-
-- `TcpStream` は `std.io.stream` 相当の読み書き契約を持つ。`Tcp.read` / `Tcp.write` はその公開facadeであり、partial read / partial writeを許容する。
-- `Tcp.read`の空`bytes`はEOFを表す。`max_bytes`は正数でなければならない。
-- `Tcp.shutdown`では `ShutdownMode.Read`、`ShutdownMode.Write`、`ShutdownMode.Both` で終了する方向を指定する。資源の解放には `Tcp.close` を使う。
-
-**streamの所有と解放。**
-
-- `Tcp.connect`は入力`Url`をcall中だけ借用し、実OS streamを保持するforeign-owner `TcpStream`をowned `Result`で返す。`TcpStream`のcopyはownerを共有し、明示`close`がない場合も最後のownerのdropでstreamを閉じる。
-- `Tcp.read` / `Tcp.write` / `Tcp.shutdown` / `Tcp.close`は`TcpStream`をcall中だけ借用する。`Tcp.write`は入力`bytes`も借用し、いずれも呼出し元のownerを消費しない。
-- `Tcp.read`の成功`bytes`、`Tcp.write`の成功`int`、`Tcp.shutdown` / `Tcp.close`の成功`Unit`、全失敗`NetError`は、それぞれ独立して解放可能なowned `Result`である。
-- `Tcp.close`はstream payloadだけを一度閉じ、外側ownerは消費しない。2回目のcloseはowned `Err`を返し、close後のowner dropはOS streamを二重解放しない。
-
-**listenerとaccept結果の所有。**
-
-- `Tcp.listen`は入力`Url`をcall中だけ借用し、実OS listenerを保持するforeign-owner `TcpListener`をowned `Result`で返す。`TcpListener`のcopyはownerを共有し、明示`TcpListener.close`がない場合も最後のownerのdropでlistenerを閉じる。
-- `Tcp.accept` / `TcpListener.close`は`TcpListener`をcall中だけ借用し、呼出し元のownerを消費しない。`Tcp.accept`の成功値はaccepted `TcpStream`と`SocketAddr`を再帰的に所有する独立したowned `Result`であり、外側`Result`をdropした後も明示的に複製した各field ownerは有効である。
-- `TcpListener.close`はlistener payloadだけを一度閉じ、外側ownerは消費しない。2回目のcloseはowned `Err`を返し、close後のowner dropはOS listenerを二重解放しない。
-
-**関連契約。** 基本の読み書きと資源の寿命は[`std.io`](../io/reference.md)も読み合わせる。
-
-- socket addressとstream optionの詳細は `std.net.socket` の詳細契約へ送る。
-
-基本/互換面とprofile面の型・署名、capability、alias/close後の状態、失敗時の解放と実行環境の対応は、末尾のF368で照合する。
-
-### 7.1 `profile.net.tcp` への製品境界
-
-基本/互換の8操作と、別IDを持つプロファイルの対応を示す。
-
-| 比較すること | 基本/互換面 | profile面で確認する条件 |
-| --- | --- | --- |
-| 待受けの公開名 | `listen` | `bind`への改名と明示`ListenOptions` |
-| 接続先の型 | `Url`と、結果の`SocketAddr` | 数値`SocketAddress`への入力・結果の対応 |
-| close | stream用とlistener用の2入口を借用して呼ぶ | sealed `SocketResource` 制約の1入口で共有資源を借用して閉じる |
-| 操作の引数・効果 | 基本署名と`net` | options/cancellation、mutable borrow、`io.async`等を個別署名で確認する |
-| 利用と提供 | 既存sourceのABI・公開契約 | 明示profile artifactとfrontend/execution projection、個別targetの証拠 |
-
-元の互換方針は次の5項を保持する。
-
-- `std.net.socket.tcp`の`accept` / `close` / `connect` / `listen` / `listener.close` / `read` / `shutdown` / `write`は、別API IDの`profile.net.tcp` 7面へ向かう互換forwarderである。これは単純なnamespace移動ではなく、`listen`から`bind`への改名、`Url`から`SocketAddress`への入力変更、options / cancellation / `io.async`効果の追加を伴う。
-- stream用`Tcp.close`とlistener用`TcpListener.close`は、`SocketResource`制約を持つ単一の`profile.net.tcp.close<T>`へ合流する。adapterはresource種別を推測してはならず、型制約とprofile contractに従ってdispatchする。
-- `profile.net.tcp`はruntime-profile catalogが所有する明示import面であり、core compilerのbuiltin `std.*`やpreludeへ注入しない。target 7面にphysical contract、frontend projection、execution routeがない間は`multi-layer-gap`として扱う。
-- 現行source 8面のdirect-native ABI、foreign-owner `TcpStream` / `TcpListener`、owned `Result` graph、partial I/O、EOF、shutdownとcloseの区別、double-close fail-closed意味論を互換面として維持する。source providerの存在をprofile target実装済みの証拠へ読み替えない。
-- source削除は未承認である。targetの先行公開、利用観測、deprecation、正確なfix-it、移行期間、削除認可が揃うまで8面を保持する。
-
-「projection等がない間はmulti-layer-gap」という条件付き方針と、現在の登録・当時の限定実証は分けて確認する。source providerの存在だけでも、古い未提供時点の記録だけでも、現在の全targetの状態を決めない。型・所有権・効果を含むadapterの適合はF368で照合する。
-
-標準TCPから移行する際は、URLから数値の接続先を取り出す処理と、接続と書き込みの取消しを明示する。次の例は1回の書き込みで受理したバイト数を返す。
-
-```reml
-use package(NetProfile).profile.net.tcp as Tcp
-
-fn write_once(peer: SocketAddress, options: ConnectOptions, bytes: bytes) -> Result<uint, NetError> {
-  var stream = try Tcp.connect(peer, options)
-  let written = try Tcp.write(stream, bytes, options.cancellation)
-  let _ = try Tcp.close(stream)
-  Ok(written)
-}
-```
-
-### 7.2 `profile.net.local` / `profile.net.tcp` 正準契約
-
-`profile.net`はruntime-profile packageを明示importした場合だけ利用できる。`std.*` builtinまたはpreludeへ自動注入しない。既定値は呼出側が明示的に構築し、profile ABI境界で省略引数を推測しない。
-
-以下はローカルソケットとTCPの公開宣言である。TCP `write` の契約は本節の後半に示す。
-
-```reml
-type LocalSocketName = { value: string }
-type LocalListener
-type LocalStream
 type ListenOptions = { backlog: int, reuse_address: bool }
 type ConnectOptions = { deadline: Option<Deadline>, cancellation: Cancellation }
-sealed trait SocketResource
 enum ShutdownDirection = Read | Write | Both
 
-fn profile.net.local.bind(name: LocalSocketName) -> Result<LocalListener, NetError> !{net}
-fn profile.net.local.connect(name: LocalSocketName, deadline: Option<Deadline>) -> Result<LocalStream, NetError> !{net, io.async}
-fn profile.net.tcp.accept(listener: &write TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}
-fn profile.net.tcp.bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> !{net}
-fn profile.net.tcp.close<T: SocketResource>(resource: &T) -> Result<(), NetError> !{net}
-fn profile.net.tcp.connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> !{net, io.async}
-fn profile.net.tcp.local_address(listener: &TcpListener) -> Result<SocketAddress, NetError> !{net}
-fn profile.net.tcp.read(stream: &write TcpStream, max_bytes: USize, cancellation: Cancellation) -> Result<bytes, NetError> !{net, io.async}
-fn profile.net.tcp.shutdown(stream: &write TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}
+fn std.net.tcp.bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> !{net}
+fn std.net.tcp.local_address(listener: TcpListener) -> Result<SocketAddress, NetError> !{net}
+fn std.net.tcp.accept(listener: TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> !{net, io.async}
+fn std.net.tcp.connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> !{net, io.async}
+fn std.net.tcp.read(stream: TcpStream, max_bytes: uint, cancellation: Cancellation) -> Result<bytes, NetError> !{net, io.async}
+fn std.net.tcp.write(stream: TcpStream, bytes: bytes, cancellation: Cancellation) -> Result<uint, NetError> !{net, io.async}
+fn std.net.tcp.shutdown(stream: TcpStream, direction: ShutdownDirection) -> Result<(), NetError> !{net}
+fn std.net.tcp.close(stream: TcpStream) -> Result<(), NetError> !{net}
+fn std.net.tcp.close_listener(listener: TcpListener) -> Result<(), NetError> !{net}
 ```
 
-**入力recordと明示引数。** `LocalSocketName`、`ListenOptions`、`ConnectOptions`は、利用者が構築できる読み取り専用recordであり、フィールド再代入を認めない。
+| 操作 | 契約 |
+| --- | --- |
+| `bind` | 指定したアドレスで待ち受ける。ポートが `0` なら、空いているポートを OS が選ぶ。`backlog` は 1〜4,096 |
+| `local_address` | 待ち受けている実際のアドレスを返す |
+| `accept` | 接続を1つ受け付け、ストリームと相手のアドレスを返す |
+| `connect` | 接続する。宛先のポート `0` は拒否する |
+| `read` | 最大 `max_bytes` バイトを読む。届いた分だけを返すことがある。空の `bytes` は、相手が送信を終えたことを表す。`max_bytes` は 1〜16 MiB |
+| `write` | 書けたバイト数を返す。渡した長さより少ないことがある。一度に渡せるのは 16 MiB まで |
+| `shutdown` | 読み取り、書き込み、両方のどれかを終える。ソケットは閉じない |
+| `close`、`close_listener` | ソケットを閉じる |
 
-| 入力record | 利用先 | 明示する内容 |
-| --- | --- | --- |
-| `LocalSocketName` | local bind/connect | providerが解釈する`value`と、空文字/NUL/target上限の条件 |
-| `ListenOptions` | TCP bind | `backlog`と`reuse_address` |
-| `ConnectOptions` | TCP connect | `deadline`と`cancellation` |
+`std.net.http` と違い、`connect` と `bind` は URL を受け取らない。
 
-- `LocalSocketName`は利用者構築可能なreadonly recordであり、`value`は空文字、NUL、target上限超過を拒否する。OS namespaceへの解釈はprofile providerが所有し、別targetの規則へ外挿しない。
-- `ListenOptions.backlog`は`1..=4096`、`reuse_address`は明示値とする。`ConnectOptions`はdeadlineとcancellationを一つのbounded入力へ束ねる。入力recordはすべてcall中だけborrowする。
+### 所有と終了
 
-`bind` にポート `0` の `SocketAddress` を渡すと、OSが待ち受けポートを割り当てる。同じリスナーを `local_address` に借用して実際の数値アドレスを取得できる。取得したアドレスはリスナーを閉じた後も読める。閉じたリスナーの照会は `profile.net.socket.closed` を返す。`connect` は宛先のポート `0` を `profile.net.tcp.invalid_destination_port` で拒否し、接続を始めない。
+`TcpStream` と `TcpListener` は、複製しても同じソケットを指す。どの操作も、渡した値を消費しない。
 
-**共有ownerとclose/shutdown。** 基本面とプロファイルの `close` は共有ハンドルを借用する。
+- 閉じると、すべての複製が使えなくなる。別のタスクで待っている `read`、`write`、`accept` は `net.socket.closed` で戻る。
+- 閉じた後の操作と2回目の `close` も `net.socket.closed` になる。
+- 閉じずに最後の値がなくなると、そのときにソケットを閉じる。
+- `accept` で受け付けた接続は、`TcpListener` を閉じた後も使える。
 
-- `LocalListener` / `LocalStream` / `TcpListener` / `TcpStream`はcopyでownerを共有するforeign-owner handleである。成功`Result`はhandleまたは値graphを所有し、失敗`NetError`も入力から独立したowned graphとする。
-- `SocketResource` はプロファイルが定義する sealed trait で、`TcpStream` と `TcpListener` が実装する。`close` は共有資源を一度だけ閉じる。
-- `ShutdownDirection`は`Read` / `Write` / `Both`のclosed enumで、compat adapterだけが`std.net.ShutdownMode`へ写像する。`shutdown`はhandleをborrowし、`close`とは区別する。
+### 取消しと期限
 
-**read/writeと取消し・期限。** 結果の公開前の検査と、既に行われたI/Oの状態を区別する。
+`accept`、`connect`、`read`、`write` は、渡した `Cancellation` が取り消されるか、実行中のタスクが取り消されると `net.cancelled` で戻る。`connect` の期限が過ぎると `net.deadline_expired` になる。どちらも `kind` は `Timeout` である。取り消した後も、`close` するまでは同じソケットを使える。
 
-- `read`は`max_bytes`を`1..=16 MiB`へ制限し、空`bytes`をEOFとする。accept/connect/readは公開前とblocking境界後にcancellation/deadlineを確認し、cancel後の新規handleを公開しない。
+次の例は、自分自身に接続して4バイトを送る。
 
-**後続の既決追加: TCP write。** `profile.net.tcp.write`はstreamをmutable borrowし、入力`bytes`とcancellationを呼出し中だけ借用する。入力は0〜16 MiB（両端を含む）を許し、成功時もshort writeを返してよい。成功・失敗・取消しのいずれでも呼出し側の入力ownerを消費しない。`net`と`io.async`の効果を持つ。
+```reml
+use std.net.tcp as Tcp
+use std.text as Text
 
-**読取り長の型と範囲。** `read` の `USize` は採用決定とprovider ABIの `usize` に対応し、ソース型検査では `uint` と同じ型として扱う。`int` の変数と負のリテラルは型検査で拒否する。符号なしで表せる0と16 MiB超も、providerが `profile.net.tcp.invalid_read_limit` で拒否する。追加 `write` の完全署名との対応はF368で追跡する。 [採用決定の署名](decisions/p50-network-runtime-profile-multi-layer-gap-001-architecture-decision.json) 公開とproviderの対照
+fn exchange(address: SocketAddress, cancellation: Cancellation) -> Result<string, NetError> !{net, io.async} {
+  let listener = try Tcp.bind(address, { backlog: 8, reuse_address: true })
+  let local = try Tcp.local_address(listener)
+  let client = try Tcp.connect(local, { deadline: None, cancellation: cancellation })
+  let (server, _) = try Tcp.accept(listener, cancellation)
+  let _ = try Tcp.write(client, Text.utf8.encode("ping"), cancellation)
+  let received = try Tcp.read(server, 1024 as uint, cancellation)
+  Ok(Text.utf8.decode_lossy(received))
+}
+```
 
-**providerと実証範囲。**
+[実行できる例](../../../tests/examples/practical/std_net/tcp_echo/canonical.reml)
 
-- TCP接続の正準ABIは `reml_profile_net_tcp_connect_v2` とする。処理系は起動時の権限を識別する値を内部引数として渡す。旧 `reml_profile_net_tcp_connect_v1` を呼ぶ成果物は権限を判定できないため接続を開始せず、再ビルドを案内する。TCP終了の正準ABIは借用を受け取る `reml_profile_net_tcp_close_v2` とする。既存成果物には所有引数を受け取る終了ABIがある。
-- `TcpStream` と `TcpListener` はコピー間で同じソケットを共有する。最初の `close` は待機中の読み書きや `accept` を終了させる。既に受け付けた接続はその接続の所有値で使い続けられる。閉じた共有資源への後続操作と二度目の `close` は `profile.net.socket.closed` を返す。相手側が送信を終了した場合に受信する空の `bytes` は成功である。
-- C2の最初の実行対象はmacOS arm64 nativeとする。Linux/Windows、Wasm full profile、JIT、interpreterは実証まで`not-audited`または`unsupported`を維持し、local socketをWindows named pipeへ暗黙変換しない。
+## 8. `std.net.udp`
 
-基本/製品の署名と数値型、sealed制約/descriptor、peerの型、取消し・期限と失敗/owner、capabilityとtargetの対応は実行台帳のF368で照合する。既決の条件と、選定sourceや過去の限定実証が示す範囲を分けて確認する。
-
-## 8. `std.net.socket`: UDP
-
-UDPの基本面では、socketの作成、datagramの送信・受信、明示closeを扱う。受信結果の`Datagram`は、受信した`bytes`と送信元`peer`をまとめた値である。まず本節の型と所有権を読み、profileへの引数・型・効果の変更は[§8.1](#81-profilenetudp-への製品境界)で確認する。
-
-| 基本操作 | 入力の扱い | 成功結果・終了の扱い |
-| --- | --- | --- |
-| `Udp.bind` | `Url`を呼出し中だけ借用する | 共有ownerを持つ`UdpSocket`を返す |
-| `Udp.send_to` | socket・bytes・peerを呼出し中だけ借用する | 入力から独立した送信量の`Result<int, NetError>`を返す |
-| `Udp.recv_from` | socketを呼出し中だけ借用する | `bytes`と`peer`を所有する`Datagram`を返す |
-| `Udp.close` | 外側のsocket ownerを消費しない | OS socketを閉じる。再closeと後続dropは下記の規則に従う |
+UDP でデータグラムを送受信する。
 
 ```reml
 type UdpSocket
 
-type Datagram = {
-  bytes: bytes,
-  peer: SocketAddr,
-}
+type UdpOptions = { reuse_address: bool, broadcast: bool }
+type Datagram = { bytes: bytes, peer: SocketAddress }
 
-fn Udp.bind(url: Url) -> Result<UdpSocket, NetError>                                // `effect {net}`
-fn Udp.send_to(socket: UdpSocket, bytes: bytes, peer: SocketAddr) -> Result<int, NetError> // `effect {net}`
-fn Udp.recv_from(socket: UdpSocket) -> Result<Datagram, NetError>                   // `effect {net}`
-fn Udp.close(socket: UdpSocket) -> Result<(), NetError>                             // `effect {net}`
+fn std.net.udp.bind(address: SocketAddress, options: UdpOptions) -> Result<UdpSocket, NetError> !{net}
+fn std.net.udp.local_address(socket: UdpSocket) -> Result<SocketAddress, NetError> !{net}
+fn std.net.udp.send_to(socket: UdpSocket, bytes: bytes, peer: SocketAddress, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<uint, NetError> !{net, io.async}
+fn std.net.udp.receive_from(socket: UdpSocket, max_bytes: uint, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<Datagram, NetError> !{net, io.async}
+fn std.net.udp.close(socket: UdpSocket) -> Result<(), NetError> !{net}
 ```
 
-**型と詳細契約。** 基本面の`Datagram.peer`は`SocketAddr`であり、profile側の`SocketAddress`と区別する。`Datagram`は操作が生成する読み取り専用recordである。フィールドの投影はできるが、raw record literalによる構築やフィールド再代入は認めない。
+| 操作 | 契約 |
+| --- | --- |
+| `bind` | 指定したアドレスで開く。ポートが `0` なら、空いているポートを OS が選ぶ |
+| `local_address` | 開いている実際のアドレスを返す |
+| `send_to` | データグラムを1つ送り、送ったバイト数を返す。送れるのは 65,507 バイトまで。宛先のポート `0` は拒否する |
+| `receive_from` | データグラムを1つ受け取り、内容と送信元を返す。`max_bytes` は 1〜65,507。それより長いデータグラムは `net.udp.datagram_too_large` になる |
+| `close` | ソケットを閉じる |
 
-- datagram 契約、peer address、buffer policy、socket option の詳細は `std.net.socket` を参照する。
+`UdpSocket` の所有と終了、取消しと期限の規則は、[`std.net.tcp`](#所有と終了)と同じである。`Datagram` は操作だけが作る読み取り専用のレコードで、受け取った内容を所有する。
 
-**共有socketと送受信結果。** socket自体のownerと、返却値・その内部値のownerを分けて読む。
+すべてのアドレスで待ち受けるときは `"0.0.0.0:0"` を渡す。相手に知らせるアドレスには、相手から届くホストと、`local_address` が返したポートを使う。
 
-- `Udp.bind`は`Url`をcall中だけborrowし、成功時はforeign-owner `UdpSocket`を含むowned `Result`を返す。`UdpSocket`のcopyは`inc_ref`、各ownerのscope終了は`dec_ref`とし、最後のownerがdropされた時点で未closeのOS socketを一度だけ閉じる。
-- `Udp.send_to`は`UdpSocket`、`bytes`、`SocketAddr`をcall中だけborrowする。成功・失敗のどちらでも入力ownerを消費せず、返却する`Result<int, NetError>`は入力から独立して所有される。
-- `Udp.recv_from`は`UdpSocket`をcall中だけborrowし、成功時のowned `Datagram` recordが`bytes`と`peer`を再帰所有する。nested valueを別ownerとして保持した場合、外側`Result`の先行drop後も有効でなければならない。
+[実行できる例](../../../tests/examples/practical/std_net/udp_echo/canonical.reml)
 
-**明示closeと失敗後の解放。** OS socketの終了と、外側のReml ownerの解放は別の操作である。
+### 実行できる環境
 
-- `Udp.close`はOS socketを明示的に閉じるが外側のReml ownerは消費しない。2回目以降は`net.address.invalid`のowned `Err`を返し、後続のowner dropはno-op相当でdouble freeしない。bind/send/recv/closeの全失敗値はowned `NetError` graphとして最終dropで再帰解放する。
+`std.net.tcp` と `std.net.udp` は、ネイティブの AOT で使える。MIR では `execution.mir.operation_unsupported`、WebAssembly では `target.wasm.runtime_symbol_unavailable` になる。
 
-### 8.1 `profile.net.udp` への製品境界
+<a name="std-net-socket-migration"></a>
 
-プロファイルでUDPを使う場合は、依存に `reml-profile-net` を加え、`profile.net.udp` を明示的にimportする。UDPの終了には `profile.net.udp.close` を使う。
+### 以前の名前からの移行
 
-| 基本面 | 製品面（別API ID） | 読み替えずに確認する差分 |
-| --- | --- | --- |
-| `std.net.socket.udp.bind` | `profile.net.udp.bind` | `Url`から`SocketAddress`へ変更し、`UdpOptions`を明示する |
-| `std.net.socket.udp.recv_from` | `profile.net.udp.receive_from` | 受信上限、期限、取消しを明示する。効果は `net` と `io.async` |
-| `std.net.socket.udp.send_to` | `profile.net.udp.send_to` | 数値の送信先、期限、取消しを明示する。効果は `net` と `io.async` |
-| `std.net.socket.udp.close` | `profile.net.udp.close` | ソケットを借用して共有資源を閉じる。効果は `net` |
+`std.net.socket` と、実行プロファイル `profile.net` の操作を `std.net.tcp` と `std.net.udp` にまとめた。パッケージ `reml-profile-net` の依存は要らない。
 
-**移行条件と既存source。** 以下の4項を、APIの対応、artifact境界、既存sourceの保証、削除条件の順で読む。
+| 以前の書き方 | 今の書き方 |
+| --- | --- |
+| `std.net.socket.tcp`、`profile.net.tcp` | `std.net.tcp` |
+| `std.net.socket.udp`、`profile.net.udp` | `std.net.udp` |
+| `Tcp.connect(url)` | `Tcp.connect(address, { deadline: None, cancellation: cancellation })` |
+| `Tcp.listen(url)` | `Tcp.bind(address, { backlog: 128, reuse_address: true })` |
+| `Tcp.accept(listener)` | `Tcp.accept(listener, cancellation)` |
+| `Tcp.read(stream, n)`、`Tcp.write(stream, bytes)` | 最後に `cancellation` を足す。件数は `uint` になった |
+| `TcpListener.close(listener)` | `Tcp.close_listener(listener)` |
+| `Udp.bind(url)` | `Udp.bind(address, { reuse_address: false, broadcast: false })` |
+| `Udp.recv_from(socket)` | `Udp.receive_from(socket, max_bytes, None, cancellation)` |
+| `Udp.send_to(socket, bytes, peer)` | 最後に期限と `cancellation` を足す |
+| `SocketAddr` | `SocketAddress` |
+| `ShutdownMode` | `ShutdownDirection` |
+| `profile.net.*` の診断キー | `net.*` |
 
-- 両方の名前空間の入口には別のAPI IDを割り当てる。移行時には接続先の型、上限、取消し、期限、失敗を報告する時点、効果と権限を照合する。
-- `profile.net.udp` はruntime-profile catalogが提供する。利用する環境ごとに公開面と提供元を照合する。
-- 基本面では4操作のABIと共有所有の契約を保持する。プロファイルの `close` では終了済みを専用の診断キーで返す。
-- 基本面を廃止するには移行先の公開、利用状況の確認、廃止予定と正確な移行方法の案内、移行期間、廃止の認可を要する。
+`udp://127.0.0.1:9000` のような URL は、`Addr.parse_socket("127.0.0.1:9000")` に書き換える。取り消す予定がないときの `Cancellation` は `scope jobs { Task.cancellation(jobs) }` で作れる。
 
-UDPのプロファイル操作は引数を明示する。 [送受信とバインドの上限](decisions/p50-network-runtime-profile-multi-layer-gap-002-architecture-decision.md)
-
-| profile操作 | 明示する入力 | 境界条件・効果 |
-| --- | --- | --- |
-| `bind` | `SocketAddress`と`UdpOptions` | ポート`0`ではOSが割り当てる。`reuse_address`・`broadcast`を明示する。効果は`net` |
-| `local_address` | `&UdpSocket` | `Result<SocketAddress, NetError>` を返す。効果は `net` |
-| `receive_from` | `UdpSocket`、limit、`Option<Deadline>`、`Cancellation` | limitは1〜65,507 bytes（両端を含む）。効果は`net`・`io.async` |
-| `send_to` | `UdpSocket`、`bytes`、peerの`SocketAddress`、`Option<Deadline>`、`Cancellation` | payloadは0〜65,507 bytes（両端を含む）。効果は`net`・`io.async` |
-| `close` | `&UdpSocket` | 待機中の操作を終了し、OS資源を一度だけ解放する。効果は `net` |
-
-`UdpOptions`は利用者が構築できる読み取り専用record `{ reuse_address: bool, broadcast: bool }`である。profile側の`Datagram`は操作が生成する読み取り専用recordで、`bytes: bytes`と`peer: SocketAddress`を所有する。基本面の`Datagram`とは別の型identityであり、暗黙再利用しない。
-
-`local_address` は開いているソケットのアドレスを返す。閉じたソケットでは `profile.net.socket.closed` を返す。`send_to` は宛先のポート `0` を `profile.net.udp.invalid_destination_port` で拒否し、OSにデータグラムを渡さない。
-
-送受信は入力を呼出し中だけ借用し、結果を独立して所有する。取消しや期限が先に確定すると、受信キューや送信先に手を加えず、その後も同じソケットを使える。OSが先に送受信を確定した場合はその結果を返す。診断キーは終了済みが `profile.net.socket.closed`、取消しが `profile.net.cancelled`、期限切れが `profile.net.deadline_expired` である。明示終了を省いた場合は、最後の所有値の破棄でOS資源を解放する。
-
-送信先と期限を明示して送信し、成功後にソケットを閉じる移行例を示す。この例では依存の別名を `NetProfile` とする。
-
-```reml
-use package(NetProfile).profile.net.udp as Udp
-
-fn send_packet(address: SocketAddress, peer: SocketAddress, bytes: bytes, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<uint, NetError> {
-  let options: UdpOptions = {reuse_address: false, broadcast: false}
-  var socket = try Udp.bind(address, options)
-  let sent = try Udp.send_to(socket, bytes, peer, deadline, cancellation)
-  let _ = try Udp.close(socket)
-  Ok(sent)
-}
-```
-
-従来の `udp://0.0.0.0:0/` から自動割り当てを使う待ち受けへ移行する場合は、`listen_address` の設定を `"0.0.0.0:0"` に変更する。`std.net.addr.parse_socket` で解析したアドレスを `Udp.bind` に渡す。同じソケットを開いたまま `Udp.local_address` を呼び、返された `port` を通知に使う。ワイルドカードで待ち受ける場合、接続先として通知するホストには到達可能なインターフェースのアドレスを使う。以前にビルドしたネイティブ成果物のために、従来のUDP URLを受理する旧ABIも提供する。 [公開移行例](../../../tools/reml/tests/fixtures/reliability/io/socket_auto_port.reml)
-
-**受信上限と送信量の型。** カタログは `USize`、ネイティブABIは `usize` を使う。macOS arm64では現行の型検査が例の `uint` を受け付ける。基本面では `int` を使う。受信上限を超えるデータグラムとsocket optionのOSごとの挙動は引き続き照合する。 実行台帳のF369
-
-**提供段階と実証範囲。** 対応状況は実行方式と対象環境ごとに確認する。保存したmacOS arm64のプロファイルUDPループバックは、その環境のLLVM AOTでの結果である。
+`profile.net.local` の `bind` と `connect` はなくした。開いた後に読み書きする操作がなかったためである。
 
 ## 9. `NetError`
 
@@ -771,7 +651,7 @@ enum NetErrorKind =
 **最小語彙と初期イベント。**
 
 - `Diagnostic.domain = Net` を既定とし、監査の記録の metadata には `net.url`, `net.method`, `net.status`, `net.request_bytes`, `net.response_bytes`, `net.elapsed_ms`, `net.peer`, `net.listen_port` の該当項目を残す。
-- `event.kind` は `net.http.start`, `net.http.request`, `net.http.response`, `net.http.finish`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.bind`, `net.udp.send` を初期イベント集合とする。
+- `event.kind` は `net.http.start`, `net.http.request`, `net.http.response`, `net.http.finish`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.send`, `net.udp.receive` を初期イベント集合とする。
 
 | metadataのまとまり | 該当するキー |
 | --- | --- |
@@ -795,7 +675,7 @@ enum NetErrorKind =
 
 `net.outcome` は応答受信完了 `response_complete`、通信失敗 `transport_error`、期限切れ `timed_out`、利用者による取消し `cancelled`、試行前の入力や権限の拒否 `rejected` のいずれかとする。全本文を受け取った後に公式APIの本文制限やJSON変換で失敗した場合は `response_complete` と該当の `error.code` を併記する。呼び出しの通信結果は終了イベントから集計する。 [採用仕様 N92](decisions/rationale.md#n92-ネットワーク監査の相関と終了結果の集計) [監査集計の手順](../../../docs/guides/tooling/audit-metrics.md#httpの終了結果の集計)
 
-**ネイティブの `profile.net.tcp.connect`。** 提供元では、`net.tcp.connect` の登録、現在の実行への付与、Stable以上のStage、`net` の許可範囲と提供状態を接続直前に照合する。拒否は `NetErrorKind.PermissionDenied` を持つ `NetError` として返す。権限を確認した後にOSが接続を拒否した場合は `NetErrorKind.ConnectionRefused` を返す。関数自体に `@requires_capability` がある場合は、関数に入る前の権限照合も行う。
+**ネイティブの `std.net.tcp.connect`。** 提供元では、`net.tcp.connect` の登録、現在の実行への付与、Stable以上のStage、`net` の許可範囲と提供状態を接続直前に照合する。拒否は `NetErrorKind.PermissionDenied` を持つ `NetError` として返す。権限を確認した後にOSが接続を拒否した場合は `NetErrorKind.ConnectionRefused` を返す。関数自体に `@requires_capability` がある場合は、関数に入る前の権限照合も行う。
 
 `REML_EFFECT_LOG_PATH` で効果ログを指定すると、`capability_check` と `net.tcp.connect` を共通の `capability.id` で追える。関数に入る前の判定は `capability.source = "native-launch"`、接続開始時の判定は `capability.source = "native-operation"` とし、要求Stageと取得できたStageを記録する。提供元から返す接続結果の `net.outcome` は `success` または `error` とし、失敗時は返した診断キーを `error.code` に記録する。入力が数値ソケットアドレスのため `net.url` は `null` とし、権限を確認して接続先を得られた場合は `net.peer` に記録する。
 
@@ -806,7 +686,7 @@ enum NetErrorKind =
 
 値を取得できない場合に`null`を保持したキーと、キー自体の完全欠落を区別する。値が`null`であることだけを理由に、キー欠落の`net.audit.missing_metadata`を追加しない。これは、`null`が業務上有効な値であることや、通信の成功を保証する規則ではない。検出・集計・CI判定は[監査metricsガイド](../../../docs/guides/tooling/audit-metrics.md#net-監査メタデータ欠落の運用)へ進む。
 
-**照合中の実装境界。** 初期集合の`net.udp.bind`とruntimeの`net.udp.receive`、イベントごとの必須キー、`Diagnostic.domain = Net`と監査の`event.domain`、キー欠落warningと完成済み診断への射影は同一視しない。providerの発火箇所、通常イベントとwarningの順序、grant拒否・失敗時の記録、運用validatorの経路をF370で対応付ける。
+**照合中の実装境界。** イベントごとの必須キー、`Diagnostic.domain = Net`と監査の`event.domain`、キー欠落warningと完成済み診断への射影は同一視しない。providerの発火箇所、通常イベントとwarningの順序、grant拒否・失敗時の記録、運用validatorの経路をF370で対応付ける。
 
 大きい HTTP / UDP 使用例や timeout / retry を含む運用例は、本章の正本範囲に含めず `docs/guides/` と `examples/` 側で扱う。
 
@@ -817,12 +697,12 @@ enum NetErrorKind =
 | 関心 | 語彙・契約の整合先 | 本章から進む先 |
 | --- | --- | --- |
 | HTTPの操作・応答 | `std.net.http` | [§6](#6-stdnethttp) |
-| peer / port / listen / bind / connect | `std.net.socket` | [TCP §7](#7-stdnetsocket-tcp)、[UDP §8](#8-stdnetsocket-udp) |
+| peer / port / listen / bind / connect | `std.net.tcp`、`std.net.udp` | [TCP §7](#7-stdnettcp)、[UDP §8](#8-stdnetudp) |
 | DNS / resolver / authority解決 | `std.net.naming` | 本章の[アドレスと名前解決](#アドレスと名前解決) |
 | transport / retry / timeout / queueの運用 | `std.concurrency.*` | [std.concurrency](../concurrency/reference.md) |
 
 - HTTP level の監査語彙は `std.net.http` と整合する。
-- peer / port / listen / bind / connect など socket level の語彙は `std.net.socket` と整合する。
+- peer / port / listen / bind / connect など socket level の語彙は `std.net.tcp` と `std.net.udp` に整合する。
 - DNS / resolver / authority 解決に関する語彙は `std.net.naming` と整合する。
 - transport、retry、timeout、queue 運用そのものは `std.concurrency.*` を参照する。
 
@@ -845,4 +725,4 @@ enum NetErrorKind =
 | 権限・監査・非同期運用を読み合わせる | ネットワーク側の条件と担当する正本 | [§1の責務分担](#1-位置付け)から参照先へ進む |
 | 他の基本章と学ぶ | `std.io` / `std.path`との関係と章の配置 | [標準ライブラリoverview](../stdlib-overview.md)へ戻る |
 
-これは章の配置と読順の説明であり、公開APIの移動・削除やtargetの対応状況を変えるものではない。基本面とpackage / profile、型・効果・所有権・失敗・監査の未解決な対応は実行台帳のF362〜F370で追跡する。章内の確認済み範囲と、意味・実装の残件を分けて再訪する。
+これは章の配置と読順の説明であり、公開APIの移動・削除やtargetの対応状況を変えるものではない。基本面とpackage、型・効果・所有権・失敗・監査の未解決な対応は実行台帳のF362〜F367、F370で追跡する。章内の確認済み範囲と、意味・実装の残件を分けて再訪する。

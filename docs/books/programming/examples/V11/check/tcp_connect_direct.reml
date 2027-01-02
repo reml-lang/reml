@@ -1,10 +1,9 @@
 module Book.V11.TcpConnectDirect
 
-use std.net.socket.tcp as Tcp
+use std.net.tcp as Tcp
 
-fn probe(url: Url) -> Result<TcpStream, NetError> {  // effect {net}
-  Tcp.connect(url)
+fn probe(address: SocketAddress, cancellation: Cancellation) -> Result<TcpStream, NetError> {  // effect {net, io.async}
+  Tcp.connect(address, { deadline: None, cancellation: cancellation })
 }
 
 fn main() -> int { 0 }
-

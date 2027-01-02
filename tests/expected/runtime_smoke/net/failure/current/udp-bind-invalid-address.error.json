@@ -1,5 +1,0 @@
-{
-  "diagnostic_key": "net.url.invalid_port",
-  "kind": "InvalidPort",
-  "message": "invalid port"
-}

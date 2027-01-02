@@ -1295,12 +1295,6 @@ impl TypecheckDriver {
                 .iter()
                 .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_HOST_ID)
         });
-        let has_profile_net = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_NET_ID)
-        });
         let has_profile_package = imported_snapshot.is_some_and(|snapshot| {
             snapshot
                 .packages
@@ -1312,17 +1306,6 @@ impl TypecheckDriver {
                 .packages
                 .iter()
                 .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_SERVICE_ID)
-        });
-        let has_profile_system = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .packages
-                .iter()
-                .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_SYSTEM_ID)
-        });
-        let has_profile_gui = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .graphics_profiles
-                .contains_key(reml_contracts::stdlib::v3::PROFILE_GUI_ID)
         });
         let has_profile_audio = imported_snapshot.is_some_and(|snapshot| {
             snapshot
@@ -1377,20 +1360,11 @@ impl TypecheckDriver {
         if has_profile_host {
             stdlib_surface::types::apply_profile_host_types(&mut module_env);
         }
-        if has_profile_net {
-            stdlib_surface::types::apply_profile_net_types(&mut module_env);
-        }
         if has_profile_package {
             stdlib_surface::types::apply_profile_package_types(&mut module_env);
         }
         if has_profile_service {
             stdlib_surface::types::apply_profile_service_types(&mut module_env);
-        }
-        if has_profile_system {
-            stdlib_surface::types::apply_profile_system_types(&mut module_env);
-        }
-        if has_profile_gui {
-            stdlib_surface::types::apply_profile_gui_types(&mut module_env);
         }
         if has_profile_audio {
             stdlib_surface::types::apply_profile_audio_types(&mut module_env);
@@ -1412,11 +1386,8 @@ impl TypecheckDriver {
                 let resolved_runtime_profile = matches!(
                     exported.identity.definition_package.name.as_str(),
                     reml_contracts::stdlib::v3::PROFILE_HOST_ID
-                        | reml_contracts::stdlib::v3::PROFILE_NET_ID
                         | reml_contracts::stdlib::v3::PROFILE_PACKAGE_ID
                         | reml_contracts::stdlib::v3::PROFILE_SERVICE_ID
-                        | reml_contracts::stdlib::v3::PROFILE_SYSTEM_ID
-                        | reml_contracts::stdlib::v3::PROFILE_GUI_ID
                         | reml_contracts::stdlib::v3::PROFILE_PLATFORM_ID
                         | reml_contracts::stdlib::v3::PROFILE_WEB_ID
                 );
@@ -1541,10 +1512,6 @@ impl TypecheckDriver {
             stdlib_surface::values::apply_profile_host_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-host contract");
         }
-        if has_profile_net {
-            stdlib_surface::values::apply_profile_net_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-net contract");
-        }
         if has_profile_package {
             stdlib_surface::values::apply_profile_package_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-package contract");
@@ -1552,14 +1519,6 @@ impl TypecheckDriver {
         if has_profile_service {
             stdlib_surface::values::apply_profile_service_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-service contract");
-        }
-        if has_profile_system {
-            stdlib_surface::values::apply_profile_system_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-system contract");
-        }
-        if has_profile_gui {
-            stdlib_surface::values::apply_profile_gui_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-gui contract");
         }
         if has_profile_audio {
             stdlib_surface::values::apply_profile_audio_contract(&mut module_env, &mut var_gen)
@@ -6476,32 +6435,6 @@ fn insert_builtin_stdlib_trait_impls(index: &mut TraitImplIndex, env: &TypeEnv) 
             };
             index.entry(key).or_default().push(TraitImplEntry {
                 impl_id: format!("reml-official-db::DbResource<{name}>"),
-                trait_identity: trait_identity.clone(),
-                head_target: ty,
-                head_arguments: Vec::new(),
-                generic_parameters: Vec::new(),
-                associated_types: Default::default(),
-                requirements: Vec::new(),
-                dictionary_bounds: 0,
-            });
-        }
-    }
-
-    // `SocketResource` is a sealed trait owned by reml-profile-net. When the profile artifact supplies
-    // its identity, register only the TcpStream and TcpListener types specified by the contract.
-    if let Some(trait_identity) = env.trait_identity("SocketResource").cloned() {
-        for name in ["TcpStream", "TcpListener"] {
-            let ty = Type::app(name, Vec::new());
-            let label = normalize_impl_target_for_match(&ty.label());
-            let key = TraitObligationKey {
-                trait_ref: StructuredTraitRef {
-                    identity: trait_identity.clone(),
-                    arguments: Vec::new(),
-                },
-                target: label,
-            };
-            index.entry(key).or_default().push(TraitImplEntry {
-                impl_id: format!("reml-profile-net::SocketResource<{name}>"),
                 trait_identity: trait_identity.clone(),
                 head_target: ty,
                 head_arguments: Vec::new(),

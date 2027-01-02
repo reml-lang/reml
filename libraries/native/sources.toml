@@ -1,4 +1,4 @@
-# libraries は path のサブツリー全体（省略時はルート全体）、overlays は対象ファイルだけを取り込む。tree は Git のツリー ID。
+# libraries は path のサブツリー全体（省略時はルート全体）、subset_tree があるものは vendor のモジュールの下に対象ファイルだけを取り込む。tree は Git のツリー ID。
 # license は Reml に同梱した版の許諾。取り込み時の判断と適用範囲は sync/README.md。
 # 個別の変更は sync/ に記録し、再取り込みまで基準版を保持する。
 
@@ -111,4 +111,5 @@ origin = "https://github.com/dolphilia/reskia.git"
 revision = "579b026e0c95cffa439bdd646de0e97a41c50ddb"
 tree = "3a4ae7b86bd12e16f030b17d892a74289b6427d7"
 subset_tree = "71ebb47aec1c7c8910c93bae9276709e99fad8c6"
+vendor = "skia"
 license = "BSD-3-Clause"

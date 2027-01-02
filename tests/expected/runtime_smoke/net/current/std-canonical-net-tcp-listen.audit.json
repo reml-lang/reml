@@ -1,9 +1,0 @@
-[
-  {
-    "event.kind": "net.tcp.listen",
-    "event.domain": "std.net",
-    "capability": "net.tcp.listen",
-    "net.url": "http://127.0.0.1:20002/",
-    "net.listen_port": 20002
-  }
-]

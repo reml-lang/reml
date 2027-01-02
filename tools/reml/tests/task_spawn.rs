@@ -149,7 +149,12 @@ fn cancelling_a_task_ends_its_network_waits() {
         .replace("@PORT@", &port.to_string());
     let program = build(&source, &[]);
     let started = Instant::now();
-    let output = finish(program.command());
+    let mut command = program.command();
+    command.env(
+        "REML_LAUNCH_CAPABILITIES",
+        "net@stable,net.tcp.connect@stable",
+    );
+    let output = finish(command);
     assert_eq!(
         stdout(&output),
         "http=official.net.http.cancelled\ncancelled=true\ntcp=net.cancelled\ncancelled=true\n"

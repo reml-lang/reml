@@ -1,7 +1,7 @@
 module sound_ui
 use package(AudioProfile).profile.audio as Audio
-use package(GuiProfile).profile.gui as Low
-use package(Events).events as Events
+use std.gui.native as Low
+use std.gui.events as Events
 use package(Sound).sound as Sound
 
 // セッションは窓ごとに一つ。窓を閉じる前に出力と監視を解除する。

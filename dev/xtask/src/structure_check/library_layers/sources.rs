@@ -342,5 +342,5 @@ fn allowed(
         && layers
             .external_libraries
             .get(name)
-            .is_some_and(|users| users.iter().any(|user| user == module))
+            .is_some_and(|owner| owner == module)
 }

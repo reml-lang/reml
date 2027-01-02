@@ -56,7 +56,7 @@ Reml の `076e2fe8` から対象ディレクトリの履歴を切り出し、Rem
 
 ### 独立後の検証
 
-macOS arm64 で独立先を直接ビルドし、表の4試験に成功した。Reml 側のコピーでは仮想ゲームパッド、実窓 GPU、EGL の結合試験3件と Rust の `profile_gui::` 42件が成功した。
+macOS arm64 で独立先を直接ビルドし、表の4試験に成功した。Reml 側のコピーでは仮想ゲームパッド、実窓 GPU、EGL の結合試験3件と Rust の `std_gui::` 42件が成功した。
 
 軽量 IDE は18件中17件成功。`ide_game_preview` の右キー試験は独立前の実行ファイルでも同じ条件で失敗した。診断用ビルドでは起動直後と2秒待機後の両方で `app->focused` が偽のまま、ゲームペインにフォーカスが移らなかった。実窓がフォーカスを取得できる環境での再確認が残る。
 
@@ -71,7 +71,7 @@ macOS arm64 で独立先を直接ビルドし、表の4試験に成功した。R
 | [libwindowhost](libwindowhost.md) | WH-001〜WH-009 | `6a28e78e` | `3b14bbcd` | 30 |
 | [libimebridge](libimebridge.md) | IME-001 | `cd2649a8` | `e1265c3f` | 62 |
 | [libuicomponents](libuicomponents.md) | UIC-001 | `2cb45d45` | `50587e7f` | 26 |
-| [Reskia](reskia.md) | RS-001 | `579b026e` | `644a520e` | 8 |
+| [Reskia](../../vendor/skia/sync.md) | RS-001 | `579b026e` | `644a520e` | 8 |
 
 統合版を別の場所に展開し、4件のルート全体と Reskia の取り込み範囲、計375ファイルのパス・モード・内容が Reml と一致することを確認した。5件の `local_tree` を外し、Reskia は全体の `tree` と対象の `subset_tree` を更新した。[照合手順](../README.md#基準版の確認)の両方で、変更のなかった5件を含む全10件が一致した。Reml の `4290d397` を起点とする `native-sources patch` は5件とも空。未反映の差分はない。
 
@@ -80,7 +80,7 @@ macOS arm64 で独立先を直接ビルドし、表の4試験に成功した。R
 ### macOS arm64 での回帰試験
 
 - CTest は libcocoa 55件、libwindowhost 4件、libimebridge 4件、libuicomponents 12件が成功。Reskia を再構成・ビルドし、ANGLE と Metal の描画試験、共通基盤の結合試験3件も成功した。
-- Reml は `profile_gui::` 42件、`gui_frame_gpu`、`gui_events` が成功。実窓は `REML_TEST_GUI_PAINT_ONLY=1` で描画を確認した。
+- Reml は `std_gui::` 42件、`gui_frame_gpu`、`gui_events` が成功。実窓は `REML_TEST_GUI_PAINT_ONLY=1` で描画を確認した。
 - 軽量 IDE は Release 構成で `IDE_GAME_PREVIEW=ON`、`IDE_REML_HIGHLIGHT=OFF` とし、全18件が成功。初回に失敗した LSP は共有ライブラリの検索先を指定して再試験した。ゲームペインの右キー入力は同じバイナリで単独・全体の再試験とも成功したが、初回の失敗原因は未特定。
 
 
@@ -110,7 +110,7 @@ macOS arm64 で独立先を直接ビルドし、表の4試験に成功した。R
 
 ## Reskia の部分取り込み
 
-[RS-001](reskia.md) は Linux の文字描画で必要な C API とそのビルドに関わるファイルだけを取り込む。Skia 本体と外部依存物の取得・構築は分けて行う。
+[RS-001](../../vendor/skia/sync.md) は Linux の文字描画で必要な C API とそのビルドに関わるファイルだけを取り込む。Skia 本体と外部依存物の取得・構築は分けて行う。
 
 ## 今後の変更
 

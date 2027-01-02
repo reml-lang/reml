@@ -2,7 +2,7 @@ module Examples.Snake
 
 use package(Game).game as Game
 use package(Game).game.{Binding, Display, bind}
-use package(Draw).draw as Draw
+use std.draw as Draw
 use base.builtin.list as List
 
 type Action = Left | Right | Up | Down | Start

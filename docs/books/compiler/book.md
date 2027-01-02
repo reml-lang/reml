@@ -8053,11 +8053,11 @@ envへ`base.runtime.text_builder.builder : Unit`をinsert_with_surfaceし、visi
 
 <!-- racpeh-current-edition-20260825 -->
 
-### 現行補足――RNDPECH追補: MigrationPlanとShutdownModeの型契約
+### 現行補足――RNDPECH追補: MigrationPlanとShutdownDirectionの型契約
 
 migrationの正準型はfrontendの実在契約に合わせて`MigrationPlan<T>`へ統一しています。型引数なしの仕様表記を別のnominal typeとして残しません。MIRで公開した最小plannerは`Schema<Json>`から`MigrationPlan<Json>`を返しますが、generic型表面を任意の`T`に対するnative実行保証へ読み替えません。
 
-TCPの方向別終了は`ShutdownMode::{Read, Write, Both}`というsum typeで表します。`close`と同じUnit操作へ畳まず、half-closeの方向を型付きconstructorとしてruntime ABI tagへ渡します。
+TCPの方向別終了は`ShutdownDirection::{Read, Write, Both}`というsum typeで表します。`close`と同じUnit操作へ畳まず、half-closeの方向を型付きconstructorとしてruntime ABI tagへ渡します。
 
 ### 現行補足――RDEPETH追補: Plugin.invokeとDSL descriptorの型境界 {#rdepeth-v06-plugin-types}
 
@@ -12211,7 +12211,7 @@ typed contract projectionはcanonical path、type fingerprint、failure envelope
 
 ### 現行補足――RNDPECH追補: network/data operation identity
 
-frontend value registryはTCP data-plane三操作を正準pathで型付けし、`read`は`(TcpStream, Int) -> Result<Bytes, NetError>`、`write`は`(TcpStream, Bytes) -> Result<Int, NetError>`、`shutdown`は`(TcpStream, ShutdownMode) -> Result<Unit, NetError>`とします。MIR wireへ運ぶoperation IDはcanonical manifestから導出し、alias綴りをengine固有名として固定しません。
+frontend value registryはTCP data-plane三操作を正準pathで型付けし、`read`は`(TcpStream, uint, Cancellation) -> Result<bytes, NetError>`、`write`は`(TcpStream, bytes, Cancellation) -> Result<uint, NetError>`、`shutdown`は`(TcpStream, ShutdownDirection) -> Result<(), NetError>`とします。MIR wireへ運ぶoperation IDはcanonical manifestから導出し、alias綴りをengine固有名として固定しません。
 
 URL/JSON/Schema/Migrationは同じIDでinterpreter dispatchへ接続しています。HTTP/socketはIDを認識したうえでunsupportedとなるため、lowering成功と意味実装成功をavailability projectionで分けます。
 
@@ -20068,14 +20068,16 @@ options が environment map を持つとき、それが親環境へ追加され�
 <!-- walkthrough -->
 存在しない command を例に、OS error→`PlatformError`→`ProcessError`→`GuardDiagnostic`→embedding status の変換を追います。各段階で kind/code/context/source chain のどれが残るか記録します。最後の ABI status が整数でも、context の last error または structured diagnostic handle から詳細を得られる必要があります。
 
-### 11.16 signal payload を高位 detail へ変換する
+### 11.16 シグナルを購読として受け取る
 
-runtime signal info は signal number、送信元、付加値など platform-dependent な情報を持ちます。`from_runtime_info` はそれを `SignalDetail` と `SignalPayload` へ変換し、system API の安定した表現にします。欠落情報を zero で捏造せず `Option` や variant で表します。
+シグナルハンドラの中で安全に呼べる関数はごくわずかです。メモリの割り当ても、ロックも使えません。`system/signal_subscription.rs`のハンドラは、番号ごとの到着数を1増やすだけで戻ります。`receive`は、その購読が前に見た到着数と今の到着数を比べ、増えていれば番号を返します。
 
-### 11.17 walkthrough 69: unknown signal payload を保存する
+ハンドラはプロセス全体に1つなので、OSがどのスレッドへシグナルを届けても受け取れます。同じシグナルを複数の購読が見ても、到着数は減らないため、互いに横取りしません。
+
+### 11.17 walkthrough 69: 2つの購読を逆の順に閉じる
 
 <!-- walkthrough -->
-新しい OS payload variant または未対応 code を受けた場合、panic せず unknown/raw 分類へ落とします。raw value を公開するなら安全な幅へ copy し、pointer を高位 object に残しません。audit は signal class と delivery outcome を持ち、任意 payload の秘密性を考慮します。
+同じシグナルを2回購読し、先に作った方から閉じる場合を追います。最初の購読がハンドラを入れて元の動作を保存し、2つ目は利用数を増やすだけです。1つ目を閉じても利用数が残るのでハンドラはそのままです。2つ目を閉じたときに初めて元の動作へ戻ります。閉じる順序を変えても結果が同じになることを確かめます。
 
 ### 11.18 env API は process-global mutation である
 
@@ -20585,7 +20587,7 @@ flowchart LR
 
 - `system/process_lane.rs` は system process API を capability/Stage/effect gate へ接続する。spawn/wait/kill の個別 operation が適切な権限を要求するか見る。
 
-- `system/signal.rs` は runtime signal info を安定 `SignalDetail/Payload` へ変える。raw pointer を保持せず、unknown/optional data を正直に表す。
+- `system/signal.rs` はシグナルの送信、`system/signal_subscription.rs` は受信を受け持つ。ハンドラは到着数を増やすだけにし、最後の購読が元の動作を戻す。
 
 - `system/signal_lane.rs` は register/send/observe を signal capability と runtime bridge へ繋ぐ。handler context の制限と通常 callback の境界を保つ。
 

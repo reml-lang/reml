@@ -98,23 +98,6 @@ fn declarations() -> Vec<(&'static str, TypeDeclarationKind)> {
     let mut declarations = vec![
         ("Signal", TypeDeclarationKind::Alias { target: named("Int") }),
         (
-            "SignalInfo",
-            record(vec![
-                ("signal", named("Signal")),
-                ("sender", option(named("ProcessId"))),
-            ]),
-        ),
-        (
-            "SignalDetail",
-            record(vec![
-                ("info", named("SignalInfo")),
-                ("timestamp", option(named("Timestamp"))),
-                ("payload", option(named("Json"))),
-                ("source_pid", option(named("ProcessId"))),
-                ("raw_code", option(named("Int"))),
-            ]),
-        ),
-        (
             "SignalError",
             record(vec![
                 ("kind", named("SignalErrorKind")),
@@ -162,6 +145,12 @@ fn declarations() -> Vec<(&'static str, TypeDeclarationKind)> {
         let layout_owner = "runtime/src/platform/memory.rs".into();
         (name, TypeDeclarationKind::Opaque { layout_owner })
     }));
+    declarations.push((
+        "SignalSubscription",
+        TypeDeclarationKind::Opaque {
+            layout_owner: "runtime/src/system/signal_subscription.rs".into(),
+        },
+    ));
     declarations.extend(CONSTRUCTORS.iter().map(|(owner, variants)| {
         let constructors = variants
             .iter()
@@ -206,7 +195,7 @@ mod tests {
                 .count()
         };
         for (module, types, constructors) in [
-            ("std.os.signal", 5, 5),
+            ("std.os.signal", 4, 5),
             ("std.os.daemon", 3, 4),
             ("std.os.memory", 6, 10),
         ] {
@@ -223,12 +212,7 @@ mod tests {
     fn records_keep_their_public_field_order() {
         let declarations = declarations();
         for (name, expected) in [
-            ("SignalInfo", &["signal", "sender"][..]),
-            (
-                "SignalDetail",
-                &["info", "timestamp", "payload", "source_pid", "raw_code"],
-            ),
-            ("SignalError", &["kind", "message"]),
+            ("SignalError", &["kind", "message"][..]),
             ("DaemonOptions", &["name", "pid_file", "working_dir"]),
             ("DaemonError", &["kind", "message"]),
         ] {

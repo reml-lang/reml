@@ -1,5 +1,5 @@
-use package(NetProfile).profile.net.tcp as Tcp
-use package(NetProfile).profile.net.udp as Udp
+use std.net.tcp as Tcp
+use std.net.udp as Udp
 use std.concurrency.task as Task
 use std.time as Clock
 
@@ -36,10 +36,10 @@ fn tcp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
     let ready = mark("tcp-ready")
     let outcome = Tcp.accept(pending, cancellation)
     let finished = mark("tcp-ready-finished")
-    ready && finished && has_error(outcome, "profile.net.socket.closed")
+    ready && finished && has_error(outcome, "net.socket.closed")
   }
   let pending = wait_for_operation("tcp-ready", cancellation)
-  let _ = try Tcp.close(listener)
+  let _ = try Tcp.close_listener(listener)
   (pending, join waiting)
   }
   let sent = try Tcp.write(client, std.text.utf8.encode("still open"), cancellation)
@@ -59,7 +59,7 @@ fn udp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
     let ready = mark("udp-ready")
     let outcome = Udp.receive_from(pending, 16 as uint, None, cancellation)
     let finished = mark("udp-ready-finished")
-    ready && finished && has_error(outcome, "profile.net.socket.closed")
+    ready && finished && has_error(outcome, "net.socket.closed")
   }
   let pending = wait_for_operation("udp-ready", cancellation)
   let _ = try Udp.close(socket)

@@ -4,6 +4,22 @@
 
 ## 未リリース
 
+- **互換性のない変更:** TCP と UDP の操作を `std.net.tcp` と `std.net.udp` にまとめました。`std.net.socket` と実行プロファイル `profile.net` はなくなりました。[書き換え方](libraries/std/net/reference.md#std-net-socket-migration)
+  - 接続先は URL ではなく `SocketAddress` で渡します。待つ操作には、期限と取消しを指定できます。
+  - `Tcp.listen` は `Tcp.bind`、`Udp.recv_from` は `Udp.receive_from`、`TcpListener.close` は `Tcp.close_listener` になりました。型 `SocketAddr` は `SocketAddress`、`ShutdownMode` は `ShutdownDirection` です。
+  - 実行時の権限が必要になりました。例えば、接続には `--capability net --capability net.tcp.connect` を渡します。ビルドしたプログラムを直接起動するときは `REML_LAUNCH_CAPABILITIES=net@stable,net.tcp.connect@stable` を渡します。
+  - 読み書きの件数は `uint` になりました。
+  - 診断キーは `profile.net.` ではなく `net.` で始まります。
+  - `profile.net.local` の `bind` と `connect` はなくしました。開いた後に読み書きする操作がなかったためです。
+- **互換性のない変更:** シグナルの受信を `std.os.signal` に加え、実行プロファイル `profile.system` をなくしました。使い方は[参照資料](libraries/std/os/reference.md#シグナルの受信)にあります。
+  - `Signal.subscribe` か `Signal.termination` で購読を作り、`Signal.receive` で待ちます。どのスレッドに届いたシグナルも受け取れ、別のタスクから待てます。
+  - `receive` はシグナルの番号を返します。`SignalOptions` と `SignalEvent` はなくしました。
+  - いつも失敗していた `Signal.wait` と、`Signal.from_runtime_info`、`SignalInfo`、`SignalDetail` をなくしました。
+- **互換性のない変更:** 窓と描画を標準ライブラリに移しました。実行プロファイル `profile.gui` とパッケージ `reml-gui`、`reml-draw` はなくなりました。[書き換え方](libraries/std/gui/reference.md#以前の名前からの書き換え)
+  - 画面の部品は `std.gui`、通知は `std.gui.events`、図形は `std.draw`、窓を直接扱う操作は `std.gui.native` です。`use std.gui as Gui` と書くだけで使え、依存と提供元の指定は要りません。
+  - 実行時の権限は今までどおり必要です。`--capability gui` を渡します。
+  - `GuiError.code` は `std.gui.denied` のように `std.gui.` で始まります。
+  - `GuiErrorKind.ProviderMissing` をなくしました。描画を組み込んでいないランタイムでは `Unavailable` を返します。
 - **互換性のない変更:** GPU の実行プロファイル `profile.gpu` を標準ライブラリの `std.gpu` に移しました。使い方は[参照資料](libraries/std/gpu/reference.md)にあります。
   - `use std.gpu as Gpu` と書くだけで使えます。パッケージ `reml-profile-gpu` の依存と、提供元の指定は要りません。古い名前を使うと、新しい名前を案内します。
   - 実行時の権限は今までどおり必要です。`--capability gpu` を渡します。
@@ -46,7 +62,7 @@
 - AOT で、総称関数の中で `let items = [value]` のように一覧を変数に入れると、解放されずに残る不具合を直しました。
 - AOT で、`Http.client` を関数の値として呼ぶと、プログラムが止まる不具合を直しました。
 - AOT で、`Tcp.connect` や `Http.request` などを関数の値として呼ぶと、失敗の `kind` を正しく比べられない不具合を直しました。
-- **互換性のない変更:** `std.net.socket.tcp`、`std.net.socket.udp` の操作と `Http.request` に、参照資料どおり効果 `net` を付けました。効果を書いた関数で使うときは `!{net}` が必要です。以前は検査から漏れていました。
+- **互換性のない変更:** TCP と UDP の操作と `Http.request` に、参照資料どおり効果 `net` を付けました。効果を書いた関数で使うときは `!{net}` が必要です。以前は検査から漏れていました。
 - **互換性のない変更:** `std.io.stream.open_reader` と `std.io.stream.open_writer` をなくしました。同じ働きの `std.io.open` と `std.io.create` を使います。引数は変わりません。使うと、型検査が代わりの操作を案内します。
 - **互換性のない変更:** `std.io.fs.create_dir` は、同じ名前のものがあるときに `IoErrorKind.AlreadyExists` を返すようにしました。以前は `InvalidInput` でした。
 - AOT で、`std.io.fs.metadata` の失敗の `message` などを読むと、プログラムが止まる不具合を直しました。

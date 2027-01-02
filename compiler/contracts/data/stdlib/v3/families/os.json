@@ -1543,95 +1543,6 @@
         "specificationOwner": "libraries/std/os/reference.md"
       },
       {
-        "key": "type:SignalDetail",
-        "canonicalPath": "SignalDetail",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.os.signal",
-        "catalogFamily": "os",
-        "subfamily": null,
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "record",
-            "fields": [
-              {
-                "name": "info",
-                "ty": {
-                  "kind": "named",
-                  "path": "SignalInfo",
-                  "arguments": []
-                },
-                "layoutIndex": 0
-              },
-              {
-                "name": "timestamp",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Timestamp",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 1
-              },
-              {
-                "name": "payload",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Json",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 2
-              },
-              {
-                "name": "source_pid",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "ProcessId",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 3
-              },
-              {
-                "name": "raw_code",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Int",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 4
-              }
-            ]
-          }
-        },
-        "specificationOwner": "libraries/std/os/reference.md"
-      },
-      {
         "key": "type:SignalError",
         "canonicalPath": "SignalError",
         "category": "type",
@@ -1695,8 +1606,8 @@
         "specificationOwner": "libraries/std/os/reference.md"
       },
       {
-        "key": "type:SignalInfo",
-        "canonicalPath": "SignalInfo",
+        "key": "type:SignalSubscription",
+        "canonicalPath": "SignalSubscription",
         "category": "type",
         "stability": "stable",
         "namespace": "std.os.signal",
@@ -1707,33 +1618,8 @@
           "kind": "type",
           "typeParameters": [],
           "declaration": {
-            "kind": "record",
-            "fields": [
-              {
-                "name": "signal",
-                "ty": {
-                  "kind": "named",
-                  "path": "Signal",
-                  "arguments": []
-                },
-                "layoutIndex": 0
-              },
-              {
-                "name": "sender",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "ProcessId",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 1
-              }
-            ]
+            "kind": "opaque",
+            "layout_owner": "runtime/src/system/signal_subscription.rs"
           }
         },
         "specificationOwner": "libraries/std/os/reference.md"
@@ -2548,8 +2434,22 @@
         "specificationOwner": "libraries/std/os/reference.md"
       },
       {
-        "key": "value:std.os.signal.from_runtime_info",
-        "canonicalPath": "std.os.signal.from_runtime_info",
+        "key": "value:std.os.signal.cancellation",
+        "canonicalPath": "std.os.signal.cancellation",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.os.signal",
+        "catalogFamily": "os",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/os/reference.md"
+      },
+      {
+        "key": "value:std.os.signal.close",
+        "canonicalPath": "std.os.signal.close",
         "category": "value",
         "stability": "stable",
         "namespace": "std.os.signal",
@@ -2576,6 +2476,34 @@
         "specificationOwner": "libraries/std/os/reference.md"
       },
       {
+        "key": "value:std.os.signal.receive",
+        "canonicalPath": "std.os.signal.receive",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.os.signal",
+        "catalogFamily": "os",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/os/reference.md"
+      },
+      {
+        "key": "value:std.os.signal.restore",
+        "canonicalPath": "std.os.signal.restore",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.os.signal",
+        "catalogFamily": "os",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/os/reference.md"
+      },
+      {
         "key": "value:std.os.signal.send",
         "canonicalPath": "std.os.signal.send",
         "category": "value",
@@ -2590,8 +2518,22 @@
         "specificationOwner": "libraries/std/os/reference.md"
       },
       {
-        "key": "value:std.os.signal.wait",
-        "canonicalPath": "std.os.signal.wait",
+        "key": "value:std.os.signal.subscribe",
+        "canonicalPath": "std.os.signal.subscribe",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.os.signal",
+        "catalogFamily": "os",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/os/reference.md"
+      },
+      {
+        "key": "value:std.os.signal.termination",
+        "canonicalPath": "std.os.signal.termination",
         "category": "value",
         "stability": "stable",
         "namespace": "std.os.signal",
@@ -3456,19 +3398,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:SignalDetail",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
         "surfaceKey": "type:SignalError",
         "signature": null,
         "binding": {
@@ -3495,7 +3424,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:SignalInfo",
+        "surfaceKey": "type:SignalSubscription",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -6187,27 +6116,80 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os"
       },
       {
-        "surfaceKey": "value:std.os.signal.from_runtime_info",
+        "surfaceKey": "value:std.os.signal.cancellation",
         "signature": {
-          "id": "std-os-signal-from_runtime_info-v2",
+          "id": "std-os-signal-cancellation-v2",
           "typeParameters": [],
           "parameters": [
             {
               "name": "arg0",
               "ty": {
                 "kind": "named",
-                "path": "SignalInfo",
+                "path": "SignalSubscription",
                 "arguments": []
               }
             }
           ],
           "result": {
             "kind": "named",
-            "path": "SignalDetail",
+            "path": "Cancellation",
             "arguments": []
           },
           "effects": {
             "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.close",
+        "signature": {
+          "id": "std-os-signal-close-v2",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "SignalSubscription",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "SignalError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "signal"
+            ],
             "openRow": null
           },
           "ownership": {
@@ -6265,6 +6247,132 @@
           },
           "ownership": {
             "parameters": [
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.receive",
+        "signature": {
+          "id": "std-os-signal-receive-v2",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "SignalSubscription",
+                "arguments": []
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "named",
+                "path": "Cancellation",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Signal",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "SignalError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "signal",
+              "io.async"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.restore",
+        "signature": {
+          "id": "std-os-signal-restore-v2",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "SignalSubscription",
+                "arguments": []
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "named",
+                "path": "Signal",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "SignalError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "signal"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
               "copy"
             ],
             "result": "owned"
@@ -6344,9 +6452,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os"
       },
       {
-        "surfaceKey": "value:std.os.signal.wait",
+        "surfaceKey": "value:std.os.signal.subscribe",
         "signature": {
-          "id": "std-os-signal-wait-v2",
+          "id": "std-os-signal-subscribe-v2",
           "typeParameters": [],
           "parameters": [
             {
@@ -6362,20 +6470,6 @@
                   }
                 ]
               }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "named",
-                "path": "Option",
-                "arguments": [
-                  {
-                    "kind": "named",
-                    "path": "Duration",
-                    "arguments": []
-                  }
-                ]
-              }
             }
           ],
           "result": {
@@ -6384,7 +6478,7 @@
             "arguments": [
               {
                 "kind": "named",
-                "path": "SignalDetail",
+                "path": "SignalSubscription",
                 "arguments": []
               },
               {
@@ -6396,16 +6490,57 @@
           },
           "effects": {
             "effects": [
-              "signal",
-              "io.blocking"
+              "signal"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
-              "borrowed",
               "borrowed"
             ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_os"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.termination",
+        "signature": {
+          "id": "std-os-signal-termination-v2",
+          "typeParameters": [],
+          "parameters": [],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "SignalSubscription",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "SignalError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "signal"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [],
             "result": "owned"
           }
         },
@@ -11208,10 +11343,10 @@
         "backendOwner": "runtime/src/system_process_abi/child_scope.rs"
       },
       {
-        "surfaceKey": "value:std.os.signal.from_runtime_info",
+        "surfaceKey": "value:std.os.signal.cancellation",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.os.signal.from_runtime_info"
+          "abi_key": "abi:value:std.os.signal.cancellation"
         },
         "availability": {
           "engines": [
@@ -11219,7 +11354,7 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11231,7 +11366,7 @@
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11243,7 +11378,7 @@
               "engine": "direct_runtime",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11254,10 +11389,83 @@
           ],
           "targets": [
             {
-              "target": "native",
+              "target": "unix",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs::runtime_abi_tests"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W13-platform-signal-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.close",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.os.signal.close"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "unix",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11285,6 +11493,152 @@
         "route": {
           "kind": "direct_native",
           "abi_key": "abi:value:std.os.signal.raise"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "unix",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs::runtime_abi_tests"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W13-platform-signal-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.receive",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.os.signal.receive"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "unix",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs::runtime_abi_tests"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W13-platform-signal-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.restore",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.os.signal.restore"
         },
         "availability": {
           "engines": [
@@ -11427,10 +11781,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.os.signal.wait",
+        "surfaceKey": "value:std.os.signal.subscribe",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.os.signal.wait"
+          "abi_key": "abi:value:std.os.signal.subscribe"
         },
         "availability": {
           "engines": [
@@ -11438,7 +11792,7 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11450,7 +11804,7 @@
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11462,7 +11816,7 @@
               "engine": "direct_runtime",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -11473,10 +11827,83 @@
           ],
           "targets": [
             {
-              "target": "native",
+              "target": "unix",
               "availability": {
                 "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs::runtime_abi_tests"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W13-platform-signal-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.os.signal.termination",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.os.signal.termination"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
+                "owner": "SIC2-W13-platform-signal-FG5",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "target providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "unix",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact providerをunix profileで確認",
                 "owner": "SIC2-W13-platform-signal-FG5",
                 "evidence": [
                   "runtime/src/lib.rs"
@@ -14437,12 +14864,12 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.os.signal.from_runtime_info",
+        "abiKey": "abi:value:std.os.signal.cancellation",
         "owner": {
           "kind": "surface",
-          "key": "value:std.os.signal.from_runtime_info"
+          "key": "value:std.os.signal.cancellation"
         },
-        "logicalOperation": "std.os.signal.from_runtime_info",
+        "logicalOperation": "std.os.signal.cancellation",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -14470,11 +14897,58 @@
         "providers": [
           {
             "artifact": "rust_staticlib",
-            "target": "native",
+            "target": "unix",
             "featureCondition": [],
-            "symbol": "reml_std_platform_system_signal_from_runtime_info_v1",
+            "symbol": "reml_std_platform_system_signal_cancellation_v1",
             "role": "canonical",
-            "strength": "strong_rust",
+            "strength": "platform_specific",
+            "abiVariant": "std-os-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/platform",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.os.signal.close",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.os.signal.close"
+        },
+        "logicalOperation": "std.os.signal.close",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "unix",
+            "featureCondition": [],
+            "symbol": "reml_std_platform_system_signal_close_v1",
+            "role": "canonical",
+            "strength": "platform_specific",
             "abiVariant": "std-os-v1",
             "sourceOwner": "runtime/src/lib.rs",
             "implementationHook": null
@@ -14519,6 +14993,117 @@
             "target": "unix",
             "featureCondition": [],
             "symbol": "reml_std_platform_system_signal_raise_v1",
+            "role": "canonical",
+            "strength": "platform_specific",
+            "abiVariant": "std-os-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/platform",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.os.signal.receive",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.os.signal.receive"
+        },
+        "logicalOperation": "std.os.signal.receive",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "unix",
+            "featureCondition": [],
+            "symbol": "reml_std_platform_system_signal_receive_v1",
+            "role": "canonical",
+            "strength": "platform_specific",
+            "abiVariant": "std-os-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/platform",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.os.signal.restore",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.os.signal.restore"
+        },
+        "logicalOperation": "std.os.signal.restore",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "signal",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "unix",
+            "featureCondition": [],
+            "symbol": "reml_std_platform_system_signal_restore_v1",
             "role": "canonical",
             "strength": "platform_specific",
             "abiVariant": "std-os-v1",
@@ -14585,27 +15170,18 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.os.signal.wait",
+        "abiKey": "abi:value:std.os.signal.subscribe",
         "owner": {
           "kind": "surface",
-          "key": "value:std.os.signal.wait"
+          "key": "value:std.os.signal.subscribe"
         },
-        "logicalOperation": "std.os.signal.wait",
+        "logicalOperation": "std.os.signal.subscribe",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
           "parameters": [
             {
               "name": "arg0",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "arg1",
               "ty": {
                 "kind": "pointer",
                 "mutable": true,
@@ -14627,11 +15203,48 @@
         "providers": [
           {
             "artifact": "rust_staticlib",
-            "target": "native",
+            "target": "unix",
             "featureCondition": [],
-            "symbol": "reml_std_platform_system_signal_wait_v1",
+            "symbol": "reml_std_platform_system_signal_subscribe_v1",
             "role": "canonical",
-            "strength": "strong_rust",
+            "strength": "platform_specific",
+            "abiVariant": "std-os-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/platform",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.os.signal.termination",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.os.signal.termination"
+        },
+        "logicalOperation": "std.os.signal.termination",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "unix",
+            "featureCondition": [],
+            "symbol": "reml_std_platform_system_signal_termination_v1",
+            "role": "canonical",
+            "strength": "platform_specific",
             "abiVariant": "std-os-v1",
             "sourceOwner": "runtime/src/lib.rs",
             "implementationHook": null

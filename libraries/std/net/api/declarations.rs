@@ -122,10 +122,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
             ],
         ),
         record(
-            "SocketAddr",
-            vec![f("host", named("Str"), 0), f("port", named("Int"), 1)],
-        ),
-        record(
             "SocketAddress",
             vec![
                 f("address", named("IpAddress"), 0),
@@ -146,7 +142,28 @@ pub fn catalog_contract() -> StdlibContractV3 {
             "Datagram",
             vec![
                 f("bytes", named("Bytes"), 0),
-                f("peer", named("SocketAddr"), 1),
+                f("peer", named("SocketAddress"), 1),
+            ],
+        ),
+        record(
+            "ListenOptions",
+            vec![
+                f("backlog", named("Int"), 0),
+                f("reuse_address", named("Bool"), 1),
+            ],
+        ),
+        record(
+            "ConnectOptions",
+            vec![
+                f("deadline", option("Deadline"), 0),
+                f("cancellation", named("Cancellation"), 1),
+            ],
+        ),
+        record(
+            "UdpOptions",
+            vec![
+                f("reuse_address", named("Bool"), 0),
+                f("broadcast", named("Bool"), 1),
             ],
         ),
         record(
@@ -176,7 +193,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
     for (owner, variants) in [
         ("UrlErrorKind", URL_ERROR),
         ("HttpMethod", HTTP_METHOD),
-        ("ShutdownMode", SHUTDOWN),
+        ("ShutdownDirection", SHUTDOWN),
         ("HttpErrorKind", HTTP_ERROR),
         ("HttpRequestProgress", HTTP_REQUEST_PROGRESS),
     ] {
@@ -340,7 +357,7 @@ mod tests {
                 .iter()
                 .filter(|s| s.category == StdlibCategory::Type)
                 .count(),
-            26
+            28
         );
         assert_eq!(
             c.surfaces

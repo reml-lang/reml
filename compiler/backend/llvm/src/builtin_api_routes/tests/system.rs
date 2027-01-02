@@ -2,50 +2,31 @@
 use super::*;
 
 #[test]
-fn system_signal_profile_resolves_six_versioned_symbols_and_unique_release() {
-    for (path, symbol) in [
-        (
-            "profile.system.signal.cancellation",
-            "reml_profile_system_signal_cancellation_v1",
-        ),
-        (
-            "profile.system.signal.close",
-            "reml_profile_system_signal_close_v1",
-        ),
-        (
-            "profile.system.signal.receive",
-            "reml_profile_system_signal_receive_v1",
-        ),
-        (
-            "profile.system.signal.restore",
-            "reml_profile_system_signal_restore_v1",
-        ),
-        (
-            "profile.system.signal.subscribe",
-            "reml_profile_system_signal_subscribe_v1",
-        ),
-        (
-            "profile.system.signal.termination",
-            "reml_profile_system_signal_termination_v1",
-        ),
+fn signal_operations_resolve_versioned_symbols_and_share_the_subscription() {
+    for name in [
+        "cancellation",
+        "close",
+        "raise",
+        "receive",
+        "restore",
+        "send",
+        "subscribe",
+        "termination",
     ] {
+        let path = format!("std.os.signal.{name}");
         assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol),
+            resolve_direct_symbol(StdApiId::from_canonical_path(&path)),
+            Some(format!("reml_std_platform_system_signal_{name}_v1").as_str()),
             "{path}"
         );
     }
-    for ty in [
-        "profile.system.SignalSubscription",
-        "Result<SignalSubscription, SignalError>",
-    ] {
-        let lifecycle = resolve_type_lifecycle(ty).expect(ty);
-        assert_eq!(lifecycle.clone_strategy, "forbidden");
-        assert_eq!(
-            lifecycle.release_symbol,
-            Some("reml_profile_system_value_release_v1")
-        );
+    for name in ["from_runtime_info", "wait"] {
+        let id = StdApiId::from_canonical_path(&format!("std.os.signal.{name}"));
+        assert!(resolve(id).is_none(), "{name}");
     }
+    let lifecycle = resolve_type_lifecycle("SignalSubscription").expect("SignalSubscription");
+    assert!(lifecycle.is_declared_shared_pointer());
+    assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
 }
 
 #[test]

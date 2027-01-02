@@ -28,11 +28,11 @@ ctest --test-dir "$W/window-gpu" --repeat until-fail:3 --output-on-failure
 
 ## 試験用 ANGLE のヘッダー
 
-各 OS の結合試験で使う [固定したヘッダー](angle-headers.cmake) は次の手順で用意する。`work` は作業ディレクトリの絶対パス、`out` は未使用の場所を指定する。CMake 3.24 以上を使い、依存一覧2件、ANGLE のライセンスとヘッダー7件を照合する。
+各 OS の結合試験で使う [固定したヘッダー](../../vendor/angle/headers.cmake) は次の手順で用意する。`work` は作業ディレクトリの絶対パス、`out` は未使用の場所を指定する。CMake 3.24 以上を使い、依存一覧2件、ANGLE のライセンスとヘッダー7件を照合する。
 
 ```sh
 headers="$work/angle-pin"
-cmake -Dout="$headers" -P libraries/native/tests/angle-headers.cmake
+cmake -Dout="$headers" -P libraries/vendor/angle/headers.cmake
 ```
 
 既存のヘッダーと比べる場合は `-Dcompare="$existing"`、以前取得した10ファイルを通信なしで照合して使う場合は `-Darchive="$previous"` を `-P` の前に指定する。照合に成功した出力先の `sources.tsv` と `SHA256SUMS` を検証記録に残す。失敗したディレクトリは使わない。選んだ版と表示文書は 依存物台帳 を参照。バイナリは含まれない。
@@ -62,7 +62,7 @@ CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER="$PWD/libraries/native/tests/macos-even
 macOS 用の試験は、Reskia と IDE のビルドを用意する前にも実行できる。未使用の絶対パスを `W` に指定し、CMake 3.26 以上、Ninja と Metal 用 SDK を使う。固定 ZIP があるときは `-Darchive="$zip"` を `-P` の前に置ける。
 
 ```sh
-cmake -Dplatform=macos -Dout="$W/ax" -P libraries/native/tests/accesskit.cmake
+cmake -Dplatform=macos -Dout="$W/ax" -P libraries/vendor/accesskit/fetch.cmake
 REML_GUI_ACCESSKIT_DIR="$W/ax/accesskit-c-0.23.0" REML_GUI_ANGLE_SDK="$W/angle/sdk" \
   sh libraries/native/tests/run-macos.sh "$W/libraries" ci
 ```
@@ -81,7 +81,7 @@ ctest --test-dir build/win-cpu -C Release --output-on-failure --no-tests=error
 
 [文字配置試験](text_directwrite.c) は空行、不正な UTF-8、結合文字、絵文字の ZWJ 列、英語・日本語・ヘブライ語の混在、カーソル、幅に応じた改行、選択範囲の容量を検査する。日本語フォントを入れた環境では、`$env:REML_TEST_JAPANESE_FONT="1"` を設定してもう一度実行し、混在行の「日本語」のグリフが欠落せず欧文用固定幅フォントとは異なるフォントが使われることも確認する。システムの ICU を利用できない環境では書記素単位での編集を保証できないため、非空の行作成を失敗させる。DirectWrite でのグリフ取得と Reskia での表示は別々に判定する。
 
-[AccessKit の準備](accesskit.cmake) には `-Dplatform=windows` と `-Dout=<未使用の絶対パス>` を渡す。出力先の `accesskit-c-0.23.0` を `-Daccesskit_DIR=...` として、上の構成に `-DREML_TEST_ACCESSKIT=ON` とともに指定する。固定版に含まれる静的ライブラリは x86_64 では MSVC と MinGW、ARM64 では MSVC 用。共通の HWND に UI Automation を併設し、ボタンの位置更新と無効時の操作拒否を試す。別の `accessibilitybridge.win32` は専用の窓に対して別プロセスから行の種類・位置・チェック変更を照会する。
+[AccessKit の準備](../../vendor/accesskit/fetch.cmake) には `-Dplatform=windows` と `-Dout=<未使用の絶対パス>` を渡す。出力先の `accesskit-c-0.23.0` を `-Daccesskit_DIR=...` として、上の構成に `-DREML_TEST_ACCESSKIT=ON` とともに指定する。固定版に含まれる静的ライブラリは x86_64 では MSVC と MinGW、ARM64 では MSVC 用。共通の HWND に UI Automation を併設し、ボタンの位置更新と無効時の操作拒否を試す。別の `accessibilitybridge.win32` は専用の窓に対して別プロセスから行の種類・位置・チェック変更を照会する。
 
 Direct3D 11 試験では `-DANGLE_EGL_LIBRARY=<libEGL.dll の絶対パス>` と `-DANGLE_INCLUDE_DIR=<ヘッダーの親>` を加え、別のビルド先を使う。同じ配布物の `libGLESv2.dll` を同じフォルダに置く。`window_win32_d3d11` は借用した HWND に描画し、実レンダラー名、提示前の色と向き、寸法変更、解放を調べる。これは ANGLE への接続試験であり、Reskia と DirectWrite の描画試験は別に必要。
 
@@ -97,31 +97,31 @@ Windows SDK がない環境でも、Rust の `x86_64-pc-windows-msvc` 用標準�
 sh libraries/native/tests/check-windows-rust.sh "$work/win-rust"
 ```
 
-UI Automation を有効にする場合は、[公式 ZIP の準備](accesskit.cmake) で得たディレクトリを次のように設定し、下の Rust の実窓試験とリンク試験を繰り返す。無効の場合は環境変数と DLL の検索先を外す。
+UI Automation を有効にする場合は、[公式 ZIP の準備](../../vendor/accesskit/fetch.cmake) で得たディレクトリを次のように設定し、下の Rust の実窓試験とリンク試験を繰り返す。無効の場合は環境変数と DLL の検索先を外す。
 
 ```powershell
 $env:REML_GUI_ACCESSKIT_DIR = (Resolve-Path "$work/ax/accesskit-c-0.23.0").Path
 $env:PATH = "$env:REML_GUI_ACCESSKIT_DIR/lib/windows/x86_64/msvc/shared;$env:PATH"
 ```
 
-[実窓試験](../../../runtime/profiles/gui/src/win32.rs) は子プロセスの Windows PowerShell から、試験のプロセス ID と HWND が一致する窓だけを照会する。「枚数を増やす」の役割、状態、矩形を調べ、Invoke を1回実行する。最初の窓で1回、同じ名前のボタンがある別の窓で0回の操作を期待する。[リンク試験](../../../compiler/backend/llvm/tests/gui_windows_link.rs) は有効時に限り `accesskit.dll` への依存を確認し、実行物の隣に同じ DLL を置いて起動する。
+[実窓試験](../../../libraries/std/gui/src/win32.rs) は子プロセスの Windows PowerShell から、試験のプロセス ID と HWND が一致する窓だけを照会する。「枚数を増やす」の役割、状態、矩形を調べ、Invoke を1回実行する。最初の窓で1回、同じ名前のボタンがある別の窓で0回の操作を期待する。[リンク試験](../../../compiler/backend/llvm/tests/gui_windows_link.rs) は有効時に限り `accesskit.dll` への依存を確認し、実行物の隣に同じ DLL を置いて起動する。
 
 Windows のツールチェーンで C と C++ のコンパイルだけを試す場合は、`cmake -S libraries/native -B "$work/win-archives" -DREML_WINDOWS_ARCHIVES_ONLY=ON -DRESKIA_SOURCE_DIR="$S"` を使い、`reml_gui_cpu` を構築する。`-DREML_GUI_GPU=ON -DANGLE_INCLUDE_DIR="$headers"` を加えると `reml_gui_gpu` も構築できる。これは Reskia の DLL を必要としない。クロスビルドでは Windows 用のツールチェーンを明示する。
 
 ### Windows の Reskia と画素試験
 
-x86_64 MSVC の開発者用 PowerShell、Ninja、CMake 3.26.4 以上、Clang、DirectWrite と日本語フォントが使える Windows の対話セッションを用いる。`$root` は [固定した Reskia](../sync/reskia.md) の `579b026e0c95cffa439bdd646de0e97a41c50ddb` をサブモジュール込みで展開した絶対パス。`$work` は短い絶対パスの作業領域とする。出力先はすべて新規とする。Windows 上での MSVC の構築と起動は未検証。
+x86_64 MSVC の開発者用 PowerShell、Ninja、CMake 3.26.4 以上、Clang、DirectWrite と日本語フォントが使える Windows の対話セッションを用いる。`$root` は [固定した Reskia](../../vendor/skia/sync.md) の `579b026e0c95cffa439bdd646de0e97a41c50ddb` をサブモジュール込みで展開した絶対パス。`$work` は短い絶対パスの作業領域とする。出力先はすべて新規とする。Windows 上での MSVC の構築と起動は未検証。
 
-固定版は Windows で `RESKIA_DEPS_MODE=source` を指定すると構成を中断する。[静的依存の構築](reskia-windows-deps.cmake) で zlib、libpng、libjpeg-turbo、Expat、libwebp を先に構築し、`prebuilt` でその出力を指定する。`$work/deps/SHA256SUMS` は `prefix` 内のライブラリの記録。別の版の差分と混在させない。
+固定版は Windows で `RESKIA_DEPS_MODE=source` を指定すると構成を中断する。[静的依存の構築](../../vendor/skia/reskia-windows-deps.cmake) で zlib、libpng、libjpeg-turbo、Expat、libwebp を先に構築し、`prebuilt` でその出力を指定する。`$work/deps/SHA256SUMS` は `prefix` 内のライブラリの記録。別の版の差分と混在させない。
 
 ```powershell
 $S = Join-Path $root skia
-$hook = (Resolve-Path libraries/native/tests/reskia-windows.cmake).Path
-cmake "-Droot=$root" "-Dout=$work/deps" -P libraries/native/tests/reskia-windows-deps.cmake
+$hook = (Resolve-Path libraries/vendor/skia/reskia-windows.cmake).Path
+cmake "-Droot=$root" "-Dout=$work/deps" -P libraries/vendor/skia/reskia-windows-deps.cmake
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 ```
 
-次は `$gpu = 'OFF'` と `$gpu = 'ON'` で構築先を分ける。GPU 対応版では `$headers` に [試験用ヘッダー](angle-headers.cmake) の親を指定する。[追加設定](reskia-windows.cmake) は skcms を同じソースから構築し、DLL 内で DirectWrite のフォントを変換する。GLES は ANGLE 経由なので Skia の D3D12 は対象から外す。DLL の公開範囲は [描画に必要な C 関数](reskia-windows.def.in)、GPU 版の追加分と DirectWrite の変換関数に限定した。
+次は `$gpu = 'OFF'` と `$gpu = 'ON'` で構築先を分ける。GPU 対応版では `$headers` に [試験用ヘッダー](../../vendor/angle/headers.cmake) の親を指定する。[追加設定](../../vendor/skia/reskia-windows.cmake) は skcms を同じソースから構築し、DLL 内で DirectWrite のフォントを変換する。GLES は ANGLE 経由なので Skia の D3D12 は対象から外す。DLL の公開範囲は [描画に必要な C 関数](../../vendor/skia/reskia-windows.def.in)、GPU 版の追加分と DirectWrite の変換関数に限定した。
 
 ```powershell
 $b = "$work/rs-$gpu"
@@ -148,7 +148,7 @@ $env:PATH = "$b;$env:PATH"
 MSVC 用の `libreskia.dll` と `libreskia.lib` を使う。CPU は ANGLE の設定を外す。GPU は `REML_GUI_ANGLE_INCLUDE_DIR` と `REML_GUI_EGL` にヘッダーの親と検証済みの `libEGL.dll` の絶対パスを指定する。各構成で次の試験を実行する。
 
 ```powershell
-cargo test --locked --manifest-path runtime/Cargo.toml --lib profile_gui::win32::tests::desktop_lifecycle -- --ignored --test-threads=1
+cargo test --locked --manifest-path runtime/Cargo.toml --lib std_gui::win32::tests::desktop_lifecycle -- --ignored --test-threads=1
 ```
 
 GPU 構成では `cargo test --locked --manifest-path runtime/Cargo.toml --test gui_frame_gpu` も実行する。2窓で「得点 42」を描き、確定文字の Undo、別スレッドからの起床、全画面化、古い閉鎖応答の拒否を試す。GPU 試験では復旧後の再描画と一方の窓を閉じた後の提示も確認する。通常構成の公開 AOT は Windows GUI を対象に含めない。
@@ -169,9 +169,9 @@ $env:REML_DESKTOP_EXAMPLES = "$work/手動 GUI"
 python libraries/native/tests/run-link-windows.py examples
 ```
 
-[起動スクリプト](run-link-windows.py) は試験用の `reml_contracts/windows-gui-probe` を CLI とリンク対象のランタイムの両方で有効にする。CLI 自体の構築時には GUI の環境変数を外す。検証対象は `profile.gui` の `system` のみ。通常ビルド、GNU ABI、ARM64、仮想提供元、GPU 計算、メディアの判定を変更しない。実行物のメタデータには `not_audited` を要求する。
+[起動スクリプト](run-link-windows.py) は試験用の `reml_contracts/windows-gui-probe` を CLI とリンク対象のランタイムの両方で有効にする。CLI 自体の構築時には GUI の環境変数を外す。検証対象は `std.gui` のみ。通常ビルド、GNU ABI、ARM64、GPU 計算、メディアの判定を変更しない。実行物のメタデータには `not_audited` を要求する。
 
-`aot` は [共通の3例](../../../tools/reml/tests/profile_gpu_gui.rs) を各1回ビルドし、起動権限ありは0、なしは43で終了することを確認する。各起動は30秒で打ち切る。`examples` は未使用の絶対パスに `canvas.exe`、`tickets.exe`、`game.exe` を保存する。手動版では `REML_DESKTOP_SMOKE` を外す。CPU または GPU の自動試験版を作る場合はそれぞれ `Cpu` または `Gpu` を指定する。描画方式の期待値を検査するのは矩形例。ANGLE D3D11 自体は先に実窓の GPU 試験で確認する。
+`aot` は [共通の3例](../../../tools/reml/tests/std_gui.rs) を各1回ビルドし、起動権限ありは0、なしは43で終了することを確認する。各起動は30秒で打ち切る。`examples` は未使用の絶対パスに `canvas.exe`、`tickets.exe`、`game.exe` を保存する。手動版では `REML_DESKTOP_SMOKE` を外す。CPU または GPU の自動試験版を作る場合はそれぞれ `Cpu` または `Gpu` を指定する。描画方式の期待値を検査するのは矩形例。ANGLE D3D11 自体は先に実窓の GPU 試験で確認する。
 
 ### Windows の計測
 
@@ -196,7 +196,7 @@ python -B libraries/native/tests/windows_stage.py cli $cli "$work/cli" "$work/no
 ```powershell
 if ($mode -eq 'gpu-source') {
     $env:REML_GUI_ANGLE_INCLUDE_DIR = "$env:REML_GUI_ANGLE_SDK/include"
-    $pin = python -B libraries/native/tests/angle-source/windows.py --verify "$env:REML_GUI_ANGLE_SDK"
+    $pin = python -B libraries/vendor/angle/source/windows.py --verify "$env:REML_GUI_ANGLE_SDK"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     $env:REML_GUI_EGL = $pin
     $env:REML_DESKTOP_SMOKE = 'Gpu'
@@ -271,14 +271,14 @@ sh libraries/native/tests/run-wayland.sh --client audio --seat env \
 
 ### Linux の Reskia 接続試験
 
-[Reskia の取り込み範囲と基準版](../sync/reskia.md)を確認する。RS-001 は基準版に含まれる。上記に加えて Rust 1.87、C++20、CMake 3.26.4 以降、Ninja、FreeType、Expat、JPEG、PNG、WebP、SharpYUV の開発環境が必要。次の手順では固定版を未使用の作業先に展開する。元のチェックアウトに変更を加えない。リポジトリ直下で `work` に新規ディレクトリの絶対パス、`reskia` に元の Git リポジトリを指定する。
+[Reskia の取り込み範囲と基準版](../../vendor/skia/sync.md)を確認する。RS-001 は基準版に含まれる。上記に加えて Rust 1.87、C++20、CMake 3.26.4 以降、Ninja、FreeType、Expat、JPEG、PNG、WebP、SharpYUV の開発環境が必要。次の手順では固定版を未使用の作業先に展開する。元のチェックアウトに変更を加えない。リポジトリ直下で `work` に新規ディレクトリの絶対パス、`reskia` に元の Git リポジトリを指定する。
 
 ```sh
 mkdir "$work"
 git -C "$reskia" archive 579b026e0c95cffa439bdd646de0e97a41c50ddb skia cmake LICENSE THIRD_PARTY_NOTICES.md | tar -xf - -C "$work"
 cmake -S "$work/skia/modules/skcms" -B "$work/color" -G Ninja -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 cmake --build "$work/color" -j3
-cmake -S "$work/skia" -B "$work/rs" -G Ninja -DCMAKE_PROJECT_INCLUDE="$PWD/libraries/native/tests/reskia-linux.cmake" \
+cmake -S "$work/skia" -B "$work/rs" -G Ninja -DCMAKE_PROJECT_INCLUDE="$PWD/libraries/vendor/skia/reskia-linux.cmake" \
   -DRESKIA_DEPS_MODE=system -DCMAKE_LIBRARY_PATH="$work/color" \
   -DRESKIA_ENABLE_FONTCONFIG_CAPI=ON -DRESKIA_BUILD_TESTS=OFF
 cmake --build "$work/rs" --target reskia -j3
@@ -288,14 +288,14 @@ sh libraries/native/tests/run-wayland.sh "$work/draw" -G Ninja \
 
 両ディレクトリを指定すると `window_wayland_cpu` は Pango が選んだフォントのパスとコレクション内の番号を使い、Reskia で「得点 42」を描く。背景の青と矩形の赤にはない緑成分を数えて描画を確認し、共有メモリで提示する。日本語のグリフ番号は `text_pango` でも検査する。どちらも公開 Reml の試験とは別に記録する。
 
-[Linux 用の構成](reskia-linux.cmake) は固定版で不足していたフォント関連の3ファイル、JPEG、PNG、Expat、WebP と WebP の分離処理をリンクする。SVG モジュールがない構成で SVG 型用の C API を除外し、共有ライブラリの未解決シンボルを検出する。`REML_TEST_RUST` を有効にすると [実窓試験](frame_wayland.rs) が Rust のフレーム・部品・ゲームと入力の単体試験を実行する。実窓では [共通のゲーム再生](game_wayland.rs) を使い、60 Hz の固定更新にキーの押下と解放を渡す。親子変換を使って画像を x=8、40、8 と移し、日本語の得点と一時停止ボタンを重ねて3回提示する。CPU で画像の色、文字の画素、部品の背景色を読み戻す。ボタンの押下・解放を模擬し、その後の更新が止まることを確認する。実入力と音声は含まない。
+[Linux 用の構成](../../vendor/skia/reskia-linux.cmake) は固定版で不足していたフォント関連の3ファイル、JPEG、PNG、Expat、WebP と WebP の分離処理をリンクする。SVG モジュールがない構成で SVG 型用の C API を除外し、共有ライブラリの未解決シンボルを検出する。`REML_TEST_RUST` を有効にすると [実窓試験](frame_wayland.rs) が Rust のフレーム・部品・ゲームと入力の単体試験を実行する。実窓では [共通のゲーム再生](game_wayland.rs) を使い、60 Hz の固定更新にキーの押下と解放を渡す。親子変換を使って画像を x=8、40、8 と移し、日本語の得点と一時停止ボタンを重ねて3回提示する。CPU で画像の色、文字の画素、部品の背景色を読み戻す。ボタンの押下・解放を模擬し、その後の更新が止まることを確認する。実入力と音声は含まない。
 
 ### Wayland の ANGLE Vulkan
 
 上の CPU 試験と同じソースと skcms を使う。`headers` は EGL・GLES3・KHR ヘッダーの親ディレクトリ、`angle` は試験用の `libEGL.so`、`libGLESv2.so`、対応する Vulkan ローダーを用意したディレクトリとする。どちらも絶対パスを指定する。Vulkan の実装は `vulkaninfo --summary` で識別し、ソフトウェア描画をハードウェアでの計測から分ける。
 
 ```sh
-cmake -S "$work/skia" -B "$work/gles" -G Ninja -DCMAKE_PROJECT_INCLUDE="$PWD/libraries/native/tests/reskia-linux.cmake" \
+cmake -S "$work/skia" -B "$work/gles" -G Ninja -DCMAKE_PROJECT_INCLUDE="$PWD/libraries/vendor/skia/reskia-linux.cmake" \
   -DRESKIA_DEPS_MODE=system -DCMAKE_LIBRARY_PATH="$work/color" \
   -DRESKIA_ENABLE_FONTCONFIG_CAPI=ON -DRESKIA_BUILD_TESTS=OFF \
   -DRESKIA_ENABLE_GPU_GANESH=ON -DRESKIA_ENABLE_GPU_GLES=ON
@@ -316,13 +316,13 @@ LD_LIBRARY_PATH="$work/gles:$angle" REML_GUI_EGL="$angle/libEGL.so" \
   cargo test --locked --manifest-path runtime/Cargo.toml --test gui_frame_gpu
 ```
 
-[窓とゲームの結合試験](../../../runtime/profiles/gui/src/wayland.rs) は同じ設定で desktop-shell を起動する。ヘッドレス環境でフォーカス取得だけを模擬し、フレーム通知はコンポジターから受ける。上記と同じ環境変数を設定する。musl で動的ライブラリを使う構成では `RUSTFLAGS="-C target-feature=-crt-static"` を指定する。
+[窓とゲームの結合試験](../../../libraries/std/gui/src/wayland.rs) は同じ設定で desktop-shell を起動する。ヘッドレス環境でフォーカス取得だけを模擬し、フレーム通知はコンポジターから受ける。上記と同じ環境変数を設定する。musl で動的ライブラリを使う構成では `RUSTFLAGS="-C target-feature=-crt-static"` を指定する。
 
 ```sh
 LD_LIBRARY_PATH="$work/gles:$angle" REML_GUI_EGL="$angle/libEGL.so" \
   sh libraries/native/tests/run-wayland.sh --client cargo-host --desktop-client \
   cargo test --locked --manifest-path runtime/Cargo.toml --lib \
-  profile_gui::wayland::tests::desktop_lifecycle -- --ignored --nocapture --test-threads=1
+  std_gui::wayland::tests::desktop_lifecycle -- --ignored --nocapture --test-threads=1
 ```
 
 CPU だけで両方の窓を検査するときは、`REML_GUI_EGL` と `REML_GUI_ANGLE_INCLUDE_DIR` を外し、`REML_GUI_RESKIA_BUILD_DIR` と `LD_LIBRARY_PATH` を CPU 版 Reskia の場所にして、同じ `cargo-host` の試験を実行する。
@@ -343,7 +343,7 @@ REML_GUI_RESKIA_BUILD_DIR="$work/gles" REML_GUI_ANGLE_INCLUDE_DIR="$headers" \
 
 ### Linux GNU arm64 の公開 AOT
 
-[リンク試験](run-link-linux.sh) の `aot` は、同じ静的ライブラリの組を使って [公開 CLI の試験](../../../tools/reml/tests/profile_gpu_gui.rs) を動かす。Linux GNU arm64、Rust 1.95、LLVM 19 の開発ファイル、Clang、Make、前節の Reskia、Weston 13 の X11 バックエンドと desktop-shell、Xvfb、xauth、xdotool を用意する。`work` に書き込み可能な短い絶対パスを使う。ホストの開発環境に合わせて LLVM の場所を変更する。GUI を構築する Rust の出力は `$CARGO_TARGET_DIR/gui-static` に分ける。
+[リンク試験](run-link-linux.sh) の `aot` は、同じ静的ライブラリの組を使って [公開 CLI の試験](../../../tools/reml/tests/std_gui.rs) を動かす。Linux GNU arm64、Rust 1.95、LLVM 19 の開発ファイル、Clang、Make、前節の Reskia、Weston 13 の X11 バックエンドと desktop-shell、Xvfb、xauth、xdotool を用意する。`work` に書き込み可能な短い絶対パスを使う。ホストの開発環境に合わせて LLVM の場所を変更する。GUI を構築する Rust の出力は `$CARGO_TARGET_DIR/gui-static` に分ける。
 
 ```sh
 export PATH="/usr/lib/llvm-19/bin:$PATH"
@@ -354,7 +354,7 @@ export REML_GUI_RESKIA_SOURCE_DIR="$work/skia" REML_GUI_RESKIA_BUILD_DIR="$work/
 unset REML_GUI_EGL REML_GUI_ANGLE_INCLUDE_DIR
 make -C runtime/native runtime
 cargo test --locked --manifest-path compiler/backend/llvm/Cargo.toml --test backend_cli --no-run
-cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_p50_profile_gpu_gui_boundaries:: --no-run
+cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test typeck_portable typeck_std_gui:: --no-run
 sh libraries/native/tests/run-link-linux.sh link
 sh libraries/native/tests/run-wayland.sh --client aot --seat sh libraries/native/tests/run-link-linux.sh aot
 ```
@@ -387,10 +387,10 @@ python3 libraries/native/tests/check-tickets-orca.py "$tickets"
 
 #### Linux GNU arm64 の AT-SPI
 
-上記と同じ環境で [AccessKit C 0.23.2 の固定ソース](accesskit-linux-source.cmake) を使う。公式 ZIP の Linux 用ライブラリは x86 系に限られる。検証用に Rust の共有版を作る。保存済みのアーカイブを使う場合は `-Darchive=/絶対パス/ソース.tar.gz` を追加する。ネットワークを使わない場合は Cargo の依存キャッシュも用意しておく。
+上記と同じ環境で [AccessKit C 0.23.2 の固定ソース](../../vendor/accesskit/linux-source.cmake) を使う。公式 ZIP の Linux 用ライブラリは x86 系に限られる。検証用に Rust の共有版を作る。保存済みのアーカイブを使う場合は `-Darchive=/絶対パス/ソース.tar.gz` を追加する。ネットワークを使わない場合は Cargo の依存キャッシュも用意しておく。
 
 ```sh
-cmake -Dout="$work/ax-sdk" -P libraries/native/tests/accesskit-linux-source.cmake
+cmake -Dout="$work/ax-sdk" -P libraries/vendor/accesskit/linux-source.cmake
 export REML_GUI_ACCESSKIT_DIR="$work/ax-sdk"
 export REML_DESKTOP_EXAMPLES="$work/ax-examples"
 unset REML_DESKTOP_SMOKE
@@ -428,7 +428,7 @@ sh libraries/native/tests/stage-linux.sh cpu "$work/cpu" "$work/移設 CPU"
 sh libraries/native/tests/run-wayland.sh --client moved --seat sh libraries/native/tests/check-linux.sh "$work/移設 CPU"
 ```
 
-表示文書には [固定した Reskia](../sync/reskia.md) の `LICENSE` と `THIRD_PARTY_NOTICES.md` および同文書に列挙された各サブモジュールの文書が必要。固定版から `$work` に同じ相対パスで展開する。Rust は `cargo xtask native-notices gui aarch64-unknown-linux-gnu` で収集する。別の端末で収集済みなら、`REML_RUST_NOTICES` に出力ディレクトリを指定する。構成、ロックファイルと各文書のハッシュを照合する。
+表示文書には [固定した Reskia](../../vendor/skia/sync.md) の `LICENSE` と `THIRD_PARTY_NOTICES.md` および同文書に列挙された各サブモジュールの文書が必要。固定版から `$work` に同じ相対パスで展開する。Rust は `cargo xtask native-notices gui aarch64-unknown-linux-gnu` で収集する。別の端末で収集済みなら、`REML_RUST_NOTICES` に出力ディレクトリを指定する。構成、ロックファイルと各文書のハッシュを照合する。
 
 Ubuntu / Debian では移設前に `export REML_DEBIAN_NOTICES=1` を指定すると、CLI、CPU、試験用 GPU の各構成で [OS 依存一覧](collect-linux-notices.py) と表示文書が `notices/system` と `SHA256SUMS` に入る。Python 3.9 以上と dpkg が必要。`ldd` を使うため、手元で構築した信頼できる実行物に限って使う。移設時の解決先とパッケージを再確認するには同じ開発機で次を実行する。
 
@@ -506,7 +506,7 @@ SHA-256 計算の影響を調べるときは [リンクスクリプト](run-link
 
 ### Wayland の日本語入力
 
-通常の構成では libimebridge の中核、C99 クライアント、`text-input-v3` の試験を行う。`REML_TEST_RUST=ON` では [模擬サーバー](ime_wayland.c) と [Rust の入力欄](ime_wayland.rs) をローカルソケットで接続する。[座席と入力欄の接続](../../../runtime/profiles/gui/src/ime_wayland.rs) は UI スレッドで借用したオブジェクトを使う。入力欄を破棄してから座席と親の窓を解放する。[AppKit と共通のクライアント](../../../runtime/profiles/gui/src/ime_client.rs) で選択、未確定文字、確定、Undo、候補位置、古い確定の無視を調べる。
+通常の構成では libimebridge の中核、C99 クライアント、`text-input-v3` の試験を行う。`REML_TEST_RUST=ON` では [模擬サーバー](ime_wayland.c) と [Rust の入力欄](ime_wayland.rs) をローカルソケットで接続する。[座席と入力欄の接続](../../../libraries/std/gui/src/ime_wayland.rs) は UI スレッドで借用したオブジェクトを使う。入力欄を破棄してから座席と親の窓を解放する。[AppKit と共通のクライアント](../../../libraries/std/gui/src/ime_client.rs) で選択、未確定文字、確定、Undo、候補位置、古い確定の無視を調べる。
 
 [実際の変換試験](check-wayland-mozc.sh) は Ubuntu 24.04 arm64 上で CPU 用の [gui_events](../../../runtime/tests/gui_events/wayland_mozc.rs) を使う。Xvfb と xdotool、dbus-run-session、Sway 1.9、Fcitx 5.1.7 の Wayland モジュール、fcitx5-mozc 2.28 と日本語フォントを用意する。共有メモリ用の `/dev/shm` が必要。Mozc の学習結果や他のセッションと分離するため、試験専用 VM の一般ユーザーで実行する。専用ユーザー側でビルドする必要はない。
 
@@ -523,7 +523,7 @@ sh libraries/native/tests/check-wayland-mozc.sh "$work/ime/measure" "$work/ime-s
 GNU 環境で libatspi、GIO の開発環境、dbus-run-session、AT-SPI サービス、gsettings-desktop-schemas を用意する。`out` は既存のビルドと重ならない絶対パスを使う。
 
 ```sh
-cmake -Dplatform=linux -Dout="$out/sdk" -P libraries/native/tests/accesskit.cmake
+cmake -Dplatform=linux -Dout="$out/sdk" -P libraries/vendor/accesskit/fetch.cmake
 cmake -S libraries/native/libraries/libaccessibilitybridge -B "$out/bridge" \
   -DACCESSIBILITYBRIDGE_LINUX=ON -DACCESSIBILITYBRIDGE_LINUX_EXTERNAL_TEST=ON \
   -Daccesskit_DIR="$out/sdk/accesskit-c-0.23.2"

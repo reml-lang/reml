@@ -100,14 +100,22 @@ void* reml_std_system_process_wait_v3(void* child, void* deadline);
 void* reml_std_system_process_wait_output_v1(void* child, void* deadline, uint64_t launch_id);
 #define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_PROCESS_WITH_CHILD_0 "reml_std_system_process_with_child_v1"
 void* reml_std_system_process_with_child_v1(void* command, void* wait_timeout, void* cleanup_timeout, void* body);
-#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_FROM_RUNTIME_INFO_0 "reml_std_platform_system_signal_from_runtime_info_v1"
-void* reml_std_platform_system_signal_from_runtime_info_v1(void* arg0);
+#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_CANCELLATION_0 "reml_std_platform_system_signal_cancellation_v1"
+void* reml_std_platform_system_signal_cancellation_v1(void* arg0);
+#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_CLOSE_0 "reml_std_platform_system_signal_close_v1"
+void* reml_std_platform_system_signal_close_v1(void* arg0);
 #define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_RAISE_0 "reml_std_platform_system_signal_raise_v1"
 void* reml_std_platform_system_signal_raise_v1(int64_t signal);
+#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_RECEIVE_0 "reml_std_platform_system_signal_receive_v1"
+void* reml_std_platform_system_signal_receive_v1(void* arg0, void* arg1);
+#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_RESTORE_0 "reml_std_platform_system_signal_restore_v1"
+void* reml_std_platform_system_signal_restore_v1(void* arg0, int64_t signal);
 #define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_SEND_0 "reml_std_platform_system_signal_send_v1"
 void* reml_std_platform_system_signal_send_v1(void* arg0, int64_t signal);
-#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_WAIT_0 "reml_std_platform_system_signal_wait_v1"
-void* reml_std_platform_system_signal_wait_v1(void* arg0, void* arg1);
+#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_SUBSCRIBE_0 "reml_std_platform_system_signal_subscribe_v1"
+void* reml_std_platform_system_signal_subscribe_v1(void* arg0);
+#define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_SIGNAL_TERMINATION_0 "reml_std_platform_system_signal_termination_v1"
+void* reml_std_platform_system_signal_termination_v1(void);
 #define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_TERMINAL_IS_TERMINAL_0 "reml_std_system_terminal_is_terminal"
 bool reml_std_system_terminal_is_terminal(void* stream);
 #define REML_V3_SYMBOL_OS_ABI_VALUE_STD_OS_TERMINAL_READ_SECRET_0 "reml_std_system_terminal_read_secret"

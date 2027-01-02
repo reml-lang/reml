@@ -252,9 +252,9 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:ShutdownMode",
-      "canonicalName": "std.net.ShutdownMode",
-      "typeToken": "ShutdownMode",
+      "surfaceKey": "type:ShutdownDirection",
+      "canonicalName": "std.net.ShutdownDirection",
+      "typeToken": "ShutdownDirection",
       "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
@@ -262,9 +262,29 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:SocketAddr",
-      "canonicalName": "std.net.SocketAddr",
-      "typeToken": "SocketAddr",
+      "surfaceKey": "type:ListenOptions",
+      "canonicalName": "std.net.ListenOptions",
+      "typeToken": "ListenOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ConnectOptions",
+      "canonicalName": "std.net.ConnectOptions",
+      "typeToken": "ConnectOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:UdpOptions",
+      "canonicalName": "std.net.UdpOptions",
+      "typeToken": "UdpOptions",
       "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
@@ -402,16 +422,6 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:SignalDetail",
-      "canonicalName": "std.os.signal.SignalDetail",
-      "typeToken": "SignalDetail",
-      "carrier": "refcounted-runtime-record",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref"
-    },
-    {
       "surfaceKey": "type:SignalError",
       "canonicalName": "std.os.signal.SignalError",
       "typeToken": "SignalError",
@@ -422,10 +432,10 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:SignalInfo",
-      "canonicalName": "std.os.signal.SignalInfo",
-      "typeToken": "SignalInfo",
-      "carrier": "refcounted-runtime-record",
+      "surfaceKey": "type:SignalSubscription",
+      "canonicalName": "std.os.signal.SignalSubscription",
+      "typeToken": "SignalSubscription",
+      "carrier": "typed-arc",
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
@@ -1560,6 +1570,56 @@
       "dropStrategy": "scope-release",
       "retainSymbol": null,
       "releaseSymbol": "reml_std_gpu_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:Application",
+      "canonicalName": "std.gui.native.Application",
+      "typeToken": "Application",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gui_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:Canvas",
+      "canonicalName": "std.gui.native.Canvas",
+      "typeToken": "Canvas",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gui_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:Clipboard",
+      "canonicalName": "std.gui.native.Clipboard",
+      "typeToken": "Clipboard",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gui_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:EventStream",
+      "canonicalName": "std.gui.native.EventStream",
+      "typeToken": "EventStream",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gui_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:Window",
+      "canonicalName": "std.gui.native.Window",
+      "typeToken": "Window",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gui_value_release_v1"
     }
   ]
 }

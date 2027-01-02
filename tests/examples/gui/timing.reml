@@ -1,5 +1,5 @@
 module Examples.Timing
-use package(GuiProfile).profile.gui as Gui
+use std.gui.native as Gui
 
 fn target() -> PaintRect =
   { x: 136, y: 58, width: 48, height: 24, argb: 0xFF008471 }

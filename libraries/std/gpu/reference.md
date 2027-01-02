@@ -99,4 +99,4 @@ pub fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu}
 
 2027年1月2日に、macOS arm64 の Metal デバイスと LLVM AOT で、[送信と終了の試験](../../../tools/reml/tests/fixtures/graphics/system-metal.reml)と[アフィン変換の例](../../../docs/examples/numerics/gpu_affine/README.md)を動かした。例は、長さ 0、1、4103 の結果を CPU の計算と全要素で照合する。MIR インタプリタ、JIT、Wasm は対象にしていない。
 
-`std.gpu` は、以前は実行プロファイル `profile.gpu` だった。パッケージ `reml-profile-gpu` と提供元の指定は要らない。`GpuErrorKind.ProviderMissing` はなくした。設計の経緯は[描画系のプロファイルの記録](../../../runtime/profiles/gpu-gui/decisions/)にある。
+`std.gpu` は、以前は実行プロファイル `profile.gpu` だった。パッケージ `reml-profile-gpu` と提供元の指定は要らない。`GpuErrorKind.ProviderMissing` はなくした。設計の経緯は[描画系のプロファイルの記録](../../../libraries/std/gui/decisions/)にある。

@@ -35,4 +35,4 @@
 
 ## 固定した実行条件の根拠
 
-[ネットワークとデータ交換の経路表](../../compiler/driver/routes/data/execution_availability.csv)では、TCP の5操作と UDP の4操作のネイティブ実行を、表中の入力と権限の範囲に限定する。MIR とネイティブは個別に判定する。
+[ネットワークとデータ交換の経路表](../../compiler/driver/routes/data/execution_availability.csv)では、TCP の9操作と UDP の5操作のネイティブ実行を、表中の入力と権限の範囲に限定する。MIR とネイティブは個別に判定する。

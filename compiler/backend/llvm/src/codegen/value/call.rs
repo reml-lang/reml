@@ -6,29 +6,26 @@ use super::super::{
     append_native_launch_id, authored_artifact_provider, box_typed_scalar, box_unless_pointer,
     builtin::constructors::append_collection_key_args, builtin_api_routes,
     coerce_emitted_value_to_llvm_type, coerce_numeric_scalar, direct_local_name,
-    emit_box_owned_call, emit_builtin_call_with_result, emit_call_args_ptr,
+    emit_box_owned_call, emit_builtin_call_with_result, emit_call_args_ptr, emit_enum_tag_argument,
     emit_ffi_dsl_method_call, emit_generic_layout_bundle, emit_interop_foreign_value_layout_bundle,
     emit_interop_resource_layout_bundle, emit_interop_symbol_layout_bundle,
     emit_io_diagnostic_result_conversion, emit_layout_bundle, emit_managed_value_retain,
     emit_native_callback_layout, emit_native_io_result_conversion, emit_native_option_some,
     emit_native_service_handler, emit_official_parse_descriptor_bundle, emit_parse_method_call,
-    emit_profile_net_descriptor_bundle, emit_profile_platform_descriptor_bundle,
-    emit_raw_string_owner_call, emit_string_literal_ptr, emit_string_literal_value,
-    emit_string_method_call, emit_enum_tag_argument, emit_typed_tuple, emit_value_expr,
-    ensure_call_arg_pointer, ensure_tuple_element_pointer,
-    ensure_typed_call_arg_pointer, expr_binding_requires_managed_retain,
-    extract_local_name_from_summary, function_parameter_type_tokens, infer_call_return_type,
-    intrinsic_unbox_for_type,
+    emit_profile_platform_descriptor_bundle, emit_raw_string_owner_call, emit_string_literal_ptr,
+    emit_string_literal_value, emit_string_method_call, emit_typed_tuple, emit_value_expr,
+    ensure_call_arg_pointer, ensure_tuple_element_pointer, ensure_typed_call_arg_pointer,
+    expr_binding_requires_managed_retain, extract_local_name_from_summary,
+    function_parameter_type_tokens, infer_call_return_type, intrinsic_unbox_for_type,
     is_borrowed_parse_stream_continuation_argument, is_char_type_token, is_closure_type_token,
     is_embedded_dsl_function_type, is_official_parse_generic_symbol, is_parse_do_bind_call,
-    is_profile_net_generic_symbol, is_profile_platform_generic_symbol,
-    map_type_token_to_llvm, module_binding_cached_function_name, module_binding_name_from_function,
-    move_sync_component, native_callback_context_record, native_closure_signature,
-    native_io_diagnostic_result, native_io_error_result, native_parameter_ownership,
-    native_record_boundary_plan, native_result_callback_error, native_service_handler_index,
-    normalize_boxed_number,
-    panic_flow, prepare_binding_ownership, propagating_io_symbol, register_call_decl,
-    register_direct_call_decl, register_refcount_decls, register_unbox_decl,
+    is_profile_platform_generic_symbol, map_type_token_to_llvm,
+    module_binding_cached_function_name, module_binding_name_from_function, move_sync_component,
+    native_callback_context_record, native_closure_signature, native_io_diagnostic_result,
+    native_io_error_result, native_parameter_ownership, native_record_boundary_plan,
+    native_result_callback_error, native_service_handler_index, normalize_boxed_number, panic_flow,
+    prepare_binding_ownership, propagating_io_symbol, provider_redeclares_record,
+    register_call_decl, register_direct_call_decl, register_refcount_decls, register_unbox_decl,
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
     requires_numeric_unboxing, resolve_builtin_call_kind, resolve_dot_call_name,
     sanitize_llvm_ident, typed_closure, uses_collection_value_ptr_abi, uses_collection_void_result_abi,
@@ -2055,16 +2052,10 @@ fn normalize_direct_name(mut call_name: String, ssa: &LlvmBuilder) -> String {
     if let Some(symbol) = reml_contracts::stdlib::v3::official_text_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
-    if let Some(symbol) = reml_contracts::stdlib::v3::profile_gpu_gui_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
-    if let Some(symbol) = reml_contracts::stdlib::v3::profile_net_direct_symbol(&call_name) {
+    if let Some(symbol) = reml_contracts::stdlib::v3::profile_audio_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
     if let Some(symbol) = reml_contracts::stdlib::v3::profile_service_direct_symbol(&call_name) {
-        call_name = symbol.to_string();
-    }
-    if let Some(symbol) = reml_contracts::stdlib::v3::profile_system_direct_symbol(&call_name) {
         call_name = symbol.to_string();
     }
     call_name
@@ -2350,13 +2341,11 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         || call_name.starts_with("reml_official_math_")
         || call_name.starts_with("reml_profile_host_")
         || call_name.starts_with("reml_std_gpu_")
-        || call_name.starts_with("reml_profile_gui_")
+        || call_name.starts_with("reml_std_gui_")
         || call_name.starts_with("reml_profile_audio_")
         || call_name.starts_with("reml_std_image_")
-        || call_name.starts_with("reml_profile_net_")
         || call_name.starts_with("reml_profile_package_")
         || call_name.starts_with("reml_profile_service_")
-        || call_name.starts_with("reml_profile_system_")
         || call_name.starts_with("reml_profile_platform_")
         || call_name.starts_with("reml_profile_web_")
     {
@@ -2685,23 +2674,23 @@ fn prepare_pointer_argument(
     }
     // Readerの具体型はコールバックだけが解釈する。ニュータイプの内部レコードも構造順で保持する。
     let buffered_reader = index == 0 && call_name == "reml_std_io_buffered_with_reader_v3";
-    let record_plan = if preserves_list_pop_front_payload_layout(call_name)
-        || buffered_reader
-        || stored_value
-    {
-        None
-    } else {
-        boundary_plan
-            .as_ref()
-            .and_then(|plan| plan.parameters.get(index))
-            .and_then(Option::as_ref)
-            .cloned()
-            .or_else(|| {
-                is_authored_provider
-                    .then(|| arg_source_ty.and_then(RecordBoundaryConversion::for_boundary_type))
-                    .flatten()
-            })
-    };
+    let record_plan =
+        if preserves_list_pop_front_payload_layout(call_name) || buffered_reader || stored_value {
+            None
+        } else {
+            boundary_plan
+                .as_ref()
+                .and_then(|plan| plan.parameters.get(index))
+                .and_then(Option::as_ref)
+                .cloned()
+                .or_else(|| {
+                    is_authored_provider
+                        .then_some(arg_source_ty)
+                        .flatten()
+                        .filter(|ty| !provider_redeclares_record(call_name, ty))
+                        .and_then(RecordBoundaryConversion::for_boundary_type)
+                })
+        };
     if let Some(plan) = record_plan {
         let converted = plan.emit(&boxed.operand, true, ssa);
         prepared.instrs.extend(converted.instrs);
@@ -3201,10 +3190,6 @@ fn append_direct_hidden_arguments(
 ) -> Option<EmittedValue> {
     if is_profile_platform_generic_symbol(call_name) {
         let descriptor = emit_profile_platform_descriptor_bundle(ssa);
-        instrs.extend(descriptor.instrs);
-        call_args.push((descriptor.ty, descriptor.operand));
-    } else if is_profile_net_generic_symbol(call_name) {
-        let descriptor = emit_profile_net_descriptor_bundle(ssa);
         instrs.extend(descriptor.instrs);
         call_args.push((descriptor.ty, descriptor.operand));
     } else if is_official_parse_generic_symbol(call_name) {

@@ -1,10 +1,12 @@
-pub type Url
 pub type TcpStream
 pub type TcpListener
-pub type SocketAddr
+pub type SocketAddress
 pub type NetError
+pub type ListenOptions
+pub type ConnectOptions
+pub type Cancellation
 
-fn connect(url: Url) -> Result<TcpStream, NetError> // `effect {net}`
-fn listen(url: Url) -> Result<TcpListener, NetError> // `effect {net}`
-fn accept(listener: TcpListener) -> Result<(TcpStream, SocketAddr), NetError> // `effect {net}`
+fn connect(address: SocketAddress, options: ConnectOptions) -> Result<TcpStream, NetError> // `effect {net, io.async}`
+fn bind(address: SocketAddress, options: ListenOptions) -> Result<TcpListener, NetError> // `effect {net}`
+fn accept(listener: TcpListener, cancellation: Cancellation) -> Result<(TcpStream, SocketAddress), NetError> // `effect {net, io.async}`
 fn close(stream: TcpStream) -> Result<(), NetError> // `effect {net}`

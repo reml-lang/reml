@@ -72,7 +72,7 @@ pub(super) fn with_window(run: impl FnOnce(Raw)) {
 
 #[cfg(reml_gui_gpu)]
 pub(super) fn run(path: &std::path::Path) {
-    use crate::profile_gui::frame::{FrameError, GpuDevice};
+    use crate::std_gui::frame::{FrameError, GpuDevice};
     // SAFETY: 検証用の EGL を使い、窓と接続をデバイスの破棄まで保持する。
     with_window(|window| unsafe {
         let other = path.to_owned();

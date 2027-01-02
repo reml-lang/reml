@@ -1,6 +1,6 @@
 module Examples.Counter
-use package(Gui).gui as Gui
-use package(Gui).gui.{View, Column, Row, Text, Button}
+use std.gui as Gui
+use std.gui.{View, Column, Row, Text, Button}
 
 type Msg = Add | Reset
 

@@ -1,6 +1,6 @@
 module scene3d
 use package(Gltf).gltf as Gltf
-use package(GuiProfile).profile.gui as Low
+use std.gui.native as Low
 use std.math as Math
 use std.math.linear.{Vec3, Mat4, Quat, vec3}
 

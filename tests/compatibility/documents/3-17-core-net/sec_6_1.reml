@@ -1,10 +1,10 @@
-module std.net.socket
+module std.net.udp
 
-pub type SocketAddr
+pub type SocketAddress
 
 pub type UdpSocket
 
 pub type Datagram = {
   bytes: bytes,
-  peer: SocketAddr,
+  peer: SocketAddress,
 }

@@ -70,16 +70,14 @@ fn named(name: &str) -> TypeExpr {
 }
 
 pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
-    let p = Profile::Audio;
     let int = || TypeExpr::primitive(PrimitiveType::Int);
     let float = || TypeExpr::primitive(PrimitiveType::Float);
     surfaces.extend([
-        opaque_type(p, "AudioSession"),
-        opaque_type(p, "AudioClip"),
-        opaque_type(p, "AudioVoice"),
-        opaque_type(p, "AudioTrack"),
+        opaque_type("AudioSession"),
+        opaque_type("AudioClip"),
+        opaque_type("AudioVoice"),
+        opaque_type("AudioTrack"),
         record_type(
-            p,
             "AudioBlock",
             fields(vec![
                 ("start", int()),
@@ -89,7 +87,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioNode",
             fields(vec![
                 ("owner", int()),
@@ -107,7 +104,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioChange",
             fields(vec![
                 ("owner", int()),
@@ -117,26 +113,22 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
                 ("frames", int()),
             ]),
         ),
-        opaque_type(p, "AudioTakeId"),
-        opaque_type(p, "AudioTake"),
-        sum_type(p, "AudioTakeReason", REASONS),
+        opaque_type("AudioTakeId"),
+        opaque_type("AudioTake"),
+        sum_type("AudioTakeReason", REASONS),
         record_type(
-            p,
             "AudioGap",
             fields(vec![("start", int()), ("frames", int())]),
         ),
         record_type(
-            p,
             "AudioLevel",
             fields(vec![("frames", int()), ("peak", float())]),
         ),
         record_type(
-            p,
             "AudioRange",
             fields(vec![("low", float()), ("high", float())]),
         ),
         record_type(
-            p,
             "AudioTakeResult",
             fields(vec![
                 ("id", named("AudioTakeId")),
@@ -148,7 +140,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioSavedTake",
             fields(vec![
                 ("id", named("AudioTakeId")),
@@ -157,7 +148,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioPosition",
             fields(vec![
                 ("frame", int()),
@@ -169,7 +159,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioLoop",
             fields(vec![
                 ("key", int()),
@@ -179,7 +168,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioDuck",
             fields(vec![
                 ("db", float()),
@@ -189,7 +177,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioFormat",
             fields(vec![
                 ("rate", int()),
@@ -200,7 +187,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioCue",
             fields(vec![
                 ("start", int()),
@@ -212,7 +198,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioRender",
             fields(vec![
                 ("wav", TypeExpr::primitive(PrimitiveType::Bytes)),
@@ -220,7 +205,6 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
             ]),
         ),
         record_type(
-            p,
             "AudioNotice",
             fields(vec![
                 ("voice", named("AudioVoice")),
@@ -228,13 +212,13 @@ pub(super) fn types(surfaces: &mut Vec<SurfaceCatalogEntry>) {
                 ("kind", named("AudioEventKind")),
             ]),
         ),
-        record_type(p, "AudioError", error_fields("AudioErrorKind")),
-        sum_type(p, "AudioErrorKind", ERRORS),
-        sum_type(p, "AudioEventKind", EVENTS),
+        record_type("AudioError", error_fields("AudioErrorKind")),
+        sum_type("AudioErrorKind", ERRORS),
+        sum_type("AudioEventKind", EVENTS),
     ]);
-    surfaces.extend(enum_constructors(p, "AudioErrorKind", ERRORS));
-    surfaces.extend(enum_constructors(p, "AudioEventKind", EVENTS));
-    surfaces.extend(enum_constructors(p, "AudioTakeReason", REASONS));
+    surfaces.extend(enum_constructors("AudioErrorKind", ERRORS));
+    surfaces.extend(enum_constructors("AudioEventKind", EVENTS));
+    surfaces.extend(enum_constructors("AudioTakeReason", REASONS));
 }
 
 pub(super) fn signature(path: &str) -> Signature {
@@ -475,10 +459,7 @@ fn audio_catalog_covers_every_operation() {
     .unwrap();
     assert_eq!(manifest["profile"]["id"], AUDIO_PROFILE_ID);
     assert_eq!(manifest["profile"]["namespace"], AUDIO_NAMESPACE);
-    assert_eq!(
-        manifest["provider"]["runtimeOwner"],
-        Profile::Audio.runtime_owner()
-    );
+    assert_eq!(manifest["provider"]["runtimeOwner"], AUDIO_RUNTIME_OWNER);
     assert_eq!(manifest["abi"]["variant"], AUDIO_ABI_VARIANT);
     assert_eq!(manifest["values"], serde_json::json!(AUDIO_VALUES));
     let types = manifest["types"].as_array().unwrap();

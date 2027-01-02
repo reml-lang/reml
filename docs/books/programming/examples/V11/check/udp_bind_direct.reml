@@ -1,10 +1,9 @@
 module Book.V11.UdpBindDirect
 
-use std.net.socket.udp as Udp
+use std.net.udp as Udp
 
-fn probe(url: Url) -> Result<UdpSocket, NetError> {  // effect {net}
-  Udp.bind(url)
+fn probe(address: SocketAddress) -> Result<UdpSocket, NetError> {  // effect {net}
+  Udp.bind(address, { reuse_address: false, broadcast: false })
 }
 
 fn main() -> int { 0 }
-

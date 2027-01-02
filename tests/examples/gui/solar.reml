@@ -2,7 +2,7 @@
 module solar
 use package(Scene3d).scene3d as Space
 use package(Scene3d).scene3d.{Node, Scene}
-use package(Draw).draw as Draw
+use std.draw as Draw
 use package(Game).game as Game
 use std.math as Math
 use std.math.linear.{Quat, Vec3, vec3}

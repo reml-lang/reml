@@ -51,13 +51,13 @@ trap 'rm -f "$meta/runtime" "$meta/host"; rmdir "$meta"' EXIT
         --test gui_events --no-run --message-format=json-render-diagnostics > "$meta/runtime"
 )
 if [ "$mode" = aot ] || [ "$mode" = examples ] || [ "$mode" = high ]; then
-    export REML_GUI_TEST_TARGET=profile_gpu_gui
+    export REML_GUI_TEST_TARGET=std_gui
     if [ "$mode" = high ]; then export REML_GUI_TEST_TARGET=gui_build; fi
     # CLI は ANGLE、Reskia のない構成に固定する。公開例をリンクするときだけ
     # 指定した描画ランタイムとビルド設定を渡す。
     (
         unset REML_GUI_RESKIA_BUILD_DIR REML_GUI_RESKIA_SOURCE_DIR REML_GUI_EGL REML_GUI_ANGLE_INCLUDE_DIR
-        if [ "$mode" = high ]; then set -- --example gui_build; else set -- --test profile_gpu_gui; fi
+        if [ "$mode" = high ]; then set -- --example gui_build; else set -- --test std_gui; fi
         cargo test --locked --manifest-path tools/reml/Cargo.toml \
             --features orc-jit "$@" --no-run \
             --message-format=json-render-diagnostics > "$meta/host"

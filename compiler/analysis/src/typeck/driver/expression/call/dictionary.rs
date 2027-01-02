@@ -51,11 +51,7 @@ pub(super) fn collect(
             .map(|obligation| solver.substitution().apply(&obligation.target_ty))
             .unwrap_or_else(|| result_type.clone());
         // A sealed resource marker requires a solver proof but carries no runtime methods.
-        if is_builtin_db_resource_proof(&proof)
-            || obligations.get(obligation_index).is_some_and(|obligation| {
-                obligation.trait_identity.declaration_name == "SocketResource"
-            })
-        {
+        if is_builtin_db_resource_proof(&proof) {
             continue;
         }
         let dict_ref_id = register_dict_ref(

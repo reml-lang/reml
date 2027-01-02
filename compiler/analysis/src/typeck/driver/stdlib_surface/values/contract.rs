@@ -33,6 +33,7 @@ pub(in super::super::super) fn apply_stdlib_contract_all(
     apply_stdlib_contract_net(env, var_gen)?;
     apply_stdlib_contract_observability(env, var_gen)?;
     apply_stdlib_contract_gpu(env, var_gen)?;
+    apply_stdlib_contract_gui(env, var_gen)?;
     apply_stdlib_contract_image(env, var_gen)?;
     apply_stdlib_contract_encode(env, var_gen)?;
     apply_stdlib_contract_random_crypto_identity(env, var_gen)?;
@@ -311,74 +312,6 @@ pub(in super::super::super) fn apply_profile_host_contract(
     Ok(())
 }
 
-pub(in super::super::super) fn apply_profile_net_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let contract = stdlib::v3::profile_net_catalog_contract();
-    for frontend in contract
-        .frontend
-        .iter()
-        .filter(|frontend| frontend.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("profile net frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("profile net value signature");
-        let mut unconstrained = signature.clone();
-        for parameter in &mut unconstrained.type_parameters {
-            parameter.constraints.clear();
-        }
-        let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        if matches!(
-            surface.canonical_path.as_str(),
-            "profile.net.tcp.close"
-                | "profile.net.udp.close"
-                | "profile.net.tcp.local_address"
-                | "profile.net.udp.local_address"
-        ) {
-            let Type::Arrow { parameters, .. } = &mut scheme.ty else {
-                unreachable!("ソケットを借用する公開契約は関数")
-            };
-            parameters[0] = Type::reference(parameters[0].clone(), false);
-        }
-        for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
-            for constraint in &parameter.constraints {
-                scheme
-                    .constraints
-                    .insert(constraint.clone().into(), Type::var(*variable));
-                let trait_identity = registry
-                    .env
-                    .trait_identity(constraint)
-                    .cloned()
-                    .unwrap_or_else(|| {
-                        TraitIdentity::local(stdlib::v3::PROFILE_NET_NAMESPACE, constraint)
-                    });
-                scheme.trait_obligations.push(TraitObligation {
-                    trait_identity,
-                    target_ty: Type::var(*variable),
-                    arguments: Vec::new(),
-                    associated_types: Default::default(),
-                    span: Span::default(),
-                });
-            }
-        }
-        registry.register_package_public(
-            &surface.canonical_path,
-            stdlib::v3::PROFILE_NET_NAMESPACE,
-            scheme,
-        )?;
-    }
-    Ok(())
-}
-
 pub(in super::super::super) fn apply_profile_package_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -441,30 +374,6 @@ pub(in super::super::super) fn apply_profile_service_contract(
     Ok(())
 }
 
-pub(in super::super::super) fn apply_profile_system_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_runtime_profile_contract(
-        env,
-        var_gen,
-        stdlib::v3::profile_system_catalog_contract(),
-        stdlib::v3::PROFILE_SYSTEM_NAMESPACE,
-    )
-}
-
-pub(in super::super::super) fn apply_profile_gui_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_runtime_profile_contract(
-        env,
-        var_gen,
-        stdlib::v3::profile_gui_catalog_contract(),
-        stdlib::v3::PROFILE_GUI_NAMESPACE,
-    )
-}
-
 pub(in super::super::super) fn apply_profile_audio_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -484,11 +393,7 @@ fn apply_runtime_profile_contract(
     namespace: &str,
 ) -> Result<(), ValueRegistryError> {
     let mut registry = ValueRegistryContext::new(env, var_gen);
-    let references = matches!(
-        namespace,
-        stdlib::v3::PROFILE_GUI_NAMESPACE
-            | stdlib::v3::PROFILE_AUDIO_NAMESPACE
-    );
+    let references = namespace == stdlib::v3::PROFILE_AUDIO_NAMESPACE;
     for (path, scheme) in borrowing_schemes(&contract, &mut registry, |_| references) {
         registry.register_package_public(path, namespace, scheme)?;
     }
@@ -514,7 +419,7 @@ fn borrowing_schemes<'a>(
                 .canonical_path
                 .as_str();
             let mut signature = signature.clone();
-            if matches!(path, "std.gpu.with_device" | "profile.gui.with_frame") {
+            if matches!(path, "std.gpu.with_device" | "std.gui.native.with_frame") {
                 signature.effects.open_row = None;
                 let TypeExpr::Function { effects, .. } =
                     &mut signature.parameters.last_mut().expect("本体の引数").ty
@@ -658,6 +563,19 @@ pub(in super::super::super) fn apply_stdlib_contract_gpu(
             "std.gpu.affine_into" | "std.gpu.download" | "std.gpu.upload" | "std.gpu.zeros"
         )
     }) {
+        registry.register(path, scheme)?;
+    }
+    Ok(())
+}
+
+/// `std.gui.native` の操作は、借用する引数をすべて参照として受け取る。
+pub(in super::super::super) fn apply_stdlib_contract_gui(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::gui_catalog_contract);
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(contract, &mut registry, |_| true) {
         registry.register(path, scheme)?;
     }
     Ok(())

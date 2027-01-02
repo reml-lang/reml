@@ -15,13 +15,11 @@ fn full_and_partial_imports_use_different_baselines() {
     );
     assert_eq!(full.baseline(), "whole");
     let partial: Imported = toml::from_str(&format!(
-        "{base}\nsubset_tree = \"part\"\nlocal_tree = \"changed\""
+        "{base}\nsubset_tree = \"part\"\nvendor = \"skia\"\nlocal_tree = \"changed\""
     ))
     .unwrap();
-    assert_eq!(
-        partial.directory("reskia"),
-        "libraries/native/overlays/reskia"
-    );
+    assert_eq!(partial.directory("reskia"), "libraries/vendor/skia/reskia");
+    assert_eq!(partial.ledger("reskia"), "libraries/vendor/skia/sync.md");
     assert_eq!(partial.baseline(), "part");
     assert_eq!(partial.tree, "whole");
 }
@@ -57,7 +55,6 @@ fn setup(parent: &Path) -> Result<Imported> {
         fs::write(repo.join(dir).join("CMakeLists.txt"), "project(draw)\n")?;
         commit(repo)?;
     }
-    fs::create_dir_all(root.join("libraries/native/overlays"))?;
     git(&native, &["remote", "add", "origin", "example/native.git"])?;
     Ok(toml::from_str(&format!(
         r#"

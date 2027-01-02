@@ -13,12 +13,6 @@
 - `capability`
 - HTTP request/response:
   `net.url`, `net.method`, `net.status`, `net.request_bytes`, `net.response_bytes`, `net.elapsed_ms`
-- UDP send:
-  `net.peer`, `net.request_bytes`, `net.elapsed_ms`
-- UDP receive:
-  `net.peer`, `net.response_bytes`, `net.elapsed_ms`
-- TCP lifecycle result:
-  `tcp-accept-success.result.json`, `tcp-close-success.result.json`, `tcp-listener-close-success.result.json`
 - HTTP response result:
   `http-get-success.result.json`
 - HTTP header result:

@@ -57,9 +57,7 @@ fn profile_abi_and_authority_match_the_provider_sources() {
     let sources: BTreeSet<_> = include_str!("../../../runtime/rust-sources.txt")
         .lines()
         .collect();
-    for name in [
-        "audio", "gui", "host", "net", "package", "platform", "service", "system", "web",
-    ] {
+    for name in ["audio", "host", "package", "platform", "service", "web"] {
         let directory = format!("runtime/profiles/{name}");
         let package = format!("reml-profile-{name}");
         let path = root.join(&directory).join(format!("{package}.json"));

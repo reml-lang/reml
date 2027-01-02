@@ -5,6 +5,7 @@
     "libraries/std/io/src",
     "libraries/std/numeric/src",
     "libraries/std/gpu/src",
+    "libraries/std/gui/src",
     "libraries/std/image/src",
     "libraries/std/log/src",
     "libraries/std/parse/src",
@@ -13,14 +14,10 @@
     "libraries/std/time/src",
     "runtime/hosts/io/src",
     "runtime/profiles/audio/src",
-    "runtime/profiles/gpu-gui/src",
-    "runtime/profiles/gui/src",
     "runtime/profiles/host/src",
-    "runtime/profiles/net/src",
     "runtime/profiles/package/src",
     "runtime/profiles/platform/src",
     "runtime/profiles/service/src",
-    "runtime/profiles/system/src",
     "runtime/profiles/web/src",
     "runtime/src",
     "runtime/native/src",
@@ -28,17 +25,17 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "total": 3008,
-    "rustExports": 1593,
+    "total": 2978,
+    "rustExports": 1563,
     "nativeDefinitions": 776,
     "nativePrototypes": 63,
     "headerPrototypes": 565,
     "functionLikeMacros": 11,
-    "contractProviders": 896,
+    "contractProviders": 930,
     "legacyStdlibProviders": 0,
-    "legacyStdlibCandidates": 783,
-    "runtimePrimitives": 47,
-    "outOfStdlibScope": 1282,
+    "legacyStdlibCandidates": 784,
+    "runtimePrimitives": 43,
+    "outOfStdlibScope": 1221,
     "unclassifiedStdlibCandidates": 0
   },
   "entries": [
@@ -181,6 +178,425 @@
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_std_gui_receive_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 234,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.receive"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_window_key_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 268,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.window_key"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_redraw_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 287,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.redraw"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_request_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 291,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.request_close"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_set_revision_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 298,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.set_revision"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_resolve_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 306,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.resolve_close"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_select_renderer_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 342,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.select_renderer"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_fill_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 476,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.fill"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_with_frame_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 505,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.with_frame"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_tree_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 636,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.tree"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_controls_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 653,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.controls"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_activate_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3.rs",
+      "line": 670,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.activate"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_compose_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/composition.rs",
+      "line": 73,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.compose"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_layer_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/composition.rs",
+      "line": 98,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.layer"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_configure_game_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/game_frame.rs",
+      "line": 42,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.configure_game"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_game_frame_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/game_frame.rs",
+      "line": 86,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.game_frame"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_stop_game_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/game_frame.rs",
+      "line": 207,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.stop_game"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_paint_text_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/paint.rs",
+      "line": 54,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.paint_text"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_paint_image_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/paint.rs",
+      "line": 78,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.paint_image"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_paint_scene_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/abi_v3/scene.rs",
+      "line": 131,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.paint_scene"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_application_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 922,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.application"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_clipboard_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 931,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.clipboard"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_accessibility_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 965,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.accessibility"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_window_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 998,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.window"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_events_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 1024,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.events"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_dispatch_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 1049,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.dispatch"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_notify_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 1075,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.notify"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 1101,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gui.native.close"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gui_value_release_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/mod.rs",
+      "line": 1113,
+      "cfgConditions": [],
+      "classification": "legacy_stdlib_candidate",
+      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_preview_create",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/preview.rs",
+      "line": 87,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_preview_destroy",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/preview.rs",
+      "line": 93,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_preview_event",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/preview.rs",
+      "line": 100,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_preview_step",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gui/src/preview.rs",
+      "line": 113,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
       "canonicalPaths": []
     },
     {
@@ -18089,391 +18505,6 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_profile_gui_receive_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 234,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_window_key_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 268,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_redraw_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 287,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_request_close_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 291,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_set_revision_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 298,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_resolve_close_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 306,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_select_renderer_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 342,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_fill_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 476,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_with_frame_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 505,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_tree_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 640,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_controls_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 657,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_activate_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3.rs",
-      "line": 674,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_compose_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/composition.rs",
-      "line": 73,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_layer_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/composition.rs",
-      "line": 98,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_configure_game_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/game_frame.rs",
-      "line": 42,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_game_frame_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/game_frame.rs",
-      "line": 86,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_stop_game_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/game_frame.rs",
-      "line": 211,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_paint_text_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/paint.rs",
-      "line": 54,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_paint_image_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/paint.rs",
-      "line": 78,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_paint_scene_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/abi_v3/scene.rs",
-      "line": 131,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_application_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 816,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_application_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 879,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_clipboard_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 888,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_accessibility_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 922,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_window_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 955,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_events_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 981,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_dispatch_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 1006,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_notify_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 1032,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_close_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 1058,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_conformance_window_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 1070,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gui_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/mod.rs",
-      "line": 1093,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_preview_create",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/preview.rs",
-      "line": 87,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_preview_destroy",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/preview.rs",
-      "line": 93,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_preview_event",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/preview.rs",
-      "line": 100,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_preview_step",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gui/src/preview.rs",
-      "line": 113,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_profile_host_capability_manifest_v1",
       "kind": "rust_export",
       "strength": "strong",
@@ -18677,237 +18708,6 @@
       "strength": "strong",
       "sourcePath": "runtime/profiles/host/src/source_abi.rs",
       "line": 114,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_descriptor_bundle_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 374,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_local_bind_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 379,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_local_connect_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 430,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_bind_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 487,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_connect_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 517,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_connect_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 532,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_accept_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 647,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_local_address_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 694,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_read_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 711,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_shutdown_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 747,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_close_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 795,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_close_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 828,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_tcp_write_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 848,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_bind_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 891,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_close_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 959,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_local_address_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 972,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_receive_from_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 988,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_receive_from_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 997,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_send_to_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 1035,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_udp_send_to_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 1045,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_net_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/net/src/mod.rs",
-      "line": 1103,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -19761,83 +19561,6 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_profile_system_signal_subscribe_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 225,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_system_signal_termination_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 272,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_system_signal_cancellation_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 289,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_system_signal_receive_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 307,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_system_signal_restore_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 370,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_system_signal_close_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 431,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_system_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/system/src/mod.rs",
-      "line": 468,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_profile_web_abort_controller_v1",
       "kind": "rust_export",
       "strength": "strong",
@@ -19985,7 +19708,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/audit/mod.rs",
-      "line": 360,
+      "line": 356,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24461,7 +24184,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_capture_graphics_launch_v1",
+      "rawSymbol": "reml_capture_graphics_launch_v5",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
@@ -24472,33 +24195,11 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_capture_graphics_launch_v4",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 76,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_capture_graphics_launch_v5",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 85,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_release_launch_capabilities_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 129,
+      "line": 113,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24509,7 +24210,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 144,
+      "line": 128,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24520,7 +24221,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/lib.rs",
-      "line": 836,
+      "line": 831,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -24754,7 +24455,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_audit_abi.rs",
-      "line": 19,
+      "line": 22,
       "cfgConditions": [],
       "classification": "runtime_primitive",
       "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
@@ -24765,51 +24466,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_audit_abi.rs",
-      "line": 43,
-      "cfgConditions": [],
-      "classification": "runtime_primitive",
-      "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_runtime_net_udp_send_audit",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/net_audit_abi.rs",
-      "line": 66,
-      "cfgConditions": [],
-      "classification": "runtime_primitive",
-      "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_runtime_net_udp_receive_audit",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/net_audit_abi.rs",
-      "line": 86,
-      "cfgConditions": [],
-      "classification": "runtime_primitive",
-      "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_runtime_net_tcp_connect_audit",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/net_audit_abi.rs",
-      "line": 106,
-      "cfgConditions": [],
-      "classification": "runtime_primitive",
-      "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_runtime_net_tcp_listen_audit",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/net_audit_abi.rs",
-      "line": 151,
+      "line": 46,
       "cfgConditions": [],
       "classification": "runtime_primitive",
       "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
@@ -24864,159 +24521,185 @@
       ]
     },
     {
-      "rawSymbol": "Udp_u002Ebind",
+      "rawSymbol": "reml_std_net_tcp_connect_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 120,
+      "line": 339,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.udp.bind"
+        "std.net.tcp.connect"
       ]
     },
     {
-      "rawSymbol": "Udp_u002Esend_to",
+      "rawSymbol": "reml_std_net_tcp_bind_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 148,
+      "line": 410,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.udp.send_to"
+        "std.net.tcp.bind"
       ]
     },
     {
-      "rawSymbol": "Udp_u002Erecv_from",
+      "rawSymbol": "reml_std_net_tcp_local_address_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 210,
+      "line": 433,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.udp.recv_from"
+        "std.net.tcp.local_address"
       ]
     },
     {
-      "rawSymbol": "Udp_u002Eclose",
+      "rawSymbol": "reml_std_net_tcp_accept_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 251,
+      "line": 443,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.udp.close"
+        "std.net.tcp.accept"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Econnect",
+      "rawSymbol": "reml_std_net_tcp_read_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 267,
+      "line": 467,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.connect"
+        "std.net.tcp.read"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Elisten",
+      "rawSymbol": "reml_std_net_tcp_write_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 299,
+      "line": 497,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.listen"
+        "std.net.tcp.write"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Eaccept",
+      "rawSymbol": "reml_std_net_tcp_shutdown_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 333,
+      "line": 524,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.accept"
+        "std.net.tcp.shutdown"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Eread",
+      "rawSymbol": "reml_std_net_tcp_close_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 399,
+      "line": 545,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.read"
+        "std.net.tcp.close"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Ewrite",
+      "rawSymbol": "reml_std_net_tcp_close_listener_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 431,
+      "line": 561,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.write"
+        "std.net.tcp.close_listener"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Eshutdown",
+      "rawSymbol": "reml_std_net_udp_bind_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 459,
+      "line": 588,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.shutdown"
+        "std.net.udp.bind"
       ]
     },
     {
-      "rawSymbol": "Tcp_u002Eclose",
+      "rawSymbol": "reml_std_net_udp_local_address_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 484,
+      "line": 603,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.close"
+        "std.net.udp.local_address"
       ]
     },
     {
-      "rawSymbol": "TcpListener_u002Eclose",
+      "rawSymbol": "reml_std_net_udp_send_to_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/net_socket_abi.rs",
-      "line": 510,
+      "line": 613,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.net.socket.tcp.listener.close"
+        "std.net.udp.send_to"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_udp_receive_from_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/net_socket_abi.rs",
+      "line": 654,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.udp.receive_from"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_net_udp_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/net_socket_abi.rs",
+      "line": 705,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.net.udp.close"
       ]
     },
     {
@@ -31314,7 +30997,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/runtime/api.rs",
-      "line": 515,
+      "line": 516,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -34228,24 +33911,11 @@
       ]
     },
     {
-      "rawSymbol": "reml_std_platform_system_signal_from_runtime_info_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/system_signal_abi.rs",
-      "line": 81,
-      "cfgConditions": [],
-      "classification": "contract_provider",
-      "classificationReason": "four-plane pilot contract provider",
-      "canonicalPaths": [
-        "std.os.signal.from_runtime_info"
-      ]
-    },
-    {
       "rawSymbol": "reml_std_platform_system_signal_raise_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/system_signal_abi.rs",
-      "line": 98,
+      "line": 56,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -34258,7 +33928,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/system_signal_abi.rs",
-      "line": 103,
+      "line": 61,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -34267,16 +33937,81 @@
       ]
     },
     {
-      "rawSymbol": "reml_std_platform_system_signal_wait_v1",
+      "rawSymbol": "reml_std_platform_system_signal_subscribe_v1",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/system_signal_abi.rs",
-      "line": 112,
+      "line": 90,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.os.signal.wait"
+        "std.os.signal.subscribe"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_platform_system_signal_termination_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/system_signal_abi.rs",
+      "line": 104,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.os.signal.termination"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_platform_system_signal_cancellation_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/system_signal_abi.rs",
+      "line": 109,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.os.signal.cancellation"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_platform_system_signal_receive_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/system_signal_abi.rs",
+      "line": 116,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.os.signal.receive"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_platform_system_signal_restore_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/system_signal_abi.rs",
+      "line": 135,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.os.signal.restore"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_platform_system_signal_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "runtime/src/system_signal_abi.rs",
+      "line": 140,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.os.signal.close"
       ]
     },
     {

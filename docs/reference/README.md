@@ -26,9 +26,7 @@ Start with the overview to choose an execution mode. The individual references d
 - [Host capabilities and event loop profile](../../runtime/profiles/host/reference.md)
 - [Package management profile](../../runtime/profiles/package/reference.md)
 - [HTTP service profile](../../runtime/profiles/service/reference.md)
-- [OS signal profile](../../runtime/profiles/system/reference.md)
 - [Web profile](../../runtime/profiles/web/reference.md)
-- [GUI profile](../../runtime/profiles/gpu-gui/reference.md)
 
 ## Standard library
 
@@ -54,6 +52,7 @@ Each module documents its types, operations, effects, ownership rules, and error
 - [`std.math`](../../libraries/std/math/reference.md)
 - [`std.net`](../../libraries/std/net/reference.md)
 - [`std.gpu`](../../libraries/std/gpu/reference.md)
+- [`std.gui` / `std.draw`](../../libraries/std/gui/reference.md)
 - [`std.image`](../../libraries/std/image/reference.md)
 - [`std.log` specification](../../libraries/std/log/reference.md)
 - [`std.os`](../../libraries/std/os/reference.md)

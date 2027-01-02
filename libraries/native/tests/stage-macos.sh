@@ -27,7 +27,7 @@ if [ "$mode" = gpu-source ]; then
     : "${REML_GUI_ANGLE_SDK:?固定ソースから作成した SDK}"
     test "$REML_GUI_ANGLE_INCLUDE_DIR" -ef "$REML_GUI_ANGLE_SDK/include"
     angle_dir="$REML_GUI_ANGLE_SDK/lib"
-    pin=$(python3 -B libraries/native/tests/angle-source/build.py --verify "$REML_GUI_ANGLE_SDK")
+    pin=$(python3 -B libraries/vendor/angle/source/build.py --verify "$REML_GUI_ANGLE_SDK")
 elif [ "$mode" = gpu-test ]; then
     : "${REML_TEST_ANGLE_DIR:?試験用の EGL と GLES のディレクトリ}" "${REML_TEST_ANGLE_NOTICES:?試験用の表示ファイルのディレクトリ}"
     for name in libEGL.dylib libGLESv2.dylib; do

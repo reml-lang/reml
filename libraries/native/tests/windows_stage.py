@@ -103,7 +103,7 @@ def angle_files(out, mode, env):
         sdk = Path(env["REML_GUI_ANGLE_SDK"])
         if not sdk.is_absolute() or not (sdk / "include").samefile(env["REML_GUI_ANGLE_INCLUDE_DIR"]):
             raise ValueError("固定ソースの SDK とヘッダーが一致しません")
-        script = Path(__file__).with_name("angle-source") / "windows.py"
+        script = Path(__file__).resolve().parents[2] / "vendor/angle/source/windows.py"
         pin = subprocess.check_output([sys.executable, "-B", script, "--verify", sdk],
                                       encoding="utf-8").strip()
         for name in ANGLE:

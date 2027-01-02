@@ -39,7 +39,7 @@ struct EmbeddedModule {
     parsed: OnceLock<Module>,
 }
 
-static MODULES: [EmbeddedModule; 5] = [
+static MODULES: [EmbeddedModule; 8] = [
     EmbeddedModule {
         path: "std.math.linear",
         source: include_str!("../../../../../../libraries/std/math/linear.reml"),
@@ -70,7 +70,48 @@ static MODULES: [EmbeddedModule; 5] = [
         requires: &[],
         parsed: OnceLock::new(),
     },
+    EmbeddedModule {
+        path: "std.gui.events",
+        source: include_str!("../../../../../../libraries/std/gui/events.reml"),
+        requires: &[],
+        parsed: OnceLock::new(),
+    },
+    EmbeddedModule {
+        path: "std.gui",
+        source: include_str!("../../../../../../libraries/std/gui/gui.reml"),
+        requires: &["std.gui.events"],
+        parsed: OnceLock::new(),
+    },
+    EmbeddedModule {
+        path: "std.draw",
+        source: include_str!("../../../../../../libraries/std/draw/draw.reml"),
+        requires: &[],
+        parsed: OnceLock::new(),
+    },
 ];
+
+/// 内蔵モジュールの下にあり、契約データが宣言する名前空間。
+const CONTRACT_NAMESPACES: [&str; 1] = ["std.gui.native"];
+
+/// `name` が `module` 自身か、その下の名前か調べる。
+fn is_within(name: &str, module: &str) -> bool {
+    name.strip_prefix(module)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+}
+
+/// `name` を持つ内蔵モジュール。入れ子のモジュールでは内側を返す。
+fn owner(name: &str) -> Option<&'static EmbeddedModule> {
+    if CONTRACT_NAMESPACES
+        .iter()
+        .any(|namespace| is_within(name, namespace))
+    {
+        return None;
+    }
+    MODULES
+        .iter()
+        .filter(|module| is_within(name, module.path))
+        .max_by_key(|module| module.path.len())
+}
 
 impl EmbeddedModule {
     fn module(&self) -> &Module {
@@ -100,8 +141,7 @@ impl EmbeddedModule {
 
     /// `name` がこのモジュール自身か、その項目を指すか調べる。
     fn owns(&self, name: &str) -> bool {
-        name.strip_prefix(self.path)
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        owner(name).is_some_and(|module| std::ptr::eq(module, self))
     }
 
     /// `module` がこのモジュールの構文木そのものか調べる。まだ解析していなければ、解析せずに答える。
@@ -143,7 +183,7 @@ impl EmbeddedModule {
 
 /// `name` が内蔵モジュール自身か、その項目を指すか調べる。
 pub fn owns(name: &str) -> bool {
-    MODULES.iter().any(|module| module.owns(name))
+    owner(name).is_some()
 }
 
 /// 検査に使った内蔵モジュールのどれかが、`name` という名前のトレイトを宣言しているか調べる。

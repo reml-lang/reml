@@ -668,10 +668,9 @@ fn macos_link_command(inputs: Vec<OsString>, output_file: &Path) -> LinkCommand 
         args.push(format!("-Wl,-syslibroot,{}", PathBuf::from(sdk_root).display()).into());
     }
     args.extend(inputs);
-    use reml_contracts::stdlib::v3::{graphics_target_supported, PROFILE_GUI_ID};
-    if let Some(dir) = env::var_os("REML_GUI_RESKIA_BUILD_DIR").filter(|value| {
-        !value.is_empty() && graphics_target_supported(PROFILE_GUI_ID, "macos", env::consts::ARCH)
-    }) {
+    if let Some(dir) = env::var_os("REML_GUI_RESKIA_BUILD_DIR")
+        .filter(|value| !value.is_empty() && env::consts::ARCH == "aarch64")
+    {
         args.extend([
             "-L".into(),
             dir.clone(),

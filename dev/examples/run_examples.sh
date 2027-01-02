@@ -244,14 +244,8 @@ case "$SUITE" in
     FILES=(
       "practical/std_net/http_get/canonical.reml"
       "practical/std_net/http_post/canonical.reml"
-      "practical/std_net/tcp_accept/canonical.reml"
-      "practical/std_net/tcp_close/canonical.reml"
-      "practical/std_net/tcp_connect/canonical.reml"
-      "practical/std_net/tcp_listen/canonical.reml"
-      "practical/std_net/tcp_listener_close/canonical.reml"
-      "practical/std_net/udp_close/canonical.reml"
-      "practical/std_net/udp_recv/canonical.reml"
-      "practical/std_net/udp_send/canonical.reml"
+      "practical/std_net/tcp_echo/canonical.reml"
+      "practical/std_net/udp_echo/canonical.reml"
     )
     ;;
   std_system_diagnostics)

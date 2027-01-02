@@ -79,31 +79,6 @@ unsafe fn net_error_record(
     }
 }
 
-/// 共有のネットワーク処理が返す旧形式の列挙値を、Remlの和型に変換する。
-pub(super) fn into_source_net_result(result: *mut c_void) -> *mut c_void {
-    unsafe {
-        if !crate::reml_is_ctor_tag(result, crate::RESULT_TAG_ERR) {
-            return result;
-        }
-        let error = crate::reml_adt_payload(result);
-        let Some(mut fields) = crate::native_value_access::p50_errors_record_fields(error, 5)
-        else {
-            return result;
-        };
-        if fields[1].is_null() || crate::reml_get_type_tag(fields[1]) != crate::REML_TAG_INT {
-            return result;
-        }
-        let kind = crate::reml_adt_new(
-            crate::reml_unbox_i64(fields[1]) as i32,
-            std::ptr::null_mut(),
-        );
-        fields[1] = kind;
-        let error = reml_record_from(fields.len() as i64, fields.as_mut_ptr());
-        dec_ref(kind);
-        dec_ref(result);
-        reml_result_err_payload(error)
-    }
-}
 pub(super) fn net_error_result(
     kind: NetErrorKindTag,
     message: &str,

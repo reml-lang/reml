@@ -44,23 +44,58 @@ const VALUES: &[(&str, &str, &str)] = &[
     ("std.net.url.resolve", "reml_std_net_url_resolve_v1", "url"),
     ("std.net.http.client", "reml_std_net_http_client_v1", "http"),
     ("std.net.http.request", "Http_u002Erequest", "http"),
-    ("std.net.socket.tcp.connect", "Tcp_u002Econnect", "tcp"),
-    ("std.net.socket.tcp.listen", "Tcp_u002Elisten", "tcp"),
-    ("std.net.socket.tcp.accept", "Tcp_u002Eaccept", "tcp"),
-    ("std.net.socket.tcp.read", "Tcp_u002Eread", "tcp"),
-    ("std.net.socket.tcp.write", "Tcp_u002Ewrite", "tcp"),
-    ("std.net.socket.tcp.shutdown", "Tcp_u002Eshutdown", "tcp"),
-    ("std.net.socket.tcp.close", "Tcp_u002Eclose", "tcp"),
+    ("std.net.tcp.accept", "reml_std_net_tcp_accept_v1", "tcp"),
+    ("std.net.tcp.bind", "reml_std_net_tcp_bind_v1", "tcp"),
+    ("std.net.tcp.close", "reml_std_net_tcp_close_v1", "tcp"),
     (
-        "std.net.socket.tcp.listener.close",
-        "TcpListener_u002Eclose",
+        "std.net.tcp.close_listener",
+        "reml_std_net_tcp_close_listener_v1",
         "tcp",
     ),
-    ("std.net.socket.udp.bind", "Udp_u002Ebind", "udp"),
-    ("std.net.socket.udp.send_to", "Udp_u002Esend_to", "udp"),
-    ("std.net.socket.udp.recv_from", "Udp_u002Erecv_from", "udp"),
-    ("std.net.socket.udp.close", "Udp_u002Eclose", "udp"),
+    ("std.net.tcp.connect", "reml_std_net_tcp_connect_v1", "tcp"),
+    (
+        "std.net.tcp.local_address",
+        "reml_std_net_tcp_local_address_v1",
+        "tcp",
+    ),
+    ("std.net.tcp.read", "reml_std_net_tcp_read_v1", "tcp"),
+    (
+        "std.net.tcp.shutdown",
+        "reml_std_net_tcp_shutdown_v1",
+        "tcp",
+    ),
+    ("std.net.tcp.write", "reml_std_net_tcp_write_v1", "tcp"),
+    ("std.net.udp.bind", "reml_std_net_udp_bind_v1", "udp"),
+    ("std.net.udp.close", "reml_std_net_udp_close_v1", "udp"),
+    (
+        "std.net.udp.local_address",
+        "reml_std_net_udp_local_address_v1",
+        "udp",
+    ),
+    (
+        "std.net.udp.receive_from",
+        "reml_std_net_udp_receive_from_v1",
+        "udp",
+    ),
+    ("std.net.udp.send_to", "reml_std_net_udp_send_to_v1", "udp"),
 ];
+
+/// Operations that check the grant captured at launch: `(path, symbol)`.
+pub const LAUNCH_ROUTES: [(&str, &str); 5] = [
+    ("std.net.tcp.bind", "reml_std_net_tcp_bind_v1"),
+    ("std.net.tcp.connect", "reml_std_net_tcp_connect_v1"),
+    ("std.net.udp.bind", "reml_std_net_udp_bind_v1"),
+    (
+        "std.net.udp.receive_from",
+        "reml_std_net_udp_receive_from_v1",
+    ),
+    ("std.net.udp.send_to", "reml_std_net_udp_send_to_v1"),
+];
+
+fn is_socket(path: &str) -> bool {
+    path.starts_with("std.net.tcp.") || path.starts_with("std.net.udp.")
+}
+
 pub fn catalog_contract() -> StdlibContractV3 {
     let surfaces = VALUES
         .iter()
@@ -102,6 +137,103 @@ pub fn catalog_contract() -> StdlibContractV3 {
     }
 }
 
+fn socket_signature(path: &str) -> (Vec<Parameter>, TypeExpr, Vec<String>) {
+    let named = |name: &str| TypeExpr::named(name, Vec::new());
+    let parameter = |name: &str, ty| Parameter {
+        name: name.into(),
+        ty,
+    };
+    let bytes = || TypeExpr::primitive(PrimitiveType::Bytes);
+    let unit = || TypeExpr::primitive(PrimitiveType::Unit);
+    let stream = || parameter("stream", named("TcpStream"));
+    let listener = || parameter("listener", named("TcpListener"));
+    let socket = || parameter("socket", named("UdpSocket"));
+    let address = || parameter("address", named("SocketAddress"));
+    let cancellation = || parameter("cancellation", named("Cancellation"));
+    let deadline = || {
+        parameter(
+            "deadline",
+            TypeExpr::named("Option", vec![named("Deadline")]),
+        )
+    };
+    let (parameters, ok, waits) = match path {
+        "std.net.tcp.accept" => (
+            vec![listener(), cancellation()],
+            TypeExpr::Tuple {
+                elements: vec![named("TcpStream"), named("SocketAddress")],
+            },
+            true,
+        ),
+        "std.net.tcp.bind" => (
+            vec![address(), parameter("options", named("ListenOptions"))],
+            named("TcpListener"),
+            false,
+        ),
+        "std.net.tcp.close" => (vec![stream()], unit(), false),
+        "std.net.tcp.close_listener" => (vec![listener()], unit(), false),
+        "std.net.tcp.connect" => (
+            vec![address(), parameter("options", named("ConnectOptions"))],
+            named("TcpStream"),
+            true,
+        ),
+        "std.net.tcp.local_address" => (vec![listener()], named("SocketAddress"), false),
+        "std.net.tcp.read" => (
+            vec![
+                stream(),
+                parameter("max_bytes", named("UInt")),
+                cancellation(),
+            ],
+            bytes(),
+            true,
+        ),
+        "std.net.tcp.shutdown" => (
+            vec![stream(), parameter("direction", named("ShutdownDirection"))],
+            unit(),
+            false,
+        ),
+        "std.net.tcp.write" => (
+            vec![stream(), parameter("bytes", bytes()), cancellation()],
+            named("UInt"),
+            true,
+        ),
+        "std.net.udp.bind" => (
+            vec![address(), parameter("options", named("UdpOptions"))],
+            named("UdpSocket"),
+            false,
+        ),
+        "std.net.udp.close" => (vec![socket()], unit(), false),
+        "std.net.udp.local_address" => (vec![socket()], named("SocketAddress"), false),
+        "std.net.udp.receive_from" => (
+            vec![
+                socket(),
+                parameter("limit", named("UInt")),
+                deadline(),
+                cancellation(),
+            ],
+            named("Datagram"),
+            true,
+        ),
+        "std.net.udp.send_to" => (
+            vec![
+                socket(),
+                parameter("bytes", bytes()),
+                parameter("peer", named("SocketAddress")),
+                deadline(),
+                cancellation(),
+            ],
+            named("UInt"),
+            true,
+        ),
+        _ => unreachable!("unknown std.net socket operation: {path}"),
+    };
+    let mut effects = vec!["net".to_string()];
+    if waits {
+        effects.push("io.async".into());
+    }
+    let result = TypeExpr::named("Result", vec![ok, named("NetError")]);
+    (parameters, result, effects)
+}
+
 fn signature(path: &str) -> Signature {
     let named = |name: &str| TypeExpr::named(name, Vec::new());
     let result = |ok, error| TypeExpr::named("Result", vec![ok, error]);
@@ -109,7 +241,6 @@ fn signature(path: &str) -> Signature {
         name: name.into(),
         ty,
     };
-    let bytes = || TypeExpr::primitive(PrimitiveType::Bytes);
     let net = || vec!["net".to_string()];
     let (parameters, output, effects) = match path {
         "std.net.http.client" => (
@@ -123,79 +254,6 @@ fn signature(path: &str) -> Signature {
                 parameter("request", named("Request")),
             ],
             result(named("Response"), named("HttpError")),
-            net(),
-        ),
-        "std.net.socket.tcp.connect" => (
-            vec![parameter("url", named("Url"))],
-            result(named("TcpStream"), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.tcp.listen" => (
-            vec![parameter("url", named("Url"))],
-            result(named("TcpListener"), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.tcp.accept" => (
-            vec![parameter("listener", named("TcpListener"))],
-            result(
-                TypeExpr::Tuple {
-                    elements: vec![named("TcpStream"), named("SocketAddr")],
-                },
-                named("NetError"),
-            ),
-            net(),
-        ),
-        "std.net.socket.tcp.read" => (
-            vec![
-                parameter("stream", named("TcpStream")),
-                parameter("max_bytes", TypeExpr::primitive(PrimitiveType::Int)),
-            ],
-            result(bytes(), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.tcp.write" => (
-            vec![
-                parameter("stream", named("TcpStream")),
-                parameter("bytes", bytes()),
-            ],
-            result(TypeExpr::primitive(PrimitiveType::Int), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.tcp.shutdown" => (
-            vec![
-                parameter("stream", named("TcpStream")),
-                parameter("mode", named("ShutdownMode")),
-            ],
-            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.tcp.close" => (
-            vec![parameter("stream", named("TcpStream"))],
-            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.tcp.listener.close" => (
-            vec![parameter("listener", named("TcpListener"))],
-            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.udp.bind" => (
-            vec![parameter("url", named("Url"))],
-            result(named("UdpSocket"), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.udp.send_to" => (
-            vec![
-                parameter("socket", named("UdpSocket")),
-                parameter("bytes", bytes()),
-                parameter("peer", named("SocketAddr")),
-            ],
-            result(TypeExpr::primitive(PrimitiveType::Int), named("NetError")),
-            net(),
-        ),
-        "std.net.socket.udp.recv_from" => (
-            vec![parameter("socket", named("UdpSocket"))],
-            result(named("Datagram"), named("NetError")),
             net(),
         ),
         "std.net.addr.format_socket" => (
@@ -278,16 +336,12 @@ fn signature(path: &str) -> Signature {
             result(named("Url"), named("UrlError")),
             Vec::new(),
         ),
-        "std.net.socket.udp.close" => (
-            vec![parameter("socket", named("UdpSocket"))],
-            result(TypeExpr::primitive(PrimitiveType::Unit), named("NetError")),
-            vec!["net".into()],
-        ),
         "std.net.url.to_text" => (
             vec![parameter("url", named("Url"))],
             TypeExpr::primitive(PrimitiveType::String),
             Vec::new(),
         ),
+        _ if is_socket(path) => socket_signature(path),
         _ => unreachable!("unknown std.net value: {path}"),
     };
     Signature {
@@ -307,7 +361,7 @@ fn signature(path: &str) -> Signature {
 }
 
 fn is_p50_test_first(path: &str) -> bool {
-    matches!(path, "std.net.socket.udp.close" | "std.net.url.to_text")
+    path == "std.net.url.to_text"
 }
 fn is_p50_url_test(path: &str) -> bool {
     matches!(path, "std.net.url.build" | "std.net.url.parse")
@@ -535,7 +589,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
 enum P {
     Ptr,
     Str,
-    I64,
+    U64,
 }
 fn params(path: &str) -> Vec<P> {
     match path {
@@ -547,24 +601,30 @@ fn params(path: &str) -> Vec<P> {
         | "std.net.url.to_text"
         | "std.net.naming.error_kind"
         | "std.net.addr.format_socket"
-        | "std.net.http.client"
-        | "std.net.socket.tcp.connect"
-        | "std.net.socket.tcp.listen"
-        | "std.net.socket.tcp.accept"
-        | "std.net.socket.tcp.close"
-        | "std.net.socket.tcp.listener.close"
-        | "std.net.socket.udp.bind"
-        | "std.net.socket.udp.recv_from"
-        | "std.net.socket.udp.close" => vec![P::Ptr],
-        "std.net.http.request" | "std.net.socket.tcp.write" | "std.net.socket.tcp.shutdown" => {
-            vec![P::Ptr, P::Ptr]
-        }
-        "std.net.socket.tcp.read" => vec![P::Ptr, P::I64],
-        "std.net.socket.udp.send_to" => vec![P::Ptr, P::Ptr, P::Ptr],
+        | "std.net.http.client" => vec![P::Ptr],
+        "std.net.http.request" => vec![P::Ptr, P::Ptr],
+        _ if is_socket(path) => signature(path)
+            .parameters
+            .iter()
+            .map(|parameter| match &parameter.ty {
+                TypeExpr::Named { path, .. } if path == "UInt" => P::U64,
+                _ => P::Ptr,
+            })
+            .collect(),
         _ => unreachable!(),
     }
 }
 fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
+    let launch = LAUNCH_ROUTES
+        .iter()
+        .any(|(guarded, _)| *guarded == path)
+        .then(|| AbiParameter {
+            name: "launch_id".into(),
+            ty: AbiType::Scalar {
+                scalar: AbiScalar::U64,
+            },
+            ownership: Ownership::Copy,
+        });
     let parameters = params(path)
         .into_iter()
         .enumerate()
@@ -578,8 +638,8 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
                 P::Str => AbiType::Struct {
                     layout_id: "reml_string_t".into(),
                 },
-                P::I64 => AbiType::Scalar {
-                    scalar: AbiScalar::I64,
+                P::U64 => AbiType::Scalar {
+                    scalar: AbiScalar::U64,
                 },
             },
             ownership: if matches!(p, P::Ptr) {
@@ -588,6 +648,7 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
                 Ownership::Copy
             },
         })
+        .chain(launch)
         .collect();
     let result = if matches!(
         path,
@@ -639,11 +700,11 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
 mod tests {
     use super::*;
     #[test]
-    fn net_values_classify_25_entries_into_six_lanes() {
+    fn net_values_classify_27_entries_into_six_lanes() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 25);
-        assert_eq!(c.artifact_abis.len(), 25);
+        assert_eq!(c.surfaces.len(), 27);
+        assert_eq!(c.artifact_abis.len(), 27);
         // 署名がないと、効果の検査と、関数の値を通した失敗の変換が抜ける。
         assert!(c.frontend.iter().all(|entry| entry.signature.is_some()));
         assert!(c
@@ -701,5 +762,46 @@ mod tests {
                 ..
             } if parameters.len() == 1 && layout_id == "reml_string_t"
         ));
+    }
+
+    #[test]
+    fn launch_routes_end_with_the_launch_id() {
+        for abi in catalog_contract().artifact_abis {
+            let AbiShape::Explicit { parameters, .. } = &abi.shape else {
+                panic!("{} must have an explicit shape", abi.logical_operation)
+            };
+            let guarded = LAUNCH_ROUTES.iter().any(|(path, symbol)| {
+                *path == abi.logical_operation && *symbol == abi.providers[0].symbol
+            });
+            let last = parameters.last().map(|parameter| parameter.name.as_str());
+            assert_eq!(
+                last == Some("launch_id"),
+                guarded,
+                "{}",
+                abi.logical_operation
+            );
+        }
+    }
+
+    #[test]
+    fn waiting_socket_operations_take_a_cancellation_or_options() {
+        for entry in catalog_contract().frontend {
+            let signature = entry.signature.unwrap();
+            if !signature.id.starts_with("std-net-tcp-")
+                && !signature.id.starts_with("std-net-udp-")
+            {
+                continue;
+            }
+            let waits = signature
+                .effects
+                .effects
+                .iter()
+                .any(|effect| effect == "io.async");
+            let stoppable = signature.parameters.iter().any(|parameter| {
+                parameter.name == "cancellation"
+                    || parameter.ty == TypeExpr::named("ConnectOptions", Vec::new())
+            });
+            assert_eq!(waits, stoppable, "{}", signature.id);
+        }
     }
 }

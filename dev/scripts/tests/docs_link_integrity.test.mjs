@@ -116,7 +116,7 @@ test("仕様と実装側の判断資料を検査し、生成中の標準 API の
     const docs = [
       "libraries/std/parse/decisions/contract.md",
       "libraries/std/maintenance.md",
-      "runtime/profiles/gui/decisions/rationale.md",
+      "libraries/std/gui/decisions/rationale.md",
       "compiler/execution/decisions/inline-source.md",
       "compiler/backend/llvm/decisions/mlir-support.md",
       "spec/control/decisions/rationale.md",

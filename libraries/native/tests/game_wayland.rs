@@ -1,6 +1,6 @@
 //! CPU と Ganesh に同じ固定更新・スプライト・部品を渡す。
 use super::Metrics;
-use crate::profile_gui::{
+use crate::std_gui::{
     frame::{Canvas, FrameError, ImageId, Resources, TextId},
     game::{Button, Event, Game, Scene, Sprite},
     ui::{Action, Pointer, Size, Ui, View},

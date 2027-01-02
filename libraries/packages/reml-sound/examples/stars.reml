@@ -1,10 +1,10 @@
 module Examples.Sound.Stars
 use package(SoundUi).sound_ui as Ui
-use package(GuiProfile).profile.gui as Low
-use package(Events).events as Events
+use std.gui.native as Low
+use std.gui.events as Events
 use package(Game).game as Game
 use package(Game).game.{Binding, bind}
-use package(Draw).draw as Draw
+use std.draw as Draw
 use package(Sound).sound as Sound
 use package(Sound).sound.{Bus}
 use std.io as IO

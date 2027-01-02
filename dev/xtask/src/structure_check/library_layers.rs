@@ -15,6 +15,7 @@ use std::{
 mod executables;
 mod native;
 mod sources;
+mod vendor;
 
 pub(crate) use executables::run as check_executables;
 
@@ -68,8 +69,12 @@ struct Layers {
     c_libraries: Names,
     system_libraries: Names,
     system_frameworks: Names,
-    /// OS が標準で備えないライブラリと、それを使うモジュール。
-    external_libraries: Names,
+    /// OS が標準で備えないライブラリと、置き場所になる `vendor` のモジュール。
+    external_libraries: BTreeMap<String, String>,
+    /// 外部ライブラリのヘッダーと、置き場所になる `vendor` のモジュール。
+    external_headers: BTreeMap<String, String>,
+    /// 自作の C ライブラリと、それを使う標準モジュール。
+    native_libraries: BTreeMap<String, String>,
     /// ランタイムが使う外部のクレートと、使ってよいソースの場所。
     crates: Names,
     /// 直すきっかけごとにまとめた、使う側と使われる型またはモジュール。
@@ -407,13 +412,10 @@ fn contracts() -> Vec<StdlibContractV3> {
         official_text_catalog_contract,
         official_time_catalog_contract,
         profile_audio_catalog_contract,
-        profile_gui_catalog_contract,
         profile_host_catalog_contract,
-        profile_net_catalog_contract,
         profile_package_catalog_contract,
         profile_platform_catalog_contract,
         profile_service_catalog_contract,
-        profile_system_catalog_contract,
         profile_web_catalog_contract,
     ]
     .map(|build| build())
@@ -433,7 +435,15 @@ pub(super) fn check(repository: &Path) -> Result<(), Box<dyn Error>> {
         violations.extend(found);
         problems.extend(invalid);
     }
-    let names: Vec<_> = modules.into_iter().map(|module| module.name).collect();
+    let bindings = vendor::modules(repository)?;
+    let (found, invalid) = vendor::check(repository, &layers, &bindings)?;
+    violations.extend(found);
+    problems.extend(invalid);
+    let names: Vec<_> = modules
+        .into_iter()
+        .map(|module| module.name)
+        .chain(bindings)
+        .collect();
     problems.extend(unused(&layers, &catalog, &names));
     problems.extend(reconcile(&layers, &violations));
     problems.extend(native::check(repository, &layers)?);

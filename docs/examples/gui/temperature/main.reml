@@ -1,7 +1,7 @@
 module Examples.Temperature
 
-use package(Gui).gui as Gui
-use package(Gui).gui.{View, Column, Row, Text, TextField, Button}
+use std.gui as Gui
+use std.gui.{View, Column, Row, Text, TextField, Button}
 use std.math as Math
 use std.text.convert as Convert
 

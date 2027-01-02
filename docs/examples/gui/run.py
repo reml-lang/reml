@@ -45,10 +45,9 @@ def run(example, check, work):
         source.write_text(code.replace("fn main()", "fn interactive()") + "\n"
                           + (example / "check.reml").read_text(encoding="utf-8"), encoding="utf-8")
 
-    game = example.parent.name == "games"
-    libraries = [ROOT / ("libraries/packages/reml-game/game.reml" if game else "libraries/packages/reml-gui/gui.reml")]
-    if game or example.name in ("todo", "landscape"):
-        libraries.insert(0, ROOT / "libraries/packages/reml-draw/draw.reml")
+    libraries = []
+    if example.parent.name == "games":
+        libraries.append(ROOT / "libraries/packages/reml-game/game.reml")
     output = work / "app"
     subprocess.run([builder.resolve(), source, output, *libraries], env=env, cwd=ROOT,
                    stdout=sys.stderr, check=True, timeout=280)

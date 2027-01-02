@@ -1,6 +1,6 @@
 # 音声の型、操作と効果
 
-[宣言](catalog.rs)は `reml_contracts` の[プロファイル登録](../../../runtime/profiles/gpu-gui/api/catalog.rs)から読み込む。公開名は `profile.audio`。アプリが `reml-profile-audio` を解決すると有効になる。楽譜や演奏は公式パッケージ [reml-sound](../../packages/reml-sound/README.md)、機器の許可と実行処理は[音声ランタイム](../../../runtime/profiles/audio/README.md)が受け持つ。
+[宣言](catalog.rs)は `reml_contracts` の[プロファイル登録](../../../runtime/profiles/audio/api/catalog.rs)から読み込む。公開名は `profile.audio`。アプリが `reml-profile-audio` を解決すると有効になる。楽譜や演奏は公式パッケージ [reml-sound](../../packages/reml-sound/README.md)、機器の許可と実行処理は[音声ランタイム](../../../runtime/profiles/audio/README.md)が受け持つ。
 
 [公開契約](../../../runtime/profiles/audio/reference.md)を変える場合は、型と操作、引数と戻り値の所有権、効果を確認する。ファイルを扱う操作は `audio` に加えて `io` と `io.blocking`、窓の待機を解除する操作は `audio` と `gui` を持つ。機器へのアクセスは実行時に別途許可する。
 

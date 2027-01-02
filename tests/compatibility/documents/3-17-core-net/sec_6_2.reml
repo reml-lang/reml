@@ -1,10 +1,13 @@
-pub type Url
+pub type SocketAddress
 pub type UdpSocket
+pub type UdpOptions
 pub type Datagram
 pub type NetError
-pub type SocketAddr
+pub type Deadline
+pub type Cancellation
 
-fn bind(url: Url) -> Result<UdpSocket, NetError> // `effect {net}`
-fn send_to(socket: UdpSocket, bytes: bytes, peer: SocketAddr) -> Result<int, NetError> // `effect {net}`
-fn recv_from(socket: UdpSocket) -> Result<Datagram, NetError> // `effect {net}`
+fn bind(address: SocketAddress, options: UdpOptions) -> Result<UdpSocket, NetError> // `effect {net}`
+fn local_address(socket: UdpSocket) -> Result<SocketAddress, NetError> // `effect {net}`
+fn send_to(socket: UdpSocket, bytes: bytes, peer: SocketAddress, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<uint, NetError> // `effect {net, io.async}`
+fn receive_from(socket: UdpSocket, limit: uint, deadline: Option<Deadline>, cancellation: Cancellation) -> Result<Datagram, NetError> // `effect {net, io.async}`
 fn close(socket: UdpSocket) -> Result<(), NetError> // `effect {net}`

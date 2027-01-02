@@ -1,6 +1,6 @@
 module Examples.TicketsHigh
-use package(Gui).gui as Gui
-use package(Gui).gui.{View, Column, Row, Spacer, Text, Button}
+use std.gui as Gui
+use std.gui.{View, Column, Row, Spacer, Text, Button}
 
 type Msg = Fewer | More
 

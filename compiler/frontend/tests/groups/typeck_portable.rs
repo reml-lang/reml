@@ -12,27 +12,29 @@ mod typeck_p50_collections_function_gap_003;
 mod typeck_p50_errors_second_boundaries;
 #[path = "../typeck_p50_parse_portable_boundaries.rs"]
 mod typeck_p50_parse_portable_boundaries;
-#[path = "../typeck_p50_profile_gpu_gui_boundaries.rs"]
-mod typeck_p50_profile_gpu_gui_boundaries;
 #[path = "../typeck_p50_profile_host_boundaries.rs"]
 mod typeck_p50_profile_host_boundaries;
-#[path = "../typeck_p50_profile_net_boundaries.rs"]
-mod typeck_p50_profile_net_boundaries;
 #[path = "../typeck_p50_profile_package_boundaries.rs"]
 mod typeck_p50_profile_package_boundaries;
 #[path = "../typeck_p50_profile_platform_boundaries.rs"]
 mod typeck_p50_profile_platform_boundaries;
 #[path = "../typeck_p50_profile_service_boundaries.rs"]
 mod typeck_p50_profile_service_boundaries;
-#[path = "../typeck_p50_profile_system_signal_boundaries.rs"]
-mod typeck_p50_profile_system_signal_boundaries;
 #[path = "../typeck_p50_profile_web_boundaries.rs"]
 mod typeck_p50_profile_web_boundaries;
 #[path = "../typeck_p50_random_crypto_identity_third.rs"]
 mod typeck_p50_random_crypto_identity_third;
 #[path = "../typeck_p50_testing_portable_boundaries.rs"]
 mod typeck_p50_testing_portable_boundaries;
+#[path = "../typeck_profile_audio.rs"]
+mod typeck_profile_audio;
 #[path = "../typeck_std_gpu.rs"]
 mod typeck_std_gpu;
+#[path = "../typeck_std_gui.rs"]
+mod typeck_std_gui;
 #[path = "../typeck_std_image.rs"]
 mod typeck_std_image;
+#[path = "../typeck_std_net_sockets.rs"]
+mod typeck_std_net_sockets;
+#[path = "../typeck_std_os_signal.rs"]
+mod typeck_std_os_signal;

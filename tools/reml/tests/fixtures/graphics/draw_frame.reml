@@ -1,7 +1,7 @@
 module Drawing.Frame
-use package(GuiProfile).profile.gui as Gui
-use package(Draw).draw as Draw
-use package(Draw).draw.{DrawCommand, Rect, Color}
+use std.gui.native as Gui
+use std.draw as Draw
+use std.draw.{DrawCommand, Rect, Color}
 
 fn block(x: int) -> Rect = Draw.rect(x, 64, 12, 12)
 fn target() -> Rect = Draw.rect(136, 58, 48, 24)

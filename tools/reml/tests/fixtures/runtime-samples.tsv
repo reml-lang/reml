@@ -47,7 +47,6 @@ authoring-path-provider-semantics-smoke	execution.mir.operation_unsupported	0
 authoring-platform-portable-test-first-smoke	execution.mir.operation_unsupported	0
 authoring-platform-portable-test-second-smoke	execution.mir.operation_unsupported	0
 authoring-platform-process-types-lifecycle-smoke	execution.mir.operation_unsupported	0
-authoring-platform-signal-operation-unsupported	execution.mir.operation_unsupported	0
 authoring-random-crypto-identity-first-smoke	execution.mir.operation_unsupported	0
 authoring-random-crypto-identity-second-smoke	execution.mir.operation_unsupported	0
 authoring-random-crypto-identity-third-smoke	execution.mir.operation_unsupported	0

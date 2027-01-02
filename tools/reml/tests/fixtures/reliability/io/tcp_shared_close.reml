@@ -1,6 +1,5 @@
-use package(NetProfile).profile.net.tcp as Tcp
+use std.net.tcp as Tcp
 use std.concurrency.task as Task
-use std.net.socket.tcp as Basic
 
 fn token(cancelled: bool) -> Cancellation {
   scope jobs {
@@ -16,13 +15,13 @@ fn has_error<T>(result: Result<T, NetError>, key: string) -> bool {
   | Ok(_) -> false
 }
 
-fn profile_choices(address: SocketAddress, cancellation: Cancellation, cancelled: Cancellation) -> Result<bool, NetError> {
+fn shared_choices(address: SocketAddress, cancellation: Cancellation, cancelled: Cancellation) -> Result<bool, NetError> {
   let options: ConnectOptions = {deadline: None, cancellation: cancellation}
   var stream = try Tcp.connect(address, options)
   var second = stream
-  let cancelled_before_close = has_error(Tcp.read(stream, 1 as uint, cancelled), "profile.net.cancelled")
+  let cancelled_before_close = has_error(Tcp.read(stream, 1 as uint, cancelled), "net.cancelled")
   let _ = try Tcp.close(stream)
-  let closed = "profile.net.socket.closed"
+  let closed = "net.socket.closed"
   let closed_once = has_error(Tcp.close(second), closed)
   let closed_read = has_error(Tcp.read(stream, 1 as uint, cancellation), closed)
   let closed_write = has_error(Tcp.write(second, std.text.utf8.encode("closed"), cancelled), closed)
@@ -32,22 +31,13 @@ fn profile_choices(address: SocketAddress, cancellation: Cancellation, cancelled
   Ok(cancelled_before_close && closed_once && closed_read && closed_write && std.text.utf8.decode_lossy(eof) == "")
 }
 
-fn legacy_choices(url: Url) -> Result<bool, NetError> {
-  let stream = try Basic.connect(url)
-  let second = stream
-  let _ = try Basic.close(stream)
-  Ok(has_error(Basic.close(second), "net.address.invalid") && has_error(Basic.read(stream, 1), "net.tcp.invalid_stream"))
-}
-
 fn main() -> i64 {
   match std.os.env.get("REML_TCP_PEER") with
   | Ok(Option.Some(peer)) ->
-    match (std.net.addr.parse_socket(peer), std.net.url.parse("http://" + peer + "/")) with
-    | (Ok(address), Ok(url)) -> match profile_choices(address, token(false), token(true)) with
-      | Ok(true) -> match legacy_choices(url) with
-        | Ok(true) -> 42
-        | _ -> 3
+    match std.net.addr.parse_socket(peer) with
+    | Ok(address) -> match shared_choices(address, token(false), token(true)) with
+      | Ok(true) -> 42
       | _ -> 2
-    | _ -> 1
-  | _ -> 4
+    | Err(_) -> 1
+  | _ -> 3
 }

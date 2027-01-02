@@ -8,6 +8,9 @@ use std::{
     process::Command,
 };
 
+const LIBRARIES: &str = "libraries/native/libraries";
+const VENDOR: &str = "libraries/vendor";
+
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 #[derive(Deserialize)]
@@ -29,14 +32,23 @@ struct Imported {
     local_tree: Option<String>,
     // 元のルート全体を持たない場合の取り込み時の部分ツリー。
     subset_tree: Option<String>,
+    // 部分ツリーを使う `vendor` のモジュール。
+    vendor: Option<String>,
 }
 
 impl Imported {
     fn directory(&self, name: &str) -> String {
-        if self.subset_tree.is_some() {
-            format!("libraries/native/overlays/{name}")
-        } else {
-            format!("libraries/native/libraries/{name}")
+        match &self.vendor {
+            Some(module) => format!("{VENDOR}/{module}/{name}"),
+            None => format!("{LIBRARIES}/{name}"),
+        }
+    }
+
+    /// 取り込み元との差分を記録する台帳。
+    fn ledger(&self, name: &str) -> String {
+        match &self.vendor {
+            Some(module) => format!("{VENDOR}/{module}/sync.md"),
+            None => format!("libraries/native/sync/{name}.md"),
         }
     }
 
@@ -45,6 +57,14 @@ impl Imported {
     }
 
     fn validate(&self, name: &str) -> Result<()> {
+        if self.vendor.is_some() != self.subset_tree.is_some()
+            || self
+                .vendor
+                .iter()
+                .any(|module| module.is_empty() || !module.bytes().all(|c| c.is_ascii_lowercase()))
+        {
+            return Err(format!("{name} は vendor と subset_tree を組で指定してください").into());
+        }
         if let Some(path) = &self.path {
             if self.subset_tree.is_some() || path != &format!("libraries/{name}") {
                 return Err(format!(
@@ -132,22 +152,18 @@ fn id(dir: &Path, object: &str) -> Result<String> {
 }
 
 fn check(root: &Path, sources: &BTreeMap<String, Source>, upstream: Option<&Path>) -> Result<()> {
-    for folder in ["libraries/native/libraries", "libraries/native/overlays"] {
-        for entry in fs::read_dir(root.join(folder))? {
-            let entry = entry?;
-            if !entry.file_type()?.is_dir() {
-                continue;
-            }
-            let name = entry.file_name();
-            let expected = match sources.get(name.to_string_lossy().as_ref()) {
-                Some(Source::Imported(s)) if s.subset_tree.is_some() => "libraries/native/overlays",
-                Some(_) => "libraries/native/libraries",
-                None => "",
-            };
-            if expected != folder {
-                return Err(format!("未登録のライブラリ {}", entry.path().display()).into());
-            }
+    for entry in fs::read_dir(root.join(LIBRARIES))? {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
         }
+        let name = entry.file_name();
+        match sources.get(name.to_string_lossy().as_ref()) {
+            Some(Source::Imported(source)) if source.subset_tree.is_some() => {}
+            Some(_) => continue,
+            None => {}
+        }
+        return Err(format!("未登録のライブラリ {}", entry.path().display()).into());
     }
     for (name, source) in sources {
         let partial = matches!(source, Source::Imported(s) if s.subset_tree.is_some());
@@ -156,7 +172,7 @@ fn check(root: &Path, sources: &BTreeMap<String, Source>, upstream: Option<&Path
             || (!partial
                 && (!name.starts_with("lib")
                     || !root
-                        .join("libraries/native/libraries")
+                        .join(LIBRARIES)
                         .join(name)
                         .join("CMakeLists.txt")
                         .is_file()))
@@ -191,7 +207,7 @@ fn check(root: &Path, sources: &BTreeMap<String, Source>, upstream: Option<&Path
             return Err(format!("{name} の登録ツリーと実体 {tree} が一致しません").into());
         }
         if source.local_tree.is_some() {
-            let ledger = root.join(format!("libraries/native/sync/{name}.md"));
+            let ledger = root.join(source.ledger(name));
             if !ledger.is_file() || fs::read_to_string(ledger)?.trim().is_empty() {
                 return Err(format!("{name} の差分に反映台帳が必要です").into());
             }
@@ -207,13 +223,21 @@ fn check(root: &Path, sources: &BTreeMap<String, Source>, upstream: Option<&Path
 fn patch(root: &Path, source: &Imported, name: &str, base: &str) -> Result<Vec<u8>> {
     let path = source.directory(name);
     let commit = id(root, &format!("{base}^{{commit}}"))?;
-    // 登録時のコミットは libraries/ 新設より前のことがある。
-    // どちらの配置でもライブラリのツリー自体を比較して移動を差分に含めない。
-    let previous = path
-        .strip_prefix("libraries/")
-        .ok_or("取り込み先が不正です")?;
+    // 登録時のコミットは libraries/ や vendor の新設より前のことがある。
+    // どの配置でもライブラリのツリー自体を比較して移動を差分に含めない。
+    let directory = if source.vendor.is_some() {
+        "overlays"
+    } else {
+        "libraries"
+    };
     let base_tree = id(root, &format!("{commit}:{path}"))
-        .or_else(|_| id(root, &format!("{commit}:{previous}")))?;
+        .or_else(|_| {
+            id(
+                root,
+                &format!("{commit}:libraries/native/{directory}/{name}"),
+            )
+        })
+        .or_else(|_| id(root, &format!("{commit}:native/{directory}/{name}")))?;
     if base_tree != source.baseline() {
         return Err("指定コミットの内容が取り込み基準と異なります".into());
     }

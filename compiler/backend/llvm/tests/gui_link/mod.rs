@@ -20,17 +20,17 @@ impl Work {
         fs::write(
             &source,
             r#"
-extern void *reml_profile_gui_receive_v3(void *, void *);
-extern void *reml_profile_gui_controls_v3(void *, void *);
-extern void *reml_profile_gui_tree_v4(void *, void *);
-extern void *reml_profile_gui_fill_v3(void *, void *);
-extern void *reml_profile_gui_stop_game_v3(void *);
+extern void *reml_std_gui_receive_v1(void *, void *);
+extern void *reml_std_gui_controls_v1(void *, void *);
+extern void *reml_std_gui_tree_v1(void *, void *);
+extern void *reml_std_gui_fill_v1(void *, void *);
+extern void *reml_std_gui_stop_game_v1(void *);
 int main(void) {
-    void *(*volatile receive)(void *, void *) = reml_profile_gui_receive_v3;
-    void *(*volatile fill)(void *, void *) = reml_profile_gui_fill_v3;
-    void *(*volatile stop)(void *) = reml_profile_gui_stop_game_v3;
-    void *(*volatile controls)(void *, void *) = reml_profile_gui_controls_v3;
-    void *(*volatile tree)(void *, void *) = reml_profile_gui_tree_v4;
+    void *(*volatile receive)(void *, void *) = reml_std_gui_receive_v1;
+    void *(*volatile fill)(void *, void *) = reml_std_gui_fill_v1;
+    void *(*volatile stop)(void *) = reml_std_gui_stop_game_v1;
+    void *(*volatile controls)(void *, void *) = reml_std_gui_controls_v1;
+    void *(*volatile tree)(void *, void *) = reml_std_gui_tree_v1;
     return !(receive && fill && stop && controls && tree);
 }
 "#,

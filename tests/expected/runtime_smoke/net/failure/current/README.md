@@ -21,13 +21,6 @@
   - `Http.request` invalid response (invalid status line)
   - `Http.request` invalid response (malformed header)
   - `Http.request` invalid response (duplicate header)
-  - `Tcp.listen` invalid address
-  - `Tcp.listen` bind failed
-  - `Tcp.accept` invalid listener
-  - `Tcp.accept` failed
-  - `Tcp.close` invalid stream
-  - `TcpListener.close` invalid listener
-  - `Udp.bind` invalid address
 
 ここでは error shape の current truth だけを固定する。
 

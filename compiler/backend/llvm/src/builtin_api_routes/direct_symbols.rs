@@ -1,11 +1,11 @@
 //! Prefers generated direct symbols and classifies canonical official package and profile symbols.
 use super::{
     generated_v3_builtin, generated_v3_cli, generated_v3_collections, generated_v3_concurrency,
-    generated_v3_encode, generated_v3_errors, generated_v3_gpu, generated_v3_image, generated_v3_interop,
-    generated_v3_interop_platform, generated_v3_io, generated_v3_log, generated_v3_math,
-    generated_v3_net, generated_v3_os, generated_v3_parse, generated_v3_path,
-    generated_v3_random_crypto_identity, generated_v3_testing_tooling, generated_v3_text,
-    generated_v3_time,
+    generated_v3_encode, generated_v3_errors, generated_v3_gpu, generated_v3_gui,
+    generated_v3_image, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
+    generated_v3_log, generated_v3_math, generated_v3_net, generated_v3_os, generated_v3_parse,
+    generated_v3_path, generated_v3_random_crypto_identity, generated_v3_testing_tooling,
+    generated_v3_text, generated_v3_time,
 };
 use reml_api_ids::StdApiId;
 
@@ -72,6 +72,7 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
         .or_else(|| generated_v3_errors::resolve_direct_symbol(id.0))
         .or_else(|| resolve_io_direct_symbol(id))
         .or_else(|| generated_v3_gpu::resolve_direct_symbol(id.0))
+        .or_else(|| generated_v3_gui::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_image::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_interop::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_interop_platform::resolve_direct_symbol(id.0))
@@ -127,11 +128,9 @@ pub(super) fn resolve_runtime_profile_direct_symbol(id: StdApiId) -> Option<&'st
             return None;
         }
         reml_contracts::stdlib::v3::profile_host_direct_symbol(path)
-            .or_else(|| reml_contracts::stdlib::v3::profile_net_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_package_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_service_direct_symbol(path))
-            .or_else(|| reml_contracts::stdlib::v3::profile_system_direct_symbol(path))
-            .or_else(|| reml_contracts::stdlib::v3::profile_gpu_gui_direct_symbol(path))
+            .or_else(|| reml_contracts::stdlib::v3::profile_audio_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_platform_direct_symbol(path))
             .or_else(|| reml_contracts::stdlib::v3::profile_web_direct_symbol(path))
     })
@@ -279,21 +278,6 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.host.event.resume",
     "profile.host.event.suspend",
     "profile.host.event.terminate",
-    "profile.net.local.bind",
-    "profile.net.local.connect",
-    "profile.net.tcp.accept",
-    "profile.net.tcp.bind",
-    "profile.net.tcp.close",
-    "profile.net.tcp.connect",
-    "profile.net.tcp.local_address",
-    "profile.net.tcp.read",
-    "profile.net.tcp.shutdown",
-    "profile.net.tcp.write",
-    "profile.net.udp.bind",
-    "profile.net.udp.close",
-    "profile.net.udp.local_address",
-    "profile.net.udp.receive_from",
-    "profile.net.udp.send_to",
     "profile.package.fetch.cleanup_partial",
     "profile.package.fetch.extract",
     "profile.package.fetch.fetch",
@@ -357,12 +341,6 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.service.supervisor.status",
     "profile.service.supervisor.stop_child",
     "profile.service.supervisor.supervisor",
-    "profile.system.signal.cancellation",
-    "profile.system.signal.close",
-    "profile.system.signal.receive",
-    "profile.system.signal.restore",
-    "profile.system.signal.subscribe",
-    "profile.system.signal.termination",
     "profile.audio.apply_mix",
     "profile.audio.adjust",
     "profile.audio.control",
@@ -399,34 +377,6 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.audio.stop_all",
     "profile.audio.wait_output",
     "profile.audio.wake_at_remaining",
-    "profile.gui.accessibility",
-    "profile.gui.activate",
-    "profile.gui.application",
-    "profile.gui.clipboard",
-    "profile.gui.close",
-    "profile.gui.controls",
-    "profile.gui.tree",
-    "profile.gui.compose",
-    "profile.gui.layer",
-    "profile.gui.dispatch",
-    "profile.gui.events",
-    "profile.gui.fill",
-    "profile.gui.configure_game",
-    "profile.gui.game_frame",
-    "profile.gui.paint_image",
-    "profile.gui.paint_scene",
-    "profile.gui.paint_text",
-    "profile.gui.stop_game",
-    "profile.gui.notify",
-    "profile.gui.receive",
-    "profile.gui.redraw",
-    "profile.gui.request_close",
-    "profile.gui.resolve_close",
-    "profile.gui.select_renderer",
-    "profile.gui.set_revision",
-    "profile.gui.window",
-    "profile.gui.window_key",
-    "profile.gui.with_frame",
     "profile.web.abort",
     "profile.web.body_stream",
     "profile.web.clone",

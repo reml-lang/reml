@@ -1,7 +1,7 @@
 module Examples.Landscape
-use package(Gui).gui as Gui
-use package(Gui).gui.{View, Column, CanvasView, Button}
-use package(Draw).draw as Draw
+use std.gui as Gui
+use std.gui.{View, Column, CanvasView, Button}
+use std.draw as Draw
 
 type Msg = | Toggle
 

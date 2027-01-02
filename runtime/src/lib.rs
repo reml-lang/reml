@@ -176,7 +176,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 
 mod data_value_abi;
-use data_value_abi::{runtime_json_from_value, runtime_json_value, runtime_timestamp_value};
+use data_value_abi::{runtime_json_from_value, runtime_json_value};
 
 
 mod json_abi;
@@ -192,8 +192,6 @@ mod system_plugin_abi;
 pub use system_plugin_abi::reml_runtime_bootstrap_plugin;
 pub use net_audit_abi::{
     reml_runtime_net_http_request_audit, reml_runtime_net_http_response_audit,
-    reml_runtime_net_tcp_connect_audit, reml_runtime_net_tcp_listen_audit,
-    reml_runtime_net_udp_receive_audit, reml_runtime_net_udp_send_audit,
 };
 mod net_address_abi;
 mod net_resolver;
@@ -217,9 +215,11 @@ pub use net_http_abi::{
 mod net_socket_abi;
 mod net_socket_state;
 pub use net_socket_abi::{
-    TcpListener_u002Eclose, Tcp_u002Eaccept, Tcp_u002Eclose, Tcp_u002Econnect, Tcp_u002Elisten,
-    Tcp_u002Eread, Tcp_u002Eshutdown, Tcp_u002Ewrite, Udp_u002Ebind, Udp_u002Eclose,
-    Udp_u002Erecv_from, Udp_u002Esend_to,
+    reml_std_net_tcp_accept_v1, reml_std_net_tcp_bind_v1, reml_std_net_tcp_close_listener_v1,
+    reml_std_net_tcp_close_v1, reml_std_net_tcp_connect_v1, reml_std_net_tcp_local_address_v1,
+    reml_std_net_tcp_read_v1, reml_std_net_tcp_shutdown_v1, reml_std_net_tcp_write_v1,
+    reml_std_net_udp_bind_v1, reml_std_net_udp_close_v1, reml_std_net_udp_local_address_v1,
+    reml_std_net_udp_receive_from_v1, reml_std_net_udp_send_to_v1,
 };
 mod net_url_abi;
 pub use net_url_abi::{
@@ -228,8 +228,10 @@ pub use net_url_abi::{
 };
 mod system_signal_abi;
 pub use system_signal_abi::{
-    reml_platform_system_signal_from_runtime_info_v1, reml_platform_system_signal_raise_v1,
-    reml_platform_system_signal_send_v1, reml_platform_system_signal_wait_v1,
+    reml_platform_system_signal_raise_v1, reml_platform_system_signal_send_v1,
+    reml_std_platform_system_signal_cancellation_v1, reml_std_platform_system_signal_close_v1,
+    reml_std_platform_system_signal_receive_v1, reml_std_platform_system_signal_restore_v1,
+    reml_std_platform_system_signal_subscribe_v1, reml_std_platform_system_signal_termination_v1,
 };
 mod system_daemon_abi;
 pub use system_daemon_abi::{
@@ -517,6 +519,7 @@ pub mod io;
 pub mod lsp;
 /// Native intrinsics and audit integration.
 pub mod native;
+mod native_record;
 /// Numeric utilities for the standard library.
 #[path = "../../libraries/std/numeric/src/mod.rs"]
 pub mod numeric;
@@ -553,27 +556,13 @@ pub mod path;
 pub mod platform;
 /// Standard prelude.
 pub mod prelude;
-/// `std.gpu`: device handles, buffers, and submissions backed by Metal.
-#[path = "../../libraries/std/gpu/src/mod.rs"]
-pub mod std_gpu;
-/// `std.image`: PNG and JPEG decoding backed by ImageIO.
-#[path = "../../libraries/std/image/src/mod.rs"]
-pub mod std_image;
-#[path = "../profiles/gpu-gui/src/mod.rs"]
-mod profile_graphics;
-/// Deterministic conformance provider for `reml-profile-gui`.
-#[path = "../profiles/gui/src/mod.rs"]
-pub mod profile_gui;
-/// Deterministic runtime profile provider for `reml-profile-host`.
-#[path = "../profiles/host/src/mod.rs"]
-pub mod profile_host;
 /// 機器に依存しない音声処理と出力セッション。
 #[cfg(reml_audio)]
 #[path = "../profiles/audio/src/mod.rs"]
 pub mod profile_audio;
-/// Native network provider for `reml-profile-net`.
-#[path = "../profiles/net/src/mod.rs"]
-pub mod profile_net;
+/// Deterministic runtime profile provider for `reml-profile-host`.
+#[path = "../profiles/host/src/mod.rs"]
+pub mod profile_host;
 /// Transactional package provider for `reml-profile-package`.
 #[path = "../profiles/package/src/mod.rs"]
 pub mod profile_package;
@@ -583,9 +572,6 @@ pub mod profile_platform;
 /// Bounded HTTP service provider for `reml-profile-service`.
 #[path = "../profiles/service/src/mod.rs"]
 pub mod profile_service;
-/// Signal subscription provider for `reml-profile-system`.
-#[path = "../profiles/system/src/mod.rs"]
-pub mod profile_system;
 /// Deterministic runtime profile provider for `reml-profile-web`.
 #[path = "../profiles/web/src/mod.rs"]
 pub mod profile_web;
@@ -595,6 +581,15 @@ pub mod run_config;
 pub mod runtime;
 /// Internal capabilities for platform calls.
 pub(crate) mod runtime_capability;
+/// `std.gpu`: device handles, buffers, and submissions backed by Metal.
+#[path = "../../libraries/std/gpu/src/mod.rs"]
+pub mod std_gpu;
+/// `std.gui.native`: windows, input, drawing, and widgets.
+#[path = "../../libraries/std/gui/src/mod.rs"]
+pub mod std_gui;
+/// `std.image`: PNG and JPEG decoding backed by ImageIO.
+#[path = "../../libraries/std/image/src/mod.rs"]
+pub mod std_image;
 /// Stage checks, implemented by a shared native-independent provider.
 pub mod stage {
     pub use reml_runtime_core::stage::*;

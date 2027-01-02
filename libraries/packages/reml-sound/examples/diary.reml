@@ -1,8 +1,8 @@
 module Examples.Sound.Diary
-use package(GuiProfile).profile.gui as Low
-use package(Events).events as Events
+use std.gui.native as Low
+use std.gui.events as Events
 use package(SoundUi).sound_ui as Ui
-use package(Draw).draw as Draw
+use std.draw as Draw
 use package(Sound).sound as Sound
 
 type Screen = Ready | Recording(AudioLevel) | Retry(AudioTakeResult, int) | Saved(string, int, List<AudioRange>) | Message(string)

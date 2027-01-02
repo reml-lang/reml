@@ -3,8 +3,6 @@ set -euo pipefail
 
 workspace=${1:?未作成の出力先を指定してください}
 reml=${2:?remlの実行ファイルを指定してください}
-lock=${3:?ネットワークプロファイルの依存ロックを指定してください}
-artifact=${4:?ネットワークプロファイルの解決済み成果物を指定してください}
 fixtures=$(cd "$(dirname "$0")" && pwd -P)
 mkdir -m 700 "$workspace"
 workspace=$(cd "$workspace" && pwd -P)
@@ -31,12 +29,13 @@ run() {
 run url-mir url_ports --engine mir
 run url-aot url_ports --engine aot --backend llvm --keep-artifacts "$workspace/url-llvm"
 run socket-aot socket_auto_port --engine aot --backend llvm --keep-artifacts "$workspace/socket-llvm" \
-  --capability net --capability net.tcp.connect --trait-lock "$lock" --trait-artifact "$artifact"
+  --capability net --capability net.tcp.connect --capability net.tcp.listen \
+  --capability net.udp.bind --capability net.udp.receive --capability net.udp.send
 
 sed -n 's/^\[audit\] net\.tcp\.connect //p' "$workspace/socket-aot/audit.jsonl" | jq -es '
   map(.envelope.metadata) |
   length == 4 and
-  (map(select(.["net.outcome"] == "error" and .["error.code"] == "profile.net.tcp.invalid_destination_port") | .["net.peer"]) | sort) == ["127.0.0.1:0", "[::1]:0"] and
+  (map(select(.["net.outcome"] == "error" and .["error.code"] == "net.tcp.invalid_destination_port") | .["net.peer"]) | sort) == ["127.0.0.1:0", "[::1]:0"] and
   (map(select(.["net.outcome"] == "success" and (.["net.peer"] | endswith(":0") | not))) | length) == 2
 ' > "$workspace/audit-check.json"
 printf '%s\n' 'URLのポート境界、IPv4・IPv6・ワイルドカードの自動割り当て、ポート0の宛先拒否を照合しました。'

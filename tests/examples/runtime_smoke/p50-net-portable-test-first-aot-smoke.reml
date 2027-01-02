@@ -1,7 +1,7 @@
 module Runtime.Smoke.P50NetPortableTestFirstAot
 
 use std.net.url as Url
-use std.net.socket.udp as Udp
+use std.net.udp as Udp
 
 fn close_socket(socket: UdpSocket) -> Result<(), NetError> !{net} {
   Udp.close(socket)

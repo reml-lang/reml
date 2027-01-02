@@ -24,7 +24,6 @@ pub(super) struct SocketState<S> {
 
 enum SocketSlot<S> {
     Open(S),
-    Transferred,
     Closed,
 }
 
@@ -32,7 +31,7 @@ impl<S> SocketSlot<S> {
     fn open(&self) -> Result<&S, SocketError> {
         match self {
             Self::Open(socket) => Ok(socket),
-            Self::Transferred | Self::Closed => Err(SocketError::Closed),
+            Self::Closed => Err(SocketError::Closed),
         }
     }
 }
@@ -50,33 +49,17 @@ impl<S> SocketState<S> {
     }
 
     pub(super) fn take(&self) -> Result<S, SocketError> {
-        self.detach(SocketSlot::Closed, |_| Ok(()))
+        self.transfer(|_| Ok(()))
     }
 
+    /// Hands the socket to another owner after `prepare` succeeds. This handle is closed.
     pub(super) fn transfer(
         &self,
         prepare: impl FnOnce(&S) -> io::Result<()>,
     ) -> Result<S, SocketError> {
-        self.detach(SocketSlot::Transferred, prepare)
-    }
-
-    pub(super) fn finish_legacy_transfer(&self) -> bool {
-        let mut state = self.socket.lock().unwrap();
-        if matches!(*state, SocketSlot::Transferred) {
-            *state = SocketSlot::Closed;
-            return true;
-        }
-        false
-    }
-
-    fn detach(
-        &self,
-        next: SocketSlot<S>,
-        prepare: impl FnOnce(&S) -> io::Result<()>,
-    ) -> Result<S, SocketError> {
         let mut state = self.socket.lock().unwrap();
         prepare(state.open()?).map_err(SocketError::Io)?;
-        let SocketSlot::Open(socket) = std::mem::replace(&mut *state, next) else {
+        let SocketSlot::Open(socket) = std::mem::replace(&mut *state, SocketSlot::Closed) else {
             unreachable!("ロック内で確認したソケット")
         };
         self.changed.notify_all();

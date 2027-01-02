@@ -1,4 +1,4 @@
-//! 公開 CLI だけを使い、GUI・音声プロファイル、任意の Reml ライブラリ、アプリを順に解決する。
+//! 公開 CLI だけを使い、音声プロファイル、任意の Reml ライブラリ、アプリを順に解決する。
 use reml_contracts::stdlib::v3::graphics_profile_abi;
 use reml_contracts::trait_environment::{
     trait_artifact_sha256, PackageIdentity, PackageResolutionLock, ResolvedDependencyEdge,
@@ -46,7 +46,6 @@ fn execute(command: &mut Command) -> Result<()> {
 #[derive(Default)]
 struct Packages {
     virtual_audio: bool,
-    virtual_gui: bool,
     nodes: Vec<ResolvedPackageNode>,
     imports: Vec<ResolvedDependencyEdge>,
     environments: Vec<PathBuf>,
@@ -88,9 +87,7 @@ impl Packages {
             .arg("--emit-trait-artifact")
             .arg(&env);
         if let Some(abi) = graphics_profile_abi(name) {
-            let provider = if self.virtual_audio && name == "reml-profile-audio"
-                || self.virtual_gui && name == "reml-profile-gui"
-            {
+            let provider = if self.virtual_audio {
                 "conformance"
             } else {
                 "system"
@@ -150,19 +147,16 @@ impl Packages {
 
 fn main() -> Result<()> {
     let mut input = env::args_os().skip(1).peekable();
-    const USAGE: &str = "使い方: gui_build [--virtual-audio] [--virtual-gui] [--capability ID] アプリ.reml 新しい出力先 [music.reml] [sound.reml] [graph.reml] [performance.reml] [processor.reml] [draw.reml] [scene3d.reml] [gui.reml] [game.reml] [sound_ui.reml] [sound_view.reml]";
+    const USAGE: &str = "使い方: gui_build [--virtual-audio] [--capability ID] アプリ.reml 新しい出力先 [music.reml] [sound.reml] [graph.reml] [performance.reml] [processor.reml] [scene3d.reml] [game.reml] [sound_ui.reml] [sound_view.reml]";
     if input.peek().is_some_and(|s| s == "--help") {
         println!("{USAGE}");
         return Ok(());
     }
     let mut virtual_audio = false;
-    let mut virtual_gui = false;
     let mut grants = Vec::new();
     loop {
         if input.next_if(|s| s == "--virtual-audio").is_some() {
             virtual_audio = true;
-        } else if input.next_if(|s| s == "--virtual-gui").is_some() {
-            virtual_gui = true;
         } else if input.next_if(|s| s == "--capability").is_some() {
             grants.push(
                 input
@@ -179,14 +173,7 @@ fn main() -> Result<()> {
         return Err(USAGE.into());
     }
     let grants: Vec<_> = grants.iter().map(String::as_str).collect();
-    let binary = build_with_provider(
-        &args[0],
-        &args[1],
-        &args[2..],
-        &grants,
-        virtual_audio,
-        virtual_gui,
-    )?;
+    let binary = build_with_provider(&args[0], &args[1], &args[2..], &grants, virtual_audio)?;
     println!("{}", binary.display());
     Ok(())
 }
@@ -203,7 +190,7 @@ fn build_with_grants(
     libraries: &[PathBuf],
     grants: &[&str],
 ) -> Result<PathBuf> {
-    build_with_provider(app, directory, libraries, grants, false, false)
+    build_with_provider(app, directory, libraries, grants, false)
 }
 
 fn build_with_provider(
@@ -212,17 +199,16 @@ fn build_with_provider(
     libraries: &[PathBuf],
     grants: &[&str],
     virtual_audio: bool,
-    virtual_gui: bool,
 ) -> Result<PathBuf> {
     let app = app.canonicalize()?;
     fs::create_dir(directory)?;
     let work = directory.canonicalize()?;
-    let (packages, gui) = prepare_packages(&work, libraries, virtual_audio, virtual_gui)?;
+    let packages = prepare_packages(&work, libraries, virtual_audio)?;
     let mut command = Command::new(tool("REML", "tools/reml", "reml")?);
     command
         .current_dir(&work)
         .args(["build", "--engine", "aot"]);
-    if gui {
+    if uses_gui(&app, libraries)? {
         command.args(["--capability", "gui"]);
     }
     for id in grants {
@@ -238,15 +224,23 @@ fn build_with_provider(
     Ok(binary.canonicalize()?)
 }
 
-fn prepare_packages(
-    work: &Path,
-    libraries: &[PathBuf],
-    virtual_audio: bool,
-    virtual_gui: bool,
-) -> Result<(Packages, bool)> {
+/// アプリかライブラリが `std.gui` か `std.draw` を使うか調べる。
+fn uses_gui(app: &Path, libraries: &[PathBuf]) -> Result<bool> {
+    for path in std::iter::once(app).chain(libraries.iter().map(PathBuf::as_path)) {
+        let source = fs::read_to_string(path)?;
+        if ["use std.gui", "use std.draw"]
+            .iter()
+            .any(|name| source.contains(name))
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn prepare_packages(work: &Path, libraries: &[PathBuf], virtual_audio: bool) -> Result<Packages> {
     let mut packages = Packages {
         virtual_audio,
-        virtual_gui,
         ..Packages::default()
     };
     let sound = libraries.iter().any(|path| {
@@ -255,38 +249,10 @@ fn prepare_packages(
             Some("sound" | "graph" | "processor" | "performance" | "sound_ui" | "sound_view")
         )
     });
-    let gui = libraries.is_empty()
-        || libraries.iter().any(|path| {
-            matches!(
-                path.file_stem().and_then(|s| s.to_str()),
-                Some("events" | "gui" | "game" | "draw" | "scene3d" | "sound_ui" | "sound_view")
-            )
-        });
-    if gui {
-        let profile = work.join("profile.reml");
-        fs::write(&profile, "module Profile.Gui\n")?;
-        packages.add(work, "GuiProfile", "reml-profile-gui", &profile)?;
-    }
     if sound {
         let profile = work.join("audio.reml");
         fs::write(&profile, "module Profile.Audio\n")?;
         packages.add(work, "AudioProfile", "reml-profile-audio", &profile)?;
-    }
-    if libraries.iter().any(|path| {
-        matches!(
-            path.file_stem().and_then(|s| s.to_str()),
-            Some("gui" | "game" | "sound_ui" | "sound_view")
-        )
-    }) && !libraries
-        .iter()
-        .any(|path| path.file_stem().and_then(|s| s.to_str()) == Some("events"))
-    {
-        let events = work.join("events.reml");
-        fs::write(
-            &events,
-            include_str!("../../../libraries/packages/reml-gui/events.reml"),
-        )?;
-        packages.add(work, "Events", "reml-events", &events)?;
     }
     let named = |name: &str| {
         libraries
@@ -303,9 +269,9 @@ fn prepare_packages(
     }
     for library in libraries {
         let (alias, name) = match library.file_stem().and_then(|s| s.to_str()) {
-            Some("events") => ("Events", "reml-events"),
-            Some("gui") => ("Gui", "reml-gui"),
-            Some("draw") => ("Draw", "reml-draw"),
+            // 試験は、標準の部品の写しに手を加えてパッケージとして使う。
+            Some("gui") if cfg!(test) => ("Gui", "reml-gui"),
+            Some("draw") if cfg!(test) => ("Draw", "reml-draw"),
             Some("gltf") => ("Gltf", "reml-gltf"),
             Some("scene3d") => ("Scene3d", "reml-3d"),
             Some("game") => ("Game", "reml-game"),
@@ -327,7 +293,7 @@ fn prepare_packages(
         }
         packages.add(work, alias, name, &library.canonicalize()?)?;
     }
-    Ok((packages, gui))
+    Ok(packages)
 }
 
 #[cfg(test)]
