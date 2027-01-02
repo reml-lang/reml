@@ -1319,11 +1319,6 @@ impl TypecheckDriver {
                 .iter()
                 .any(|package| package.name == reml_contracts::stdlib::v3::PROFILE_SYSTEM_ID)
         });
-        let has_profile_gpu = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .graphics_profiles
-                .contains_key(reml_contracts::stdlib::v3::PROFILE_GPU_ID)
-        });
         let has_profile_gui = imported_snapshot.is_some_and(|snapshot| {
             snapshot
                 .graphics_profiles
@@ -1333,11 +1328,6 @@ impl TypecheckDriver {
             snapshot
                 .graphics_profiles
                 .contains_key(reml_contracts::stdlib::v3::PROFILE_AUDIO_ID)
-        });
-        let has_profile_media = imported_snapshot.is_some_and(|snapshot| {
-            snapshot
-                .graphics_profiles
-                .contains_key(reml_contracts::stdlib::v3::PROFILE_MEDIA_ID)
         });
         let has_profile_platform = imported_snapshot.is_some_and(|snapshot| {
             snapshot
@@ -1399,17 +1389,11 @@ impl TypecheckDriver {
         if has_profile_system {
             stdlib_surface::types::apply_profile_system_types(&mut module_env);
         }
-        if has_profile_gpu {
-            stdlib_surface::types::apply_profile_gpu_types(&mut module_env);
-        }
         if has_profile_gui {
             stdlib_surface::types::apply_profile_gui_types(&mut module_env);
         }
         if has_profile_audio {
             stdlib_surface::types::apply_profile_audio_types(&mut module_env);
-        }
-        if has_profile_media {
-            stdlib_surface::types::apply_profile_media_types(&mut module_env);
         }
         if has_profile_platform {
             stdlib_surface::types::apply_profile_platform_types(&mut module_env);
@@ -1432,7 +1416,6 @@ impl TypecheckDriver {
                         | reml_contracts::stdlib::v3::PROFILE_PACKAGE_ID
                         | reml_contracts::stdlib::v3::PROFILE_SERVICE_ID
                         | reml_contracts::stdlib::v3::PROFILE_SYSTEM_ID
-                        | reml_contracts::stdlib::v3::PROFILE_GPU_ID
                         | reml_contracts::stdlib::v3::PROFILE_GUI_ID
                         | reml_contracts::stdlib::v3::PROFILE_PLATFORM_ID
                         | reml_contracts::stdlib::v3::PROFILE_WEB_ID
@@ -1574,10 +1557,6 @@ impl TypecheckDriver {
             stdlib_surface::values::apply_profile_system_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-system contract");
         }
-        if has_profile_gpu {
-            stdlib_surface::values::apply_profile_gpu_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-gpu contract");
-        }
         if has_profile_gui {
             stdlib_surface::values::apply_profile_gui_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-gui contract");
@@ -1585,10 +1564,6 @@ impl TypecheckDriver {
         if has_profile_audio {
             stdlib_surface::values::apply_profile_audio_contract(&mut module_env, &mut var_gen)
                 .expect("resolved reml-profile-audio contract");
-        }
-        if has_profile_media {
-            stdlib_surface::values::apply_profile_media_contract(&mut module_env, &mut var_gen)
-                .expect("resolved reml-profile-media contract");
         }
         if has_profile_platform {
             stdlib_surface::values::apply_profile_platform_contract(&mut module_env, &mut var_gen)

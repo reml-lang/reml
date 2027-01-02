@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 957,
-    "types": 408,
-    "constructors": 444,
-    "total": 1809
+    "values": 968,
+    "types": 419,
+    "constructors": 460,
+    "total": 1847
   },
   "entries": [
     {
@@ -1095,6 +1095,76 @@
     },
     {
       "category": "constructor",
+      "sourcePath": "GpuErrorKind.Busy",
+      "identityPath": "GpuErrorKind::Busy",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Closed",
+      "identityPath": "GpuErrorKind::Closed",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Denied",
+      "identityPath": "GpuErrorKind::Denied",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.InvalidCommands",
+      "identityPath": "GpuErrorKind::InvalidCommands",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.InvalidDescriptor",
+      "identityPath": "GpuErrorKind::InvalidDescriptor",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.InvalidLimits",
+      "identityPath": "GpuErrorKind::InvalidLimits",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.ProviderFailure",
+      "identityPath": "GpuErrorKind::ProviderFailure",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Timeout",
+      "identityPath": "GpuErrorKind::Timeout",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Unavailable",
+      "identityPath": "GpuErrorKind::Unavailable",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Unsupported",
+      "identityPath": "GpuErrorKind::Unsupported",
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
       "sourcePath": "HttpErrorKind.BodyTooLarge",
       "identityPath": "HttpErrorKind::BodyTooLarge",
       "ownerNamespace": "std.net",
@@ -1252,6 +1322,48 @@
       "sourcePath": "IdentityError.InvalidTimestamp",
       "identityPath": "IdentityError::InvalidTimestamp",
       "ownerNamespace": "std.random",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.InvalidInput",
+      "identityPath": "ImageErrorKind::InvalidInput",
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.InvalidLimit",
+      "identityPath": "ImageErrorKind::InvalidLimit",
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.LimitExceeded",
+      "identityPath": "ImageErrorKind::LimitExceeded",
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.ProviderFailure",
+      "identityPath": "ImageErrorKind::ProviderFailure",
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.UnknownFormat",
+      "identityPath": "ImageErrorKind::UnknownFormat",
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.Unsupported",
+      "identityPath": "ImageErrorKind::Unsupported",
+      "ownerNamespace": "std.image.ImageErrorKind",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3406,6 +3518,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "CommandBuffer",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "CommentPair",
       "ownerNamespace": "parse",
       "runtimeOwner": "language.prelude"
@@ -3498,6 +3616,12 @@
       "category": "type",
       "sourcePath": "DecodeLimits",
       "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "DeviceLimits",
+      "ownerNamespace": "std.gpu",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3826,6 +3950,36 @@
     },
     {
       "category": "type",
+      "sourcePath": "GpuBuffer",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuDevice",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuDeviceInfo",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuError",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuErrorKind",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Grapheme",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
@@ -3912,6 +4066,24 @@
       "category": "type",
       "sourcePath": "IdentityError",
       "ownerNamespace": "std.random",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Image",
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ImageError",
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "ImageErrorKind",
+      "ownerNamespace": "std.image",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4902,6 +5074,12 @@
       "category": "type",
       "sourcePath": "StructuredHint",
       "ownerNamespace": "std.errors.diagnostic",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Submission",
+      "ownerNamespace": "std.gpu",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -7882,6 +8060,66 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.gpu.affine_into",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.affine_into"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.close",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.close"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.devices",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.devices"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.download",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.download"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.open",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.open"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.submit",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.submit"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.upload",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.upload"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.wait",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.wait"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.with_device",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.with_device"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.zeros",
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.zeros"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.identity.uuid.format",
       "ownerNamespace": "std.identity.uuid",
       "runtimeOwner": "std.identity.uuid"
@@ -7903,6 +8141,12 @@
       "sourcePath": "std.identity.uuid.to_bytes",
       "ownerNamespace": "std.identity.uuid",
       "runtimeOwner": "std.identity.uuid"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.image.decode",
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "std.image.decode"
     },
     {
       "category": "value",

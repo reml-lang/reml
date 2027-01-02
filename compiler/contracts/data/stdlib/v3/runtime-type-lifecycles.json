@@ -1530,6 +1530,36 @@
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
       "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:GpuBuffer",
+      "canonicalName": "std.gpu.GpuBuffer",
+      "typeToken": "GpuBuffer",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gpu_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:GpuDevice",
+      "canonicalName": "std.gpu.GpuDevice",
+      "typeToken": "GpuDevice",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gpu_value_release_v1"
+    },
+    {
+      "surfaceKey": "type:Submission",
+      "canonicalName": "std.gpu.Submission",
+      "typeToken": "Submission",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_gpu_value_release_v1"
     }
   ]
 }

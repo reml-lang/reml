@@ -8,6 +8,8 @@
     "concurrency": "families/concurrency.json",
     "encode": "families/encode.json",
     "errors": "families/errors.json",
+    "gpu": "families/gpu.json",
+    "image": "families/image.json",
     "interop": "families/interop.json",
     "interop-platform": "families/interop-platform.json",
     "intrinsics": "families/intrinsics.json",
@@ -31,6 +33,8 @@
     "concurrency": 192,
     "encode": 52,
     "errors": 93,
+    "gpu": 28,
+    "image": 10,
     "interop": 108,
     "interop-platform": 30,
     "intrinsics": 73,
@@ -54,6 +58,8 @@
     "concurrency": "full_plane",
     "encode": "full_plane",
     "errors": "full_plane",
+    "gpu": "full_plane",
+    "image": "full_plane",
     "interop": "full_plane",
     "interop-platform": "full_plane",
     "intrinsics": "full_plane",
@@ -70,5 +76,5 @@
     "text": "full_plane",
     "time": "full_plane"
   },
-  "totalSurfaces": 1809
+  "totalSurfaces": 1847
 }

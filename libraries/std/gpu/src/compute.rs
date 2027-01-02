@@ -1,11 +1,11 @@
 //! GPUバッファの転送とaffineカーネルの送信。
 
-use super::{availability_error, guarded, result, AvailabilityFailure, GraphicsProfileProvider};
+use super::guarded;
 use std::ffi::c_void;
 
-#[export_name = "reml_profile_gpu_upload_v1"]
+#[export_name = "reml_std_gpu_upload_v1"]
 pub extern "C" fn upload_v1(device: *mut c_void, values: *mut c_void, launch: u64) -> *mut c_void {
-    with_compute(launch, || {
+    guarded(launch, || {
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
         return metal_compute::upload_abi(device, values);
         #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
@@ -16,9 +16,9 @@ pub extern "C" fn upload_v1(device: *mut c_void, values: *mut c_void, launch: u6
     })
 }
 
-#[export_name = "reml_profile_gpu_zeros_v1"]
+#[export_name = "reml_std_gpu_zeros_v1"]
 pub extern "C" fn zeros_v1(device: *mut c_void, count: *mut c_void, launch: u64) -> *mut c_void {
-    with_compute(launch, || {
+    guarded(launch, || {
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
         return metal_compute::zeros_abi(device, count);
         #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
@@ -29,13 +29,13 @@ pub extern "C" fn zeros_v1(device: *mut c_void, count: *mut c_void, launch: u64)
     })
 }
 
-#[export_name = "reml_profile_gpu_download_v1"]
+#[export_name = "reml_std_gpu_download_v1"]
 pub extern "C" fn download_v1(
     device: *mut c_void,
     buffer: *mut c_void,
     launch: u64,
 ) -> *mut c_void {
-    with_compute(launch, || {
+    guarded(launch, || {
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
         return metal_compute::download_abi(device, buffer);
         #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
@@ -46,7 +46,7 @@ pub extern "C" fn download_v1(
     })
 }
 
-#[export_name = "reml_profile_gpu_affine_into_v1"]
+#[export_name = "reml_std_gpu_affine_into_v1"]
 pub extern "C" fn affine_into_v1(
     device: *mut c_void,
     dst: *mut c_void,
@@ -55,7 +55,7 @@ pub extern "C" fn affine_into_v1(
     offset: *mut c_void,
     launch: u64,
 ) -> *mut c_void {
-    with_compute(launch, || {
+    guarded(launch, || {
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
         return metal_compute::affine_abi(device, dst, src, scale, offset);
         #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
@@ -66,23 +66,9 @@ pub extern "C" fn affine_into_v1(
     })
 }
 
-fn with_compute(launch: u64, operation: impl FnOnce() -> *mut c_void) -> *mut c_void {
-    guarded(launch, |provider| {
-        if provider == GraphicsProfileProvider::System {
-            operation()
-        } else {
-            unsupported()
-        }
-    })
-}
-
+#[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
 fn unsupported() -> *mut c_void {
-    unsafe {
-        result::<()>(
-            Err(availability_error(AvailabilityFailure::Unsupported)),
-            |_| std::ptr::null_mut(),
-        )
-    }
+    unsafe { super::result::<()>(Err(super::unsupported()), |_| std::ptr::null_mut()) }
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
@@ -98,7 +84,7 @@ pub(super) mod metal_compute {
     use std::sync::{Arc, Mutex, MutexGuard};
 
     #[derive(Clone, Debug)]
-    pub(in crate::profile_gpu) struct GpuBuffer {
+    pub(in crate::std_gpu) struct GpuBuffer {
         device: Arc<Mutex<DeviceState>>,
         contents: Arc<Contents>,
     }
@@ -138,21 +124,21 @@ pub(super) mod metal_compute {
     fn closed() -> GpuError {
         GpuError::new(
             GpuErrorKind::Closed,
-            "profile.gpu.closed",
+            "std.gpu.closed",
             "デバイスが無効または終了済みです。",
         )
     }
 
-    pub(in crate::profile_gpu) fn invalid(message: &'static str) -> GpuError {
+    pub(in crate::std_gpu) fn invalid(message: &'static str) -> GpuError {
         GpuError::new(
             GpuErrorKind::InvalidCommands,
-            "profile.gpu.invalid_commands",
+            "std.gpu.invalid_commands",
             message,
         )
     }
 
     fn busy(message: &'static str) -> GpuError {
-        GpuError::new(GpuErrorKind::Busy, "profile.gpu.busy", message)
+        GpuError::new(GpuErrorKind::Busy, "std.gpu.busy", message)
     }
 
     fn require_device(device: &GpuDevice, buffer: &GpuBuffer) -> Result<(), GpuError> {
@@ -170,14 +156,14 @@ pub(super) mod metal_compute {
         }
     }
 
-    pub(in crate::profile_gpu) fn upload(
+    pub(in crate::std_gpu) fn upload(
         device: &GpuDevice,
         values: &[f32],
     ) -> Result<GpuBuffer, GpuError> {
         allocate(device, values.len(), |backend| backend.upload(values))
     }
 
-    pub(in crate::profile_gpu) fn zeros(
+    pub(in crate::std_gpu) fn zeros(
         device: &GpuDevice,
         count: usize,
     ) -> Result<GpuBuffer, GpuError> {
@@ -191,9 +177,7 @@ pub(super) mod metal_compute {
     ) -> Result<GpuBuffer, GpuError> {
         let state = open_state(device)?;
         let DeviceBackend::Metal(backend) = &state.backend else {
-            return Err(super::availability_error(
-                super::AvailabilityFailure::Unsupported,
-            ));
+            return Err(super::super::unsupported());
         };
         let len = u32::try_from(count)
             .map_err(|_| invalid("要素数がGPUバッファの上限を超えています。"))?;
@@ -208,7 +192,7 @@ pub(super) mod metal_compute {
         })
     }
 
-    pub(in crate::profile_gpu) fn download(
+    pub(in crate::std_gpu) fn download(
         device: &GpuDevice,
         buffer: &GpuBuffer,
     ) -> Result<*mut c_void, GpuError> {
@@ -228,7 +212,7 @@ pub(super) mod metal_compute {
             .ok_or_else(|| metal::failure("読み戻し先のCPUバッファを確保できません。"))
     }
 
-    pub(in crate::profile_gpu) fn affine(
+    pub(in crate::std_gpu) fn affine(
         device: &GpuDevice,
         dst: &GpuBuffer,
         src: &GpuBuffer,
@@ -252,9 +236,7 @@ pub(super) mod metal_compute {
             ));
         }
         let DeviceBackend::Metal(backend) = &state.backend else {
-            return Err(super::availability_error(
-                super::AvailabilityFailure::Unsupported,
-            ));
+            return Err(super::super::unsupported());
         };
         let pending = backend.prepare_affine(&dst.buffer, &src.buffer, src.len, scale, offset)?;
         *lock_access(&src.access) = Access::InFlight;

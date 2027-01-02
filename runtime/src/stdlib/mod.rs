@@ -22,6 +22,12 @@ mod generated_v3_encode;
 #[path = "generated/v3/errors.rs"]
 mod generated_v3_errors;
 #[cfg(test)]
+#[path = "generated/v3/gpu.rs"]
+mod generated_v3_gpu;
+#[cfg(test)]
+#[path = "generated/v3/image.rs"]
+mod generated_v3_image;
+#[cfg(test)]
 #[path = "generated/v3/interop.rs"]
 mod generated_v3_interop;
 #[cfg(test)]
@@ -170,6 +176,26 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
                 }),
         )
         .chain(
+            generated_v3_gpu::EXPORTS
+                .iter()
+                .map(|export| GeneratedExpectedExport {
+                    canonical_path: export.canonical_path,
+                    symbol: export.symbol,
+                    abi_kind: export.abi_kind,
+                    checked_symbol: export.checked_symbol,
+                }),
+        )
+        .chain(
+            generated_v3_image::EXPORTS
+                .iter()
+                .map(|export| GeneratedExpectedExport {
+                    canonical_path: export.canonical_path,
+                    symbol: export.symbol,
+                    abi_kind: export.abi_kind,
+                    checked_symbol: export.checked_symbol,
+                }),
+        )
+        .chain(
             generated_v3_log::EXPORTS
                 .iter()
                 .map(|export| GeneratedExpectedExport {
@@ -290,6 +316,8 @@ mod tests {
         check!(generated_v3_io);
         check!(generated_v3_math);
         check!(generated_v3_net);
+        check!(generated_v3_gpu);
+        check!(generated_v3_image);
         check!(generated_v3_log);
         check!(generated_v3_parse);
         check!(generated_v3_path);
@@ -347,6 +375,8 @@ mod tests {
                 || super::observability::abi::owns(&export)
                 || super::errors::abi::owns(&export)
                 || super::cli::abi::owns(&export)
+                || crate::std_gpu::owns(&export)
+                || crate::std_image::owns(&export)
                 || super::os::abi::owns(&export)
                 || super::path::abi::owns(&export)
                 || super::parse::owns(&export)

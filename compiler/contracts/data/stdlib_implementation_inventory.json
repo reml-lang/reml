@@ -7,6 +7,8 @@
     "libraries/std/encode/src",
     "libraries/std/io/src",
     "libraries/std/numeric/src",
+    "libraries/std/gpu/src",
+    "libraries/std/image/src",
     "libraries/std/log/src",
     "libraries/std/parse/src",
     "libraries/std/path/src",
@@ -15,10 +17,8 @@
     "runtime/hosts/io/src",
     "runtime/profiles/audio/src",
     "runtime/profiles/gpu-gui/src",
-    "runtime/profiles/gpu/src",
     "runtime/profiles/gui/src",
     "runtime/profiles/host/src",
-    "runtime/profiles/media/src",
     "runtime/profiles/net/src",
     "runtime/profiles/package/src",
     "runtime/profiles/platform/src",
@@ -31,16 +31,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 957,
-    "types": 408,
-    "constructors": 444,
-    "total": 1809,
-    "frontendObserved": 1809,
-    "backendDirectNative": 778,
+    "values": 968,
+    "types": 419,
+    "constructors": 460,
+    "total": 1847,
+    "frontendObserved": 1847,
+    "backendDirectNative": 789,
     "backendCustomLlvm": 221,
     "backendUnclassified": 19,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 640,
+    "runtimeRustObserved": 651,
     "runtimeNativeCObserved": 123,
     "runtimeNativeHeaderObserved": 74,
     "findings": 19
@@ -3579,6 +3579,39 @@
     },
     {
       "category": "type",
+      "sourcePath": "CommandBuffer",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
       "sourcePath": "CommentPair",
       "stdApiId": null,
       "ownerNamespace": "parse",
@@ -4473,6 +4506,39 @@
       "sourcePath": "DecodeLimits",
       "stdApiId": null,
       "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "DeviceLimits",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -9057,6 +9123,501 @@
     },
     {
       "category": "type",
+      "sourcePath": "GpuBuffer",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuDevice",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuDeviceInfo",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuError",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "GpuErrorKind",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Busy",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Closed",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Denied",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.InvalidCommands",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.InvalidDescriptor",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.InvalidLimits",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.ProviderFailure",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Timeout",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Unavailable",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "GpuErrorKind.Unsupported",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu.GpuErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
       "sourcePath": "Grapheme",
       "stdApiId": null,
       "ownerNamespace": "std.text",
@@ -10281,6 +10842,303 @@
       "sourcePath": "IdentityError.InvalidTimestamp",
       "stdApiId": null,
       "ownerNamespace": "std.random",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "Image",
+      "stdApiId": null,
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "ImageError",
+      "stdApiId": null,
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "ImageErrorKind",
+      "stdApiId": null,
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.InvalidInput",
+      "stdApiId": null,
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.InvalidLimit",
+      "stdApiId": null,
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.LimitExceeded",
+      "stdApiId": null,
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.ProviderFailure",
+      "stdApiId": null,
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.UnknownFormat",
+      "stdApiId": null,
+      "ownerNamespace": "std.image.ImageErrorKind",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "ImageErrorKind.Unsupported",
+      "stdApiId": null,
+      "ownerNamespace": "std.image.ImageErrorKind",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -21963,6 +22821,39 @@
       "sourcePath": "StructuredHint",
       "stdApiId": null,
       "ownerNamespace": "std.errors.diagnostic",
+      "runtimeOwner": "language.prelude",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "not_applicable",
+        "directSymbol": null,
+        "evidence": []
+      },
+      "runtime": {
+        "candidateSymbols": [],
+        "rust": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeC": {
+          "status": "not_audited",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "not_audited",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "type",
+      "sourcePath": "Submission",
+      "stdApiId": null,
+      "ownerNamespace": "std.gpu",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -43034,6 +43925,396 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.gpu.affine_into",
+      "stdApiId": 16080591306150685852,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.affine_into",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_affine_into_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_affine_into_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/compute.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.close",
+      "stdApiId": 141008101012007122,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.close",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_close_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_close_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/mod.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.devices",
+      "stdApiId": 6879998852206979617,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.devices",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_devices_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_devices_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/mod.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.download",
+      "stdApiId": 6751310502814875966,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.download",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_download_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_download_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/compute.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.open",
+      "stdApiId": 906962547595339542,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.open",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_open_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_open_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/mod.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.submit",
+      "stdApiId": 12187723603558202854,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.submit",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_submit_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_submit_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/mod.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.upload",
+      "stdApiId": 17225510784016311115,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.upload",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_upload_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_upload_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/compute.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.wait",
+      "stdApiId": 4388753264826127323,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.wait",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_wait_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_wait_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/mod.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.with_device",
+      "stdApiId": 8867276028189704157,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.with_device",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_with_device_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_with_device_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/mod.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.gpu.zeros",
+      "stdApiId": 3097387007834003141,
+      "ownerNamespace": "std.gpu",
+      "runtimeOwner": "std.gpu.zeros",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_gpu_zeros_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_gpu_zeros_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/gpu/src/compute.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.identity.uuid.format",
       "stdApiId": 4210324712139847106,
       "ownerNamespace": "std.identity.uuid",
@@ -43176,6 +44457,45 @@
           "status": "observed",
           "evidence": [
             "runtime/src/crypto_digest.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.image.decode",
+      "stdApiId": 18226101696816061041,
+      "ownerNamespace": "std.image",
+      "runtimeOwner": "std.image.decode",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_image_decode_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/image.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_image_decode_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "libraries/std/image/src/mod.rs"
           ]
         },
         "nativeC": {

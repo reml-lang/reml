@@ -1,4 +1,4 @@
-//! GPUプロファイルの提供元選択、デバイスの所有権、送信と終了。
+//! `std.gpu` の権限確認、デバイスの所有権、送信と終了。
 
 use std::collections::BTreeMap;
 use std::ffi::c_void;
@@ -7,9 +7,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use once_cell::sync::Lazy;
-use reml_contracts::stdlib::v3::{GraphicsProfileProvider, GPU_CONFORMANCE_MASK, GPU_SYSTEM_MASK};
+use reml_mir::CapabilityStage;
 
-use crate::profile_graphics::{selected_provider, AvailabilityFailure};
+use crate::launch_capability_abi::{native_launch_grant, record_native_capability_check};
 
 mod compute;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
@@ -20,6 +20,15 @@ const DEVICE_NAME: &str = "Reml deterministic conformance GPU";
 const COMMAND_CODEC: &str = "reml.gpu.noop/1";
 const MAX_COMMAND_BYTES: usize = 1_048_576;
 const MAX_IN_FLIGHT: usize = 64;
+
+/// デバイスの実体。公開操作は必ず `System` を使う。
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Provider {
+    /// 単体試験で送信と解放の順序を固定するための仮想デバイス。
+    #[cfg_attr(not(test), allow(dead_code))]
+    Conformance,
+    System,
+}
 
 static LIVE_VALUES: AtomicUsize = AtomicUsize::new(0);
 
@@ -47,17 +56,16 @@ pub struct CommandBuffer {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum GpuErrorKind {
-    ProviderMissing = 0,
-    Unsupported = 1,
-    Unavailable = 2,
-    Denied = 3,
-    InvalidDescriptor = 4,
-    InvalidLimits = 5,
-    InvalidCommands = 6,
-    Busy = 7,
-    Timeout = 8,
-    Closed = 9,
-    ProviderFailure = 10,
+    Unsupported = 0,
+    Unavailable = 1,
+    Denied = 2,
+    InvalidDescriptor = 3,
+    InvalidLimits = 4,
+    InvalidCommands = 5,
+    Busy = 6,
+    Timeout = 7,
+    Closed = 8,
+    ProviderFailure = 9,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -140,40 +148,30 @@ fn conformance_device() -> GpuDeviceInfo {
     }
 }
 
-pub fn devices() -> Result<Vec<GpuDeviceInfo>, GpuError> {
-    list_devices(GraphicsProfileProvider::Conformance)
-}
-
-fn list_devices(provider: GraphicsProfileProvider) -> Result<Vec<GpuDeviceInfo>, GpuError> {
+fn list_devices(provider: Provider) -> Result<Vec<GpuDeviceInfo>, GpuError> {
     match provider {
-        GraphicsProfileProvider::Conformance => Ok(vec![conformance_device()]),
+        Provider::Conformance => Ok(vec![conformance_device()]),
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-        GraphicsProfileProvider::System => Ok(metal::devices()),
+        Provider::System => Ok(metal::devices()),
         #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
-        GraphicsProfileProvider::System => {
-            Err(availability_error(AvailabilityFailure::Unsupported))
-        }
+        Provider::System => Err(unsupported()),
     }
-}
-
-pub fn open(info: &GpuDeviceInfo, limits: DeviceLimits) -> Result<GpuDevice, GpuError> {
-    open_device(GraphicsProfileProvider::Conformance, info, limits)
 }
 
 fn invalid_descriptor() -> GpuError {
     GpuError::new(
         GpuErrorKind::InvalidDescriptor,
-        "profile.gpu.invalid_descriptor",
-        "指定された提供元の現在の列挙結果に一致するデバイスがありません。",
+        "std.gpu.invalid_descriptor",
+        "現在の列挙結果に一致するデバイスがありません。",
     )
 }
 
 fn open_device(
-    provider: GraphicsProfileProvider,
+    provider: Provider,
     info: &GpuDeviceInfo,
     limits: DeviceLimits,
 ) -> Result<GpuDevice, GpuError> {
-    if provider == GraphicsProfileProvider::Conformance && *info != conformance_device() {
+    if provider == Provider::Conformance && *info != conformance_device() {
         return Err(invalid_descriptor());
     }
     if limits.max_command_bytes == 0
@@ -183,18 +181,16 @@ fn open_device(
     {
         return Err(GpuError::new(
             GpuErrorKind::InvalidLimits,
-            "profile.gpu.invalid_limits",
+            "std.gpu.invalid_limits",
             "device limits exceed the provider bounds",
         ));
     }
     let backend = match provider {
-        GraphicsProfileProvider::Conformance => DeviceBackend::Conformance,
+        Provider::Conformance => DeviceBackend::Conformance,
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-        GraphicsProfileProvider::System => DeviceBackend::Metal(metal::open(info)?),
+        Provider::System => DeviceBackend::Metal(metal::open(info)?),
         #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
-        GraphicsProfileProvider::System => {
-            return Err(availability_error(AvailabilityFailure::Unsupported))
-        }
+        Provider::System => return Err(unsupported()),
     };
     Ok(GpuDevice(Arc::new(Mutex::new(DeviceState {
         backend,
@@ -213,7 +209,7 @@ pub fn submit(device: &mut GpuDevice, commands: &CommandBuffer) -> Result<Submis
     if state.closed {
         return Err(GpuError::new(
             GpuErrorKind::Closed,
-            "profile.gpu.closed",
+            "std.gpu.closed",
             "device is closed",
         ));
     }
@@ -223,14 +219,14 @@ pub fn submit(device: &mut GpuDevice, commands: &CommandBuffer) -> Result<Submis
     {
         return Err(GpuError::new(
             GpuErrorKind::InvalidCommands,
-            "profile.gpu.invalid_commands",
+            "std.gpu.invalid_commands",
             "command buffer codec, size, or payload is invalid",
         ));
     }
     if state.in_flight >= state.max_in_flight {
         return Err(GpuError::new(
             GpuErrorKind::Busy,
-            "profile.gpu.busy",
+            "std.gpu.busy",
             "in-flight submission limit reached",
         ));
     }
@@ -277,7 +273,7 @@ pub fn wait(submission: &mut Submission, expired: bool) -> Result<(), GpuError> 
 fn timeout() -> GpuError {
     GpuError::new(
         GpuErrorKind::Timeout,
-        "profile.gpu.timeout",
+        "std.gpu.timeout",
         "deadline expired before completion",
     )
 }
@@ -451,54 +447,73 @@ fn boundary_error() -> *mut c_void {
 fn invalid_boundary_value() -> GpuError {
     GpuError::new(
         GpuErrorKind::ProviderFailure,
-        "profile.gpu.provider_failure",
-        "invalid profile.gpu ABI value",
+        "std.gpu.provider_failure",
+        "invalid std.gpu ABI value",
     )
 }
 
-fn availability_error(failure: AvailabilityFailure) -> GpuError {
-    let (kind, code) = match failure {
-        AvailabilityFailure::ProviderMissing => (
-            GpuErrorKind::ProviderMissing,
-            "profile.gpu.provider_missing",
-        ),
-        AvailabilityFailure::Unsupported => (GpuErrorKind::Unsupported, "profile.gpu.unsupported"),
-        AvailabilityFailure::Unavailable => (GpuErrorKind::Unavailable, "profile.gpu.unavailable"),
-        AvailabilityFailure::Denied => (GpuErrorKind::Denied, "profile.gpu.denied"),
-    };
-    let mut error = GpuError::new(kind, code, failure.message());
-    if kind == GpuErrorKind::Denied {
-        error.context.insert("capability".into(), "gpu".into());
-    }
-    error
+fn unsupported() -> GpuError {
+    GpuError::new(
+        GpuErrorKind::Unsupported,
+        "std.gpu.unsupported",
+        "このOSとCPUの組み合わせではGPUを利用できません。",
+    )
 }
 
-fn guarded(
-    launch: u64,
-    operation: impl FnOnce(GraphicsProfileProvider) -> *mut c_void,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| {
-        let failure = match selected_provider(launch, reml_contracts::stdlib::v3::PROFILE_GPU_ID, "gpu")
-        {
-            Ok(GPU_CONFORMANCE_MASK) => return operation(GraphicsProfileProvider::Conformance),
-            Ok(GPU_SYSTEM_MASK) => return operation(GraphicsProfileProvider::System),
-            Ok(_) => AvailabilityFailure::Unavailable,
-            Err(failure) => failure,
-        };
-        unsafe { result::<()>(Err(availability_error(failure)), |_| std::ptr::null_mut()) }
+fn check_access(launch: u64) -> Result<(), GpuError> {
+    const CAPABILITY: &str = "gpu";
+    let grant = native_launch_grant(launch, CAPABILITY);
+    let outcome = if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        Err((unsupported(), "std.gpu.unsupported"))
+    } else {
+        match grant {
+            Some(Some(_)) => Ok(()),
+            Some(None) => {
+                let mut error = GpuError::new(
+                    GpuErrorKind::Denied,
+                    "std.gpu.denied",
+                    "操作に必要なCapabilityが付与されていません。",
+                );
+                error.context.insert("capability".into(), CAPABILITY.into());
+                Err((error, "execution.capability.denied"))
+            }
+            None => Err((
+                GpuError::new(
+                    GpuErrorKind::Unavailable,
+                    "std.gpu.unavailable",
+                    "起動時の権限を確認できません。",
+                ),
+                "std.gpu.unavailable",
+            )),
+        }
+    };
+    record_native_capability_check(
+        CAPABILITY,
+        CapabilityStage::Experimental.as_str(),
+        grant.flatten().map(CapabilityStage::as_str),
+        "std.gpu",
+        outcome.as_ref().err().map(|(_, code)| *code),
+    );
+    outcome.map_err(|(error, _)| error)
+}
+
+fn guarded(launch: u64, operation: impl FnOnce() -> *mut c_void) -> *mut c_void {
+    catch_unwind(AssertUnwindSafe(|| match check_access(launch) {
+        Ok(()) => operation(),
+        Err(error) => unsafe { crate::reml_result_err_payload(error_value(error)) },
     }))
     .unwrap_or_else(|_| boundary_error())
 }
 
-#[export_name = "reml_profile_gpu_devices_v2"]
-pub extern "C" fn devices_v2(launch: u64) -> *mut c_void {
-    guarded(launch, |provider| devices_for_abi(provider, Some(launch)))
+#[export_name = "reml_std_gpu_devices_v1"]
+pub extern "C" fn devices_v1(launch: u64) -> *mut c_void {
+    guarded(launch, || devices_for_abi(Provider::System, launch))
 }
 
-#[export_name = "reml_profile_gpu_open_v2"]
-pub extern "C" fn open_v2(info: *mut c_void, requested: *mut c_void, launch: u64) -> *mut c_void {
-    guarded(launch, |provider| {
-        open_for_abi(provider, info, requested, Some(launch))
+#[export_name = "reml_std_gpu_open_v1"]
+pub extern "C" fn open_v1(info: *mut c_void, requested: *mut c_void, launch: u64) -> *mut c_void {
+    guarded(launch, || {
+        open_for_abi(Provider::System, info, requested, launch)
     })
 }
 
@@ -520,21 +535,21 @@ extern "C" fn close_device_scope(owner: *mut c_void) {
     unsafe { crate::dec_ref(owner) };
 }
 
-#[export_name = "reml_profile_gpu_with_device_v1"]
+#[export_name = "reml_std_gpu_with_device_v1"]
 pub extern "C" fn with_device_v1(
     info: *mut c_void,
     requested: *mut c_void,
     body: *mut c_void,
     launch: u64,
 ) -> *mut c_void {
-    guarded(launch, |provider| unsafe {
+    guarded(launch, || unsafe {
         if reml_native_task_poll_cancellation_v1() {
             return std::ptr::null_mut();
         }
         if body.is_null() || crate::reml_get_type_tag(body) != crate::REML_TAG_CLOSURE {
             return boundary_error();
         }
-        let device = match open_abi_device(provider, info, requested, Some(launch)) {
+        let device = match open_abi_device(Provider::System, info, requested, launch) {
             Ok(device) => device,
             Err(error) => return crate::reml_result_err_payload(error_value(error)),
         };
@@ -569,14 +584,6 @@ fn run_device_scope(device: GpuDevice, body: *mut c_void) -> *mut c_void {
     }
 }
 
-#[export_name = "reml_profile_gpu_devices_v1"]
-pub extern "C" fn devices_v1() -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| {
-        devices_for_abi(GraphicsProfileProvider::Conformance, None)
-    }))
-    .unwrap_or_else(|_| boundary_error())
-}
-
 static DESCRIPTORS: Lazy<Mutex<BTreeMap<usize, (u64, GpuDeviceInfo)>>> =
     Lazy::new(|| Mutex::new(BTreeMap::new()));
 
@@ -588,7 +595,7 @@ extern "C" fn release_descriptor(record: *mut c_void) -> i32 {
     0
 }
 
-fn devices_for_abi(provider: GraphicsProfileProvider, launch: Option<u64>) -> *mut c_void {
+fn devices_for_abi(provider: Provider, launch: u64) -> *mut c_void {
     let items = match list_devices(provider) {
         Ok(items) => items,
         Err(error) => return unsafe { crate::reml_result_err_payload(error_value(error)) },
@@ -614,37 +621,26 @@ fn devices_for_abi(provider: GraphicsProfileProvider, launch: Option<u64>) -> *m
             )
         };
         records.push(record);
-        if let Some(launch) = launch {
-            // レコードの最終解放まで、値の一致だけでは代用できない生成元を保持する。
-            if !unsafe { crate::reml_object_register_finalizer(record, record, release_descriptor) }
-            {
-                for record in records {
-                    unsafe { crate::dec_ref(record) };
-                }
-                return boundary_error();
+        // レコードの最終解放まで、値の一致だけでは代用できない生成元を保持する。
+        if !unsafe { crate::reml_object_register_finalizer(record, record, release_descriptor) } {
+            for record in records {
+                unsafe { crate::dec_ref(record) };
             }
-            DESCRIPTORS
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .insert(record as usize, (launch, item));
+            return boundary_error();
         }
+        DESCRIPTORS
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(record as usize, (launch, item));
     }
     unsafe { crate::reml_result_ok_payload(crate::runtime_owned_list(records)) }
 }
 
-#[export_name = "reml_profile_gpu_open_v1"]
-pub extern "C" fn open_v1(info: *mut c_void, requested: *mut c_void) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| {
-        open_for_abi(GraphicsProfileProvider::Conformance, info, requested, None)
-    }))
-    .unwrap_or_else(|_| boundary_error())
-}
-
 fn open_for_abi(
-    provider: GraphicsProfileProvider,
+    provider: Provider,
     descriptor: *mut c_void,
     requested: *mut c_void,
-    launch: Option<u64>,
+    launch: u64,
 ) -> *mut c_void {
     unsafe {
         result(
@@ -655,28 +651,19 @@ fn open_for_abi(
 }
 
 fn open_abi_device(
-    provider: GraphicsProfileProvider,
+    provider: Provider,
     descriptor: *mut c_void,
     requested: *mut c_void,
-    launch: Option<u64>,
+    launch: u64,
 ) -> Result<GpuDevice, GpuError> {
     unsafe {
-        let expected = if let Some(launch) = launch {
-            let descriptors = DESCRIPTORS
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let Some((_, info)) = descriptors
-                .get(&(descriptor as usize))
-                .filter(|(owner, _)| *owner == launch)
-            else {
-                return Err(invalid_descriptor());
-            };
-            Some(info.clone())
-        } else {
-            None
-        };
-        let Some(info) = device_info(descriptor)
-            .filter(|info| expected.as_ref().is_none_or(|expected| expected == info))
+        let expected = DESCRIPTORS
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&(descriptor as usize))
+            .filter(|(owner, _)| *owner == launch)
+            .map(|(_, info)| info.clone());
+        let Some(info) = device_info(descriptor).filter(|info| expected.as_ref() == Some(info))
         else {
             return Err(invalid_descriptor());
         };
@@ -685,7 +672,7 @@ fn open_abi_device(
     }
 }
 
-#[export_name = "reml_profile_gpu_submit_v1"]
+#[export_name = "reml_std_gpu_submit_v1"]
 pub extern "C" fn submit_v1(device: *mut c_void, commands: *mut c_void) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
         let Some(commands) = command_buffer(commands) else {
@@ -695,14 +682,14 @@ pub extern "C" fn submit_v1(device: *mut c_void, commands: *mut c_void) -> *mut 
             GpuAbiValue::Device(device) => submit(device, &commands),
             _ => Err(GpuError::new(
                 GpuErrorKind::Closed,
-                "profile.gpu.closed",
+                "std.gpu.closed",
                 "device handle is invalid",
             )),
         })
         .unwrap_or_else(|| {
             Err(GpuError::new(
                 GpuErrorKind::Closed,
-                "profile.gpu.closed",
+                "std.gpu.closed",
                 "device handle is invalid",
             ))
         });
@@ -713,19 +700,7 @@ pub extern "C" fn submit_v1(device: *mut c_void, commands: *mut c_void) -> *mut 
     .unwrap_or_else(|_| boundary_error())
 }
 
-#[export_name = "reml_profile_gpu_wait_v1"]
-pub extern "C" fn wait_v1(submission: *mut c_void, deadline: *mut c_void) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(GpuAbiValue::Submission(mut submission)) = take_value(submission) else {
-            return boundary_error();
-        };
-        result(wait_until(&mut submission, deadline), |()| {
-            std::ptr::null_mut()
-        })
-    }))
-    .unwrap_or_else(|_| boundary_error())
-}
-
+#[cfg(test)]
 fn wait_until(submission: &mut Submission, deadline: *mut c_void) -> Result<(), GpuError> {
     start_wait(submission, deadline).finish(deadline)
 }
@@ -733,7 +708,7 @@ fn wait_until(submission: &mut Submission, deadline: *mut c_void) -> Result<(), 
 fn invalid_deadline() -> GpuError {
     GpuError::new(
         GpuErrorKind::ProviderFailure,
-        "profile.gpu.invalid_deadline",
+        "std.gpu.invalid_deadline",
         "現在の時計ではこの期限を利用できません。",
     )
 }
@@ -768,13 +743,13 @@ fn start_wait(submission: &mut Submission, deadline: *mut c_void) -> SubmissionW
     SubmissionWait::Ready(wait(submission, expired))
 }
 
-#[export_name = "reml_profile_gpu_wait_v2"]
-pub extern "C" fn wait_v2(submission: *mut c_void, deadline: *mut c_void) -> *mut c_void {
+#[export_name = "reml_std_gpu_wait_v1"]
+pub extern "C" fn wait_v1(submission: *mut c_void, deadline: *mut c_void) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
         let closed = || {
             GpuError::new(
                 GpuErrorKind::Closed,
-                "profile.gpu.closed",
+                "std.gpu.closed",
                 "送信済み処理のハンドルが無効です。",
             )
         };
@@ -789,27 +764,8 @@ pub extern "C" fn wait_v2(submission: *mut c_void, deadline: *mut c_void) -> *mu
     .unwrap_or_else(|_| boundary_error())
 }
 
-#[export_name = "reml_profile_gpu_close_v1"]
+#[export_name = "reml_std_gpu_close_v1"]
 pub extern "C" fn close_v1(device: *mut c_void) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(GpuAbiValue::Device(device)) = take_value(device) else {
-            return boundary_error();
-        };
-        if mark_device_closed(&device) == 0 {
-            result(Ok(()), |()| std::ptr::null_mut())
-        } else {
-            result::<()>(Err(GpuError::new(
-                GpuErrorKind::Busy,
-                "profile.gpu.busy",
-                "device closed with in-flight submissions; runtime retained cleanup responsibility",
-            )), |_| std::ptr::null_mut())
-        }
-    }))
-    .unwrap_or_else(|_| boundary_error())
-}
-
-#[export_name = "reml_profile_gpu_close_v2"]
-pub extern "C" fn close_v2(device: *mut c_void) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
         let Some(GpuAbiValue::Device(device)) = take_value(device) else {
             return boundary_error();
@@ -819,7 +775,7 @@ pub extern "C" fn close_v2(device: *mut c_void) -> *mut c_void {
     .unwrap_or_else(|_| boundary_error())
 }
 
-#[export_name = "reml_profile_gpu_value_release_v1"]
+#[export_name = "reml_std_gpu_value_release_v1"]
 pub extern "C" fn value_release_v1(value: *mut c_void) -> bool {
     if !ABI_OWNERS
         .lock()
@@ -833,8 +789,21 @@ pub extern "C" fn value_release_v1(value: *mut c_void) -> bool {
 }
 
 #[cfg(test)]
+pub(crate) fn owns(export: &crate::stdlib::GeneratedExpectedExport) -> bool {
+    export.canonical_path.starts_with("std.gpu.")
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
+    fn virtual_info() -> GpuDeviceInfo {
+        list_devices(Provider::Conformance).unwrap().remove(0)
+    }
+
+    fn open(info: &GpuDeviceInfo, limits: DeviceLimits) -> Result<GpuDevice, GpuError> {
+        open_device(Provider::Conformance, info, limits)
+    }
 
     #[test]
     fn scoped_device_closes_on_ok_and_err_and_preserves_body_result() {
@@ -860,7 +829,7 @@ mod tests {
                 }
             }
         }
-        let info = devices().unwrap().remove(0);
+        let info = virtual_info();
         let limits = DeviceLimits {
             max_command_bytes: 16,
             max_in_flight_submissions: 1,
@@ -884,39 +853,61 @@ mod tests {
         }
     }
 
-    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     #[test]
-    fn descriptor_from_another_launch_or_from_legacy_abi_is_rejected() {
-        let capture = || {
-            crate::launch_capability_abi::with_native_launch_capabilities(
-                "gpu@experimental".to_owned(),
-                || {
-                    crate::launch_capability_abi::reml_capture_graphics_launch_v1(
-                        GPU_CONFORMANCE_MASK,
-                    )
-                },
-            )
+    fn access_requires_a_known_launch_and_the_gpu_capability() {
+        use crate::launch_capability_abi::{
+            reml_capture_launch_capabilities_v1, reml_release_launch_capabilities_v1,
+            with_native_launch_capabilities,
         };
-        let owner_launch = capture();
-        let other_launch = capture();
-        let local = devices_v2(owner_launch);
-        let legacy = devices_v1();
+        let supported = cfg!(all(target_os = "macos", target_arch = "aarch64"));
+        for (grants, expected) in [
+            ("gpu@experimental", None),
+            ("", Some((GpuErrorKind::Denied, "std.gpu.denied"))),
+        ] {
+            let launch = with_native_launch_capabilities(grants.into(), || {
+                reml_capture_launch_capabilities_v1()
+            });
+            let expected = if supported {
+                expected
+            } else {
+                Some((GpuErrorKind::Unsupported, "std.gpu.unsupported"))
+            };
+            let actual = check_access(launch)
+                .err()
+                .map(|error| (error.kind, error.code));
+            assert_eq!(actual, expected);
+            reml_release_launch_capabilities_v1(launch);
+            if supported {
+                assert_eq!(
+                    check_access(launch).unwrap_err().kind,
+                    GpuErrorKind::Unavailable
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn descriptor_from_another_launch_is_rejected() {
+        let (owner_launch, other_launch) = (u64::MAX - 1, u64::MAX);
+        let local = devices_for_abi(Provider::Conformance, owner_launch);
         unsafe {
             let requested = crate::profile_graphics::named_record(
                 vec![crate::reml_box_i64(16), crate::reml_box_i64(1)],
                 b"max_command_bytes\x1fmax_in_flight_submissions",
             );
-            for (list, launch) in [(local, other_launch), (legacy, owner_launch)] {
-                let descriptor = crate::runtime_collect_ptr_list(crate::reml_adt_payload(list))[0];
-                let error = open_v2(descriptor, requested, launch);
-                assert!(crate::reml_is_ctor_tag(error, 1));
-                let kind =
-                    crate::reml_field_access(crate::reml_adt_payload(error), c"kind".as_ptr());
-                assert!(crate::reml_is_ctor_tag(
-                    kind,
-                    GpuErrorKind::InvalidDescriptor as i32
-                ));
-                crate::dec_ref(error);
+            for (launch, accepted) in [(other_launch, false), (owner_launch, true)] {
+                let descriptor = crate::runtime_collect_ptr_list(crate::reml_adt_payload(local))[0];
+                let outcome = open_for_abi(Provider::Conformance, descriptor, requested, launch);
+                assert_eq!(crate::reml_is_ctor_tag(outcome, 0), accepted);
+                if !accepted {
+                    let error = crate::reml_adt_payload(outcome);
+                    let kind = crate::reml_field_access(error, c"kind".as_ptr());
+                    assert!(crate::reml_is_ctor_tag(
+                        kind,
+                        GpuErrorKind::InvalidDescriptor as i32
+                    ));
+                }
+                crate::dec_ref(outcome);
             }
             let descriptor = crate::runtime_collect_ptr_list(crate::reml_adt_payload(local))[0];
             let descriptor_address = descriptor as usize;
@@ -929,18 +920,15 @@ mod tests {
                 .lock()
                 .unwrap()
                 .contains_key(&descriptor_address));
-            crate::dec_ref(legacy);
             crate::dec_ref(requested);
         }
-        crate::launch_capability_abi::reml_release_launch_capabilities_v1(owner_launch);
-        crate::launch_capability_abi::reml_release_launch_capabilities_v1(other_launch);
     }
 
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     #[test]
     #[ignore = "MetalデバイスのあるmacOS arm64実機で実行する"]
     fn metal_completion_releases_device_after_the_last_submission_owner_is_dropped() {
-        let provider = GraphicsProfileProvider::System;
+        let provider = Provider::System;
         let info = list_devices(provider).unwrap().remove(0);
         let mut device = open_device(
             provider,
@@ -971,7 +959,7 @@ mod tests {
 
     #[test]
     fn gpu_timeout_preserves_submission_and_in_flight_slot_for_retry() {
-        let info = devices().unwrap().remove(0);
+        let info = virtual_info();
         let mut device = open(
             &info,
             DeviceLimits {
@@ -1032,7 +1020,7 @@ mod tests {
 
     #[test]
     fn closing_busy_gpu_device_consumes_it_and_submission_cleans_up() {
-        let info = devices().unwrap().remove(0);
+        let info = virtual_info();
         let mut device = open(
             &info,
             DeviceLimits {
@@ -1063,7 +1051,7 @@ mod tests {
 
     #[test]
     fn provider_failure_releases_lease_and_survives_a_repeated_wait() {
-        let info = devices().unwrap().remove(0);
+        let info = virtual_info();
         let mut device = open(
             &info,
             DeviceLimits {
@@ -1084,7 +1072,7 @@ mod tests {
             SubmissionState::Conformance { outcome, .. } => {
                 *outcome = Err(GpuError::new(
                     GpuErrorKind::ProviderFailure,
-                    "profile.gpu.provider_failure",
+                    "std.gpu.provider_failure",
                     "provider did not complete the command",
                 ));
             }
@@ -1093,7 +1081,7 @@ mod tests {
         }
         let weak_device = Arc::downgrade(&device.0);
         let device = abi_value(GpuAbiValue::Device(device));
-        let closed = close_v2(device);
+        let closed = close_v1(device);
         unsafe {
             assert!(crate::reml_is_ctor_tag(closed, 0));
             crate::dec_ref(closed);
@@ -1106,7 +1094,7 @@ mod tests {
             (std::ptr::null_mut(), GpuErrorKind::ProviderFailure),
             (expired, GpuErrorKind::ProviderFailure),
         ] {
-            let result = wait_v2(submission, deadline);
+            let result = wait_v1(submission, deadline);
             unsafe {
                 assert!(crate::reml_is_ctor_tag(result, 1));
                 let error = crate::reml_adt_payload(result);
@@ -1123,7 +1111,7 @@ mod tests {
     #[test]
     fn opaque_gpu_abi_owner_is_released_once() {
         let baseline = LIVE_VALUES.load(Ordering::Relaxed);
-        let info = devices().unwrap().remove(0);
+        let info = virtual_info();
         let device = open(
             &info,
             DeviceLimits {

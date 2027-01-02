@@ -106,10 +106,9 @@ where
                 ensure_content_matches(&output.path, &checked_in, &output.content)?;
             }
             for contract in [
-                reml_contracts::stdlib::v3::profile_gpu_catalog_contract(),
+                reml_contracts::stdlib::v3::gpu_catalog_contract(),
                 reml_contracts::stdlib::v3::profile_gui_catalog_contract(),
                 reml_contracts::stdlib::v3::profile_audio_catalog_contract(),
-                reml_contracts::stdlib::v3::profile_media_catalog_contract(),
             ] {
                 reml_contracts::stdlib::v3::validate_native_record_order(&contract)?;
             }

@@ -1,10 +1,11 @@
 //! Prefers generated direct symbols and classifies canonical official package and profile symbols.
 use super::{
     generated_v3_builtin, generated_v3_cli, generated_v3_collections, generated_v3_concurrency,
-    generated_v3_encode, generated_v3_errors, generated_v3_interop, generated_v3_interop_platform,
-    generated_v3_io, generated_v3_log, generated_v3_math, generated_v3_net, generated_v3_os,
-    generated_v3_parse, generated_v3_path, generated_v3_random_crypto_identity,
-    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
+    generated_v3_encode, generated_v3_errors, generated_v3_gpu, generated_v3_image, generated_v3_interop,
+    generated_v3_interop_platform, generated_v3_io, generated_v3_log, generated_v3_math,
+    generated_v3_net, generated_v3_os, generated_v3_parse, generated_v3_path,
+    generated_v3_random_crypto_identity, generated_v3_testing_tooling, generated_v3_text,
+    generated_v3_time,
 };
 use reml_api_ids::StdApiId;
 
@@ -70,6 +71,8 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
         .or_else(|| generated_v3_encode::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_errors::resolve_direct_symbol(id.0))
         .or_else(|| resolve_io_direct_symbol(id))
+        .or_else(|| generated_v3_gpu::resolve_direct_symbol(id.0))
+        .or_else(|| generated_v3_image::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_interop::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_interop_platform::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_math::resolve_direct_symbol(id.0))
@@ -396,16 +399,6 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.audio.stop_all",
     "profile.audio.wait_output",
     "profile.audio.wake_at_remaining",
-    "profile.gpu.affine_into",
-    "profile.gpu.close",
-    "profile.gpu.devices",
-    "profile.gpu.download",
-    "profile.gpu.open",
-    "profile.gpu.submit",
-    "profile.gpu.upload",
-    "profile.gpu.wait",
-    "profile.gpu.with_device",
-    "profile.gpu.zeros",
     "profile.gui.accessibility",
     "profile.gui.activate",
     "profile.gui.application",
@@ -434,10 +427,6 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.gui.window",
     "profile.gui.window_key",
     "profile.gui.with_frame",
-    "profile.media.decode",
-    "profile.media.decoder",
-    "profile.media.decoders",
-    "profile.media.finish",
     "profile.web.abort",
     "profile.web.body_stream",
     "profile.web.clone",

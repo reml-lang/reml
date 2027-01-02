@@ -745,12 +745,10 @@ raw操作の提供契約と署名は [std.c §9.3](c/reference.md#93-raw-api)を
 | 境界 | pointerを使う目的と責務 | 正本・確認先 |
 | --- | --- | --- |
 | FFI | `extern "C"` でデータポインタや関数ポインタを渡す。ABI・署名・所有権・寿命を合わせ、必要な監査拡張APIを使う | [FFI と unsafe ブロック](../../spec/boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)と[`std.c`](c/reference.md)。元の `Ptr<u8>` / `FnPtr` の型表記・generic引数は[原始ポインタ型の分類](#d41-原始ポインタ型の分類)/F13/F27で照合する |
-| GPU / I/O | `Ptr<void>` をデバイスハンドルとして使う境界では `runtime` / `gpu` 系効果を明示し、`defer` で解放を予約する。opaque handleと実リソースの解放責任を合わせる | [GPU profile](../../runtime/profiles/gpu-gui/reference.md)とprovider契約。高水準 `profile.gpu` は独立artifactとunique resourceの契約を持つ |
+| GPU / I/O | `Ptr<void>` をデバイスハンドルとして使う境界では `runtime` / `gpu` 系効果を明示し、`defer` で解放を予約する。opaque handleと実リソースの解放責任を合わせる | [`std.gpu`](gpu/reference.md)。`std.gpu` はデバイスハンドルを公開せず、コピーできない資源として扱う |
 | GCルート | `NonNullPtr<Object>` をrootとして保持し、世代間更新を保護する。root登録と解除、更新時のbarrierの責務を分ける | [std.c §9.6](c/reference.md#96-代表ユースケースと-gc-連携)の公開 `RootGuard` 契約と実行provider |
 
-GPU profileの解決・conformance providerの成功は、任意のrawデバイスハンドルやreal GPU/OS providerの利用可能性を保証しません。
-
-`profile.gpu` の型・effect・artifact条件を、coreの `Ptr<void>` だけで満たしたことにはしないでください。
+`std.gpu` が使えても、任意のrawデバイスハンドルを扱えるとは限りません。`std.gpu` の型と効果を、`Ptr<void>` だけで満たしたことにはしないでください。
 
 GCルートについて元に記載した `runtime::register_root` / `write_barrier` は、提供先とソース表記をF13で照合中です。[`std.c`](c/reference.md)の公開 `RootGuard` と、Rust内部の `RootScope` / `Gc::pin` は同じ公開API名ではありません。
 

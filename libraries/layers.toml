@@ -47,6 +47,8 @@ builtin_names = [
 "std.io" = "std.os"
 "std.net" = "std.os"
 "std.os" = "std.os"
+"std.gpu" = "std.app"
+"std.image" = "std.app"
 "std.log" = "std.os"
 "std.platform" = "std.os"
 "std.random" = "std.os"
@@ -73,7 +75,7 @@ CPtr = "base"
 [effects]
 value = ["diagnostic", "mem", "panic", "rc", "read", "security", "test", "unicode", "unsafe", "write"]
 system = [
-  "async", "audio", "db", "ffi", "gpu", "gui", "host", "io", "media", "memory", "net", "observe",
+  "async", "audio", "db", "ffi", "gpu", "gui", "host", "io", "memory", "net", "observe",
   "platform", "process", "random", "registry", "runtime", "scheduler", "signal", "time", "web"
 ]
 
@@ -99,13 +101,13 @@ fontconfig = ["profile.gui"]
 "gobject-2.0" = ["profile.gui"]
 "pango-1.0" = ["profile.gui"]
 "pangoft2-1.0" = ["profile.gui"]
-reskia = ["profile.gui", "profile.media"]
+reskia = ["profile.gui"]
 xkbcommon = ["profile.gui"]
 
 # ランタイムが直接依存する外部のクレートと、使ってよいソースの場所。`*` はどこでもよい。空は、ソースに名前が現れないもの。
 [crates]
 base64 = ["libraries/std/encode"]
-block2 = ["runtime/profiles/gpu", "runtime/profiles/gui"]
+block2 = ["libraries/std/gpu", "runtime/profiles/gui"]
 ed25519-dalek = ["runtime/profiles/package", "runtime/src/runtime"]
 fixed_decimal = ["runtime/src/official_locale.rs"]
 getrandom = ["runtime/hosts/adapter", "runtime/src/official_archive/staging.rs"]
@@ -140,12 +142,12 @@ libloading = ["runtime/profiles/audio", "runtime/src/runtime"]
 notify = ["runtime/hosts/io"]
 num-bigint = ["libraries/std/numeric"]
 num-rational = ["libraries/std/numeric"]
-objc2 = ["runtime/profiles/audio", "runtime/profiles/gpu", "runtime/profiles/gui"]
+objc2 = ["runtime/profiles/audio", "libraries/std/gpu", "runtime/profiles/gui"]
 objc2-app-kit = ["runtime/profiles/gui"]
-objc2-core-foundation = ["runtime/profiles/gui", "runtime/profiles/media"]
-objc2-core-graphics = ["runtime/profiles/gui", "runtime/profiles/media"]
-objc2-foundation = ["runtime/profiles/audio", "runtime/profiles/gpu", "runtime/profiles/gui"]
-objc2-metal = ["runtime/profiles/gpu"]
+objc2-core-foundation = ["runtime/profiles/gui", "libraries/std/image"]
+objc2-core-graphics = ["runtime/profiles/gui", "libraries/std/image"]
+objc2-foundation = ["runtime/profiles/audio", "libraries/std/gpu", "runtime/profiles/gui"]
+objc2-metal = ["libraries/std/gpu"]
 once_cell = ["*"]
 ordered-float = ["libraries/std/numeric"]
 regex = [

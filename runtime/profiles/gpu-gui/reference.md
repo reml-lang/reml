@@ -1,8 +1,8 @@
-# GPU・GUI・media runtime profile
+# GUI runtime profile
 
-GPU、GUI、メディアの公開 API と、資源の所有権や上限を定める。使う名前空間ごとに専用のパッケージを解決し、提供元と実行先の組み合わせを選ぶ。
+GUI の公開 API と、資源の所有権や上限を定める。専用のパッケージを解決し、提供元と実行先の組み合わせを選ぶ。
 
-音声の公開型、ABI、各操作の権限は [`profile.audio`](../audio/reference.md) にまとめた。
+音声の公開型、ABI、各操作の権限は [`profile.audio`](../audio/reference.md) に、GPU の計算は [`std.gpu`](../../../libraries/std/gpu/reference.md)、画像の展開は [`std.image`](../../../libraries/std/image/reference.md) にまとめた。
 
 <a name="artifact-identity"></a>
 
@@ -10,13 +10,11 @@ GPU、GUI、メディアの公開 API と、資源の所有権や上限を定め
 
 | namespace | artifact | version | ABI |
 | --- | --- | --- | --- |
-| `profile.gpu` | `reml-profile-gpu` | `0.1.x` | `reml-profile-gpu-0.1-v3` |
 | `profile.gui` | `reml-profile-gui` | `0.1.x` | `reml-profile-gui-0.1-v4` |
-| `profile.media` | `reml-profile-media` | `0.1.x` | `reml-profile-media-0.1-v2` |
 
 frontendは、解決済みartifactのID、対応版、パッケージのチェックサム、artifactのSHA-256、ABI variantを検証した後に、対応するnamespaceの型・constructor・関数を登録する。不一致の診断には、パッケージ名、期待条件、実際の値を記録する。
 
-公開時には `reml_frontend --emit-trait-artifact` の `--package-identity` に、パッケージの識別情報と `runtime_profile` を渡す。GPUの仮想提供元を選ぶ場合の `runtime_profile` は `{"abi_variant":"reml-profile-gpu-0.1-v3","provider":"conformance"}` となる。`provider` には `conformance` または `system` を指定する。ロックのartifact SHA-256には、この宣言を含む公開済みartifactのハッシュを記録する。
+公開時には `reml_frontend --emit-trait-artifact` の `--package-identity` に、パッケージの識別情報と `runtime_profile` を渡す。GUIの仮想提供元を選ぶ場合の `runtime_profile` は `{"abi_variant":"reml-profile-gui-0.1-v4","provider":"conformance"}` となる。`provider` には `conformance` または `system` を指定する。ロックのartifact SHA-256には、この宣言を含む公開済みartifactのハッシュを記録する。
 
 次の方法で、この条件を省略してはならない。
 
@@ -24,118 +22,9 @@ frontendは、解決済みartifactのID、対応版、パッケージのチェ�
 - 別のprofileへfallbackする。
 - conformance providerを暗黙に選択する。
 
-三つの名前空間は文字列を `string` で表す。旧型名が残るカタログとの同期は課題 F174で追跡する。
+`profile.gui` は文字列を `string` で表す。旧型名が残るカタログとの同期は課題 F174で追跡する。
 
-GPUの `devices`、`open`、`with_device`、`upload`、`zeros`、`download`、`affine_into`、GUIの `application`、mediaの `decoders` と `decoder` は起動情報を受け取り、選択済み提供元と `gpu`、`gui`、`media` の権限を照合する。CLIで起動する場合、対応する権限は `--capability` で付与する。
-
-## `profile.gpu`
-
-GPU APIの署名は次のとおりである。
-
-`GpuDevice`の生成、commandの送信、`Submission`の待機、deviceの終了を別々の操作として扱う。
-
-```reml
-pub fn devices() -> Result<List<GpuDeviceInfo>, GpuError> !{gpu}
-pub fn open(device: GpuDeviceInfo, limits: DeviceLimits)
-  -> Result<GpuDevice, GpuError> !{gpu}
-pub fn with_device<T>(device: GpuDeviceInfo, limits: DeviceLimits,
-                     body: (&write GpuDevice) -> Result<T, GpuError>)
-  -> Result<T, GpuError> !{gpu}
-pub fn submit(device: &write GpuDevice, commands: CommandBuffer)
-  -> Result<Submission, GpuError> !{gpu}
-pub fn upload(device: &GpuDevice, values: &f32[*])
-  -> Result<GpuBuffer<f32>, GpuError> !{gpu, panic}
-pub fn zeros(device: &GpuDevice, count: int)
-  -> Result<GpuBuffer<f32>, GpuError> !{gpu}
-pub fn download(device: &GpuDevice, buffer: &GpuBuffer<f32>)
-  -> Result<f32[*], GpuError> !{gpu}
-pub fn affine_into(device: &write GpuDevice, dst: &write GpuBuffer<f32>,
-                   src: &GpuBuffer<f32>, scale: f32, offset: f32)
-  -> Result<Submission, GpuError> !{gpu}
-pub fn wait(submission: &write Submission, deadline: Deadline)
-  -> Result<(), GpuError> !{gpu}
-pub fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu}
-```
-
-### デバイスの記述子
-
-`GpuDeviceInfo`は、`id`、`name`、`backend`、`command_codecs`、`max_command_bytes`を持つ、provider生成のreadonly recordである。
-
-利用者が同じshapeのrecordを構築しても、その出自を信頼してはならない。
-
-`open`はartifact ID、provider generation、現在の列挙snapshotに対するdescriptor fingerprintを再検証する。
-
-### 処理の上限とコマンド
-
-利用者が指定する`DeviceLimits`は、次の範囲を満たさなければならない。
-
-providerの上限を狭めることはできるが、拡張してはならない。
-
-| field | 許される範囲 |
-| --- | --- |
-| `max_command_bytes` | 1 byte以上、1 MiB以下 |
-| `max_in_flight_submissions` | 1以上、64以下 |
-
-`CommandBuffer`は`codec: string`と`bytes: bytes`を持つ。
-
-codecはdescriptorが列挙したversioned IDであり、bytesの長さはdeviceに設定した`max_command_bytes`以下でなければならない。
-
-初期conformance providerは`reml.gpu.noop/1`だけを受理し、bytesは空、または有限個の0 byteだけとする。
-
-この契約を、任意のnative command encodingやMetal IRとの互換性へ広げない。
-
-公開LLVM AOTは列挙時にdescriptorの出自を起動IDとともに保存し、`open` で現在の列挙結果、同じ起動ID、全フィールドの一致を確認する。`reml.gpu.noop/1` の空入力とゼロバイト列を受理し、非ゼロのpayloadは処理枠を確保する前に `InvalidCommands` で拒否する。
-
-### 所有権と終了
-
-`GpuDevice`はcopyできないunique resourceである。各操作の所有権と失敗時の扱いは次のとおりである。
-
-| 操作 | 所有権と結果 |
-| --- | --- |
-| `open` | 成功時にuniqueな`GpuDevice`を生成する |
-| `submit` | deviceの可変借用は呼出中だけ有効。検証に成功したときだけ`Submission`を生成し、処理が完了するまでdevice leaseを保持させる。失敗時にin-flight slotやownerを残さない |
-| `wait` | `Submission`を呼出中だけ可変借用する。`Timeout` の後は同じ`Submission`を新しい期限で待てる。処理の成功または失敗が確定した後はその結果を再び取得できる |
-| `close` | 成否にかかわらずdeviceを消費する。未完了の処理があっても後始末をランタイムが引き受けられれば `Ok(())` を返し、安全になった時点で解放する |
-| `with_device` | `open` と同じ記述子・上限の検査を行い、成功した場合だけ本体を一度呼ぶ。本体には `&write GpuDevice` を貸し、正常終了、`Err`、パニック、取り消し、継続の破棄でデバイスを閉じる |
-
-`with_device` は本体の `Result<T, GpuError>` を返し、本体の効果を呼び出し側に加える。借用は本体の実行中に限られ、返り値に含めたり、クロージャや非同期処理へ捕捉したりできない。送信済みの処理には `close` と同じ後始末の規則を適用し、`Submission` はスコープを出た後も待機できる。
-
-v3 ABIは待機と終了に `reml_profile_gpu_wait_v2` と `reml_profile_gpu_close_v2` を使う。Remlの呼び出しでは `var` に束縛した `Submission` を `wait` に渡せる。
-
-初期の`wait`は、deadlineによって有限化した同期操作であり、effectは`!{gpu}`とする。
-
-待つ操作を並行に進めるときは、呼び出し側で`spawn`する。`Future`を返す別署名は追加しない。
-
-**署名補正の履歴:** 候補にあった`!{gpu, async}`は、予約語`async`をeffect row labelに使う形であり、構文として参照できなかった。[C1の採用決定](decisions/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-001-architecture-decision.md)で、上の同期署名へ補正した。
-
-**エラーとavailability:** `GpuError`は、操作が生成するreadonly recordであり、`kind`、`code`、`message`、`context`を持つ。
-
-`GpuErrorKind`のtagは、次の宣言順で0..10に固定する。
-
-```reml
-pub type GpuErrorKind =
-  | ProviderMissing | Unsupported | Unavailable | Denied
-  | InvalidDescriptor | InvalidLimits | InvalidCommands | Busy
-  | Timeout | Closed | ProviderFailure
-```
-
-`devices`の成功した空リストだけが「providerは利用可能だがdeviceなし」を表す。provider不在、unsupported、unavailable、deniedを空リストへ変換してはならない。
-
-### 型付きバッファと計算
-
-`GpuBuffer<T>` は長さを固定した一意所有のGPUバッファである。現在の転送と計算は `GpuBuffer<f32>` を扱う。バッファは作成時の `GpuDevice` ハンドルに属し、同じ物理デバイスを開き直した別ハンドルとの組み合わせも `InvalidCommands` になる。
-
-- `upload` はCPUの `f32[*]` の値を連続したMetal共有メモリにコピーする。元のCPUバッファはその後も使える。 `panic` 効果はCPU側の `Buffer` の借用検査に由来する。
-- `zeros` は指定した要素数のMetal共有メモリを確保し、各要素を `0.0 as f32` で初期化する。長さゼロのバッファも作れる。負の要素数や提供元の上限を超える要素数は `InvalidCommands` を返す。メモリを確保できなかった場合は `ProviderFailure` を返す。
-- `affine_into` は `dst[i] = src[i] * scale + offset` をすべての要素に適用する。乗算と加算は別々の `f32` 演算として行う。入出力は同じ長さで、別々のGPUバッファを指定する。長さゼロも有効で、計算のディスパッチを省略した `Submission` が返る。処理枠の上限は `submit` と共有する。
-- `download` はGPUの値を新しいCPUバッファにコピーする。入出力とも送信中は次の計算や読み戻しで `Busy` を返す。計算が失敗した場合、書き込み先からの読み戻しと、そのバッファを入力にする計算は `ProviderFailure` を返す。後続の計算で同じバッファへの書き込みが成功すると再び読み取れる。
-- `Submission` を手放した場合や `wait` が `Timeout` を返した場合も、Metalの処理は完了まで継続する。完了時にバッファの使用状態と処理枠を更新したうえで `wait` の結果を公開する。
-
-転送・ゼロ初期化・計算はmacOS arm64のLLVM AOTで `system` 提供元を使う。`conformance` 提供元では `Unsupported` を返す。`with_device` は両提供元で使える。実行例では長さ0・1・4103のGPU出力をCPUの参照値と全要素で照合する。 [Metalの資源保持](https://developer.apple.com/documentation/metal/mtlcommandbuffer/retainedreferences) · [GPUでアフィン変換](../../../docs/examples/numerics/gpu_affine/README.md)
-
-### macOSのsystem GPU提供元
-
-GPUの `system` 提供元はmacOS arm64のLLVM AOTでMetalのdeviceを列挙する。識別子はMetalのレジストリIDに基づく。初期codecの `reml.gpu.noop/1` は、利用者データを変更せず、提供元が所有する共有バッファへのMetal blitで送信と完了を照合する。実行中の処理は利用者がdeviceやsubmissionの所有を手放しても完了までキューを保持し、完了時に処理枠を返す。生成された実行物はsystem選択を伝える起動ABI v2を要求し、ビルド結果はLLVM IR上の選択とリンクの成功を確認して `real_os_verified` を記録する。 [Metalのコマンドバッファ](https://developer.apple.com/documentation/metal/mtlcommandbuffer)
+`application` は起動情報を受け取り、選択済み提供元と `gui` の権限を照合する。CLIで起動する場合、権限は `--capability` で付与する。
 
 ## `profile.gui`
 
@@ -204,13 +93,9 @@ wrong thread、GUI session不在、permission拒否、provider不在を区別し
 
 エラーの `code` は `profile.gui.*`。間違ったスレッドは `profile.gui.wrong_thread`、終了済みハンドルは `profile.gui.closed` で表す。
 
-<a name="gui拡張とmedia-profile"></a>
-
 ### ウィンドウ、イベント、通知、終了
 
 `reml-profile-gui@0.1.x` は [導入条件の表](#artifact-identity) の ABI v3 を使う。窓とイベントの型を追加したため、依存する成果物は再生成する。
-
-デコーダーの操作と型は [`profile.media`](#profilemedia) を参照する。
 
 ```reml
 pub fn window(application: &write Application, options: &WindowOptions)
@@ -251,7 +136,7 @@ pub fn close(application: Application) -> Result<(), GuiError> !{gui}
 
 `notify`はApplicationをconsumeせず、権限拒否を`Denied`として保持する。
 
-macOS と Linux の GUI `system` 提供元を含む実行物は起動 ABI v4を要求する。v4は同じ実行物で選んだGPUとmediaの提供元も保持する。
+macOS と Linux の GUI `system` 提供元を含む実行物は起動 ABI v4を要求する。
 
 同時に2本目のEventStreamを取得しようとすると `LimitExceeded` と `profile.gui.event_stream_active` を返す。先に取得したEventStreamを破棄すれば、新たに取得できる。
 
@@ -370,7 +255,7 @@ macOS arm64のLLVM AOTで `system` を選ぶと、Quartzのログイン済みGUI
 
 ### Linux の Wayland 提供元
 
-Linux GNU arm64 の LLVM AOT で、Wayland と Reskia を組み込んだ `system` 提供元を使える。[高水準版の試験](../../../libraries/native/tests/README.md#high-wayland)で確認した `tree`、`compose`、`layer`、`configure_game`、`game_frame` を含めて24操作を [操作別の対象](../../../runtime/profiles/gpu-gui/api/catalog.rs) に記載する。対応するランタイムとリンクに同じ `REML_GUI_RESKIA_BUILD_DIR` を指定する。[検証手順](../../../libraries/native/tests/README.md#linux-gnu-arm64-の公開-aot) を参照。対象は `profile.gui` のみ。ハードウェアや OS の異なる構成、`conformance`、`profile.gpu` と `profile.media` には適用しない。
+Linux GNU arm64 の LLVM AOT で、Wayland と Reskia を組み込んだ `system` 提供元を使える。[高水準版の試験](../../../libraries/native/tests/README.md#high-wayland)で確認した `tree`、`compose`、`layer`、`configure_game`、`game_frame` を含めて24操作を [操作別の対象](../../../runtime/profiles/gpu-gui/api/catalog.rs) に記載する。対応するランタイムとリンクに同じ `REML_GUI_RESKIA_BUILD_DIR` を指定する。[検証手順](../../../libraries/native/tests/README.md#linux-gnu-arm64-の公開-aot) を参照。ハードウェアや OS の異なる構成と `conformance` には適用しない。
 
 [AccessKit C を組み込む構成](../../../libraries/native/tests/README.md#linux-gnu-arm64-の-at-spi) では、`controls` と `tree` が表示する部品の名前、役割、有効状態、窓に対する論理矩形と操作を AT-SPI に公開する。[横並びのチケット](../../../tests/examples/gui/tickets_high.reml)では、二つのボタンの座標、操作の有効状態、割引表示を AT-SPI から確認し、Orca、Enter、ポインターで操作した。操作通知は Wayland の待機処理で受け取り、対象が有効ならポインターやキーと同じ `Activated` を送る。これは他の要素を照会する `accessibility` とは別の機能で、同操作の対応判定は変わらない。
 
@@ -388,93 +273,21 @@ CPU 描画で2枚の共有バッファがどちらも使用中の間は、最新
 
 [後続の採用決定](decisions/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-002-architecture-decision.md)では、同じGUI ABIの後方互換拡張として公開`window`を追加した。
 
-## `profile.media`
-
-`reml-profile-media` を解決してから、デコーダーを列挙・作成し、入力を処理する。`decoder` のオプションは明示する。`finish` は同じ media ABI に追加された終了操作である。 [採用決定](decisions/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-003-architecture-decision.md)
-
-```reml
-pub fn decoders(format: &MediaFormat)
-  -> Result<List<MediaDecoderInfo>, MediaError> !{media}
-pub fn decoder(format: &MediaFormat, options: &DecoderOptions)
-  -> Result<MediaDecoder, MediaError> !{media}
-pub fn decode(decoder: &write MediaDecoder, input: &bytes)
-  -> Result<List<MediaFrame>, MediaError> !{media}
-pub fn finish(decoder: MediaDecoder)
-  -> Result<List<MediaFrame>, MediaError> !{media}
-```
-
-### 入力、デコーダー、フレーム
-
-`decoders` と `decoder` は `MediaFormat` を呼び出しの間だけ共有借用する。`decode` はデコーダーを可変借用し、失敗時も借用を元に戻す。`finish` は成否にかかわらずデコーダーを消費する。
-
-利用者が構築する入力と、提供元が返す記述子・フレームを区別する。
-
-| 型 | 役割とfield |
-| --- | --- |
-| `MediaFormat` | 利用者構築record。`mime_type`、`codec` |
-| `DecoderOptions` | 利用者構築record。`max_input_bytes`、`max_frames_per_call` |
-| `MediaDecoderInfo` | provider生成readonly descriptor。`id`、`name`、`format`、`codec`、`max_input_bytes`、`max_frames_per_call` |
-| `MediaFrame` | decoderから独立したowned readonly record。`format`、`data`、`timestamp_micros`、`key_frame`。decoder leaseを保持しない |
-
-`MediaDecoder`はcopy不能なunique resourceである。
-
-`decode` は入力処理の開始前に拒否した場合、同じデコーダーに修正した入力を渡して再試行できる。失敗時は、入力を保持したり部分frameを公開したりしてはならない。
-
-`finish`は、providerに残る最終frameを順序どおりすべて含むowned listを返してdecoderを終端にする。
-
-最終drainより前にdecoder ownerを一度だけ取り出すため、codec failureやpanic境界を含め、成功・失敗とも終端になる。
-
-失敗時に部分frameを公開してはならない。
-
-無効または既にconsume済みのhandleは`Closed` / `profile.media.closed`となる。
-
-### メディアのエラーと利用可否
-
-`MediaError`は`kind`、`code`、`message`、`context`を持つ。
-
-`MediaErrorKind`のtagは、`ProviderMissing`、`Unsupported`、`Unavailable`、`Denied`、`InvalidFormat`、`InvalidOptions`、`InvalidInput`、`LimitExceeded`、`Closed`、`ProviderFailure`の宣言順で0..9に固定する。
-
-`decoders`は、利用可能なproviderに該当formatのdecoderがない場合に、成功した空リストを返す。
-
-providerのavailability failure（不在、unsupported、unavailable、denied）を空リストへ変換してはならない。
-
-### 検証用メディア提供元
-
-conformance providerは`reml.media.echo/1`だけを受理する。上限は次のとおりである。
-
-| 対象 | 上限 |
-| --- | --- |
-| 入力 | 1 MiB |
-| 1回のframe数 | 16 |
-| 1 frame | 16 MiB |
-
-このecho providerは、`decode`呼出をまたぐ部分入力をbufferしない。そのため正常な`finish`は空のowned listを返す。
-
-**実装との照合:** conformance runtimeがoptionsの0を拒否する条件と、受理するMIMEの限定を、規範上どこに位置付けるかは課題 F179で確認する。上限の記述だけから、未決定の下限やMIME条件を補わない。
-
-### macOSのsystem media提供元
-
-macOS arm64のLLVM AOTでは `system` 提供元がImageIOを照会し、利用できる静止画デコーダーを返す。対応する `(mime_type, codec)` は `("image/png", "png")` と `("image/jpeg", "jpeg")`。起動ABI v3がmediaの選択を保持し、同じ実行物のGPU選択も保持する。ビルド結果はLLVM IRで起動ABIと選択を確認し、リンク成功後に `real_os_verified` を記録する。 [ImageIOの画像入力API](https://developer.apple.com/documentation/imageio/cgimagesource)
-
-`max_input_bytes` は1以上1 MiB以下で、分割入力は1画像分の合計に適用する。`max_frames_per_call` は1とする。`decode` は途中までの画像を保持して空リストを返せる。デコーダーは入力上限で拒否した呼出より前に受理したデータを保持する。途中の画像を完結できない状態で `finish` すると `InvalidInput` を返す。
-
-出力は `mime_type = "application/x-reml-rgba8"`、`codec = "reml.media.rgba8-premultiplied/1"`。先頭8バイトは、幅と高さをこの順に格納したリトルエンディアンの32ビット符号なし整数である。後続は上の行から順に並べたsRGBのRGBA8画素で、各行にパディングを入れない。RGBはアルファで事前乗算する。`timestamp_micros` は0、`key_frame` はtrueとする。8バイトのヘッダーを含む出力が16 MiBを超える場合は、ラスタライズ前に `LimitExceeded` と `profile.media.frame_limit` を返す。
-
 <a name="providerとtarget"></a>
 
 ## 提供元と対応する実行先
 
 初期実装のsuccess証拠は、明示解決された決定的in-process conformance artifactに対するものである。
 
-このproviderは仮想device、application、window、clipboard、アクセシビリティtree、echoデコーダーを提供する。
+このproviderは仮想application、window、clipboard、アクセシビリティtreeを提供する。
 
 ビルド結果の `runtime_profiles` は、参照したパッケージと選択した提供元に加え、OS、CPU、実行方式、検証状況を記録する。
 
 | 検証状況 | 対象と証拠 |
 | --- | --- |
-| `conformance_verified` | macOS arm64・LLVM AOTで仮想デバイス、仮想ウィンドウ、echoデコーダーを検証済み |
-| `real_os_verified` | macOS arm64・LLVM AOTの `system`。MetalでGPUを列挙し、AppKitでGUI資源を扱い、ImageIOでPNGとJPEGを処理する |
+| `conformance_verified` | macOS arm64・LLVM AOTで仮想ウィンドウを検証済み |
+| `real_os_verified` | macOS arm64・LLVM AOTの `system`。AppKitでGUI資源を扱う |
 | `not_audited` | Linux GNU arm64 の Wayland 提供元全体（v4 の5操作を含む24操作を確認、3操作は未対応）、または選択した実OS提供元に必要な起動ABIをビルド時に確認できない場合。実行時に提供元がない場合は `ProviderMissing` を返す |
 | `unsupported` | 現在の提供元の対象外。Wasm配布では、ビルド時にAPIと対象を示す `profile.target.unsupported` を返す |
 
-実行時に対象外と判断した場合は `Unsupported`、起動情報を確認できない場合は `Unavailable`、必要な権限が付与されていない場合は `Denied` を返す。利用可能な提供元がGPUまたは指定形式のデコーダーを正常に照会し、該当項目がなければ `Ok([])` を返す。
+実行時に対象外と判断した場合は `Unsupported`、起動情報を確認できない場合は `Unavailable`、必要な権限が付与されていない場合は `Denied` を返す。

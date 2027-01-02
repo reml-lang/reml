@@ -40,6 +40,10 @@ mod generated_v3_concurrency;
 mod generated_v3_encode;
 #[path = "generated/stdlib_v3/errors.rs"]
 mod generated_v3_errors;
+#[path = "generated/stdlib_v3/gpu.rs"]
+mod generated_v3_gpu;
+#[path = "generated/stdlib_v3/image.rs"]
+mod generated_v3_image;
 #[path = "generated/stdlib_v3/interop.rs"]
 mod generated_v3_interop;
 #[path = "generated/stdlib_v3/interop-platform.rs"]

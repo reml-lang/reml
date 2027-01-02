@@ -1,5 +1,5 @@
-module Profiles.SystemMetal
-use package(GpuProfile).profile.gpu as Gpu
+module Gpu.SystemMetal
+use std.gpu as Gpu
 
 fn submit_and_close(info: GpuDeviceInfo) -> int {
   let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
@@ -35,5 +35,5 @@ fn main() -> int {
           | Some(info) -> if info.backend == "metal" && info.name != "" then submit_and_close(info) else 3
           | None -> 2
       }
-    | Err(error) -> if error.kind == GpuErrorKind.Denied && error.code == "profile.gpu.denied" then 43 else 1
+    | Err(error) -> if error.kind == GpuErrorKind.Denied && error.code == "std.gpu.denied" then 43 else 1
 }

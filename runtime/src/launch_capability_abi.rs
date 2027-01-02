@@ -67,32 +67,17 @@ pub extern "C" fn reml_capture_launch_capabilities_v1() -> u64 {
 /// 検証済み成果物が選んだ仮想提供元を、起動時付与とともに固定する。
 #[no_mangle]
 pub extern "C" fn reml_capture_graphics_launch_v1(graphics_providers: u64) -> u64 {
-    use reml_contracts::stdlib::v3::{
-        GPU_CONFORMANCE_MASK, GUI_CONFORMANCE_MASK, MEDIA_CONFORMANCE_MASK,
-    };
-    let conformance = GPU_CONFORMANCE_MASK | GUI_CONFORMANCE_MASK | MEDIA_CONFORMANCE_MASK;
-    reml_capture_graphics_launch_v2(graphics_providers & conformance)
-}
-
-/// Metal提供元を選んだ成果物が対応済みランタイムを要求する起動ABI。
-#[no_mangle]
-pub extern "C" fn reml_capture_graphics_launch_v2(graphics_providers: u64) -> u64 {
-    use reml_contracts::stdlib::v3::MEDIA_SYSTEM_MASK;
-    reml_capture_graphics_launch_v3(graphics_providers & !MEDIA_SYSTEM_MASK)
-}
-
-/// ImageIO提供元を選んだ成果物が対応済みランタイムを要求する起動ABI。
-#[no_mangle]
-pub extern "C" fn reml_capture_graphics_launch_v3(graphics_providers: u64) -> u64 {
-    use reml_contracts::stdlib::v3::GUI_SYSTEM_MASK;
-    reml_capture_graphics_launch_v4(graphics_providers & !GUI_SYSTEM_MASK)
+    use reml_contracts::stdlib::v3::GUI_CONFORMANCE_MASK;
+    reml_capture_graphics_launch_v4(graphics_providers & GUI_CONFORMANCE_MASK)
 }
 
 /// AppKit提供元を選んだ成果物が対応済みランタイムを要求する起動ABI。
 #[no_mangle]
 pub extern "C" fn reml_capture_graphics_launch_v4(graphics_providers: u64) -> u64 {
     use reml_contracts::stdlib::v3::{AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK};
-    reml_capture_graphics_launch_v5(graphics_providers & !(AUDIO_CONFORMANCE_MASK | AUDIO_SYSTEM_MASK))
+    reml_capture_graphics_launch_v5(
+        graphics_providers & !(AUDIO_CONFORMANCE_MASK | AUDIO_SYSTEM_MASK),
+    )
 }
 
 /// 音声を含む提供元の選択を保持する。権限は別に記録する。
@@ -347,28 +332,23 @@ mod tests {
     #[test]
     fn graphics_launch_versions_publish_only_their_provider_selections() {
         use reml_contracts::stdlib::v3::{
-            GPU_SYSTEM_MASK, GUI_CONFORMANCE_MASK, GUI_SYSTEM_MASK, MEDIA_SYSTEM_MASK,
+            AUDIO_SYSTEM_MASK, GUI_CONFORMANCE_MASK, GUI_SYSTEM_MASK,
         };
 
-        let before_gui = GPU_SYSTEM_MASK | GUI_CONFORMANCE_MASK | MEDIA_SYSTEM_MASK;
-        let selected = GPU_SYSTEM_MASK | GUI_SYSTEM_MASK | MEDIA_SYSTEM_MASK;
-        with_native_launch_capabilities("gpu@experimental,media@experimental".into(), || {
+        let gui = GUI_CONFORMANCE_MASK | GUI_SYSTEM_MASK;
+        let selected = gui | AUDIO_SYSTEM_MASK;
+        with_native_launch_capabilities("gui@experimental".into(), || {
             for (capture, expected) in [
                 (
                     reml_capture_graphics_launch_v1 as extern "C" fn(u64) -> u64,
                     GUI_CONFORMANCE_MASK,
                 ),
-                (
-                    reml_capture_graphics_launch_v2,
-                    GPU_SYSTEM_MASK | GUI_CONFORMANCE_MASK,
-                ),
-                (reml_capture_graphics_launch_v3, before_gui),
-                (reml_capture_graphics_launch_v4, selected),
+                (reml_capture_graphics_launch_v4, gui),
+                (reml_capture_graphics_launch_v5, selected),
             ] {
-                let launch = capture(selected | GUI_CONFORMANCE_MASK);
-                let expected = expected | GUI_CONFORMANCE_MASK;
+                let launch = capture(selected);
                 assert_eq!(
-                    native_graphics_launch(launch, "media"),
+                    native_graphics_launch(launch, "gui"),
                     Some((expected, Some(CapabilityStage::Experimental))),
                 );
                 reml_release_launch_capabilities_v1(launch);

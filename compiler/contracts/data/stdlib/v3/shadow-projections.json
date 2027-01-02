@@ -62,6 +62,26 @@
       "nativeSources": "runtime/native/generated/v3/errors.cmake",
       "nativeMakeSources": "runtime/native/generated/v3/errors.mk"
     },
+    "gpu": {
+      "surfaceCount": 28,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/gpu.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/gpu.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/gpu.h",
+      "nativeSources": "runtime/native/generated/v3/gpu.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/gpu.mk"
+    },
+    "image": {
+      "surfaceCount": 10,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/image.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/image.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/image.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/image.h",
+      "nativeSources": "runtime/native/generated/v3/image.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/image.mk"
+    },
     "interop": {
       "surfaceCount": 108,
       "migrationStage": "full_plane",

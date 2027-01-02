@@ -360,6 +360,30 @@
     "unique": true
   },
   {
+    "family": "generated_v3_gpu",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.GpuBuffer\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gpu.GpuBuffer",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gpu",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.GpuDevice\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gpu.GpuDevice",
+    "unique": true
+  },
+  {
+    "family": "generated_v3_gpu",
+    "managed": true,
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.Submission\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
+    "shared": false,
+    "type": "std.gpu.Submission",
+    "unique": true
+  },
+  {
     "family": "generated_v3_interop",
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.c.FfiCapability\", carrier: \"refcounted-runtime-record\", clone_strategy: \"retain\", drop_strategy: \"last-owner-release\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
@@ -1525,7 +1549,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gpu.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gpu_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.GpuDevice\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
     "token": "GpuDevice"
   },
   {
@@ -1702,26 +1726,6 @@
     "managed": null,
     "resolved": "None",
     "token": "std.platform.ManifestValidationPolicy"
-  },
-  {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.media.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_media_value_release_v1\") })",
-    "token": "MediaDecoder"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.host.MediaDecoder"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.net.MediaDecoder"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "std.platform.MediaDecoder"
   },
   {
     "managed": true,
@@ -2205,7 +2209,7 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gpu.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gpu_value_release_v1\") })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.Submission\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
     "token": "Submission"
   },
   {
@@ -2485,13 +2489,13 @@
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gpu.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gpu_value_release_v1\") })",
-    "token": "profile.gpu.GpuDevice"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.GpuDevice\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
+    "token": "std.gpu.GpuDevice"
   },
   {
     "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gpu.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gpu_value_release_v1\") })",
-    "token": "profile.gpu.Submission"
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.gpu.Submission\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_std_gpu_value_release_v1\") })",
+    "token": "std.gpu.Submission"
   },
   {
     "managed": null,
@@ -2502,11 +2506,6 @@
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.gui.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_gui_value_release_v1\") })",
     "token": "profile.gui.Application"
-  },
-  {
-    "managed": true,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.media.opaque-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_media_value_release_v1\") })",
-    "token": "profile.media.MediaDecoder"
   },
   {
     "managed": true,
@@ -2667,11 +2666,6 @@
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"profile.package.owned-value\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"reml_profile_package_value_release_v1\") })",
     "token": "profile.package.ManifestValidationPolicy"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.package.MediaDecoder"
   },
   {
     "managed": null,
@@ -2976,11 +2970,6 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.service.MediaDecoder"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
     "token": "profile.service.NetError"
   },
   {
@@ -3276,11 +3265,6 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.system.MediaDecoder"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
     "token": "profile.system.NetError"
   },
   {
@@ -3571,11 +3555,6 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.web.MediaDecoder"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
     "token": "profile.web.NetError"
   },
   {
@@ -3746,297 +3725,292 @@
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.AbortController"
+    "token": "std.gpu.AbortController"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Advisory"
+    "token": "std.gpu.Advisory"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.AdvisoryDatabase"
+    "token": "std.gpu.AdvisoryDatabase"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Application"
+    "token": "std.gpu.Application"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.CachedArtifact"
+    "token": "std.gpu.CachedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.CapabilityGrant"
+    "token": "std.gpu.CapabilityGrant"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.CapabilityManifest"
+    "token": "std.gpu.CapabilityManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.CapabilityStatus"
+    "token": "std.gpu.CapabilityStatus"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.ChildSpec"
+    "token": "std.gpu.ChildSpec"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.CleanupReport"
+    "token": "std.gpu.CleanupReport"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Clipboard"
+    "token": "std.gpu.Clipboard"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.DownloadedArtifact"
+    "token": "std.gpu.DownloadedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.EventLoop"
+    "token": "std.gpu.EventLoop"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.EventLoopOptions"
+    "token": "std.gpu.EventLoopOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.EventStream"
+    "token": "std.gpu.EventStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Host"
+    "token": "std.gpu.Host"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.HostError"
+    "token": "std.gpu.HostError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.LocalListener"
+    "token": "std.gpu.LocalListener"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.LocalStream"
+    "token": "std.gpu.LocalStream"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Lockfile"
+    "token": "std.gpu.Lockfile"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.LockfileStore"
+    "token": "std.gpu.LockfileStore"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.LockfileWriteOptions"
+    "token": "std.gpu.LockfileWriteOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.ManifestValidationPolicy"
+    "token": "std.gpu.ManifestValidationPolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.MediaDecoder"
+    "token": "std.gpu.NetError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.NetError"
+    "token": "std.gpu.PackageError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageError"
+    "token": "std.gpu.PackageIndex"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageIndex"
+    "token": "std.gpu.PackageManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageManifest"
+    "token": "std.gpu.PackageName"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageName"
+    "token": "std.gpu.PackageProfileId"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageProfileId"
+    "token": "std.gpu.PackageRelease"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageRelease"
+    "token": "std.gpu.PackageRequirement"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageRequirement"
+    "token": "std.gpu.PackageResolution"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageResolution"
+    "token": "std.gpu.PackageTree"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageTree"
+    "token": "std.gpu.PackageVersion"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PackageVersion"
+    "token": "std.gpu.PlatformError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PlatformError"
+    "token": "std.gpu.PlatformOperation"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PlatformOperation"
+    "token": "std.gpu.PlatformRequest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.PlatformRequest"
+    "token": "std.gpu.Provenance"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Provenance"
+    "token": "std.gpu.RegistryAuthority"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.RegistryAuthority"
+    "token": "std.gpu.RegistryMutationOptions"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.RegistryMutationOptions"
+    "token": "std.gpu.ReleaseChannel"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.ReleaseChannel"
+    "token": "std.gpu.ResolvePolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.ResolvePolicy"
+    "token": "std.gpu.Router"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Router"
+    "token": "std.gpu.Server"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Server"
+    "token": "std.gpu.ShutdownController"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.ShutdownController"
+    "token": "std.gpu.SignalError"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.SignalError"
+    "token": "std.gpu.SignalSubscription"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.SignalSubscription"
+    "token": "std.gpu.Supervisor"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Supervisor"
+    "token": "std.gpu.SuspendToken"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.SuspendToken"
+    "token": "std.gpu.TrustPolicy"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.TrustPolicy"
+    "token": "std.gpu.UpdateRequest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.UpdateRequest"
+    "token": "std.gpu.ValidatedManifest"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.ValidatedManifest"
+    "token": "std.gpu.VerifiedArtifact"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.VerifiedArtifact"
+    "token": "std.gpu.VersionReq"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.VersionReq"
+    "token": "std.gpu.WebResponse"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.WebResponse"
+    "token": "std.gpu.WebStorage"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.WebStorage"
+    "token": "std.gpu.Window"
   },
   {
     "managed": null,
     "resolved": "None",
-    "token": "profile.gpu.Window"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.gpu.Worker"
+    "token": "std.gpu.Worker"
   },
   {
     "managed": null,
@@ -4152,11 +4126,6 @@
     "managed": null,
     "resolved": "None",
     "token": "profile.gui.ManifestValidationPolicy"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.gui.MediaDecoder"
   },
   {
     "managed": null,
@@ -4337,305 +4306,5 @@
     "managed": null,
     "resolved": "None",
     "token": "profile.gui.Worker"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.AbortController"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Advisory"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.AdvisoryDatabase"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Application"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.CachedArtifact"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.CapabilityGrant"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.CapabilityManifest"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.CapabilityStatus"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.ChildSpec"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.CleanupReport"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Clipboard"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.DownloadedArtifact"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.EventLoop"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.EventLoopOptions"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.EventStream"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.GpuDevice"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Host"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.HostError"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.LocalListener"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.LocalStream"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Lockfile"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.LockfileStore"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.LockfileWriteOptions"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.ManifestValidationPolicy"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.NetError"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageError"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageIndex"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageManifest"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageName"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageProfileId"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageRelease"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageRequirement"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageResolution"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageTree"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PackageVersion"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PlatformError"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PlatformOperation"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.PlatformRequest"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Provenance"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.RegistryAuthority"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.RegistryMutationOptions"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.ReleaseChannel"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.ResolvePolicy"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Router"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Server"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.ShutdownController"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.SignalError"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.SignalSubscription"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Submission"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Supervisor"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.SuspendToken"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.TrustPolicy"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.UpdateRequest"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.ValidatedManifest"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.VerifiedArtifact"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.VersionReq"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.WebResponse"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.WebStorage"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Window"
-  },
-  {
-    "managed": null,
-    "resolved": "None",
-    "token": "profile.media.Worker"
   }
 ]

@@ -97,10 +97,8 @@ fn resolved_profile_typecheck(package_name: &str, consumer: &str) -> TypecheckRe
     }
     if report.is_success() {
         let prefix = match package_name {
-            "reml-profile-gpu" => "profile.gpu.",
             "reml-profile-gui" => "profile.gui.",
             "reml-profile-audio" => "profile.audio.",
-            "reml-profile-media" => "profile.media.",
             _ => unreachable!("fixed profile fixture"),
         };
         assert!(report
@@ -112,15 +110,6 @@ fn resolved_profile_typecheck(package_name: &str, consumer: &str) -> TypecheckRe
             .any(|id| {
                 [
                     "close",
-                    "affine_into",
-                    "devices",
-                    "download",
-                    "open",
-                    "submit",
-                    "upload",
-                    "wait",
-                    "with_device",
-                    "zeros",
                     "accessibility",
                     "activate",
                     "controls",
@@ -147,9 +136,6 @@ fn resolved_profile_typecheck(package_name: &str, consumer: &str) -> TypecheckRe
                     "offline",
                     "play",
                     "decode",
-                    "decoder",
-                    "decoders",
-                    "finish",
                 ]
                 .iter()
                 .any(|name| id == StdApiId::from_canonical_path(&format!("{prefix}{name}")))
@@ -157,25 +143,6 @@ fn resolved_profile_typecheck(package_name: &str, consumer: &str) -> TypecheckRe
     }
     report
 }
-
-const GPU_CONSUMER: &str = r#"use package(ProfileFixture).profile.gpu as Gpu
-fn list_devices() -> Result<List<GpuDeviceInfo>, GpuError> !{gpu} { Gpu.devices() }
-fn open_device(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<GpuDevice, GpuError> !{gpu} { Gpu.open(info, limits) }
-fn submit(device: &write GpuDevice, commands: CommandBuffer) -> Result<Submission, GpuError> !{gpu} { Gpu.submit(device, commands) }
-fn wait(submission: &write Submission, deadline: Deadline) -> Result<(), GpuError> !{gpu} { Gpu.wait(submission, deadline) }
-fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu} { Gpu.close(device) }
-fn upload(device: &GpuDevice, values: &f32[*]) -> Result<GpuBuffer<f32>, GpuError> !{gpu, panic} { Gpu.upload(device, values) }
-fn download(device: &GpuDevice, buffer: &GpuBuffer<f32>) -> Result<f32[*], GpuError> !{gpu} { Gpu.download(device, buffer) }
-fn affine(device: &write GpuDevice, dst: &write GpuBuffer<f32>, src: &GpuBuffer<f32>) -> Result<Submission, GpuError> !{gpu} {
-  Gpu.affine_into(device, dst, src, offset: 1.0 as f32, scale: 2.0 as f32)
-}
-fn scoped(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<f32[*], GpuError> !{gpu} {
-  Gpu.with_device(info, limits) <| device => {
-    let buffer: GpuBuffer<f32> = try Gpu.zeros(device, 7)
-    Gpu.download(device, buffer)
-  }
-}
-"#;
 
 #[test]
 fn gui_frame_scope_checks_storage_return_capture_and_effects() {
@@ -311,49 +278,6 @@ fn paint(window: &Window, path: Path) -> Result<(), GuiError> !{{gui, {effects}}
     }
 }
 
-#[test]
-fn gpu_device_scope_checks_borrow_escape_and_callback_effects() {
-    let escape = r#"use package(ProfileFixture).profile.gpu as Gpu
-fn escape(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<&write GpuDevice, GpuError> {
-  Gpu.with_device(info, limits) <| device => { Ok(device) }
-}
-"#;
-    let hidden_effect = r#"use package(ProfileFixture).profile.gpu as Gpu
-fn run(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<(), GpuError> !{gpu} {
-  Gpu.with_device(info, limits) <| _device => {
-    panic("本体の効果")
-    Ok(())
-  }
-}
-"#;
-    for (source, expected) in [
-        (escape, "ownership.storage.borrow_escape"),
-        (hidden_effect, "effects.contract.mismatch"),
-    ] {
-        let report = resolved_profile_typecheck("reml-profile-gpu", source);
-        assert!(report
-            .violations
-            .iter()
-            .any(|violation| violation.code == expected));
-    }
-}
-
-#[test]
-fn gpu_compute_rejects_non_f32_upload_and_read_only_destination() {
-    let wrong_element = r#"use package(ProfileFixture).profile.gpu as Gpu
-fn upload(device: &GpuDevice, values: &float[*]) -> Result<GpuBuffer<f32>, GpuError> !{gpu, panic} {
-  Gpu.upload(device, values)
-}
-"#;
-    let read_only = r#"use package(ProfileFixture).profile.gpu as Gpu
-fn affine(device: &write GpuDevice, dst: &GpuBuffer<f32>, src: &GpuBuffer<f32>) -> Result<Submission, GpuError> !{gpu} {
-  Gpu.affine_into(device, dst, src, 2.0 as f32, 1.0 as f32)
-}
-"#;
-    assert!(!resolved_profile_report("reml-profile-gpu", wrong_element));
-    assert!(!resolved_profile_report("reml-profile-gpu", read_only));
-}
-
 const GUI_CONSUMER: &str = r#"use package(ProfileFixture).profile.gui as Gui
 fn application(options: &ApplicationOptions) -> Result<Application, GuiError> !{gui} { Gui.application(options) }
 fn clipboard(application: &Application) -> Result<Clipboard, GuiError> !{gui} { Gui.clipboard(application) }
@@ -365,13 +289,6 @@ fn notify(application: &Application, notification: &Notification) -> Result<(), 
 fn close(application: Application) -> Result<(), GuiError> !{gui} { Gui.close(application) }
 "#;
 
-const MEDIA_CONSUMER: &str = r#"use package(ProfileFixture).profile.media as Media
-fn decoders(format: &MediaFormat) -> Result<List<MediaDecoderInfo>, MediaError> !{media} { Media.decoders(format) }
-fn decoder(format: &MediaFormat, options: &DecoderOptions) -> Result<MediaDecoder, MediaError> !{media} { Media.decoder(format, options) }
-fn decode(decoder: &write MediaDecoder, input: &bytes) -> Result<List<MediaFrame>, MediaError> !{media} { Media.decode(decoder, input) }
-fn finish(decoder: MediaDecoder) -> Result<List<MediaFrame>, MediaError> !{media} { Media.finish(decoder) }
-"#;
-
 const AUDIO_CONSUMER: &str = r#"use package(ProfileFixture).profile.audio as Audio
 fn open(format: &AudioFormat) -> Result<AudioSession, AudioError> !{audio} { Audio.offline(format) }
 fn decode(s: &write AudioSession, wav: &bytes) -> Result<AudioClip, AudioError> !{audio} { Audio.decode(s, wav) }
@@ -381,7 +298,7 @@ fn close(s: AudioSession) -> Result<(), AudioError> !{audio} { Audio.close(s) }
 
 #[test]
 fn profiles_are_unregistered_without_resolved_artifacts() {
-    for source in [GPU_CONSUMER, GUI_CONSUMER, MEDIA_CONSUMER, AUDIO_CONSUMER] {
+    for source in [GUI_CONSUMER, AUDIO_CONSUMER] {
         let report =
             TypecheckDriver::infer_module(Some(&parse(source)), &TypecheckConfig::default());
         assert!(!report.is_success());
@@ -390,26 +307,14 @@ fn profiles_are_unregistered_without_resolved_artifacts() {
 
 #[test]
 fn each_artifact_enables_only_its_corresponding_namespace() {
-    assert!(resolved_profile_report("reml-profile-gpu", GPU_CONSUMER));
-    assert!(!resolved_profile_report("reml-profile-gpu", GUI_CONSUMER));
     assert!(resolved_profile_report("reml-profile-gui", GUI_CONSUMER));
-    assert!(!resolved_profile_report("reml-profile-gui", GPU_CONSUMER));
-    assert!(resolved_profile_report(
-        "reml-profile-media",
-        MEDIA_CONSUMER
-    ));
-    assert!(!resolved_profile_report("reml-profile-media", GUI_CONSUMER));
+    assert!(!resolved_profile_report("reml-profile-gui", AUDIO_CONSUMER));
     assert!(resolved_profile_report("reml-profile-audio", AUDIO_CONSUMER));
-    assert!(!resolved_profile_report("reml-profile-media", AUDIO_CONSUMER));
-    assert!(!resolved_profile_report("reml-profile-audio", MEDIA_CONSUMER));
+    assert!(!resolved_profile_report("reml-profile-audio", GUI_CONSUMER));
 }
 
 #[test]
-fn gui_signatures_borrow_handles_and_reject_legacy_owned_wrappers() {
-    let old_gpu = r#"use package(ProfileFixture).profile.gpu as Gpu
-fn bad(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<OwnedDevice<GpuDevice>, GpuError> !{gpu} { Gpu.open(info, limits) }
-"#;
-    assert!(!resolved_profile_report("reml-profile-gpu", old_gpu));
+fn gui_signatures_borrow_handles() {
     let borrowed_gui = r#"use package(ProfileFixture).profile.gui as Gui
 fn reuse(application: Application) -> (Application, Result<Clipboard, GuiError>) !{gui} { let result = Gui.clipboard(application); (application, result) }
 "#;
@@ -428,7 +333,7 @@ fn pair(s: &write AudioSession, wav: &bytes) -> Result<(AudioClip, AudioClip), A
 }
 
 #[test]
-fn graphics_close_and_finish_consume_the_owner_on_every_result() {
+fn closing_a_profile_resource_consumes_the_owner_on_every_result() {
     for (package, domain, ty, api, result) in [
         (
             "reml-profile-audio",
@@ -438,25 +343,11 @@ fn graphics_close_and_finish_consume_the_owner_on_every_result() {
             "Result<(), AudioError>",
         ),
         (
-            "reml-profile-gpu",
-            "gpu",
-            "GpuDevice",
-            "close",
-            "Result<(), GpuError>",
-        ),
-        (
             "reml-profile-gui",
             "gui",
             "Application",
             "close",
             "Result<(), GuiError>",
-        ),
-        (
-            "reml-profile-media",
-            "media",
-            "MediaDecoder",
-            "finish",
-            "Result<List<MediaFrame>, MediaError>",
         ),
     ] {
         let source = format!(
@@ -472,6 +363,23 @@ fn graphics_close_and_finish_consume_the_owner_on_every_result() {
                 .iter()
                 .any(|violation| violation.code == "ownership.unique.use_after_move"),
             "{package}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn moved_profiles_point_to_the_standard_modules() {
+    for (old, new) in [("gpu", "std.gpu"), ("media", "std.image")] {
+        let source = format!("use package(ProfileFixture).profile.{old} as Moved\n");
+        let report = resolved_profile_typecheck("reml-profile-gui", &source);
+        assert!(
+            report
+                .violations
+                .iter()
+                .any(|violation| violation.code == "language.module.moved"
+                    && violation.message.contains(&format!("`{new}`"))),
+            "{old}: {:?}",
             report.violations
         );
     }

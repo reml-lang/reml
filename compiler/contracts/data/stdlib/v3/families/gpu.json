@@ -1,0 +1,3403 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "gpu",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "constructor:GpuErrorKind::Busy",
+        "canonicalPath": "GpuErrorKind::Busy",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 6
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::Closed",
+        "canonicalPath": "GpuErrorKind::Closed",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 8
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::Denied",
+        "canonicalPath": "GpuErrorKind::Denied",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::InvalidCommands",
+        "canonicalPath": "GpuErrorKind::InvalidCommands",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 5
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::InvalidDescriptor",
+        "canonicalPath": "GpuErrorKind::InvalidDescriptor",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::InvalidLimits",
+        "canonicalPath": "GpuErrorKind::InvalidLimits",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::ProviderFailure",
+        "canonicalPath": "GpuErrorKind::ProviderFailure",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 9
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::Timeout",
+        "canonicalPath": "GpuErrorKind::Timeout",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 7
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::Unavailable",
+        "canonicalPath": "GpuErrorKind::Unavailable",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "constructor:GpuErrorKind::Unsupported",
+        "canonicalPath": "GpuErrorKind::Unsupported",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.gpu.GpuErrorKind",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:GpuErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:CommandBuffer",
+        "canonicalPath": "CommandBuffer",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "codec",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "bytes",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bytes"
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:DeviceLimits",
+        "canonicalPath": "DeviceLimits",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "max_command_bytes",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "int"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "max_in_flight_submissions",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "int"
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:GpuBuffer",
+        "canonicalPath": "GpuBuffer",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "libraries/std/gpu/src/mod.rs:GpuBuffer"
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:GpuDevice",
+        "canonicalPath": "GpuDevice",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "libraries/std/gpu/src/mod.rs:GpuDevice"
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:GpuDeviceInfo",
+        "canonicalPath": "GpuDeviceInfo",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "id",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "name",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "backend",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "command_codecs",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Str",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 3
+              },
+              {
+                "name": "max_command_bytes",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "int"
+                },
+                "layoutIndex": 4
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:GpuError",
+        "canonicalPath": "GpuError",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "kind",
+                "ty": {
+                  "kind": "named",
+                  "path": "GpuErrorKind",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "code",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "message",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 2
+              },
+              {
+                "name": "context",
+                "ty": {
+                  "kind": "named",
+                  "path": "Map",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Str",
+                      "arguments": []
+                    },
+                    {
+                      "kind": "named",
+                      "path": "Str",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "layoutIndex": 3
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:GpuErrorKind",
+        "canonicalPath": "GpuErrorKind",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:GpuErrorKind::Unsupported",
+              "constructor:GpuErrorKind::Unavailable",
+              "constructor:GpuErrorKind::Denied",
+              "constructor:GpuErrorKind::InvalidDescriptor",
+              "constructor:GpuErrorKind::InvalidLimits",
+              "constructor:GpuErrorKind::InvalidCommands",
+              "constructor:GpuErrorKind::Busy",
+              "constructor:GpuErrorKind::Timeout",
+              "constructor:GpuErrorKind::Closed",
+              "constructor:GpuErrorKind::ProviderFailure"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "type:Submission",
+        "canonicalPath": "Submission",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "opaque",
+            "layout_owner": "libraries/std/gpu/src/mod.rs:Submission"
+          }
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.affine_into",
+        "canonicalPath": "std.gpu.affine_into",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.close",
+        "canonicalPath": "std.gpu.close",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.devices",
+        "canonicalPath": "std.gpu.devices",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.download",
+        "canonicalPath": "std.gpu.download",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.open",
+        "canonicalPath": "std.gpu.open",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.submit",
+        "canonicalPath": "std.gpu.submit",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.upload",
+        "canonicalPath": "std.gpu.upload",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.wait",
+        "canonicalPath": "std.gpu.wait",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.with_device",
+        "canonicalPath": "std.gpu.with_device",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      },
+      {
+        "key": "value:std.gpu.zeros",
+        "canonicalPath": "std.gpu.zeros",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.gpu",
+        "catalogFamily": "gpu",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/gpu/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "constructor:GpuErrorKind::Busy",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::Closed",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::Denied",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::InvalidCommands",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::InvalidDescriptor",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::InvalidLimits",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::ProviderFailure",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::Timeout",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::Unavailable",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "constructor:GpuErrorKind::Unsupported",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:CommandBuffer",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:DeviceLimits",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:GpuBuffer",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:GpuDevice",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:GpuDeviceInfo",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:GpuError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:GpuErrorKind",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "type:Submission",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.affine_into",
+        "signature": {
+          "id": "std.gpu.affine_into",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              }
+            },
+            {
+              "name": "dst",
+              "ty": {
+                "kind": "named",
+                "path": "GpuBuffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "src",
+              "ty": {
+                "kind": "named",
+                "path": "GpuBuffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              }
+            },
+            {
+              "name": "scale",
+              "ty": {
+                "kind": "named",
+                "path": "f32",
+                "arguments": []
+              }
+            },
+            {
+              "name": "offset",
+              "ty": {
+                "kind": "named",
+                "path": "f32",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Submission",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "borrowed_mut",
+              "borrowed",
+              "copy",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.close",
+        "signature": {
+          "id": "std.gpu.close",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.devices",
+        "signature": {
+          "id": "std.gpu.devices",
+          "typeParameters": [],
+          "parameters": [],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "GpuDeviceInfo",
+                    "arguments": []
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.download",
+        "signature": {
+          "id": "std.gpu.download",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              }
+            },
+            {
+              "name": "buffer",
+              "ty": {
+                "kind": "named",
+                "path": "GpuBuffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Buffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.open",
+        "signature": {
+          "id": "std.gpu.open",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDeviceInfo",
+                "arguments": []
+              }
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "named",
+                "path": "DeviceLimits",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.submit",
+        "signature": {
+          "id": "std.gpu.submit",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              }
+            },
+            {
+              "name": "commands",
+              "ty": {
+                "kind": "named",
+                "path": "CommandBuffer",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Submission",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.upload",
+        "signature": {
+          "id": "std.gpu.upload",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              }
+            },
+            {
+              "name": "values",
+              "ty": {
+                "kind": "named",
+                "path": "Buffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "GpuBuffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu",
+              "panic"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.wait",
+        "signature": {
+          "id": "std.gpu.wait",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "submission",
+              "ty": {
+                "kind": "named",
+                "path": "Submission",
+                "arguments": []
+              }
+            },
+            {
+              "name": "deadline",
+              "ty": {
+                "kind": "named",
+                "path": "Deadline",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.with_device",
+        "signature": {
+          "id": "std.gpu.with_device",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDeviceInfo",
+                "arguments": []
+              }
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "named",
+                "path": "DeviceLimits",
+                "arguments": []
+              }
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "WriteRef",
+                    "arguments": [
+                      {
+                        "kind": "named",
+                        "path": "GpuDevice",
+                        "arguments": []
+                      }
+                    ]
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "T"
+                    },
+                    {
+                      "kind": "named",
+                      "path": "GpuError",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": "e"
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": "e"
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      },
+      {
+        "surfaceKey": "value:std.gpu.zeros",
+        "signature": {
+          "id": "std.gpu.zeros",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "named",
+                "path": "GpuDevice",
+                "arguments": []
+              }
+            },
+            {
+              "name": "count",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "GpuBuffer",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "f32",
+                    "arguments": []
+                  }
+                ]
+              },
+              {
+                "kind": "named",
+                "path": "GpuError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "gpu"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_gpu"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.gpu.affine_into",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.affine_into"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "docs/examples/numerics/gpu_affine/main.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.close",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.close"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "tools/reml/tests/fixtures/graphics/system-metal.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.devices",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.devices"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "tools/reml/tests/fixtures/graphics/system-metal.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.download",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.download"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "docs/examples/numerics/gpu_affine/main.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.open",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.open"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "tools/reml/tests/fixtures/graphics/system-metal.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.submit",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.submit"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "tools/reml/tests/fixtures/graphics/system-metal.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.upload",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.upload"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "docs/examples/numerics/gpu_affine/main.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.wait",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.wait"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "tools/reml/tests/fixtures/graphics/system-metal.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "tools/reml/tests/fixtures/graphics/system-metal.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.with_device",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.with_device"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "docs/examples/numerics/gpu_affine/main.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      },
+      {
+        "surfaceKey": "value:std.gpu.zeros",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:gpu:value:std.gpu.zeros"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.gpu",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_gpu.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが Metal を呼ぶ",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 の実機で確かめた",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "GPU の操作は LLVM AOT だけで確かめている",
+                "owner": "std.gpu",
+                "evidence": [],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "Metal を使う",
+                "owner": "std.gpu",
+                "evidence": [
+                  "docs/examples/numerics/gpu_affine/main.reml"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `GpuErrorKind.Unsupported` を返す",
+                "owner": "std.gpu",
+                "evidence": [
+                  "libraries/std/gpu/src/mod.rs"
+                ],
+                "reopenCondition": "対応する GPU の API または対象環境が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/gpu/src/mod.rs",
+            "docs/examples/numerics/gpu_affine/main.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.gpu"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/gpu.rs"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.affine_into",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.affine_into"
+        },
+        "logicalOperation": "std.gpu.affine_into",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "dst",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "src",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "scale",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "offset",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_affine_into_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.close",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.close"
+        },
+        "logicalOperation": "std.gpu.close",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_close_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.devices",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.devices"
+        },
+        "logicalOperation": "std.gpu.devices",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_devices_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.download",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.download"
+        },
+        "logicalOperation": "std.gpu.download",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "buffer",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_download_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.open",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.open"
+        },
+        "logicalOperation": "std.gpu.open",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_open_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.submit",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.submit"
+        },
+        "logicalOperation": "std.gpu.submit",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "commands",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_submit_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.upload",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.upload"
+        },
+        "logicalOperation": "std.gpu.upload",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "values",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_upload_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.wait",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.wait"
+        },
+        "logicalOperation": "std.gpu.wait",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "submission",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "deadline",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_wait_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.with_device",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.with_device"
+        },
+        "logicalOperation": "std.gpu.with_device",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "limits",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "body",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_with_device_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      },
+      {
+        "abiKey": "abi:std:gpu:value:std.gpu.zeros",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.gpu.zeros"
+        },
+        "logicalOperation": "std.gpu.zeros",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "device",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "count",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "launch_id",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "u64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_gpu_zeros_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-gpu-v1",
+            "sourceOwner": "libraries/std/gpu/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/gpu/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/gpu.mk"
+      }
+    ]
+  }
+}

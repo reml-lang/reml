@@ -1,0 +1,80 @@
+// 関数の戻り値を、変数に入れずに分解する。続けて欄を読む形も含む。
+use std.errors.diagnostic as Diag
+use std.text as Text
+use std.text.regex as Regex
+
+type Count = { n: int, label: string }
+type Inner = { count: Count, name: string }
+type Outer = { inner: Inner, report: Diagnostic }
+
+fn make(i: int) -> Diagnostic = Diag.from_error("message {i}")
+
+fn outer(i: int) -> Outer =
+  Outer { inner: Inner { count: Count { n: i, label: "label {i}" }, name: "name {i}" }, report: make(i) }
+
+fn invalid() -> RegexError = {
+  match Regex.compile("(", Regex.options.default()) with
+  | .Ok(_) -> panic("正規表現の誤りが必要です")
+  | .Err(error) -> error
+}
+
+fn checked() -> Result<RegexError, string> = Ok(invalid())
+
+fn is_syntax(kind: RegexErrorKind) -> bool = match kind with | .Syntax -> true | _ -> false
+
+// 分解して取り出した値を返す。元のレコードを解放した後も使える必要がある。
+fn kind_of(error: RegexError) -> RegexErrorKind = {
+  let { kind, .. } = error
+  kind
+}
+
+fn text_of(i: int) -> string = {
+  let { message, .. } = make(i)
+  message
+}
+
+fn matched_kind() -> RegexErrorKind = match invalid() with | { kind, .. } -> kind
+
+fn selected(i: int) -> Option<string> = match make(i) with | { message, .. } -> Some(message)
+
+fn propagated() -> Result<bool, string> = {
+  let { message, .. } = try checked()
+  Ok(message != "")
+}
+
+fn early() -> string = {
+  match invalid().kind with
+  | .Syntax -> return "early"
+  | _ -> "late"
+}
+
+fn round(i: int) -> string = {
+  let { message, severity, .. } = make(i)
+  let { message: chosen, .. } = if i > 1 then make(i) else make(0)
+  var { message: changed, .. } = make(i)
+  changed = changed + "!"
+  let error = invalid()
+  let { kind, .. } = error
+  let level = match severity with | .Error -> "error" | _ -> "other"
+  let direct = match invalid().kind with | .Syntax -> "syntax" | _ -> "other"
+  let some = match selected(i) with | .Some(text) -> text | .None -> "none"
+  match make(i).primary with | { start, .. } -> if start.line < 0 then panic("行")
+  match invalid().kind with | .Syntax -> () | _ -> panic("種類")
+  let passed = Result.unwrap_or(propagated(), false)
+  let kinds = is_syntax(kind) && is_syntax(error.kind) && is_syntax(kind_of(invalid())) && is_syntax(matched_kind())
+  let pair = (i, outer(i))
+  let list = [outer(i)]
+  let line = make(i).primary.start.line >= 0 && pair.1.report.primary.start.line >= 0 && list[0].inner.count.n == i
+  "{message}/{chosen}/{changed}/{level}/{direct}/{some}/{text_of(i)}/{early()}/{passed}/{kinds}/{line}/{outer(i).inner.count.n}/{outer(i).inner.count.label}/{outer(i).report.message}"
+}
+
+fn main() -> int = {
+  var total = 0
+  for i in 0..200 {
+    total = total + Text.byte_len(round(i))
+  }
+  println(round(1))
+  println(round(12))
+  println("{total}")
+  0
+}

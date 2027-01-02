@@ -229,7 +229,7 @@ impl<'a> LayoutBuilder<'a> {
                 | "FfiErrorKind"
                 | "std.c.FfiErrorKind"
                 | "GpuErrorKind"
-                | "profile.gpu.GpuErrorKind"
+                | "std.gpu.GpuErrorKind"
                 | "GuiErrorKind"
                 | "profile.gui.GuiErrorKind"
                 | "GuiEvent"
@@ -244,8 +244,8 @@ impl<'a> LayoutBuilder<'a> {
                 | "profile.audio.AudioEventKind"
                 | "AudioTakeReason"
                 | "profile.audio.AudioTakeReason"
-                | "MediaErrorKind"
-                | "profile.media.MediaErrorKind"
+                | "ImageErrorKind"
+                | "std.image.ImageErrorKind"
         ) {
             KeyNode::NullaryAdt
         } else if let Some((name, args)) = type_application(token) {

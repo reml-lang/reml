@@ -34,9 +34,7 @@ fn export_profile(
         resolved_version: "0.1.0".into(),
         source_identity: format!("fixture:runtime-profiles/{name}"),
         checksum_sha256: match name {
-            "reml-profile-gpu" => "6",
             "reml-profile-gui" => "7",
-            "reml-profile-media" => "8",
             _ => unreachable!("fixed profile fixture"),
         }
         .repeat(64),
@@ -73,7 +71,7 @@ fn export_profile(
 }
 
 #[test]
-fn gpu_gui_media_resolved_artifacts_link_all_routes_and_run_conformance_provider() {
+fn gui_resolved_artifact_links_all_routes_and_runs_conformance_provider() {
     let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(std::path::Path::parent)
@@ -91,13 +89,9 @@ fn gpu_gui_media_resolved_artifacts_link_all_routes_and_run_conformance_provider
         frontend.display()
     );
 
-    let temp = tempfile::tempdir().expect("GPU/GUI profile workspace");
-    let (gpu_identity, gpu_artifact, gpu_path) =
-        export_profile(&frontend, temp.path(), "reml-profile-gpu", "conformance");
+    let temp = tempfile::tempdir().expect("GUI profile workspace");
     let (gui_identity, gui_artifact, gui_path) =
         export_profile(&frontend, temp.path(), "reml-profile-gui", "conformance");
-    let (media_identity, media_artifact, media_path) =
-        export_profile(&frontend, temp.path(), "reml-profile-media", "conformance");
     let lock_path = temp.path().join("reml.package-resolution.json");
     let lock = PackageResolutionLock {
         schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
@@ -109,35 +103,14 @@ fn gpu_gui_media_resolved_artifacts_link_all_routes_and_run_conformance_provider
         },
         direct_dependencies: vec![
             ResolvedDependencyEdge {
-                import_alias: "GpuProfile".into(),
-                package_id: gpu_identity.canonical_id(),
-            },
-            ResolvedDependencyEdge {
                 import_alias: "GuiProfile".into(),
                 package_id: gui_identity.canonical_id(),
-            },
-            ResolvedDependencyEdge {
-                import_alias: "MediaProfile".into(),
-                package_id: media_identity.canonical_id(),
             },
         ],
         packages: vec![
             ResolvedPackageNode {
-                identity: gpu_identity,
-                artifact_sha256: trait_artifact_sha256(&gpu_artifact).expect("GPU artifact hash"),
-                dependencies: Vec::new(),
-                reexported_packages: Vec::new(),
-            },
-            ResolvedPackageNode {
                 identity: gui_identity,
                 artifact_sha256: trait_artifact_sha256(&gui_artifact).expect("GUI artifact hash"),
-                dependencies: Vec::new(),
-                reexported_packages: Vec::new(),
-            },
-            ResolvedPackageNode {
-                identity: media_identity,
-                artifact_sha256: trait_artifact_sha256(&media_artifact)
-                    .expect("media artifact hash"),
                 dependencies: Vec::new(),
                 reexported_packages: Vec::new(),
             },
@@ -148,16 +121,9 @@ fn gpu_gui_media_resolved_artifacts_link_all_routes_and_run_conformance_provider
     let consumer = temp.path().join("consumer.reml");
     std::fs::write(
         &consumer,
-        r#"module Profiles.GpuGuiConsumer
-use package(GpuProfile).profile.gpu as Gpu
+        r#"module Profiles.GuiConsumer
 use package(GuiProfile).profile.gui as Gui
-use package(MediaProfile).profile.media as Media
 
-fn devices() -> Result<List<GpuDeviceInfo>, GpuError> !{gpu} { Gpu.devices() }
-fn open(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<GpuDevice, GpuError> !{gpu} { Gpu.open(info, limits) }
-fn submit(device: &write GpuDevice, commands: CommandBuffer) -> Result<Submission, GpuError> !{gpu} { Gpu.submit(device, commands) }
-fn wait(submission: &write Submission, deadline: Deadline) -> Result<(), GpuError> !{gpu} { Gpu.wait(submission, deadline) }
-fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu} { Gpu.close(device) }
 fn application(options: ApplicationOptions) -> Result<Application, GuiError> !{gui} { Gui.application(options) }
 fn clipboard(application: Application) -> Result<Clipboard, GuiError> !{gui} { Gui.clipboard(application) }
 fn accessibility(window: Window) -> Result<AccessibilityTree, GuiError> !{gui} { Gui.accessibility(window) }
@@ -166,57 +132,11 @@ fn events(application: Application) -> Result<EventStream<GuiEvent>, GuiError> !
 fn dispatch(application: &write Application, event: GuiEvent) -> Result<(), GuiError> !{gui} { Gui.dispatch(application, event) }
 fn notify(application: Application, notification: Notification) -> Result<(), GuiError> !{gui} { Gui.notify(application, notification) }
 fn close_gui(application: Application) -> Result<(), GuiError> !{gui} { Gui.close(application) }
-fn decoders(format: MediaFormat) -> Result<List<MediaDecoderInfo>, MediaError> !{media} { Media.decoders(format) }
-fn decoder(format: MediaFormat, options: DecoderOptions) -> Result<MediaDecoder, MediaError> !{media} { Media.decoder(format, options) }
-fn decode(decoder: &write MediaDecoder, input: bytes) -> Result<List<MediaFrame>, MediaError> !{media} { Media.decode(decoder, input) }
-fn finish(decoder: MediaDecoder) -> Result<List<MediaFrame>, MediaError> !{media} { Media.finish(decoder) }
-
-fn retry_gpu(info: GpuDeviceInfo) -> bool {
-  let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
-  let scoped = Gpu.with_device(info, limits) <| device => { Gpu.zeros(device, 1) }
-  let zeros_unavailable = match scoped with
-    | Err(error) -> error.kind == GpuErrorKind.Unsupported
-    | Ok(_) -> false
-  match Gpu.open(info, limits) with
-    | Err(_) -> false
-    | Ok(opened) -> {
-        var device = opened
-        let values: f32[*] = [1.0 as f32, *]
-        let compute_unavailable = match Gpu.upload(device, values) with
-          | Err(error) -> error.kind == GpuErrorKind.Unsupported
-          | Ok(_) -> false
-        let noop: CommandBuffer = { codec: "reml.gpu.noop/1", bytes: std.text.utf8.encode("") }
-        match Gpu.submit(device, noop) with
-          | Err(_) -> false
-          | Ok(pending) -> {
-              var submission = pending
-              let expired = std.time.deadline.after(std.time.duration.from_millis(0))
-              let open = std.time.deadline.after(std.time.duration.from_millis(5000))
-              match (expired, open) with
-                | (Ok(first), Ok(second)) -> {
-                    let timed_out = match Gpu.wait(submission, first) with
-                      | Err(error) -> error.kind == GpuErrorKind.Timeout
-                      | Ok(_) -> false
-                    let closed = Result.is_ok(Gpu.close(device))
-                    let retried = Result.is_ok(Gpu.wait(submission, second))
-                    zeros_unavailable && compute_unavailable && timed_out && closed && retried
-                  }
-                | _ -> false
-            }
-      }
-}
 
 fn main() -> int {
-  let gpu_status = match Gpu.devices() with
-    | Ok(infos) -> match base.builtin.list.head(infos) with
-      | Some(info) -> if retry_gpu(info) then 0 else 2
-      | .None -> 2
-    | Err(error) -> match error.kind with
-      | GpuErrorKind.Denied -> if error.code == "profile.gpu.denied" then 43 else 1
-      | _ -> 1
   let options: ApplicationOptions = { identifier: "dev.reml.conformance", display_name: "Reml", background: true }
-  let gui_ok = match Gui.application(options) with
-    | Err(_) -> false
+  match Gui.application(options) with
+    | Err(error) -> if error.kind == GuiErrorKind.Denied then 43 else 3
     | Ok(opened) -> {
         var app = opened
         let notification: Notification = { title: "Reml", body: "conformance" }
@@ -224,9 +144,9 @@ fn main() -> int {
         let notify_ok = Result.is_ok(Gui.notify(app, notification))
         let requested: WindowOptions = { title: "Reml", width: 64, height: 64, visible: true }
         match Gui.window(app, requested) with
-          | Err(_) -> false
+          | Err(_) -> 3
           | Ok(child) -> match Gui.events(app) with
-            | Err(_) -> false
+            | Err(_) -> 3
             | Ok(stream) -> {
                 let duplicate = match Gui.events(app) with
                   | Err(error) -> error.code == "profile.gui.event_stream_active"
@@ -246,33 +166,11 @@ fn main() -> int {
                 let ended = match Gui.receive(stream, 0) with
                   | Ok(event) -> event.kind == GuiMessageKind.End
                   | Err(_) -> false
-                clipboard_ok && notify_ok && duplicate && redraw && polled &&
+                let passed = clipboard_ok && notify_ok && duplicate && redraw && polled &&
                   Result.is_ok(painted) && closed && child_closed && ended
+                if passed then 0 else 3
               }
       }
-  let format: MediaFormat = { mime_type: "application/octet-stream", codec: "reml.media.echo/1" }
-  let decoder_options: DecoderOptions = { max_input_bytes: 4, max_frames_per_call: 1 }
-  let decoders_ok = Result.is_ok(Media.decoders(format))
-  let media_ok = match Media.decoder(format, decoder_options) with
-    | Err(_) -> false
-    | Ok(opened) -> {
-        var media_decoder = opened
-        let input_rejected = match Media.decode(media_decoder, std.text.utf8.encode("too long")) with
-          | Err(error) -> error.kind == MediaErrorKind.LimitExceeded
-          | Ok(_) -> false
-        let decoded = match Media.decode(media_decoder, std.text.utf8.encode("reml")) with
-          | Ok(frames) -> !base.builtin.list.is_empty(frames)
-          | Err(_) -> false
-        let finished = match Media.finish(media_decoder) with
-          | Ok(frames) -> base.builtin.list.is_empty(frames)
-          | Err(_) -> false
-        input_rejected && decoded && finished
-      }
-  if gpu_status != 0 then gpu_status
-  else if !gui_ok then 3
-  else if !decoders_ok then 4
-  else if !media_ok then 5
-  else 0
 }
 "#,
     )
@@ -280,11 +178,7 @@ fn main() -> int {
 
     let artifact_args = [
         "--trait-artifact",
-        gpu_path.to_str().unwrap(),
-        "--trait-artifact",
         gui_path.to_str().unwrap(),
-        "--trait-artifact",
-        media_path.to_str().unwrap(),
     ];
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args([
@@ -292,18 +186,14 @@ fn main() -> int {
             "--engine",
             "aot",
             "--capability",
-            "gpu",
-            "--capability",
             "gui",
-            "--capability",
-            "media",
             "--trait-lock",
             lock_path.to_str().unwrap(),
         ])
         .args(artifact_args)
         .arg(consumer.to_str().unwrap())
         .output()
-        .expect("run GPU/GUI/media profile AOT consumer");
+        .expect("run GUI profile AOT consumer");
     assert_eq!(
         output.status.code(),
         Some(0),
@@ -342,7 +232,7 @@ fn main() -> int {
         .args(artifact_args)
         .arg(consumer.to_str().unwrap())
         .output()
-        .expect("reject GPU/GUI/media Wasm consumer");
+        .expect("reject GUI Wasm consumer");
     assert_ne!(wasm.status.code(), Some(0));
     let diagnostic = String::from_utf8_lossy(&wasm.stderr);
     assert!(
@@ -351,40 +241,6 @@ fn main() -> int {
     );
 }
 
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-#[test]
-#[ignore = "MetalデバイスのあるmacOS arm64実機で実行する"]
-fn system_gpu_runs_on_metal_through_public_aot() {
-    assert_system_profile_aot(
-        "reml-profile-gpu",
-        "GpuProfile",
-        "gpu",
-        include_str!("fixtures/graphics/system-metal.reml"),
-    );
-}
-
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-#[test]
-#[ignore = "MetalデバイスのあるmacOS arm64実機で実行する"]
-fn system_gpu_affine_matches_cpu_through_public_aot() {
-    assert_system_profile_aot(
-        "reml-profile-gpu",
-        "GpuProfile",
-        "gpu",
-        include_str!("../../../docs/examples/numerics/gpu_affine/main.reml"),
-    );
-}
-
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-#[test]
-fn system_media_runs_on_imageio_through_public_aot() {
-    assert_system_profile_aot(
-        "reml-profile-media",
-        "MediaProfile",
-        "media",
-        include_str!("fixtures/graphics/system-imageio.reml"),
-    );
-}
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[test]

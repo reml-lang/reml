@@ -59,7 +59,7 @@ pub(super) fn open(info: &GpuDeviceInfo) -> Result<Device, GpuError> {
         let queue = device.newCommandQueue().ok_or_else(|| {
             GpuError::new(
                 GpuErrorKind::Unavailable,
-                "profile.gpu.unavailable",
+                "std.gpu.unavailable",
                 "Metalのコマンドキューを作成できません。",
             )
         })?;
@@ -350,7 +350,7 @@ impl Pending {
 pub(super) fn failure(message: &'static str) -> GpuError {
     GpuError::new(
         GpuErrorKind::ProviderFailure,
-        "profile.gpu.provider_failure",
+        "std.gpu.provider_failure",
         message,
     )
 }
@@ -358,17 +358,17 @@ pub(super) fn failure(message: &'static str) -> GpuError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::profile_gpu::compute::metal_compute::{affine, download, upload, zeros};
-    use crate::profile_gpu::{self, DeviceBackend, DeviceLimits, Submission, SubmissionState};
+    use crate::std_gpu::compute::metal_compute::{affine, download, upload, zeros};
+    use crate::std_gpu::Provider;
+    use crate::std_gpu::{self, DeviceBackend, DeviceLimits, Submission, SubmissionState};
     use objc2_metal::MTLSharedEvent;
-    use reml_contracts::stdlib::v3::GraphicsProfileProvider;
     use std::time::Duration;
 
     #[test]
     #[ignore = "MetalデバイスのあるmacOS arm64実機で実行する"]
     fn metal_zeros_reads_back_positive_zero_and_checks_allocation_limits() {
-        let device = profile_gpu::open_device(
-            GraphicsProfileProvider::System,
+        let device = std_gpu::open_device(
+            Provider::System,
             &devices().remove(0),
             DeviceLimits {
                 max_command_bytes: 16,
@@ -389,8 +389,8 @@ mod tests {
             zeros(&device, u32::MAX as usize + 1).unwrap_err().kind,
             GpuErrorKind::InvalidCommands,
         );
-        let closed = profile_gpu::GpuDevice(Arc::clone(&device.0));
-        profile_gpu::close(device).unwrap();
+        let closed = std_gpu::GpuDevice(Arc::clone(&device.0));
+        std_gpu::close(device).unwrap();
         assert_eq!(zeros(&closed, 1).unwrap_err().kind, GpuErrorKind::Closed);
     }
 
@@ -402,8 +402,7 @@ mod tests {
             max_command_bytes: 16,
             max_in_flight_submissions: 1,
         };
-        let open =
-            || profile_gpu::open_device(GraphicsProfileProvider::System, &info, limits).unwrap();
+        let open = || std_gpu::open_device(Provider::System, &info, limits).unwrap();
         let device = open();
         let other = open();
         // FMAなら非ゼロだが、乗算をf32へ丸めた後の加算なら0になる。
@@ -444,7 +443,7 @@ mod tests {
         let expired = crate::p50_deadline_owner(Duration::ZERO);
         let first_wait = submission
             .as_mut()
-            .map(|job| profile_gpu::wait_until(job, expired));
+            .map(|job| std_gpu::wait_until(job, expired));
         event.setSignaledValue(1);
         unsafe { crate::dec_ref(expired) };
         for read in [dst_while_busy, src_while_busy] {
@@ -456,7 +455,7 @@ mod tests {
 
         let deadline = crate::p50_deadline_owner(Duration::from_secs(5));
         let mut submission = submission.unwrap();
-        let result = profile_gpu::wait_until(&mut submission, deadline);
+        let result = std_gpu::wait_until(&mut submission, deadline);
         unsafe { crate::dec_ref(deadline) };
         result.unwrap();
         let output = download(&device, &dst).unwrap();
@@ -469,9 +468,9 @@ mod tests {
     #[test]
     #[ignore = "MetalデバイスのあるmacOS arm64実機で実行する"]
     fn metal_wait_retries_a_command_blocked_on_a_shared_event() {
-        let provider = GraphicsProfileProvider::System;
+        let provider = Provider::System;
         let info = devices().remove(0);
-        let device = profile_gpu::open_device(
+        let device = std_gpu::open_device(
             provider,
             &info,
             DeviceLimits {
@@ -493,14 +492,14 @@ mod tests {
             pending.commit(Arc::clone(&device.0)),
         ));
         let expired = crate::p50_deadline_owner(Duration::ZERO);
-        let result = profile_gpu::wait_until(&mut submission, expired);
+        let result = std_gpu::wait_until(&mut submission, expired);
         // 対照が失敗していても、待機中のコマンドを先に解放する。
         event.setSignaledValue(1);
         unsafe { crate::dec_ref(expired) };
         assert_eq!(result.unwrap_err().kind, GpuErrorKind::Timeout);
-        profile_gpu::close(device).unwrap();
+        std_gpu::close(device).unwrap();
         let deadline = crate::p50_deadline_owner(Duration::from_secs(5));
-        let result = profile_gpu::wait_until(&mut submission, deadline);
+        let result = std_gpu::wait_until(&mut submission, deadline);
         unsafe { crate::dec_ref(deadline) };
         result.unwrap();
     }

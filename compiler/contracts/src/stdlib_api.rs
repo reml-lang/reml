@@ -7,6 +7,8 @@ use std::sync::OnceLock;
 ///
 /// The old names are not aliases. They exist only so that a diagnostic can name the replacement.
 const MOVED_MODULES: &[(&str, &str)] = &[
+    ("profile.gpu", "std.gpu"),
+    ("profile.media", "std.image"),
     ("std.errors.option", "base.builtin.option"),
     ("std.errors.result", "base.builtin.result"),
     ("std.identity.uuid.v4", "std.random.uuid.v4"),
@@ -681,6 +683,8 @@ impl StdApiTargetAvailability {
         if path.starts_with("std.c.")
             || is_pointer_intrinsic(path)
             || path.starts_with("std.os.")
+            || path.starts_with("std.gpu.")
+            || path.starts_with("std.image.")
             || matches!(
                 path,
                 "std.io.watch"
@@ -928,10 +932,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 957);
-        assert_eq!(manifest.counts.types, 408);
-        assert_eq!(manifest.counts.constructors, 444);
-        assert_eq!(manifest.counts.total, 1_809);
+        assert_eq!(manifest.counts.values, 968);
+        assert_eq!(manifest.counts.types, 419);
+        assert_eq!(manifest.counts.constructors, 460);
+        assert_eq!(manifest.counts.total, 1_847);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -997,7 +1001,7 @@ mod tests {
             BTreeMap::from([
                 (StdApiTargetAvailability::Pure, 476),
                 (StdApiTargetAvailability::WasiP2, 52),
-                (StdApiTargetAvailability::NativeOnly, 138),
+                (StdApiTargetAvailability::NativeOnly, 149),
                 (StdApiTargetAvailability::UnsupportedInitial, 291),
             ])
         );

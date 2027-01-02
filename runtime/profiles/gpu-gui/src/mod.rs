@@ -1,4 +1,4 @@
-//! 明示的に選択されたGPU・GUI・media提供元の起動時検査。
+//! 明示的に選択されたGUI・音声提供元の起動時検査。
 
 use reml_mir::CapabilityStage;
 use std::{collections::BTreeMap, ffi::c_void};
@@ -123,33 +123,33 @@ fn provider_availability(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use reml_contracts::stdlib::v3::{GPU_CONFORMANCE_MASK, GUI_CONFORMANCE_MASK};
+    use reml_contracts::stdlib::v3::{AUDIO_CONFORMANCE_MASK, GUI_CONFORMANCE_MASK};
 
     #[test]
     fn target_provider_and_grant_have_distinct_results() {
-        let selected_gpu = Some((GPU_CONFORMANCE_MASK, Some(CapabilityStage::Stable)));
+        let selected = Some((GUI_CONFORMANCE_MASK, Some(CapabilityStage::Stable)));
         assert_eq!(
-            provider_availability(false, selected_gpu, GPU_CONFORMANCE_MASK),
+            provider_availability(false, selected, GUI_CONFORMANCE_MASK),
             Err(AvailabilityFailure::Unsupported)
         );
         assert_eq!(
-            provider_availability(true, None, GPU_CONFORMANCE_MASK),
+            provider_availability(true, None, GUI_CONFORMANCE_MASK),
             Err(AvailabilityFailure::Unavailable)
         );
         assert_eq!(
-            provider_availability(true, selected_gpu, GUI_CONFORMANCE_MASK),
+            provider_availability(true, selected, AUDIO_CONFORMANCE_MASK),
             Err(AvailabilityFailure::ProviderMissing)
         );
         assert_eq!(
             provider_availability(
                 true,
-                Some((GPU_CONFORMANCE_MASK, None)),
-                GPU_CONFORMANCE_MASK
+                Some((GUI_CONFORMANCE_MASK, None)),
+                GUI_CONFORMANCE_MASK
             ),
             Err(AvailabilityFailure::Denied)
         );
         assert_eq!(
-            provider_availability(true, selected_gpu, GPU_CONFORMANCE_MASK),
+            provider_availability(true, selected, GUI_CONFORMANCE_MASK),
             Ok(())
         );
     }

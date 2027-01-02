@@ -10,10 +10,9 @@ use reml_contracts::build::{
 use reml_contracts::execution::ExecutionDiagnostic;
 use reml_contracts::stdlib::v3::{
     graphics_desktop_target, graphics_profile_abi, graphics_target_supported,
-    runtime_profile_operation, GraphicsProfileProvider, AUDIO_SYSTEM_MASK, GPU_SYSTEM_MASK,
-    GUI_SYSTEM_MASK, MEDIA_SYSTEM_MASK, NATIVE_FIXTURE_PROVIDER, PROFILE_AUDIO_ID, PROFILE_GPU_ID,
-    PROFILE_GUI_ID, PROFILE_MEDIA_ID, SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GRAPHICS_LAUNCH_SYMBOL,
-    SYSTEM_GUI_LAUNCH_SYMBOL, SYSTEM_MEDIA_LAUNCH_SYMBOL,
+    runtime_profile_operation, GraphicsProfileProvider, AUDIO_SYSTEM_MASK, GUI_SYSTEM_MASK,
+ NATIVE_FIXTURE_PROVIDER, PROFILE_AUDIO_ID, PROFILE_GUI_ID,
+    SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GUI_LAUNCH_SYMBOL,
 };
 use reml_mir::MirDebugInfo;
 use serde_json::{json, Value};
@@ -158,23 +157,6 @@ pub(crate) fn selection_audit(
 
 fn has_system_graphics_launch(llvm: Option<&Path>, profile: &str) -> bool {
     let (mask, symbols): (u64, &[&str]) = match profile {
-        PROFILE_GPU_ID => (
-            GPU_SYSTEM_MASK,
-            &[
-                SYSTEM_GRAPHICS_LAUNCH_SYMBOL,
-                SYSTEM_MEDIA_LAUNCH_SYMBOL,
-                SYSTEM_GUI_LAUNCH_SYMBOL,
-                SYSTEM_AUDIO_LAUNCH_SYMBOL,
-            ],
-        ),
-        PROFILE_MEDIA_ID => (
-            MEDIA_SYSTEM_MASK,
-            &[
-                SYSTEM_MEDIA_LAUNCH_SYMBOL,
-                SYSTEM_GUI_LAUNCH_SYMBOL,
-                SYSTEM_AUDIO_LAUNCH_SYMBOL,
-            ],
-        ),
         PROFILE_GUI_ID => (
             GUI_SYSTEM_MASK,
             &[SYSTEM_GUI_LAUNCH_SYMBOL, SYSTEM_AUDIO_LAUNCH_SYMBOL],
@@ -224,32 +206,15 @@ mod graphics_launch_tests {
     fn identifies_only_system_profiles_selected_by_a_compatible_launch_abi() {
         let ir = tempfile::NamedTempFile::new().unwrap();
         let launch = |symbol, mask| format!("  %id = call i64 @{symbol}(i64 {mask})");
-        let all = GPU_SYSTEM_MASK | MEDIA_SYSTEM_MASK | GUI_SYSTEM_MASK;
-        let old = launch("reml_capture_graphics_launch_v1", all);
-        let conformance = launch(SYSTEM_GRAPHICS_LAUNCH_SYMBOL, 1);
-        let metal = launch(SYSTEM_GRAPHICS_LAUNCH_SYMBOL, all);
-        let imageio = launch(SYSTEM_MEDIA_LAUNCH_SYMBOL, MEDIA_SYSTEM_MASK);
-        let combined = launch(SYSTEM_MEDIA_LAUNCH_SYMBOL, all);
-        let appkit = launch(SYSTEM_GUI_LAUNCH_SYMBOL, GUI_SYSTEM_MASK);
-        let combined_appkit = launch(SYSTEM_GUI_LAUNCH_SYMBOL, all);
-        for (contents, gpu, gui, media) in [
-            (old, false, false, false),
-            (conformance, false, false, false),
-            (metal, true, false, false),
-            (imageio, false, false, true),
-            (combined, true, false, true),
-            (appkit, false, true, false),
-            (combined_appkit, true, true, true),
+        for (contents, gui) in [
+            (
+                launch("reml_capture_graphics_launch_v1", GUI_SYSTEM_MASK),
+                false,
+            ),
+            (launch(SYSTEM_GUI_LAUNCH_SYMBOL, 2), false),
+            (launch(SYSTEM_GUI_LAUNCH_SYMBOL, GUI_SYSTEM_MASK), true),
         ] {
             std::fs::write(ir.path(), contents).unwrap();
-            assert_eq!(
-                has_system_graphics_launch(Some(ir.path()), PROFILE_GPU_ID),
-                gpu
-            );
-            assert_eq!(
-                has_system_graphics_launch(Some(ir.path()), PROFILE_MEDIA_ID),
-                media
-            );
             assert_eq!(
                 has_system_graphics_launch(Some(ir.path()), PROFILE_GUI_ID),
                 gui

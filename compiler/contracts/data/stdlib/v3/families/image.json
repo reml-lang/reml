@@ -1,0 +1,595 @@
+{
+  "schemaVersion": "reml.stdlib-contract/3",
+  "generatedBy": "cargo xtask stdlib-contract generate",
+  "family": "image",
+  "contract": {
+    "surfaces": [
+      {
+        "key": "constructor:ImageErrorKind::InvalidInput",
+        "canonicalPath": "ImageErrorKind::InvalidInput",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.image.ImageErrorKind",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ImageErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "constructor:ImageErrorKind::InvalidLimit",
+        "canonicalPath": "ImageErrorKind::InvalidLimit",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.image.ImageErrorKind",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ImageErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "constructor:ImageErrorKind::LimitExceeded",
+        "canonicalPath": "ImageErrorKind::LimitExceeded",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.image.ImageErrorKind",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ImageErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 4
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "constructor:ImageErrorKind::ProviderFailure",
+        "canonicalPath": "ImageErrorKind::ProviderFailure",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.image.ImageErrorKind",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ImageErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 5
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "constructor:ImageErrorKind::UnknownFormat",
+        "canonicalPath": "ImageErrorKind::UnknownFormat",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.image.ImageErrorKind",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ImageErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "constructor:ImageErrorKind::Unsupported",
+        "canonicalPath": "ImageErrorKind::Unsupported",
+        "category": "constructor",
+        "stability": "experimental",
+        "namespace": "std.image.ImageErrorKind",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:ImageErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "type:Image",
+        "canonicalPath": "Image",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.image",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "height",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "int"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "pixels",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bytes"
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "width",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "int"
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "type:ImageError",
+        "canonicalPath": "ImageError",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.image",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "kind",
+                "ty": {
+                  "kind": "named",
+                  "path": "ImageErrorKind",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "message",
+                "ty": {
+                  "kind": "named",
+                  "path": "Str",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "type:ImageErrorKind",
+        "canonicalPath": "ImageErrorKind",
+        "category": "type",
+        "stability": "experimental",
+        "namespace": "std.image",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:ImageErrorKind::Unsupported",
+              "constructor:ImageErrorKind::UnknownFormat",
+              "constructor:ImageErrorKind::InvalidInput",
+              "constructor:ImageErrorKind::InvalidLimit",
+              "constructor:ImageErrorKind::LimitExceeded",
+              "constructor:ImageErrorKind::ProviderFailure"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      },
+      {
+        "key": "value:std.image.decode",
+        "canonicalPath": "std.image.decode",
+        "category": "value",
+        "stability": "experimental",
+        "namespace": "std.image",
+        "catalogFamily": "image",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/image/reference.md"
+      }
+    ],
+    "frontend": [
+      {
+        "surfaceKey": "constructor:ImageErrorKind::InvalidInput",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "constructor:ImageErrorKind::InvalidLimit",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "constructor:ImageErrorKind::LimitExceeded",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "constructor:ImageErrorKind::ProviderFailure",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "constructor:ImageErrorKind::UnknownFormat",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "constructor:ImageErrorKind::Unsupported",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "type:Image",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "type:ImageError",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "type:ImageErrorKind",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      },
+      {
+        "surfaceKey": "value:std.image.decode",
+        "signature": {
+          "id": "std.image.decode",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "input",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "max_pixels",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Image",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "ImageError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_image"
+      }
+    ],
+    "execution": [
+      {
+        "surfaceKey": "value:std.image.decode",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:std:image:value:std.image.decode"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "契約から署名を登録する",
+                "owner": "std.image",
+                "evidence": [
+                  "compiler/frontend/tests/typeck_std_image.rs"
+                ],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "ランタイムが ImageIO を呼ぶ",
+                "owner": "std.image",
+                "evidence": [
+                  "libraries/std/image/src/mod.rs"
+                ],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "macOS arm64 で確かめた",
+                "owner": "std.image",
+                "evidence": [
+                  "tools/reml/tests/fixtures/image/decode.reml"
+                ],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "画像の展開は LLVM AOT だけで確かめている",
+                "owner": "std.image",
+                "evidence": [],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "画像の展開は LLVM AOT だけで確かめている",
+                "owner": "std.image",
+                "evidence": [],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "画像の展開は LLVM AOT だけで確かめている",
+                "owner": "std.image",
+                "evidence": [],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "macos-arm64",
+              "availability": {
+                "status": "supported",
+                "reason": "ImageIO を使う",
+                "owner": "std.image",
+                "evidence": [
+                  "tools/reml/tests/fixtures/image/decode.reml"
+                ],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            },
+            {
+              "target": "other",
+              "availability": {
+                "status": "unsupported",
+                "reason": "実行時に `ImageErrorKind.Unsupported` を返す",
+                "owner": "std.image",
+                "evidence": [
+                  "libraries/std/image/src/mod.rs"
+                ],
+                "reopenCondition": "読める形式、画素の並び、対象環境のどれかが変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "libraries/std/image/src/mod.rs",
+            "tools/reml/tests/fixtures/image/decode.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "std.image"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/generated/stdlib_v3/image.rs"
+      }
+    ],
+    "artifactAbis": [
+      {
+        "abiKey": "abi:std:image:value:std.image.decode",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.image.decode"
+        },
+        "logicalOperation": "std.image.decode",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "input",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "max_pixels",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "all-supported-native",
+            "featureCondition": [],
+            "symbol": "reml_std_image_decode_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-image-v1",
+            "sourceOwner": "libraries/std/image/src/mod.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "libraries/std/image/src/mod.rs",
+        "nativeOwner": "runtime/native/generated/v3/image.mk"
+      }
+    ]
+  }
+}

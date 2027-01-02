@@ -1,0 +1,40 @@
+module Image.Decode
+use std.image as Image
+use std.encode.hex as Hex
+
+/// 2x2 の PNG。赤、緑、青と、半透明の黄色の画素が並ぶ。
+fn png() -> bytes =
+  Result.unwrap_or(Hex.decode("89504e470d0a1a0a0000000d494844520000000200000002080600000072b60d240000001449444154789c63f8cfc0f01f0c81341030340000474b087913f160d00000000049454e44ae426082"), std.text.utf8.encode(""))
+
+/// 展開した画像と、プログラムが作った画像を、どちらも分解して読む。
+fn area(image: Image) -> int {
+  let { width, height, .. } = image
+  width * height
+}
+
+fn reads_pixels() -> Result<bool, ImageError> {
+  let image = try Image.decode(png(), 4)
+  let made = Image { width: 3, height: 5, pixels: image.pixels }
+  Ok(image.width == 2 && image.height == 2 && area(image) == 4 && area(made) == 15 &&
+    Hex.encode(image.pixels) == "ff0000ff00ff00ff0000ffff80800080" &&
+    Hex.encode(made.pixels) == "ff0000ff00ff00ff0000ffff80800080")
+}
+
+fn fails(input: bytes, max_pixels: int, expected: ImageErrorKind) -> bool {
+  match Image.decode(input, max_pixels) with
+    | Ok(_) -> false
+    | Err(error) -> error.kind == expected && error.message != ""
+}
+
+fn main() -> int {
+  let truncated = Result.unwrap_or(Hex.decode("89504e470d0a1a0a0000000d49484452"), png())
+  match reads_pixels() with
+    | Err(error) -> if error.kind == ImageErrorKind.Unsupported then 44 else 1
+    | Ok(false) -> 2
+    | Ok(true) ->
+        if !fails(png(), 3, ImageErrorKind.LimitExceeded) then 3
+        else if !fails(png(), 0, ImageErrorKind.InvalidLimit) then 4
+        else if !fails(truncated, 4, ImageErrorKind.InvalidInput) then 5
+        else if !fails(std.text.utf8.encode("GIF89a"), 4, ImageErrorKind.UnknownFormat) then 6
+        else 0
+}

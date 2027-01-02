@@ -4,11 +4,29 @@
 
 ## 未リリース
 
+- **互換性のない変更:** GPU の実行プロファイル `profile.gpu` を標準ライブラリの `std.gpu` に移しました。使い方は[参照資料](libraries/std/gpu/reference.md)にあります。
+  - `use std.gpu as Gpu` と書くだけで使えます。パッケージ `reml-profile-gpu` の依存と、提供元の指定は要りません。古い名前を使うと、新しい名前を案内します。
+  - 実行時の権限は今までどおり必要です。`--capability gpu` を渡します。
+  - `GpuError.code` は `std.gpu.denied` のように `std.gpu.` で始まります。
+  - `GpuErrorKind.ProviderMissing` をなくしました。対応していない環境では `Unsupported` を返します。
+- **互換性のない変更:** 画像の実行プロファイル `profile.media` を、標準ライブラリの `std.image` に作り直しました。使い方は[参照資料](libraries/std/image/reference.md)にあります。
+  - 操作は `Image.decode(input, max_pixels)` の1つです。PNG か JPEG かはデータから決めます。結果は、欄 `width`、`height`、`pixels` を持つレコード `Image` です。幅と高さを画素データの先頭から読む必要はなくなりました。
+  - パッケージ `reml-profile-media` の依存、提供元の指定、権限 `media` は要りません。古い名前を使うと、新しい名前を案内します。
+  - 入力1 MiB、出力16 MiB の固定の上限をなくしました。代わりに、許す画素数を `max_pixels` で指定します。
+  - `decoders`、`decoder`、`finish` と、入力を分けて渡す使い方をなくしました。入力をつなげてから渡します。
+  - 途中で終わった画像と、検査値の合わない PNG は `InvalidInput` で拒否します。画像が2枚以上入ったファイルは、最初の1枚を返します。
 - **互換性のない変更:** `std.time` の期間を作る操作を `std.time.duration` の4つにまとめました。使うと、型検査が代わりの操作を案内します。[置き換え先](libraries/std/time/reference.md#62-外した名前と置き換え先)
   - `Time.duration(5, TimeUnit.Seconds)` は `Time.duration.from_seconds(5)` と書きます。結果は `Result` ではなく `Duration` です。`from_millis`、`from_micros`、`from_nanos` も使えます。型 `TimeUnit` はなくしました。
   - `Time.duration.seconds` は `Time.duration.from_seconds` になりました。
   - `Time.timer` と型 `Timer` をなくしました。作った値で待つ操作がなかったためです。`Time.deadline.after` と `Time.sleep_until` を使います。
 - **互換性のない変更:** `std.net.http.client` は設定を調べ、`Result<Client, HttpError>` を返すようにしました。以前は設定が誤っていても `Client` を返し、送信で失敗しました。同じ働きの `try_client` はなくしました。
+- AOT で、標準のレコード（`RegexError`、`SocketAddr` など）と同じ名前で、別の項目を持つ型を作ると、違う項目を読むことがある不具合を直しました。
+- AOT で、関数の引数にした標準のレコードを `let { kind, .. } = error` と分解し、取り出した値を返すと、解放済みの値を返すことがある不具合を直しました。
+- AOT で、標準のレコードを `var { message, .. } = …` と分解し、取り出した文字列に代入すると、ビルドに失敗する不具合を直しました。
+- AOT で、変数に入れていないレコードのメモリが解放されない不具合を直しました。
+  - 関数の戻り値などを、その場で `let { message, .. } = f()` と分解する形
+  - `match f().kind with …` のように、その項目を照合する形と、`match` の結果がレコードや `()` になる形
+  - `f().a.b.n` のように、項目を3段以上続けて読む形
 - AOT で、`match` を使って `Result` から取り出した `Instant`、`Deadline`、`FakeClock`、`Cancellation` が、使う前に解放されることがある不具合を直しました。
 - AOT で、`match` や `?`、リストの分解で取り出した次の型の値が、使う前に解放されることがある不具合を直しました。
   - 入出力と OS: `DirectoryRoot`、`ExitStatus`、`ProcessOutput`、`StandardStream`、`TerminalError`

@@ -1,4 +1,4 @@
-//! Field order of the records that the graphics and audio profiles build in native code.
+//! Field order of the records that `std.gpu` and the graphics and audio profiles build in native code.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{RecordField, StdlibContractV3, SurfaceDeclaration, TypeDeclarationKind};
@@ -19,9 +19,6 @@ pub fn declaration_order_record(name: &str) -> bool {
                 | "GpuDeviceInfo"
                 | "GpuError"
                 | "GuiError"
-                | "MediaDecoderInfo"
-                | "MediaError"
-                | "MediaFrame"
         )
 }
 
@@ -48,7 +45,7 @@ pub fn named_lookup_record(name: &str) -> bool {
     declaration_order_audio_record(name)
         || matches!(
             name,
-            "MediaFormat" | "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey"
+            "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey"
         )
 }
 
@@ -127,17 +124,15 @@ fn type_name(path: &str) -> &str {
 mod tests {
     use super::*;
     use crate::stdlib::v3::{
-        profile_audio_catalog_contract, profile_gpu_catalog_contract, profile_gui_catalog_contract,
-        profile_media_catalog_contract,
+        gpu_catalog_contract, profile_audio_catalog_contract, profile_gui_catalog_contract,
     };
 
     #[test]
     fn returned_profile_records_use_an_order_the_backend_knows() {
         for contract in [
-            profile_gpu_catalog_contract(),
+            gpu_catalog_contract(),
             profile_gui_catalog_contract(),
             profile_audio_catalog_contract(),
-            profile_media_catalog_contract(),
         ] {
             validate_native_record_order(&contract).unwrap();
         }
@@ -145,7 +140,7 @@ mod tests {
 
     #[test]
     fn an_unregistered_declaration_order_is_rejected() {
-        let mut contract = profile_gpu_catalog_contract();
+        let mut contract = gpu_catalog_contract();
         let fields = contract
             .surfaces
             .iter_mut()

@@ -673,6 +673,20 @@ impl PackageItemImports {
                         }
                     }
                 }
+                let tree = declaration.tree.render();
+                let written = tree.split(" as ").next().unwrap_or(&tree);
+                // プロファイルから標準の層へ移したモジュールは、パッケージの指定なしの新しい名前を示す。
+                let moved = written
+                    .split_once('.')
+                    .and_then(|(_, rest)| reml_contracts::stdlib_api::moved_library_path(rest));
+                if let Some(moved) = moved {
+                    result
+                        .violations
+                        .push(TypecheckViolation::library_module_moved(
+                            path.span, written, &moved,
+                        ));
+                    continue;
+                }
                 let name = match error {
                     ModuleResolutionError::DuplicateImportBinding(name) => name,
                     _ => declaration.tree.render(),

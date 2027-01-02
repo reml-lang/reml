@@ -2,7 +2,7 @@
 
 型名・関数名から定義元を探すための索引です。契約データから `cargo xtask stdlib-contract generate` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)
 
-標準ライブラリ 1809 件、公式パッケージと実行プロファイル 906 件を掲載しています。
+標準ライブラリ 1847 件、公式パッケージと実行プロファイル 856 件を掲載しています。
 
 機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。
 
@@ -240,7 +240,7 @@
 | `Collector` | 型 | `base.builtin.iter` |
 | `Column` | 型 | `official.db` |
 | `Command` | 型 | `std.os.process` |
-| `CommandBuffer` | 型 | `profile.gpu` |
+| `CommandBuffer` | 型 | `std.gpu` |
 | `CommentPair` | 型 | `parse` |
 | `Compression` | 型 | `official.archive` |
 | `CompressionReport` | 型 | `official.archive` |
@@ -284,8 +284,7 @@
 | `Decimal` | 型 | `official.locale` |
 | `DecodeError` | 型 | `std.encode` |
 | `DecodeLimits` | 型 | `std.text` |
-| `DecoderOptions` | 型 | `profile.media` |
-| `DeviceLimits` | 型 | `profile.gpu` |
+| `DeviceLimits` | 型 | `std.gpu` |
 | `Diagnostic` | 型 | `std.errors.diagnostic` |
 | `DiagnosticBuilder` | 型 | `std.errors.diagnostic` |
 | `DiagnosticDomain` | 型 | `std.errors.diagnostic` |
@@ -441,22 +440,21 @@
 | `GeneratorState.Complete` | 値の種類 | `base.builtin.iter` |
 | `GeneratorState.Failed` | 値の種類 | `base.builtin.iter` |
 | `GeneratorState.Yielded` | 値の種類 | `base.builtin.iter` |
-| `GpuBuffer` | 型 | `profile.gpu` |
-| `GpuDevice` | 型 | `profile.gpu` |
-| `GpuDeviceInfo` | 型 | `profile.gpu` |
-| `GpuError` | 型 | `profile.gpu` |
-| `GpuErrorKind` | 型 | `profile.gpu` |
-| `GpuErrorKind.Busy` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.Closed` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.Denied` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.InvalidCommands` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.InvalidDescriptor` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.InvalidLimits` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.ProviderFailure` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.ProviderMissing` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.Timeout` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.Unavailable` | 値の種類 | `profile.gpu.GpuErrorKind` |
-| `GpuErrorKind.Unsupported` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuBuffer` | 型 | `std.gpu` |
+| `GpuDevice` | 型 | `std.gpu` |
+| `GpuDeviceInfo` | 型 | `std.gpu` |
+| `GpuError` | 型 | `std.gpu` |
+| `GpuErrorKind` | 型 | `std.gpu` |
+| `GpuErrorKind.Busy` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.Closed` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.Denied` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.InvalidCommands` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.InvalidDescriptor` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.InvalidLimits` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.ProviderFailure` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.Timeout` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.Unavailable` | 値の種類 | `std.gpu.GpuErrorKind` |
+| `GpuErrorKind.Unsupported` | 値の種類 | `std.gpu.GpuErrorKind` |
 | `Grapheme` | 型 | `std.text` |
 | `GraphemeRange` | 型 | `std.text` |
 | `GraphemeSeq` | 型 | `std.text` |
@@ -552,6 +550,15 @@
 | `IdentityError.Entropy` | 値の種類 | `std.random` |
 | `IdentityError.Internal` | 値の種類 | `std.random` |
 | `IdentityError.InvalidTimestamp` | 値の種類 | `std.random` |
+| `Image` | 型 | `std.image` |
+| `ImageError` | 型 | `std.image` |
+| `ImageErrorKind` | 型 | `std.image` |
+| `ImageErrorKind.InvalidInput` | 値の種類 | `std.image.ImageErrorKind` |
+| `ImageErrorKind.InvalidLimit` | 値の種類 | `std.image.ImageErrorKind` |
+| `ImageErrorKind.LimitExceeded` | 値の種類 | `std.image.ImageErrorKind` |
+| `ImageErrorKind.ProviderFailure` | 値の種類 | `std.image.ImageErrorKind` |
+| `ImageErrorKind.UnknownFormat` | 値の種類 | `std.image.ImageErrorKind` |
+| `ImageErrorKind.Unsupported` | 値の種類 | `std.image.ImageErrorKind` |
 | `Input` | 型 | `parse` |
 | `InputError` | 型 | `profile.service` |
 | `InputPort` | 型 | `std.concurrency` |
@@ -672,22 +679,6 @@
 | `Map` | 型 | `base.builtin.map` |
 | `MappedMemory` | 型 | `std.os.memory` |
 | `Match` | 型 | `std.text` |
-| `MediaDecoder` | 型 | `profile.media` |
-| `MediaDecoderInfo` | 型 | `profile.media` |
-| `MediaError` | 型 | `profile.media` |
-| `MediaErrorKind` | 型 | `profile.media` |
-| `MediaErrorKind.Closed` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.Denied` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.InvalidFormat` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.InvalidInput` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.InvalidOptions` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.LimitExceeded` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.ProviderFailure` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.ProviderMissing` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.Unavailable` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaErrorKind.Unsupported` | 値の種類 | `profile.media.MediaErrorKind` |
-| `MediaFormat` | 型 | `profile.media` |
-| `MediaFrame` | 型 | `profile.media` |
 | `MediaType` | 型 | `official.encode` |
 | `MemoryError` | 型 | `errors` |
 | `MemoryErrorKind` | 型 | `errors` |
@@ -1160,7 +1151,7 @@
 | `StringError` | 型 | `std.text` |
 | `StructuredClone` | 型 | `profile.web` |
 | `StructuredHint` | 型 | `std.errors.diagnostic` |
-| `Submission` | 型 | `profile.gpu` |
+| `Submission` | 型 | `std.gpu` |
 | `Supervisor` | 型 | `profile.service` |
 | `SupervisorError` | 型 | `profile.service` |
 | `SupervisorErrorKind` | 型 | `profile.service` |
@@ -1720,16 +1711,6 @@
 | `profile.audio.wake_at_remaining` | 関数・値 | `profile.audio` |
 | `profile.audio.waveform` | 関数・値 | `profile.audio` |
 | `profile.audio.write_chunk` | 関数・値 | `profile.audio` |
-| `profile.gpu.affine_into` | 関数・値 | `profile.gpu` |
-| `profile.gpu.close` | 関数・値 | `profile.gpu` |
-| `profile.gpu.devices` | 関数・値 | `profile.gpu` |
-| `profile.gpu.download` | 関数・値 | `profile.gpu` |
-| `profile.gpu.open` | 関数・値 | `profile.gpu` |
-| `profile.gpu.submit` | 関数・値 | `profile.gpu` |
-| `profile.gpu.upload` | 関数・値 | `profile.gpu` |
-| `profile.gpu.wait` | 関数・値 | `profile.gpu` |
-| `profile.gpu.with_device` | 関数・値 | `profile.gpu` |
-| `profile.gpu.zeros` | 関数・値 | `profile.gpu` |
 | `profile.gui.accessibility` | 関数・値 | `profile.gui` |
 | `profile.gui.activate` | 関数・値 | `profile.gui` |
 | `profile.gui.application` | 関数・値 | `profile.gui` |
@@ -1767,10 +1748,6 @@
 | `profile.host.event.resume` | 関数・値 | `profile.host.event` |
 | `profile.host.event.suspend` | 関数・値 | `profile.host.event` |
 | `profile.host.event.terminate` | 関数・値 | `profile.host.event` |
-| `profile.media.decode` | 関数・値 | `profile.media` |
-| `profile.media.decoder` | 関数・値 | `profile.media` |
-| `profile.media.decoders` | 関数・値 | `profile.media` |
-| `profile.media.finish` | 関数・値 | `profile.media` |
 | `profile.net.local.bind` | 関数・値 | `profile.net.local` |
 | `profile.net.local.connect` | 関数・値 | `profile.net.local` |
 | `profile.net.tcp.accept` | 関数・値 | `profile.net.tcp` |
@@ -2149,10 +2126,21 @@
 | `std.errors.diagnostic.with_span` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.ensure` | 関数・値 | `std.errors` |
 | `std.errors.ensure_not_null` | 関数・値 | `std.errors` |
+| `std.gpu.affine_into` | 関数・値 | `std.gpu` |
+| `std.gpu.close` | 関数・値 | `std.gpu` |
+| `std.gpu.devices` | 関数・値 | `std.gpu` |
+| `std.gpu.download` | 関数・値 | `std.gpu` |
+| `std.gpu.open` | 関数・値 | `std.gpu` |
+| `std.gpu.submit` | 関数・値 | `std.gpu` |
+| `std.gpu.upload` | 関数・値 | `std.gpu` |
+| `std.gpu.wait` | 関数・値 | `std.gpu` |
+| `std.gpu.with_device` | 関数・値 | `std.gpu` |
+| `std.gpu.zeros` | 関数・値 | `std.gpu` |
 | `std.identity.uuid.format` | 関数・値 | `std.identity.uuid` |
 | `std.identity.uuid.from_bytes` | 関数・値 | `std.identity.uuid` |
 | `std.identity.uuid.parse` | 関数・値 | `std.identity.uuid` |
 | `std.identity.uuid.to_bytes` | 関数・値 | `std.identity.uuid` |
+| `std.image.decode` | 関数・値 | `std.image` |
 | `std.io.append_text` | 関数・値 | `std.io` |
 | `std.io.buffered` | 関数・値 | `std.io` |
 | `std.io.close_watcher` | 関数・値 | `std.io` |

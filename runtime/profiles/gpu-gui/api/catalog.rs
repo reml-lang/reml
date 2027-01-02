@@ -1,4 +1,4 @@
-//! `reml-profile-gpu` / `reml-profile-gui` runtime-profile contracts.
+//! `reml-profile-gui` / `reml-profile-audio` runtime-profile contracts.
 //!
 //! This surface is separate from the checked core standard library. The frontend
 //! and backend enable each namespace only when its artifact resolves.
@@ -11,7 +11,7 @@ use crate::stdlib::{
 };
 
 use super::{
-    AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
+    gpu_catalog, AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
     ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration,
     ConstructorTagPolicy, ExecutionContractV3, ExecutionRouteV3, FailureEnvelope,
     FingerprintPolicy, FrontendSemantics, ProviderRole, RecordField, RegistrationPhase,
@@ -27,15 +27,9 @@ pub use audio::{
     AUDIO_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL,
 };
 
-pub const GPU_PROFILE_ID: &str = "reml-profile-gpu";
-pub const GPU_NAMESPACE: &str = "profile.gpu";
-pub const GPU_ABI_VARIANT: &str = "reml-profile-gpu-0.1-v3";
 pub const GUI_PROFILE_ID: &str = "reml-profile-gui";
 pub const GUI_NAMESPACE: &str = "profile.gui";
 pub const GUI_ABI_VARIANT: &str = "reml-profile-gui-0.1-v4";
-pub const MEDIA_PROFILE_ID: &str = "reml-profile-media";
-pub const MEDIA_NAMESPACE: &str = "profile.media";
-pub const MEDIA_ABI_VARIANT: &str = "reml-profile-media-0.1-v2";
 pub const GRAPHICS_PROFILE_VERSION: &str = "0.1.x";
 
 /// 依存成果物が要求する提供元。
@@ -64,9 +58,7 @@ pub struct GraphicsProfileArtifact {
 
 pub fn graphics_profile_abi(package: &str) -> Option<&'static str> {
     match package {
-        GPU_PROFILE_ID => Some(GPU_ABI_VARIANT),
         GUI_PROFILE_ID => Some(GUI_ABI_VARIANT),
-        MEDIA_PROFILE_ID => Some(MEDIA_ABI_VARIANT),
         AUDIO_PROFILE_ID => Some(AUDIO_ABI_VARIANT),
         _ => None,
     }
@@ -82,13 +74,15 @@ pub fn graphics_parameter_ownership(
 
     static PARAMETERS: LazyLock<BTreeMap<reml_api_ids::StdApiId, Vec<Ownership>>> =
         LazyLock::new(|| {
-            [GPU_VALUES, GUI_VALUES, MEDIA_VALUES, AUDIO_VALUES]
+            [GUI_VALUES, AUDIO_VALUES]
                 .into_iter()
                 .flatten()
-                .map(|path| {
+                .map(|path| (*path, signature(path)))
+                .chain(gpu_catalog::values().map(|path| (path, gpu_catalog::signature(path))))
+                .map(|(path, signature)| {
                     (
                         reml_api_ids::StdApiId::from_canonical_path(path),
-                        signature(path).ownership.parameters,
+                        signature.ownership.parameters,
                     )
                 })
                 .collect()
@@ -118,14 +112,8 @@ pub fn graphics_profile_version_supported(version: &str) -> bool {
     })
 }
 
-pub const GPU_CONFORMANCE_MASK: u64 = 1;
 pub const GUI_CONFORMANCE_MASK: u64 = 2;
-pub const MEDIA_CONFORMANCE_MASK: u64 = 4;
-pub const GPU_SYSTEM_MASK: u64 = 8;
-pub const MEDIA_SYSTEM_MASK: u64 = 16;
 pub const GUI_SYSTEM_MASK: u64 = 32;
-pub const SYSTEM_GRAPHICS_LAUNCH_SYMBOL: &str = "reml_capture_graphics_launch_v2";
-pub const SYSTEM_MEDIA_LAUNCH_SYMBOL: &str = "reml_capture_graphics_launch_v3";
 pub const SYSTEM_GUI_LAUNCH_SYMBOL: &str = "reml_capture_graphics_launch_v4";
 
 /// 追加構成を要する GUI の system 提供元。実 OS 検証済みの判定とは分離する。
@@ -159,19 +147,14 @@ fn desktop_system(package: &str, os: &str, arch: &str, abi: &str, probe: bool) -
 /// 追加の構成条件なしで公開 LLVM AOT の検証を終えた対象。
 pub fn graphics_target_supported(package: &str, os: &str, arch: &str) -> bool {
     match package {
-        GUI_PROFILE_ID => matches!((os, arch), ("macos", "aarch64")),
-        GPU_PROFILE_ID | MEDIA_PROFILE_ID | AUDIO_PROFILE_ID => {
-            matches!((os, arch), ("macos", "aarch64"))
-        }
+        GUI_PROFILE_ID | AUDIO_PROFILE_ID => matches!((os, arch), ("macos", "aarch64")),
         _ => false,
     }
 }
 
 pub fn graphics_conformance_mask(package: &str) -> u64 {
     match package {
-        GPU_PROFILE_ID => GPU_CONFORMANCE_MASK,
         GUI_PROFILE_ID => GUI_CONFORMANCE_MASK,
-        MEDIA_PROFILE_ID => MEDIA_CONFORMANCE_MASK,
         AUDIO_PROFILE_ID => AUDIO_CONFORMANCE_MASK,
         _ => 0,
     }
@@ -181,8 +164,6 @@ pub fn graphics_provider_mask(package: &str, provider: GraphicsProfileProvider) 
     match provider {
         GraphicsProfileProvider::Conformance => graphics_conformance_mask(package),
         GraphicsProfileProvider::System => match package {
-            GPU_PROFILE_ID => GPU_SYSTEM_MASK,
-            MEDIA_PROFILE_ID => MEDIA_SYSTEM_MASK,
             AUDIO_PROFILE_ID => AUDIO_SYSTEM_MASK,
             GUI_PROFILE_ID => GUI_SYSTEM_MASK,
             _ => 0,
@@ -193,27 +174,9 @@ pub fn graphics_provider_mask(package: &str, provider: GraphicsProfileProvider) 
 const SPEC_OWNER: &str = "runtime/profiles/gpu-gui/reference.md";
 const FIRST_SCOPE: &str = "P50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-001";
 const SECOND_SCOPE: &str = "P50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-002";
-const THIRD_SCOPE: &str = "P50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-003";
-const GPU_RUNTIME_OWNER: &str = "runtime/profiles/gpu/src/mod.rs";
-const GPU_METAL_FIXTURE: &str = "tools/reml/tests/fixtures/graphics/system-metal.reml";
 const GUI_APPKIT_FIXTURE: &str = "tools/reml/tests/fixtures/graphics/system-appkit.reml";
-const MEDIA_IMAGEIO_FIXTURE: &str =
-    "tools/reml/tests/fixtures/graphics/system-imageio.reml";
 const GUI_RUNTIME_OWNER: &str = "runtime/profiles/gui/src/mod.rs";
-const MEDIA_RUNTIME_OWNER: &str = "runtime/profiles/media/src/mod.rs";
 
-pub(super) const GPU_VALUES: &[&str] = &[
-    "profile.gpu.affine_into",
-    "profile.gpu.close",
-    "profile.gpu.devices",
-    "profile.gpu.download",
-    "profile.gpu.open",
-    "profile.gpu.submit",
-    "profile.gpu.upload",
-    "profile.gpu.wait",
-    "profile.gpu.with_device",
-    "profile.gpu.zeros",
-];
 pub(super) const GUI_VALUES: &[&str] = &[
     "profile.gui.accessibility",
     "profile.gui.activate",
@@ -243,25 +206,6 @@ pub(super) const GUI_VALUES: &[&str] = &[
     "profile.gui.window",
     "profile.gui.window_key",
     "profile.gui.with_frame",
-];
-pub(super) const MEDIA_VALUES: &[&str] = &[
-    "profile.media.decode",
-    "profile.media.decoder",
-    "profile.media.decoders",
-    "profile.media.finish",
-];
-const GPU_ERROR_KINDS: &[&str] = &[
-    "ProviderMissing",
-    "Unsupported",
-    "Unavailable",
-    "Denied",
-    "InvalidDescriptor",
-    "InvalidLimits",
-    "InvalidCommands",
-    "Busy",
-    "Timeout",
-    "Closed",
-    "ProviderFailure",
 ];
 const GUI_ERROR_KINDS: &[&str] = &[
     "ProviderMissing",
@@ -297,85 +241,54 @@ const MESSAGE_KINDS: &[&str] = &[
 ];
 const RENDERERS: &[&str] = &["Cpu", "Gpu", "Auto"];
 const GUI_EVENTS: &[&str] = &["Wake", "CloseRequested", "RedrawRequested"];
-const MEDIA_ERROR_KINDS: &[&str] = &[
-    "ProviderMissing",
-    "Unsupported",
-    "Unavailable",
-    "Denied",
-    "InvalidFormat",
-    "InvalidOptions",
-    "InvalidInput",
-    "LimitExceeded",
-    "Closed",
-    "ProviderFailure",
-];
-
 #[derive(Clone, Copy)]
 enum Profile {
-    Gpu,
     Gui,
-    Media,
     Audio,
 }
 
 impl Profile {
     fn id(self) -> &'static str {
         match self {
-            Self::Gpu => GPU_PROFILE_ID,
             Self::Gui => GUI_PROFILE_ID,
-            Self::Media => MEDIA_PROFILE_ID,
             Self::Audio => AUDIO_PROFILE_ID,
         }
     }
 
     fn namespace(self) -> &'static str {
         match self {
-            Self::Gpu => GPU_NAMESPACE,
             Self::Gui => GUI_NAMESPACE,
-            Self::Media => MEDIA_NAMESPACE,
             Self::Audio => AUDIO_NAMESPACE,
         }
     }
 
     fn abi_variant(self) -> &'static str {
         match self {
-            Self::Gpu => GPU_ABI_VARIANT,
             Self::Gui => GUI_ABI_VARIANT,
-            Self::Media => MEDIA_ABI_VARIANT,
             Self::Audio => AUDIO_ABI_VARIANT,
         }
     }
 
     fn runtime_owner(self) -> &'static str {
         match self {
-            Self::Gpu => GPU_RUNTIME_OWNER,
             Self::Gui => GUI_RUNTIME_OWNER,
-            Self::Media => MEDIA_RUNTIME_OWNER,
             Self::Audio => "runtime/profiles/audio/src/mod.rs",
         }
     }
 
     fn values(self) -> &'static [&'static str] {
         match self {
-            Self::Gpu => GPU_VALUES,
             Self::Gui => GUI_VALUES,
-            Self::Media => MEDIA_VALUES,
             Self::Audio => AUDIO_VALUES,
         }
     }
 
     fn family(self) -> &'static str {
         match self {
-            Self::Gpu => "profile-gpu",
             Self::Gui => "profile-gui",
-            Self::Media => "profile-media",
             Self::Audio => "profile-audio",
         }
     }
-}
-
-pub fn gpu_contract() -> StdlibContractV3 {
-    catalog(Profile::Gpu)
 }
 
 pub fn gui_contract() -> StdlibContractV3 {
@@ -386,10 +299,6 @@ pub fn audio_contract() -> StdlibContractV3 {
     catalog(Profile::Audio)
 }
 
-pub fn media_contract() -> StdlibContractV3 {
-    catalog(Profile::Media)
-}
-
 fn catalog(profile: Profile) -> StdlibContractV3 {
     let mut surfaces = profile
         .values()
@@ -397,19 +306,6 @@ fn catalog(profile: Profile) -> StdlibContractV3 {
         .map(|path| value_surface(profile, path))
         .collect::<Vec<_>>();
     match profile {
-        Profile::Gpu => {
-            surfaces.extend([
-                record_type(profile, "GpuDeviceInfo", gpu_device_info_fields()),
-                record_type(profile, "DeviceLimits", device_limits_fields()),
-                record_type(profile, "CommandBuffer", command_buffer_fields()),
-                opaque_type(profile, "GpuDevice"),
-                generic_opaque_type(profile, "GpuBuffer", "T"),
-                opaque_type(profile, "Submission"),
-                record_type(profile, "GpuError", error_fields("GpuErrorKind")),
-                sum_type(profile, "GpuErrorKind", GPU_ERROR_KINDS),
-            ]);
-            surfaces.extend(enum_constructors(profile, "GpuErrorKind", GPU_ERROR_KINDS));
-        }
         Profile::Gui => {
             surfaces.extend([
                 record_type(profile, "ApplicationOptions", application_options_fields()),
@@ -622,22 +518,6 @@ fn catalog(profile: Profile) -> StdlibContractV3 {
             surfaces.extend(enum_constructors(profile, "GuiRenderer", RENDERERS));
         }
         Profile::Audio => audio::types(&mut surfaces),
-        Profile::Media => {
-            surfaces.extend([
-                record_type(profile, "MediaFormat", media_format_fields()),
-                record_type(profile, "MediaDecoderInfo", media_decoder_info_fields()),
-                record_type(profile, "DecoderOptions", decoder_options_fields()),
-                opaque_type(profile, "MediaDecoder"),
-                record_type(profile, "MediaError", error_fields("MediaErrorKind")),
-                sum_type(profile, "MediaErrorKind", MEDIA_ERROR_KINDS),
-                record_type(profile, "MediaFrame", media_frame_fields()),
-            ]);
-            surfaces.extend(enum_constructors(
-                profile,
-                "MediaErrorKind",
-                MEDIA_ERROR_KINDS,
-            ));
-        }
     }
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
 
@@ -686,13 +566,6 @@ fn catalog(profile: Profile) -> StdlibContractV3 {
 }
 
 const GUARDED_ROUTES: &[(&str, &str)] = &[
-    ("profile.gpu.affine_into", "reml_profile_gpu_affine_into_v1"),
-    ("profile.gpu.devices", "reml_profile_gpu_devices_v2"),
-    ("profile.gpu.download", "reml_profile_gpu_download_v1"),
-    ("profile.gpu.open", "reml_profile_gpu_open_v2"),
-    ("profile.gpu.upload", "reml_profile_gpu_upload_v1"),
-    ("profile.gpu.with_device", "reml_profile_gpu_with_device_v1"),
-    ("profile.gpu.zeros", "reml_profile_gpu_zeros_v1"),
     ("profile.gui.application", "reml_profile_gui_application_v2"),
     (
         "profile.audio.connect_output",
@@ -712,12 +585,11 @@ const GUARDED_ROUTES: &[(&str, &str)] = &[
         "profile.audio.write_chunk",
         "reml_profile_audio_write_chunk_v1",
     ),
-    ("profile.media.decoder", "reml_profile_media_decoder_v2"),
-    ("profile.media.decoders", "reml_profile_media_decoders_v2"),
 ];
 
 pub fn graphics_launch_route(symbol: &str) -> bool {
     GUARDED_ROUTES.iter().any(|(_, guarded)| *guarded == symbol)
+        || gpu_catalog::takes_launch_id(symbol)
 }
 
 pub fn direct_symbol(path: &str) -> Option<&'static str> {
@@ -725,9 +597,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         return Some(symbol);
     }
     match path {
-        "profile.gpu.close" => Some("reml_profile_gpu_close_v2"),
-        "profile.gpu.submit" => Some("reml_profile_gpu_submit_v1"),
-        "profile.gpu.wait" => Some("reml_profile_gpu_wait_v2"),
         "profile.gui.accessibility" => Some("reml_profile_gui_accessibility_v1"),
         "profile.gui.clipboard" => Some("reml_profile_gui_clipboard_v1"),
         "profile.gui.close" => Some("reml_profile_gui_close_v1"),
@@ -785,8 +654,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         "profile.audio.render_wav" => Some("reml_profile_audio_render_wav_v1"),
         "profile.audio.stop" => Some("reml_profile_audio_stop_v1"),
         "profile.audio.stop_all" => Some("reml_profile_audio_stop_all_v1"),
-        "profile.media.decode" => Some("reml_profile_media_decode_v1"),
-        "profile.media.finish" => Some("reml_profile_media_finish_v1"),
         _ => None,
     }
 }
@@ -796,125 +663,12 @@ fn signature(path: &str) -> Signature {
         return audio::signature(path);
     }
     let named = |name: &str| TypeExpr::named(name, Vec::new());
-    let host_f32 = || TypeExpr::named("Buffer", vec![named("f32")]);
-    let gpu_f32 = || TypeExpr::named("GpuBuffer", vec![named("f32")]);
     let result = |ok, error| TypeExpr::named("Result", vec![ok, error]);
     let parameter = |name: &str, ty| Parameter {
         name: name.into(),
         ty,
     };
     let (parameters, output, effects, ownership) = match path {
-        "profile.gpu.affine_into" => (
-            vec![
-                parameter("device", named("GpuDevice")),
-                parameter("dst", gpu_f32()),
-                parameter("src", gpu_f32()),
-                parameter("scale", named("f32")),
-                parameter("offset", named("f32")),
-            ],
-            result(named("Submission"), named("GpuError")),
-            vec!["gpu"],
-            vec![
-                Ownership::BorrowedMut,
-                Ownership::BorrowedMut,
-                Ownership::Borrowed,
-                Ownership::Copy,
-                Ownership::Copy,
-            ],
-        ),
-        "profile.gpu.close" => (
-            vec![parameter("device", named("GpuDevice"))],
-            result(TypeExpr::primitive(PrimitiveType::Unit), named("GpuError")),
-            vec!["gpu"],
-            vec![Ownership::Owned],
-        ),
-        "profile.gpu.devices" => (
-            Vec::new(),
-            result(
-                TypeExpr::named("List", vec![named("GpuDeviceInfo")]),
-                named("GpuError"),
-            ),
-            vec!["gpu"],
-            Vec::new(),
-        ),
-        "profile.gpu.download" => (
-            vec![
-                parameter("device", named("GpuDevice")),
-                parameter("buffer", gpu_f32()),
-            ],
-            result(host_f32(), named("GpuError")),
-            vec!["gpu"],
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "profile.gpu.open" => (
-            vec![
-                parameter("device", named("GpuDeviceInfo")),
-                parameter("limits", named("DeviceLimits")),
-            ],
-            result(named("GpuDevice"), named("GpuError")),
-            vec!["gpu"],
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "profile.gpu.submit" => (
-            vec![
-                parameter("device", named("GpuDevice")),
-                parameter("commands", named("CommandBuffer")),
-            ],
-            result(named("Submission"), named("GpuError")),
-            vec!["gpu"],
-            vec![Ownership::BorrowedMut, Ownership::Borrowed],
-        ),
-        "profile.gpu.upload" => (
-            vec![
-                parameter("device", named("GpuDevice")),
-                parameter("values", host_f32()),
-            ],
-            result(gpu_f32(), named("GpuError")),
-            vec!["gpu", "panic"],
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "profile.gpu.wait" => (
-            vec![
-                parameter("submission", named("Submission")),
-                parameter("deadline", named("Deadline")),
-            ],
-            result(TypeExpr::primitive(PrimitiveType::Unit), named("GpuError")),
-            vec!["gpu"],
-            vec![Ownership::BorrowedMut, Ownership::Borrowed],
-        ),
-        "profile.gpu.with_device" => (
-            vec![
-                parameter("device", named("GpuDeviceInfo")),
-                parameter("limits", named("DeviceLimits")),
-                parameter(
-                    "body",
-                    TypeExpr::Function {
-                        parameters: vec![TypeExpr::named("WriteRef", vec![named("GpuDevice")])],
-                        result: Box::new(result(TypeExpr::variable("T"), named("GpuError"))),
-                        effects: EffectSet {
-                            effects: Vec::new(),
-                            open_row: Some("e".into()),
-                        },
-                    },
-                ),
-            ],
-            result(TypeExpr::variable("T"), named("GpuError")),
-            vec!["gpu"],
-            vec![
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
-        ),
-        "profile.gpu.zeros" => (
-            vec![
-                parameter("device", named("GpuDevice")),
-                parameter("count", TypeExpr::primitive(PrimitiveType::Int)),
-            ],
-            result(gpu_f32(), named("GpuError")),
-            vec!["gpu"],
-            vec![Ownership::Borrowed, Ownership::Copy],
-        ),
         "profile.gui.accessibility" => (
             vec![parameter("window", named("Window"))],
             result(named("AccessibilityTree"), named("GuiError")),
@@ -1142,51 +896,12 @@ fn signature(path: &str) -> Signature {
             vec!["gui"],
             vec![Ownership::BorrowedMut, Ownership::Borrowed],
         ),
-        "profile.media.decode" => (
-            vec![
-                parameter("decoder", named("MediaDecoder")),
-                parameter("input", TypeExpr::primitive(PrimitiveType::Bytes)),
-            ],
-            result(
-                TypeExpr::named("List", vec![named("MediaFrame")]),
-                named("MediaError"),
-            ),
-            vec!["media"],
-            vec![Ownership::BorrowedMut, Ownership::Borrowed],
-        ),
-        "profile.media.decoder" => (
-            vec![
-                parameter("format", named("MediaFormat")),
-                parameter("options", named("DecoderOptions")),
-            ],
-            result(named("MediaDecoder"), named("MediaError")),
-            vec!["media"],
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "profile.media.decoders" => (
-            vec![parameter("format", named("MediaFormat"))],
-            result(
-                TypeExpr::named("List", vec![named("MediaDecoderInfo")]),
-                named("MediaError"),
-            ),
-            vec!["media"],
-            vec![Ownership::Borrowed],
-        ),
-        "profile.media.finish" => (
-            vec![parameter("decoder", named("MediaDecoder"))],
-            result(
-                TypeExpr::named("List", vec![named("MediaFrame")]),
-                named("MediaError"),
-            ),
-            vec!["media"],
-            vec![Ownership::Owned],
-        ),
-        _ => unreachable!("fixed GPU/GUI profile path"),
+        _ => unreachable!("fixed GUI profile path"),
     };
-    let scoped_device = matches!(path, "profile.gpu.with_device" | "profile.gui.with_frame");
+    let scoped = path == "profile.gui.with_frame";
     Signature {
         id: path.into(),
-        type_parameters: if scoped_device {
+        type_parameters: if scoped {
             vec![TypeParameter {
                 name: "T".into(),
                 constraints: Vec::new(),
@@ -1198,7 +913,7 @@ fn signature(path: &str) -> Signature {
         result: output,
         effects: EffectSet {
             effects: effects.into_iter().map(String::from).collect(),
-            open_row: scoped_device.then(|| "e".into()),
+            open_row: scoped.then(|| "e".into()),
         },
         ownership: OwnershipContract {
             parameters: ownership,
@@ -1278,29 +993,11 @@ fn wayland_availability(path: &str) -> TargetAvailability {
 
 fn execution(profile: Profile, path: &str) -> ExecutionContractV3 {
     let (target, fixture, reason, reopen_condition) = match profile {
-        Profile::Gpu if is_gpu_compute(path) || path == "profile.gpu.with_device" => (
-            "macos-arm64-metal",
-            "docs/examples/numerics/gpu_affine/main.reml",
-            "macOS arm64 LLVM AOTのsystem提供元でMetalのf32バッファを確保し、計算と後始末を行う",
-            "Metalの計算・共有メモリの契約または対象環境が変化する",
-        ),
-        Profile::Gpu => (
-            "macos-arm64-metal",
-            GPU_METAL_FIXTURE,
-            "macOS arm64 LLVM AOTのsystem提供元はMetalでGPUを列挙する",
-            "Metalのデバイス・送信・終了の契約または対象環境が変化する",
-        ),
         Profile::Audio => (
             "macos-arm64-miniaudio",
             "runtime/profiles/audio/src/tests.rs",
             "固定版の音声エンジンを機器なしで使う",
             "機器出力の追加または対象環境の変更",
-        ),
-        Profile::Media => (
-            "macos-arm64-imageio",
-            MEDIA_IMAGEIO_FIXTURE,
-            "macOS arm64 LLVM AOTのsystem提供元はImageIOでPNGとJPEGを処理する",
-            "ImageIOの入力形式・出力形式・終了の契約または対象環境が変化する",
         ),
         Profile::Gui => (
             "macos-arm64-appkit",
@@ -1311,16 +1008,9 @@ fn execution(profile: Profile, path: &str) -> ExecutionContractV3 {
     };
     let scope = if matches!(profile, Profile::Audio) {
         "reml-sound-implementation-20261215-S3"
-    } else if path == "profile.media.finish" {
-        THIRD_SCOPE
     } else if matches!(
         path,
-        "profile.gpu.close"
-            | "profile.gpu.devices"
-            | "profile.gpu.open"
-            | "profile.gpu.submit"
-            | "profile.gpu.wait"
-            | "profile.gui.accessibility"
+        "profile.gui.accessibility"
             | "profile.gui.application"
             | "profile.gui.clipboard"
     ) {
@@ -1372,17 +1062,9 @@ fn execution(profile: Profile, path: &str) -> ExecutionContractV3 {
                 TargetAvailability {
                     target: "macos-arm64-conformance".into(),
                     availability: AvailabilityEvidence {
-                        status: if is_gpu_compute(path) {
-                            Availability::Unsupported
-                        } else {
-                            Availability::Supported
-                        },
-                        reason: if is_gpu_compute(path) {
-                            "conformance提供元はGPU計算をUnsupportedで拒否する"
-                        } else {
-                            "explicit deterministic conformance artifact; real OS providerではない"
-                        }
-                        .into(),
+                        status: Availability::Supported,
+                        reason: "explicit deterministic conformance artifact; real OS providerではない"
+                            .into(),
                         owner: profile.id().into(),
                         evidence: vec![profile.runtime_owner().into()],
                         reopen_condition: "conformance provider ABIまたはfixtureが変化する".into(),
@@ -1428,16 +1110,6 @@ fn execution(profile: Profile, path: &str) -> ExecutionContractV3 {
     }
 }
 
-fn is_gpu_compute(path: &str) -> bool {
-    matches!(
-        path,
-        "profile.gpu.affine_into"
-            | "profile.gpu.download"
-            | "profile.gpu.upload"
-            | "profile.gpu.zeros"
-    )
-}
-
 fn artifact_abi(profile: Profile, path: &str) -> ArtifactAbiContractV3 {
     let pointer = |name: &str, ownership| AbiParameter {
         name: name.into(),
@@ -1454,7 +1126,7 @@ fn artifact_abi(profile: Profile, path: &str) -> ArtifactAbiContractV3 {
         .zip(ownership)
         .map(|(parameter, ownership)| pointer(&parameter.name, ownership))
         .collect();
-    let symbol = direct_symbol(path).expect("fixed GPU/GUI/media profile path");
+    let symbol = direct_symbol(path).expect("fixed GUI profile path");
     if graphics_launch_route(symbol) {
         parameters.push(AbiParameter {
             name: "launch_id".into(),
@@ -1623,33 +1295,6 @@ fn text() -> TypeExpr {
     TypeExpr::named("Str", Vec::new())
 }
 
-fn gpu_device_info_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("id", text()),
-        ("name", text()),
-        ("backend", text()),
-        ("command_codecs", TypeExpr::named("List", vec![text()])),
-        ("max_command_bytes", TypeExpr::primitive(PrimitiveType::Int)),
-    ])
-}
-
-fn device_limits_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("max_command_bytes", TypeExpr::primitive(PrimitiveType::Int)),
-        (
-            "max_in_flight_submissions",
-            TypeExpr::primitive(PrimitiveType::Int),
-        ),
-    ])
-}
-
-fn command_buffer_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("codec", text()),
-        ("bytes", TypeExpr::primitive(PrimitiveType::Bytes)),
-    ])
-}
-
 fn application_options_fields() -> Vec<RecordField> {
     fields(vec![
         ("identifier", text()),
@@ -1678,43 +1323,6 @@ fn window_options_fields() -> Vec<RecordField> {
 
 fn notification_fields() -> Vec<RecordField> {
     fields(vec![("title", text()), ("body", text())])
-}
-
-fn media_format_fields() -> Vec<RecordField> {
-    fields(vec![("mime_type", text()), ("codec", text())])
-}
-
-fn media_decoder_info_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("id", text()),
-        ("name", text()),
-        ("format", TypeExpr::named("MediaFormat", Vec::new())),
-        ("codec", text()),
-        ("max_input_bytes", TypeExpr::primitive(PrimitiveType::Int)),
-        (
-            "max_frames_per_call",
-            TypeExpr::primitive(PrimitiveType::Int),
-        ),
-    ])
-}
-
-fn decoder_options_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("max_input_bytes", TypeExpr::primitive(PrimitiveType::Int)),
-        (
-            "max_frames_per_call",
-            TypeExpr::primitive(PrimitiveType::Int),
-        ),
-    ])
-}
-
-fn media_frame_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("format", TypeExpr::named("MediaFormat", Vec::new())),
-        ("data", TypeExpr::primitive(PrimitiveType::Bytes)),
-        ("timestamp_micros", TypeExpr::primitive(PrimitiveType::Int)),
-        ("key_frame", TypeExpr::primitive(PrimitiveType::Bool)),
-    ])
 }
 
 fn error_fields(kind: &str) -> Vec<RecordField> {
@@ -1773,7 +1381,7 @@ mod tests {
             ] {
                 assert!(!desktop_system(GUI_PROFILE_ID, os, arch, abi, probe));
             }
-            for package in [GPU_PROFILE_ID, MEDIA_PROFILE_ID, "unknown"] {
+            for package in [AUDIO_PROFILE_ID, "unknown"] {
                 assert!(!desktop_system(package, "linux", "aarch64", "gnu", probe));
                 assert!(!desktop_system(package, "windows", "x86_64", "msvc", probe));
             }
@@ -1782,7 +1390,7 @@ mod tests {
 
     #[test]
     fn gui_target_requires_the_public_runtime() {
-        for package in [GUI_PROFILE_ID, GPU_PROFILE_ID, MEDIA_PROFILE_ID] {
+        for package in [GUI_PROFILE_ID, AUDIO_PROFILE_ID] {
             assert!(graphics_target_supported(package, "macos", "aarch64"));
             for os in ["windows", "linux", "macos"] {
                 assert!(!graphics_target_supported(package, os, "x86_64"));
@@ -1856,55 +1464,30 @@ mod tests {
     }
 
     #[test]
-    fn gpu_gui_media_artifact_defines_42_types_55_constructors_and_42_values() {
-        let gpu = gpu_contract();
+    fn gui_artifact_defines_27_types_34_constructors_and_28_values() {
         let gui = gui_contract();
-        let media = media_contract();
-        super::super::validate_contract_v3(&gpu).expect("GPU profile contract valid");
         super::super::validate_contract_v3(&gui).expect("GUI profile contract valid");
-        super::super::validate_contract_v3(&media).expect("media profile contract valid");
-        assert_eq!(gpu.execution.len(), 10);
         assert_eq!(gui.execution.len(), 28);
-        assert_eq!(media.execution.len(), 4);
-        assert_eq!(
-            [gpu.clone(), gui.clone(), media.clone()]
-                .into_iter()
-                .flat_map(|contract| contract.surfaces)
-                .filter(|surface| surface.category == StdlibCategory::Type)
-                .count(),
-            42
-        );
-        assert_eq!(
-            [gpu, gui, media]
-                .into_iter()
-                .flat_map(|contract| contract.surfaces)
-                .filter(|surface| surface.category == StdlibCategory::Constructor)
-                .count(),
-            55
-        );
+        for (category, expected) in [
+            (StdlibCategory::Type, 27),
+            (StdlibCategory::Constructor, 34),
+        ] {
+            let count = gui
+                .surfaces
+                .iter()
+                .filter(|surface| surface.category == category)
+                .count();
+            assert_eq!(count, expected, "{category:?}");
+        }
     }
 
     #[test]
     fn artifact_identity_and_ownership_corrections_are_stable() {
-        let gpu = gpu_contract();
         let gui = gui_contract();
-        let media = media_contract();
-        assert!(gpu
-            .artifact_abis
-            .iter()
-            .all(|abi| abi.providers[0].abi_variant == GPU_ABI_VARIANT));
         assert!(gui
             .artifact_abis
             .iter()
             .all(|abi| abi.providers[0].abi_variant == GUI_ABI_VARIANT));
-        assert!(media
-            .artifact_abis
-            .iter()
-            .all(|abi| abi.providers[0].abi_variant == MEDIA_ABI_VARIANT));
-        assert_eq!(
-            signature("profile.gpu.close").ownership.parameters,
-            vec![Ownership::Owned]
-        );
         assert_eq!(
             signature("profile.gui.clipboard").ownership.parameters,
             vec![Ownership::Borrowed]
@@ -1919,14 +1502,6 @@ mod tests {
         );
         assert_eq!(
             signature("profile.gui.close").ownership.parameters,
-            vec![Ownership::Owned]
-        );
-        assert_eq!(
-            signature("profile.media.decode").ownership.parameters,
-            vec![Ownership::BorrowedMut, Ownership::Borrowed]
-        );
-        assert_eq!(
-            signature("profile.media.finish").ownership.parameters,
             vec![Ownership::Owned]
         );
     }

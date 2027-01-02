@@ -14,6 +14,8 @@ mod v3_concurrency;
 mod v3_encode;
 #[path = "v3/errors.rs"]
 mod v3_errors;
+#[path = "v3/image.rs"]
+mod v3_image;
 #[path = "v3/interop.rs"]
 mod v3_interop;
 #[path = "v3/interop-platform.rs"]
@@ -93,6 +95,15 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
                 }),
         )
         .chain(v3_net::REGISTRATIONS.iter().filter_map(|registration| {
+            (registration.category == "value").then_some((
+                registration.surface_key,
+                registration.canonical_path,
+                registration.signature_id,
+                registration.binding,
+                registration.phase,
+            ))
+        }))
+        .chain(v3_image::REGISTRATIONS.iter().filter_map(|registration| {
             (registration.category == "value").then_some((
                 registration.surface_key,
                 registration.canonical_path,

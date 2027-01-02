@@ -14,10 +14,8 @@ pub fn runtime_profile_package(root: &str, domain: &str) -> Option<&'static str>
     match (root, domain) {
         ("profile", "host") => Some(PROFILE_HOST_ID),
         ("profile", "web") => Some(PROFILE_WEB_ID),
-        ("profile", "gpu") => Some(PROFILE_GPU_ID),
         ("profile", "gui") => Some(PROFILE_GUI_ID),
         ("profile", "audio") => Some(PROFILE_AUDIO_ID),
-        ("profile", "media") => Some(PROFILE_MEDIA_ID),
         _ => None,
     }
 }
@@ -32,10 +30,8 @@ pub fn runtime_profile_operation(
         [
             (PROFILE_HOST_ID, profile_host_catalog::VALUE_PATHS),
             (PROFILE_WEB_ID, profile_web_catalog::VALUE_PATHS),
-            (PROFILE_GPU_ID, profile_gpu_gui_catalog::GPU_VALUES),
             (PROFILE_GUI_ID, profile_gpu_gui_catalog::GUI_VALUES),
             (PROFILE_AUDIO_ID, profile_gpu_gui_catalog::AUDIO_VALUES),
-            (PROFILE_MEDIA_ID, profile_gpu_gui_catalog::MEDIA_VALUES),
         ]
         .into_iter()
         .flat_map(|(package, paths)| {
@@ -110,11 +106,6 @@ const PROVIDERS: &[(&str, &str, fn() -> StdlibContractV3)] = &[
         profile_audio_catalog_contract,
     ),
     (
-        PROFILE_GPU_ID,
-        PROFILE_GPU_NAMESPACE,
-        profile_gpu_catalog_contract,
-    ),
-    (
         PROFILE_GUI_ID,
         PROFILE_GUI_NAMESPACE,
         profile_gui_catalog_contract,
@@ -123,11 +114,6 @@ const PROVIDERS: &[(&str, &str, fn() -> StdlibContractV3)] = &[
         PROFILE_HOST_ID,
         PROFILE_HOST_NAMESPACE,
         profile_host_catalog_contract,
-    ),
-    (
-        PROFILE_MEDIA_ID,
-        PROFILE_MEDIA_NAMESPACE,
-        profile_media_catalog_contract,
     ),
     (
         PROFILE_NET_ID,

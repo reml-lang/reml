@@ -2570,7 +2570,7 @@ impl TraitEnvironmentArtifact {
             if self.runtime_profile.is_some() {
                 return Err(mismatch(
                     "identity",
-                    "reml-profile-gpu / reml-profile-gui / reml-profile-media / reml-profile-audio",
+                    "reml-profile-gui / reml-profile-audio",
                     &self.package.name,
                 ));
             }

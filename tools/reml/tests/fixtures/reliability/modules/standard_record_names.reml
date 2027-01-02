@@ -1,0 +1,29 @@
+use std.image as Img
+use std.text.utf8 as Utf8
+
+// 標準のレコードと同じ名前で、別の項目を持つ型。
+type Image = { width: int, height: int, sums: int[*] }
+type Response = { status: int, body: string }
+type RegexError = { zeta: string, message: string, alpha: int }
+type SocketAddr = { z: int, port: int, a: string }
+
+fn corner(image: &Image) -> int = image.sums[image.width * image.height - 1]
+fn same_response(value: Response) -> bool = value.status == 7 && value.body == "b"
+fn same_error(value: &RegexError) -> bool =
+  value.zeta == "z" && value.message == "m" && value.alpha == 3
+fn address() -> Result<SocketAddr, string> = Ok(SocketAddr { z: 1, port: 2, a: "a" })
+
+fn main() -> int {
+  let image = Image { width: 2, height: 1, sums: [7, 42, *] }
+  if corner(image) != 42 then return 2
+  if !same_response(Response { status: 7, body: "b" }) then return 3
+  let error = RegexError { zeta: "z", message: "m", alpha: 3 }
+  if !same_error(error) then return 4
+  match address() with
+    | Ok(value) -> if value.z != 1 || value.port != 2 || value.a != "a" then return 5
+    | Err(_) -> return 6
+  // 標準の型も、同じプログラムで読める。
+  match Img.decode(Utf8.encode("x"), 1) with
+    | Ok(_) -> 7
+    | Err(found) -> if found.message != "" then 0 else 8
+}

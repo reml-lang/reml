@@ -27,7 +27,7 @@ pub(super) fn resource_callback_can_panic(symbol: &str) -> bool {
         "reml_std_interop_resource_borrow_v1"
             | "reml_std_interop_resource_close_v1"
             | "reml_std_system_process_with_child_v1"
-            | "reml_profile_gpu_with_device_v1"
+            | "reml_std_gpu_with_device_v1"
             | "reml_profile_gui_with_frame_v3"
             | "reml_buffer_from_list_checked_v2"
             | "reml_buffer_from_iter_checked_v1"
@@ -141,7 +141,7 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
     const READ_LINE: StdApiId = StdApiId::from_canonical_path("std.io.read_line");
     const WITH_CHILD: StdApiId = StdApiId::from_canonical_path("std.os.process.with_child");
     const WITH_GUI_FRAME: StdApiId = StdApiId::from_canonical_path("profile.gui.with_frame");
-    const WITH_GPU_DEVICE: StdApiId = StdApiId::from_canonical_path("profile.gpu.with_device");
+    const WITH_GPU_DEVICE: StdApiId = StdApiId::from_canonical_path("std.gpu.with_device");
     const CHAR_AT: StdApiId = StdApiId::from_canonical_path("std.text.char_at");
     const ARRAY_MAP: StdApiId =
         StdApiId::from_canonical_path(reml_contracts::stdlib::v3::ARRAY_MAP);

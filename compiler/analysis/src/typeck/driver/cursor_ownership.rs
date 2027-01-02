@@ -476,7 +476,7 @@ pub(super) fn is_graphics_owner<'a>(
     let (name, arguments) = application(ty);
     let is_owner = matches!(
         name,
-        "GpuDevice" | "GpuBuffer" | "Canvas" | "Submission" | "Application" | "Window" | "Clipboard" | "MediaDecoder"
+        "GpuDevice" | "GpuBuffer" | "Canvas" | "Submission" | "Application" | "Window" | "Clipboard"
             | "AudioSession" | "AudioVoice"
     ) || name == "EventStream" && arguments == ["GuiEvent"];
     is_owner && lookup_type(name).is_some_and(|decl| decl.span == Span::default())

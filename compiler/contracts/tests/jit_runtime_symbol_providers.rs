@@ -58,8 +58,7 @@ fn profile_abi_and_authority_match_the_provider_sources() {
         .lines()
         .collect();
     for name in [
-        "audio", "gpu", "gui", "host", "media", "net", "package", "platform", "service", "system",
-        "web",
+        "audio", "gui", "host", "net", "package", "platform", "service", "system", "web",
     ] {
         let directory = format!("runtime/profiles/{name}");
         let package = format!("reml-profile-{name}");

@@ -32,6 +32,8 @@ pub(in super::super::super) fn apply_stdlib_contract_all(
     apply_stdlib_contract_os(env, var_gen)?;
     apply_stdlib_contract_net(env, var_gen)?;
     apply_stdlib_contract_observability(env, var_gen)?;
+    apply_stdlib_contract_gpu(env, var_gen)?;
+    apply_stdlib_contract_image(env, var_gen)?;
     apply_stdlib_contract_encode(env, var_gen)?;
     apply_stdlib_contract_random_crypto_identity(env, var_gen)?;
     apply_stdlib_contract_interop(env, var_gen)?;
@@ -377,18 +379,6 @@ pub(in super::super::super) fn apply_profile_net_contract(
     Ok(())
 }
 
-pub(in super::super::super) fn apply_profile_gpu_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_runtime_profile_contract(
-        env,
-        var_gen,
-        stdlib::v3::profile_gpu_catalog_contract(),
-        stdlib::v3::PROFILE_GPU_NAMESPACE,
-    )
-}
-
 pub(in super::super::super) fn apply_profile_package_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -487,18 +477,6 @@ pub(in super::super::super) fn apply_profile_audio_contract(
     )
 }
 
-pub(in super::super::super) fn apply_profile_media_contract(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_runtime_profile_contract(
-        env,
-        var_gen,
-        stdlib::v3::profile_media_catalog_contract(),
-        stdlib::v3::PROFILE_MEDIA_NAMESPACE,
-    )
-}
-
 fn apply_runtime_profile_contract(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -506,55 +484,64 @@ fn apply_runtime_profile_contract(
     namespace: &str,
 ) -> Result<(), ValueRegistryError> {
     let mut registry = ValueRegistryContext::new(env, var_gen);
-    for frontend in contract
+    let references = matches!(
+        namespace,
+        stdlib::v3::PROFILE_GUI_NAMESPACE
+            | stdlib::v3::PROFILE_AUDIO_NAMESPACE
+    );
+    for (path, scheme) in borrowing_schemes(&contract, &mut registry, |_| references) {
+        registry.register_package_public(path, namespace, scheme)?;
+    }
+    Ok(())
+}
+
+/// 契約の所有権に従う操作の型。`references` が選んだ操作は、借用する引数を参照型にする。
+fn borrowing_schemes<'a>(
+    contract: &'a stdlib::v3::StdlibContractV3,
+    registry: &mut ValueRegistryContext<'_>,
+    references: impl Fn(&str) -> bool,
+) -> Vec<(&'a str, Scheme)> {
+    contract
         .frontend
         .iter()
-        .filter(|frontend| frontend.signature.is_some())
-    {
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == frontend.surface_key)
-            .expect("runtime profile frontend surface");
-        let signature = frontend
-            .signature
-            .as_ref()
-            .expect("runtime profile value signature");
-        let mut scoped_device = None;
-        if matches!(surface.canonical_path.as_str(), "profile.gpu.with_device" | "profile.gui.with_frame") {
+        .filter_map(|frontend| Some((frontend, frontend.signature.as_ref()?)))
+        .map(|(frontend, signature)| {
+            let path = contract
+                .surfaces
+                .iter()
+                .find(|surface| surface.key == frontend.surface_key)
+                .expect("frontend surface")
+                .canonical_path
+                .as_str();
             let mut signature = signature.clone();
-            signature.effects.open_row = None;
-            let TypeExpr::Function { effects, .. } = &mut signature.parameters.last_mut().expect("描画本体").ty else {
-                unreachable!("描画資源を借用する本体の署名");
-            };
-            // その場で実行する本体の効果は、他のスコープ付きAPIと同じく呼び出し側で集約する。
-            effects.open_row = None;
-            scoped_device = Some(signature);
-        }
-        let signature = scoped_device.as_ref().unwrap_or(signature);
-        let mut scheme = scheme_from_signature_with_ownership(signature, &mut registry)
-            .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        if matches!(
-            namespace,
-            stdlib::v3::PROFILE_GUI_NAMESPACE | stdlib::v3::PROFILE_MEDIA_NAMESPACE
-                | stdlib::v3::PROFILE_AUDIO_NAMESPACE
-        ) || matches!(
-            surface.canonical_path.as_str(),
-            "profile.gpu.affine_into" | "profile.gpu.download" | "profile.gpu.upload" | "profile.gpu.zeros"
-        ) {
-            if let Type::Arrow { parameters, .. } = &mut scheme.ty {
-                for (parameter, ownership) in
-                    parameters.iter_mut().zip(&signature.ownership.parameters)
-                {
-                    if *ownership == Ownership::Borrowed && !matches!(parameter,Type::Arrow{..}) {
-                        *parameter = Type::reference(parameter.clone(), false);
+            if matches!(path, "std.gpu.with_device" | "profile.gui.with_frame") {
+                signature.effects.open_row = None;
+                let TypeExpr::Function { effects, .. } =
+                    &mut signature.parameters.last_mut().expect("本体の引数").ty
+                else {
+                    unreachable!("資源を借用する本体の署名");
+                };
+                // その場で実行する本体の効果は、他のスコープ付きAPIと同じく呼び出し側で集約する。
+                effects.open_row = None;
+            }
+            let mut scheme = scheme_from_signature_with_ownership(&signature, registry)
+                .unwrap_or_else(|reason| panic!("{path}: {reason}"));
+            if references(path) {
+                if let Type::Arrow { parameters, .. } = &mut scheme.ty {
+                    for (parameter, ownership) in
+                        parameters.iter_mut().zip(&signature.ownership.parameters)
+                    {
+                        if *ownership == Ownership::Borrowed
+                            && !matches!(parameter, Type::Arrow { .. })
+                        {
+                            *parameter = Type::reference(parameter.clone(), false);
+                        }
                     }
                 }
             }
-        }
-        registry.register_package_public(&surface.canonical_path, namespace, scheme)?;
-    }
-    Ok(())
+            (path, scheme)
+        })
+        .collect()
 }
 
 pub(in super::super::super) fn apply_profile_platform_contract(
@@ -656,6 +643,31 @@ pub(in super::super::super) fn apply_stdlib_contract_observability(
     apply_entries(env, var_gen, |path| {
         path.starts_with("std.log.")
     })
+}
+
+/// `std.gpu` はハンドルを借用する引数と、本体の効果を呼び出し側で集約する操作を持つ。
+pub(in super::super::super) fn apply_stdlib_contract_gpu(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    let contract = stdlib::v3::catalog_ref(stdlib::v3::gpu_catalog_contract);
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    for (path, scheme) in borrowing_schemes(contract, &mut registry, |path| {
+        matches!(
+            path,
+            "std.gpu.affine_into" | "std.gpu.download" | "std.gpu.upload" | "std.gpu.zeros"
+        )
+    }) {
+        registry.register(path, scheme)?;
+    }
+    Ok(())
+}
+
+pub(in super::super::super) fn apply_stdlib_contract_image(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    apply_entries(env, var_gen, |path| path.starts_with("std.image."))
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_list(

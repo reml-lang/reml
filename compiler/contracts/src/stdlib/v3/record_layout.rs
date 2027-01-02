@@ -178,7 +178,9 @@ mod tests {
         // native carrier layouts match, so the number of nonidentity conversions stays the same.
         // CollectFailure uses the native order (error, audit).
         // `std.text.regex` adds `RegexOptions`, `RegexError`, `Match`, and `Captures`.
-        assert_eq!((total, changed), (122, 70));
+        // `std.gpu` adds `CommandBuffer`, `DeviceLimits`, `GpuDeviceInfo`, and `GpuError`.
+        // `std.image` adds `Image` and `ImageError` in lexical order.
+        assert_eq!((total, changed), (128, 73));
     }
 
     #[test]

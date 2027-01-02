@@ -1,8 +1,8 @@
 module Examples.GpuAffine
 
-use package(GpuProfile).profile.gpu as Gpu
 use base.builtin.buffer as Buffer
 use base.builtin.list as List
+use std.gpu as Gpu
 use std.time.deadline as Deadline
 use std.time.duration as Duration
 

@@ -98,7 +98,8 @@ pub(super) fn expand(
                 Some("range"), Some("chunk_size"), Some("identity"), Some("map"), Some("merge"),
             ]),
             "base.builtin.iter.range" => Some(&[Some("start"), Some("end"), Some("step")]),
-            "profile.gpu.affine_into" => Some(&[
+            "std.image.decode" => Some(&[Some("input"), Some("max_pixels")]),
+            "std.gpu.affine_into" => Some(&[
                 Some("device"), Some("dst"), Some("src"), Some("scale"), Some("offset"),
             ]),
             "profile.service.http.serve_at" => Some(&[

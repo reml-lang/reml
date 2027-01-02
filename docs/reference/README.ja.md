@@ -28,7 +28,7 @@
 - [HTTP サービスのランタイムプロファイル](../../runtime/profiles/service/reference.md)
 - [OS シグナルのランタイムプロファイル](../../runtime/profiles/system/reference.md)
 - [Web ランタイムプロファイル](../../runtime/profiles/web/reference.md)
-- [GPU・GUI・メディアのランタイムプロファイル](../../runtime/profiles/gpu-gui/reference.md)
+- [GUI のランタイムプロファイル](../../runtime/profiles/gpu-gui/reference.md)
 
 ## 標準ライブラリ
 
@@ -53,6 +53,8 @@
 - [`std.io`](../../libraries/std/io/reference.md)
 - [`std.math`](../../libraries/std/math/reference.md)
 - [`std.net`](../../libraries/std/net/reference.md)
+- [`std.gpu`](../../libraries/std/gpu/reference.md)
+- [`std.image`](../../libraries/std/image/reference.md)
 - [`std.log` 仕様](../../libraries/std/log/reference.md)
 - [`std.os`](../../libraries/std/os/reference.md)
 - [`std.parse`](../../libraries/std/parse/reference.md)

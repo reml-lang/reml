@@ -1119,6 +1119,12 @@ fn fibonacci_matrix_matches_on_mir_and_aot() {
 }
 
 #[test]
+fn user_records_may_share_names_with_standard_records() {
+    let output = run_project(&repository_root(), "standard_record_names.reml", "aot");
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+}
+
+#[test]
 fn integral_image_matches_on_mir_and_llvm_aot() {
     let repository = repository_root();
     let example = repository.join("docs/examples/numerics/integral_image/main.reml");

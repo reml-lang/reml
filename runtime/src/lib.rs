@@ -553,9 +553,12 @@ pub mod path;
 pub mod platform;
 /// Standard prelude.
 pub mod prelude;
-/// Deterministic conformance provider for `reml-profile-gpu`.
-#[path = "../profiles/gpu/src/mod.rs"]
-pub mod profile_gpu;
+/// `std.gpu`: device handles, buffers, and submissions backed by Metal.
+#[path = "../../libraries/std/gpu/src/mod.rs"]
+pub mod std_gpu;
+/// `std.image`: PNG and JPEG decoding backed by ImageIO.
+#[path = "../../libraries/std/image/src/mod.rs"]
+pub mod std_image;
 #[path = "../profiles/gpu-gui/src/mod.rs"]
 mod profile_graphics;
 /// Deterministic conformance provider for `reml-profile-gui`.
@@ -568,9 +571,6 @@ pub mod profile_host;
 #[cfg(reml_audio)]
 #[path = "../profiles/audio/src/mod.rs"]
 pub mod profile_audio;
-/// Deterministic conformance provider for `reml-profile-media`.
-#[path = "../profiles/media/src/mod.rs"]
-pub mod profile_media;
 /// Native network provider for `reml-profile-net`.
 #[path = "../profiles/net/src/mod.rs"]
 pub mod profile_net;

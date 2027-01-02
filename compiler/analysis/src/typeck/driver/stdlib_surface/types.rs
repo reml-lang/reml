@@ -249,8 +249,6 @@ pub(in crate::typeck::driver) fn apply_contract_types(
                         | "AudioRender"
                         | "AudioNotice"
                         | "AudioError"
-                        | "MediaDecoderInfo"
-                        | "MediaFrame"
                         | "AccessibilityTree"
                         | "GuiError"
                 ) || surface.catalog_family == "official-db"
@@ -546,14 +544,6 @@ pub(in super::super) fn apply_profile_net_types(env: &mut TypeEnv) {
     );
 }
 
-pub(in super::super) fn apply_profile_gpu_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_gpu_catalog_contract(),
-    );
-}
-
 pub(in super::super) fn apply_profile_package_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
@@ -591,14 +581,6 @@ pub(in super::super) fn apply_profile_audio_types(env: &mut TypeEnv) {
         env,
         Span::default(),
         &reml_contracts::stdlib::v3::profile_audio_catalog_contract(),
-    );
-}
-
-pub(in super::super) fn apply_profile_media_types(env: &mut TypeEnv) {
-    apply_contract_types(
-        env,
-        Span::default(),
-        &reml_contracts::stdlib::v3::profile_media_catalog_contract(),
     );
 }
 
@@ -1016,6 +998,16 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         env,
         span,
         &catalog_ref(v3::observability_catalog_contract),
+    );
+    apply_contract_types(
+        env,
+        span,
+        &catalog_ref(v3::gpu_catalog_contract),
+    );
+    apply_contract_types(
+        env,
+        span,
+        &catalog_ref(v3::image_catalog_contract),
     );
 
     apply_contract_types(

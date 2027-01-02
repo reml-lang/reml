@@ -77,6 +77,10 @@ mod os_system_types_catalog;
 mod net_declarations_catalog;
 #[path = "../../../../../libraries/std/net/api/values.rs"]
 mod net_values_catalog;
+#[path = "../../../../../libraries/std/gpu/api/values.rs"]
+mod gpu_catalog;
+#[path = "../../../../../libraries/std/image/api/values.rs"]
+mod image_catalog;
 #[path = "../../../../../libraries/std/log/api/values.rs"]
 mod observability_catalog;
 #[path = "../../../../../libraries/plugins/db/api/catalog.rs"]
@@ -210,6 +214,8 @@ pub use math_values_catalog::{
 };
 pub use net_declarations_catalog::catalog_contract as net_declarations_catalog_contract;
 pub use net_values_catalog::catalog_contract as net_values_catalog_contract;
+pub use gpu_catalog::catalog_contract as gpu_catalog_contract;
+pub use image_catalog::catalog_contract as image_catalog_contract;
 pub use observability_catalog::catalog_contract as observability_catalog_contract;
 pub use official_db_catalog::catalog_contract as official_db_catalog_contract;
 pub use official_db_catalog::{
@@ -280,8 +286,7 @@ pub use parse_values_catalog::{
 pub use path_catalog::catalog_contract as path_catalog_contract;
 pub use path_catalog::PATH_RELATIVE_TO_PARAMETER_NAMES;
 pub use profile_gpu_gui_catalog::{
-    audio_contract as profile_audio_catalog_contract, gpu_contract as profile_gpu_catalog_contract,
-    gui_contract as profile_gui_catalog_contract, media_contract as profile_media_catalog_contract,
+    audio_contract as profile_audio_catalog_contract, gui_contract as profile_gui_catalog_contract,
     AUDIO_ABI_VARIANT as PROFILE_AUDIO_ABI_VARIANT, AUDIO_CONFORMANCE_MASK,
     AUDIO_NAMESPACE as PROFILE_AUDIO_NAMESPACE, AUDIO_PROFILE_ID as PROFILE_AUDIO_ID,
     AUDIO_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL,
@@ -291,14 +296,9 @@ pub use profile_gpu_gui_catalog::{
     graphics_desktop_target, graphics_launch_route, graphics_parameter_ownership,
     graphics_profile_abi, graphics_profile_version_supported, graphics_provider_mask,
     graphics_target_supported, GraphicsProfileArtifact, GraphicsProfileProvider,
-    GPU_ABI_VARIANT as PROFILE_GPU_ABI_VARIANT, GPU_CONFORMANCE_MASK,
-    GPU_NAMESPACE as PROFILE_GPU_NAMESPACE, GPU_PROFILE_ID as PROFILE_GPU_ID, GPU_SYSTEM_MASK,
     GRAPHICS_PROFILE_VERSION, GUI_ABI_VARIANT as PROFILE_GUI_ABI_VARIANT, GUI_CONFORMANCE_MASK,
     GUI_NAMESPACE as PROFILE_GUI_NAMESPACE, GUI_PROFILE_ID as PROFILE_GUI_ID, GUI_SYSTEM_MASK,
-    MEDIA_ABI_VARIANT as PROFILE_MEDIA_ABI_VARIANT, MEDIA_CONFORMANCE_MASK,
-    MEDIA_NAMESPACE as PROFILE_MEDIA_NAMESPACE, MEDIA_PROFILE_ID as PROFILE_MEDIA_ID,
-    MEDIA_SYSTEM_MASK, SYSTEM_GRAPHICS_LAUNCH_SYMBOL, SYSTEM_GUI_LAUNCH_SYMBOL,
-    SYSTEM_MEDIA_LAUNCH_SYMBOL,
+    SYSTEM_GUI_LAUNCH_SYMBOL,
 };
 pub use profile_host_catalog::catalog_contract as profile_host_catalog_contract;
 pub use profile_host_catalog::{
@@ -470,6 +470,8 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     net_declarations_catalog_contract,
     net_values_catalog_contract,
     observability_catalog_contract,
+    gpu_catalog_contract,
+    image_catalog_contract,
     path_catalog_contract,
     parse_values_catalog_contract,
     random_crypto_identity_catalog_contract,
@@ -535,6 +537,8 @@ pub fn authored_contract() -> StdlibContractV3 {
     let net_declarations = catalog_ref(net_declarations_catalog_contract).clone();
     let net_values = catalog_ref(net_values_catalog_contract).clone();
     let observability = catalog_ref(observability_catalog_contract).clone();
+    let gpu = catalog_ref(gpu_catalog_contract).clone();
+    let image = catalog_ref(image_catalog_contract).clone();
     let path = catalog_ref(path_catalog_contract).clone();
     let parse_values = catalog_ref(parse_values_catalog_contract).clone();
     let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
@@ -602,6 +606,14 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(observability.frontend);
     contract.execution.extend(observability.execution);
     contract.artifact_abis.extend(observability.artifact_abis);
+    contract.surfaces.extend(gpu.surfaces);
+    contract.frontend.extend(gpu.frontend);
+    contract.execution.extend(gpu.execution);
+    contract.artifact_abis.extend(gpu.artifact_abis);
+    contract.surfaces.extend(image.surfaces);
+    contract.frontend.extend(image.frontend);
+    contract.execution.extend(image.execution);
+    contract.artifact_abis.extend(image.artifact_abis);
     contract.surfaces.extend(random_crypto_identity.surfaces);
     contract.frontend.extend(random_crypto_identity.frontend);
     contract.execution.extend(random_crypto_identity.execution);

@@ -27,7 +27,7 @@ Use this index to choose an execution mode and check which features your environ
 | [`profile.package`](../../../runtime/profiles/package/reference.md) | Dependency resolution, locking, artifact retrieval and verification |
 | [`profile.net`](../../../libraries/std/net/reference.md#72-profilenetlocal--profilenettcp-正準契約) | Local sockets and TCP. For UDP, see [migration and operating requirements](../../../libraries/std/net/reference.md#81-profilenetudp-への製品境界). |
 | [Root `std.platform` API in `reml-profile-platform`](../../../libraries/std/platform/reference.md#2-操作と契約) | Portable adapters and capability queries |
-| [`profile.gpu`, `profile.gui`, `profile.media`](../../../runtime/profiles/gpu-gui/reference.md) | GPU devices, windows, events, and media decoding |
+| [`profile.gui`](../../../runtime/profiles/gpu-gui/reference.md) | Windows and events |
 | [`profile.audio`](../../../runtime/profiles/audio/reference.md) | Audio sessions, scheduling notes, recording, WAV, timbres, waveform processing, and device permissions |
 | [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP servers, shutdown, and child task management |
 | [`profile.system`](../../../runtime/profiles/system/reference.md) | Subscribing to OS signals, cancellation, and restoring signal masks |

@@ -197,7 +197,7 @@ fn managed_cli_and_graphics_types_keep_typed_record_ownership() {
         ("CliError", "inc_ref", "dec_ref"),
         ("GuiError", "inc_ref", "dec_ref"),
         ("GpuError", "inc_ref", "dec_ref"),
-        ("MediaError", "inc_ref", "dec_ref"),
+        ("ImageError", "inc_ref", "dec_ref"),
     ];
     for (index, (source_ty, retain_symbol, _)) in types.iter().enumerate() {
         let original = MirPattern {

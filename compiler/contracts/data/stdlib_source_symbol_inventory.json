@@ -4,6 +4,8 @@
     "libraries/std/encode/src",
     "libraries/std/io/src",
     "libraries/std/numeric/src",
+    "libraries/std/gpu/src",
+    "libraries/std/image/src",
     "libraries/std/log/src",
     "libraries/std/parse/src",
     "libraries/std/path/src",
@@ -12,10 +14,8 @@
     "runtime/hosts/io/src",
     "runtime/profiles/audio/src",
     "runtime/profiles/gpu-gui/src",
-    "runtime/profiles/gpu/src",
     "runtime/profiles/gui/src",
     "runtime/profiles/host/src",
-    "runtime/profiles/media/src",
     "runtime/profiles/net/src",
     "runtime/profiles/package/src",
     "runtime/profiles/platform/src",
@@ -28,20 +28,174 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "total": 3020,
-    "rustExports": 1605,
+    "total": 3008,
+    "rustExports": 1593,
     "nativeDefinitions": 776,
     "nativePrototypes": 63,
     "headerPrototypes": 565,
     "functionLikeMacros": 11,
-    "contractProviders": 885,
+    "contractProviders": 896,
     "legacyStdlibProviders": 0,
-    "legacyStdlibCandidates": 782,
+    "legacyStdlibCandidates": 783,
     "runtimePrimitives": 47,
-    "outOfStdlibScope": 1306,
+    "outOfStdlibScope": 1282,
     "unclassifiedStdlibCandidates": 0
   },
   "entries": [
+    {
+      "rawSymbol": "reml_std_gpu_upload_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/compute.rs",
+      "line": 7,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.upload"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_zeros_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/compute.rs",
+      "line": 20,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.zeros"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_download_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/compute.rs",
+      "line": 33,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.download"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_affine_into_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/compute.rs",
+      "line": 50,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.affine_into"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_devices_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 509,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.devices"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_open_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 514,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.open"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_with_device_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 539,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.with_device"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_submit_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 676,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.submit"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_wait_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 747,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.wait"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_close_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 768,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.gpu.close"
+      ]
+    },
+    {
+      "rawSymbol": "reml_std_gpu_value_release_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/gpu/src/mod.rs",
+      "line": 779,
+      "cfgConditions": [],
+      "classification": "legacy_stdlib_candidate",
+      "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_std_image_decode_v1",
+      "kind": "rust_export",
+      "strength": "strong",
+      "sourcePath": "libraries/std/image/src/mod.rs",
+      "line": 144,
+      "cfgConditions": [],
+      "classification": "contract_provider",
+      "classificationReason": "four-plane pilot contract provider",
+      "canonicalPaths": [
+        "std.image.decode"
+      ]
+    },
     {
       "rawSymbol": "REML_FLOAT_POWI",
       "kind": "function_like_macro",
@@ -17935,171 +18089,6 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_profile_gpu_upload_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/compute.rs",
-      "line": 7,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_zeros_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/compute.rs",
-      "line": 20,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_download_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/compute.rs",
-      "line": 33,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_affine_into_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/compute.rs",
-      "line": 50,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_devices_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 494,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_open_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 499,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_with_device_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 524,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_devices_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 573,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_open_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 636,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_submit_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 689,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_wait_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 717,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_wait_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 772,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_close_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 793,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_close_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 812,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_gpu_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/gpu/src/mod.rs",
-      "line": 823,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_profile_gui_receive_v3",
       "kind": "rust_export",
       "strength": "strong",
@@ -18688,83 +18677,6 @@
       "strength": "strong",
       "sourcePath": "runtime/profiles/host/src/source_abi.rs",
       "line": 114,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_decoders_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 446,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_decoder_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 451,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_decoders_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 462,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_decoder_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 495,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_decode_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 518,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_finish_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 539,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_profile_media_value_release_v1",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/profiles/media/src/mod.rs",
-      "line": 555,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24560,33 +24472,11 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_capture_graphics_launch_v2",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 79,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_capture_graphics_launch_v3",
-      "kind": "rust_export",
-      "strength": "strong",
-      "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 86,
-      "cfgConditions": [],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
       "rawSymbol": "reml_capture_graphics_launch_v4",
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 93,
+      "line": 76,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24597,7 +24487,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 100,
+      "line": 85,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24608,7 +24498,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 144,
+      "line": 129,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24619,7 +24509,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/launch_capability_abi.rs",
-      "line": 159,
+      "line": 144,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",

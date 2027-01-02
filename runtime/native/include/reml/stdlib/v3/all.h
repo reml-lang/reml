@@ -8,6 +8,8 @@
 #include "concurrency.h"
 #include "encode.h"
 #include "errors.h"
+#include "gpu.h"
+#include "image.h"
 #include "interop.h"
 #include "interop-platform.h"
 #include "intrinsics.h"

@@ -19,6 +19,8 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
     collect_types!(generated_v3_concurrency);
     collect_types!(generated_v3_encode);
     collect_types!(generated_v3_errors);
+    collect_types!(generated_v3_gpu);
+    collect_types!(generated_v3_image);
     collect_types!(generated_v3_interop);
     collect_types!(generated_v3_interop_platform);
     collect_types!(generated_v3_intrinsics);
@@ -49,18 +51,19 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
 }
 
 #[test]
-fn gpu_gui_and_media_profiles_resolve_direct_symbols_and_opaque_lifecycles() {
+fn gpu_image_and_gui_resolve_direct_symbols_and_opaque_lifecycles() {
     for (path, symbol) in [
-        ("profile.gpu.affine_into", "reml_profile_gpu_affine_into_v1"),
-        ("profile.gpu.close", "reml_profile_gpu_close_v2"),
-        ("profile.gpu.devices", "reml_profile_gpu_devices_v2"),
-        ("profile.gpu.download", "reml_profile_gpu_download_v1"),
-        ("profile.gpu.open", "reml_profile_gpu_open_v2"),
-        ("profile.gpu.submit", "reml_profile_gpu_submit_v1"),
-        ("profile.gpu.upload", "reml_profile_gpu_upload_v1"),
-        ("profile.gpu.wait", "reml_profile_gpu_wait_v2"),
-        ("profile.gpu.with_device", "reml_profile_gpu_with_device_v1"),
-        ("profile.gpu.zeros", "reml_profile_gpu_zeros_v1"),
+        ("std.gpu.affine_into", "reml_std_gpu_affine_into_v1"),
+        ("std.gpu.close", "reml_std_gpu_close_v1"),
+        ("std.gpu.devices", "reml_std_gpu_devices_v1"),
+        ("std.gpu.download", "reml_std_gpu_download_v1"),
+        ("std.gpu.open", "reml_std_gpu_open_v1"),
+        ("std.gpu.submit", "reml_std_gpu_submit_v1"),
+        ("std.gpu.upload", "reml_std_gpu_upload_v1"),
+        ("std.gpu.wait", "reml_std_gpu_wait_v1"),
+        ("std.gpu.with_device", "reml_std_gpu_with_device_v1"),
+        ("std.gpu.zeros", "reml_std_gpu_zeros_v1"),
+        ("std.image.decode", "reml_std_image_decode_v1"),
         (
             "profile.gui.accessibility",
             "reml_profile_gui_accessibility_v1",
@@ -92,10 +95,6 @@ fn gpu_gui_and_media_profiles_resolve_direct_symbols_and_opaque_lifecycles() {
         ("profile.gui.window_key", "reml_profile_gui_window_key_v3"),
         ("profile.gui.with_frame", "reml_profile_gui_with_frame_v3"),
         ("profile.gui.window", "reml_profile_gui_window_v1"),
-        ("profile.media.decode", "reml_profile_media_decode_v1"),
-        ("profile.media.decoder", "reml_profile_media_decoder_v2"),
-        ("profile.media.decoders", "reml_profile_media_decoders_v2"),
-        ("profile.media.finish", "reml_profile_media_finish_v1"),
     ] {
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(path)),
@@ -107,7 +106,7 @@ fn gpu_gui_and_media_profiles_resolve_direct_symbols_and_opaque_lifecycles() {
         let lifecycle = resolve_type_lifecycle(name).expect("GPU lifecycle");
         assert_eq!(
             lifecycle.release_symbol,
-            Some("reml_profile_gpu_value_release_v1")
+            Some("reml_std_gpu_value_release_v1")
         );
     }
     for name in ["Application", "Window", "Clipboard", "EventStream<GuiEvent>", "Canvas"] {
@@ -117,11 +116,6 @@ fn gpu_gui_and_media_profiles_resolve_direct_symbols_and_opaque_lifecycles() {
             Some("reml_profile_gui_value_release_v1")
         );
     }
-    let lifecycle = resolve_type_lifecycle("MediaDecoder").expect("media lifecycle");
-    assert_eq!(
-        lifecycle.release_symbol,
-        Some("reml_profile_media_value_release_v1")
-    );
 }
 
 #[test]

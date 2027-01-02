@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1809,
-    "packages": 906,
-    "total": 2715
+    "library": 1847,
+    "packages": 856,
+    "total": 2703
   },
   "entries": [
     {
@@ -2541,11 +2541,11 @@
       "canonicalName": "CommandBuffer",
       "sourcePath": "CommandBuffer",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
@@ -3022,25 +3022,14 @@
       }
     },
     {
-      "canonicalName": "DecoderOptions",
-      "sourcePath": "DecoderOptions",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
       "canonicalName": "DeviceLimits",
       "sourcePath": "DeviceLimits",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
@@ -4752,176 +4741,165 @@
       "canonicalName": "GpuBuffer",
       "sourcePath": "GpuBuffer",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuDevice",
       "sourcePath": "GpuDevice",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuDeviceInfo",
       "sourcePath": "GpuDeviceInfo",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuError",
       "sourcePath": "GpuError",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind",
       "sourcePath": "GpuErrorKind",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::Busy",
       "sourcePath": "GpuErrorKind.Busy",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::Closed",
       "sourcePath": "GpuErrorKind.Closed",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::Denied",
       "sourcePath": "GpuErrorKind.Denied",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::InvalidCommands",
       "sourcePath": "GpuErrorKind.InvalidCommands",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::InvalidDescriptor",
       "sourcePath": "GpuErrorKind.InvalidDescriptor",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::InvalidLimits",
       "sourcePath": "GpuErrorKind.InvalidLimits",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::ProviderFailure",
       "sourcePath": "GpuErrorKind.ProviderFailure",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "GpuErrorKind::ProviderMissing",
-      "sourcePath": "GpuErrorKind.ProviderMissing",
-      "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::Timeout",
       "sourcePath": "GpuErrorKind.Timeout",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::Unavailable",
       "sourcePath": "GpuErrorKind.Unavailable",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
       "canonicalName": "GpuErrorKind::Unsupported",
       "sourcePath": "GpuErrorKind.Unsupported",
       "kind": "constructor",
-      "namespace": "profile.gpu.GpuErrorKind",
+      "namespace": "std.gpu.GpuErrorKind",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
@@ -5967,6 +5945,105 @@
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/crypto-identity/reference.md"
+      }
+    },
+    {
+      "canonicalName": "Image",
+      "sourcePath": "Image",
+      "kind": "type",
+      "namespace": "std.image",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageError",
+      "sourcePath": "ImageError",
+      "kind": "type",
+      "namespace": "std.image",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind",
+      "sourcePath": "ImageErrorKind",
+      "kind": "type",
+      "namespace": "std.image",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind::InvalidInput",
+      "sourcePath": "ImageErrorKind.InvalidInput",
+      "kind": "constructor",
+      "namespace": "std.image.ImageErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind::InvalidLimit",
+      "sourcePath": "ImageErrorKind.InvalidLimit",
+      "kind": "constructor",
+      "namespace": "std.image.ImageErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind::LimitExceeded",
+      "sourcePath": "ImageErrorKind.LimitExceeded",
+      "kind": "constructor",
+      "namespace": "std.image.ImageErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind::ProviderFailure",
+      "sourcePath": "ImageErrorKind.ProviderFailure",
+      "kind": "constructor",
+      "namespace": "std.image.ImageErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind::UnknownFormat",
+      "sourcePath": "ImageErrorKind.UnknownFormat",
+      "kind": "constructor",
+      "namespace": "std.image.ImageErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
+      }
+    },
+    {
+      "canonicalName": "ImageErrorKind::Unsupported",
+      "sourcePath": "ImageErrorKind.Unsupported",
+      "kind": "constructor",
+      "namespace": "std.image.ImageErrorKind",
+      "stability": "experimental",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md"
       }
     },
     {
@@ -7287,182 +7364,6 @@
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaDecoder",
-      "sourcePath": "MediaDecoder",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaDecoderInfo",
-      "sourcePath": "MediaDecoderInfo",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaError",
-      "sourcePath": "MediaError",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind",
-      "sourcePath": "MediaErrorKind",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::Closed",
-      "sourcePath": "MediaErrorKind.Closed",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::Denied",
-      "sourcePath": "MediaErrorKind.Denied",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::InvalidFormat",
-      "sourcePath": "MediaErrorKind.InvalidFormat",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::InvalidInput",
-      "sourcePath": "MediaErrorKind.InvalidInput",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::InvalidOptions",
-      "sourcePath": "MediaErrorKind.InvalidOptions",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::LimitExceeded",
-      "sourcePath": "MediaErrorKind.LimitExceeded",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::ProviderFailure",
-      "sourcePath": "MediaErrorKind.ProviderFailure",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::ProviderMissing",
-      "sourcePath": "MediaErrorKind.ProviderMissing",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::Unavailable",
-      "sourcePath": "MediaErrorKind.Unavailable",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaErrorKind::Unsupported",
-      "sourcePath": "MediaErrorKind.Unsupported",
-      "kind": "constructor",
-      "namespace": "profile.media.MediaErrorKind",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaFormat",
-      "sourcePath": "MediaFormat",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
-      }
-    },
-    {
-      "canonicalName": "MediaFrame",
-      "sourcePath": "MediaFrame",
-      "kind": "type",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
       }
     },
     {
@@ -12661,11 +12562,11 @@
       "canonicalName": "Submission",
       "sourcePath": "Submission",
       "kind": "type",
-      "namespace": "profile.gpu",
+      "namespace": "std.gpu",
       "stability": "experimental",
       "availability": {},
       "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md"
+        "definition": "../../../libraries/std/gpu/reference.md"
       }
     },
     {
@@ -22499,246 +22400,6 @@
       }
     },
     {
-      "canonicalName": "profile.gpu.affine_into",
-      "sourcePath": "profile.gpu.affine_into",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "unsupported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.close",
-      "sourcePath": "profile.gpu.close",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.devices",
-      "sourcePath": "profile.gpu.devices",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.download",
-      "sourcePath": "profile.gpu.download",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "unsupported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.open",
-      "sourcePath": "profile.gpu.open",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.submit",
-      "sourcePath": "profile.gpu.submit",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.upload",
-      "sourcePath": "profile.gpu.upload",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "unsupported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.wait",
-      "sourcePath": "profile.gpu.wait",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.with_device",
-      "sourcePath": "profile.gpu.with_device",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
-      "canonicalName": "profile.gpu.zeros",
-      "sourcePath": "profile.gpu.zeros",
-      "kind": "value",
-      "namespace": "profile.gpu",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "unsupported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.gpu",
-        "alias": "GpuApi",
-        "use": "use package(Gpu).profile.gpu as GpuApi",
-        "package": "reml-profile-gpu",
-        "dependencyAlias": "Gpu"
-      }
-    },
-    {
       "canonicalName": "profile.gui.accessibility",
       "sourcePath": "profile.gui.accessibility",
       "kind": "value",
@@ -23643,102 +23304,6 @@
         "use": "use package(Host).profile.host.event as Event",
         "package": "reml-profile-host",
         "dependencyAlias": "Host"
-      }
-    },
-    {
-      "canonicalName": "profile.media.decode",
-      "sourcePath": "profile.media.decode",
-      "kind": "value",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.media",
-        "alias": "MediaApi",
-        "use": "use package(Media).profile.media as MediaApi",
-        "package": "reml-profile-media",
-        "dependencyAlias": "Media"
-      }
-    },
-    {
-      "canonicalName": "profile.media.decoder",
-      "sourcePath": "profile.media.decoder",
-      "kind": "value",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.media",
-        "alias": "MediaApi",
-        "use": "use package(Media).profile.media as MediaApi",
-        "package": "reml-profile-media",
-        "dependencyAlias": "Media"
-      }
-    },
-    {
-      "canonicalName": "profile.media.decoders",
-      "sourcePath": "profile.media.decoders",
-      "kind": "value",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.media",
-        "alias": "MediaApi",
-        "use": "use package(Media).profile.media as MediaApi",
-        "package": "reml-profile-media",
-        "dependencyAlias": "Media"
-      }
-    },
-    {
-      "canonicalName": "profile.media.finish",
-      "sourcePath": "profile.media.finish",
-      "kind": "value",
-      "namespace": "profile.media",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
-        "module": "profile.media",
-        "alias": "MediaApi",
-        "use": "use package(Media).profile.media as MediaApi",
-        "package": "reml-profile-media",
-        "dependencyAlias": "Media"
       }
     },
     {
@@ -31186,6 +30751,226 @@
       }
     },
     {
+      "canonicalName": "std.gpu.affine_into",
+      "sourcePath": "std.gpu.affine_into",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.close",
+      "sourcePath": "std.gpu.close",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.devices",
+      "sourcePath": "std.gpu.devices",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.download",
+      "sourcePath": "std.gpu.download",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.open",
+      "sourcePath": "std.gpu.open",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.submit",
+      "sourcePath": "std.gpu.submit",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.upload",
+      "sourcePath": "std.gpu.upload",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.wait",
+      "sourcePath": "std.gpu.wait",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.with_device",
+      "sourcePath": "std.gpu.with_device",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
+      "canonicalName": "std.gpu.zeros",
+      "sourcePath": "std.gpu.zeros",
+      "kind": "value",
+      "namespace": "std.gpu",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/gpu/reference.md",
+        "module": "std.gpu",
+        "alias": "Gpu",
+        "use": "use std.gpu as Gpu"
+      }
+    },
+    {
       "canonicalName": "std.identity.uuid.format",
       "sourcePath": "std.identity.uuid.format",
       "kind": "value",
@@ -31275,6 +31060,28 @@
         "module": "std.identity.uuid",
         "alias": "Uuid",
         "use": "use std.identity.uuid as Uuid"
+      }
+    },
+    {
+      "canonicalName": "std.image.decode",
+      "sourcePath": "std.image.decode",
+      "kind": "value",
+      "namespace": "std.image",
+      "stability": "experimental",
+      "availability": {
+        "direct_runtime": "supported",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "not_audited",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "wasm_wasi": "not_audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/image/reference.md",
+        "module": "std.image",
+        "alias": "Image",
+        "use": "use std.image as Image"
       }
     },
     {

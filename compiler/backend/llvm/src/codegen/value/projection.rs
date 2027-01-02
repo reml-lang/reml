@@ -3,7 +3,7 @@ use super::super::{fixed_array, inline_aggregate, requires_numeric_unboxing};
 use super::super::{
     coerce_numeric_scalar, direct_local_name, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_value_expr, intrinsic_unbox_for_type, is_array_type_token,
-    is_list_type_token, map_type_token_to_llvm, projection_owns_type,
+    is_list_type_token, map_type_token_to_llvm, projected_owner_type, projection_owns_type,
     register_foreign_owner_decls, register_index_access_decl, register_tuple_get_decl,
     register_unbox_decl, release_borrowed_call_temporary, release_inline_arc, EmittedValue,
     LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_ARRAY_GET,
@@ -47,7 +47,7 @@ pub(super) fn finish_aggregate_projection(
             value.instrs.extend(emit_managed_value_retain(
                 &value.operand,
                 &value.ty,
-                Some(ty),
+                Some(projected_owner_type(ty)),
                 ssa,
             ));
         }

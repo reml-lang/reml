@@ -27,7 +27,7 @@
 | [`profile.package`](../../../runtime/profiles/package/reference.md) | 依存解決、ロック、成果物の取得と検証 |
 | [`profile.net`](../../../libraries/std/net/reference.md#72-profilenetlocal--profilenettcp-正準契約) | ローカルソケットと TCP。UDP は[個別の移行と操作条件](../../../libraries/std/net/reference.md#81-profilenetudp-への製品境界)を参照 |
 | [`reml-profile-platform` の `std.platform` ルート API](../../../libraries/std/platform/reference.md#2-操作と契約) | ポータブルアダプターと Capability の照会 |
-| [`profile.gpu`・`profile.gui`・`profile.media`](../../../runtime/profiles/gpu-gui/reference.md) | GPU デバイス、ウィンドウとイベント、メディアのデコード |
+| [`profile.gui`](../../../runtime/profiles/gpu-gui/reference.md) | ウィンドウとイベント |
 | [`profile.audio`](../../../runtime/profiles/audio/reference.md) | 音声セッション、発音の予約、録音、WAV、音色と波形処理、機器の権限 |
 | [`profile.service.*`](../../../runtime/profiles/service/reference.md) | HTTP サーバー、停止管理、子処理の管理 |
 | [`profile.system`](../../../runtime/profiles/system/reference.md) | OS シグナルの購読、取消し、マスクの復元 |

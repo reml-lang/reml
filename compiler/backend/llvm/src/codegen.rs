@@ -694,10 +694,8 @@ fn native_artifact_shape(symbol: &str) -> Option<&'static reml_contracts::stdlib
             .chain(reml_contracts::stdlib::v3::official_testing_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::official_text_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_host_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_gpu_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_gui_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_audio_catalog_contract().artifact_abis)
-            .chain(reml_contracts::stdlib::v3::profile_media_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_net_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_package_catalog_contract().artifact_abis)
             .chain(reml_contracts::stdlib::v3::profile_service_catalog_contract().artifact_abis)
@@ -746,10 +744,10 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
         return None;
     }
     let runtime_profile_abi = symbol.starts_with("reml_profile_host_")
-        || symbol.starts_with("reml_profile_gpu_")
+        || symbol.starts_with("reml_std_gpu_")
         || symbol.starts_with("reml_profile_gui_")
         || symbol.starts_with("reml_profile_audio_")
-        || symbol.starts_with("reml_profile_media_")
+        || symbol.starts_with("reml_std_image_")
         || symbol.starts_with("reml_profile_net_")
         || symbol.starts_with("reml_profile_package_")
         || symbol.starts_with("reml_profile_service_")
@@ -795,9 +793,7 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
                         | "reml_official_db_value_v1"
                         | "reml_official_locale_value_v1"
                         | "reml_profile_host_value_v1"
-                        | "reml_profile_gpu_value_v1"
                         | "reml_profile_gui_value_v1"
-                        | "reml_profile_media_value_v1"
                         | "reml_profile_net_value_v1"
                         | "reml_profile_net_descriptor_bundle_v1"
                         | "reml_profile_package_value_v1"
@@ -7450,6 +7446,11 @@ fn append_native_launch_id(
     args: &mut Vec<(String, String)>,
     ssa: &mut LlvmBuilder,
 ) {
+    if ssa.is_wasm_target() {
+        // 起動IDを置く変数がない。この値を受け取る操作は、後のシンボルの検査が対象外として拒否する。
+        args.push(("i64".into(), "0".into()));
+        return;
+    }
     let launch = ssa.new_tmp("capability_launch");
     instrs.push(LlvmInstr::Raw(format!(
         "{launch} = load atomic i64, ptr {LAUNCH_CAPABILITIES_GLOBAL} monotonic, align 8"
@@ -7603,19 +7604,14 @@ fn build_c_main_wrapper(
             (symbol.to_owned(), Vec::new())
         } else {
             use reml_contracts::stdlib::v3::{
-                AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK, GPU_SYSTEM_MASK, GUI_SYSTEM_MASK,
-                MEDIA_SYSTEM_MASK, SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GRAPHICS_LAUNCH_SYMBOL,
-                SYSTEM_GUI_LAUNCH_SYMBOL, SYSTEM_MEDIA_LAUNCH_SYMBOL,
+                AUDIO_CONFORMANCE_MASK, AUDIO_SYSTEM_MASK, GUI_SYSTEM_MASK,
+                SYSTEM_AUDIO_LAUNCH_SYMBOL, SYSTEM_GUI_LAUNCH_SYMBOL,
             };
             let symbol =
                 if graphics_provider_mask & (AUDIO_SYSTEM_MASK | AUDIO_CONFORMANCE_MASK) != 0 {
                     format!("@{SYSTEM_AUDIO_LAUNCH_SYMBOL}")
                 } else if graphics_provider_mask & GUI_SYSTEM_MASK != 0 {
                     format!("@{SYSTEM_GUI_LAUNCH_SYMBOL}")
-                } else if graphics_provider_mask & MEDIA_SYSTEM_MASK != 0 {
-                    format!("@{SYSTEM_MEDIA_LAUNCH_SYMBOL}")
-                } else if graphics_provider_mask & GPU_SYSTEM_MASK != 0 {
-                    format!("@{SYSTEM_GRAPHICS_LAUNCH_SYMBOL}")
                 } else {
                     "@reml_capture_graphics_launch_v1".into()
                 };
@@ -13722,17 +13718,22 @@ fn lower_match_to_operand_blocks(
     let target_is_owned_temporary = expr_map.get(target).is_some_and(|target_expr| {
         matches!(
             target_expr.kind,
-            MirExprKind::Call { .. } | MirExprKind::Block { .. }
-        ) || match &target_expr.kind {
-            MirExprKind::FieldAccess { target, field } => {
-                url_projection_spec(*target, field, expr_map, ssa).is_some()
-                    || expr_map.get(target).is_some_and(|source| {
-                        ssa.is_parse_result(&source.ty)
-                            && matches!(source.kind, MirExprKind::Call { .. })
-                    })
+            MirExprKind::Call { .. }
+                | MirExprKind::Block { .. }
+                | MirExprKind::IfElse { .. }
+                | MirExprKind::Match { .. }
+        ) || !ssa.is_wasm_target() && matches!(target_expr.kind, MirExprKind::Propagate { .. })
+            || aggregate_projection_is_owned(target_expr, expr_map, ssa)
+            || match &target_expr.kind {
+                MirExprKind::FieldAccess { target, field } => {
+                    url_projection_spec(*target, field, expr_map, ssa).is_some()
+                        || expr_map.get(target).is_some_and(|source| {
+                            ssa.is_parse_result(&source.ty)
+                                && matches!(source.kind, MirExprKind::Call { .. })
+                        })
+                }
+                _ => false,
             }
-            _ => false,
-        }
     });
     let scalar_match_result = matches!(match_result_type.as_str(), "i64" | "i32" | "i1" | "double");
     if !owns_target
@@ -13749,10 +13750,16 @@ fn lower_match_to_operand_blocks(
         ));
     } else if !owns_target
         && target_is_owned_temporary
-        && (scalar_match_result || match_result_type == ssa.string_type())
+        && (scalar_match_result
+            || match_result_type == ssa.string_type()
+            // 腕が返す値は、対象の一部でも、腕の出口で参照を増やしてある。
+            || matches!(expr.ty.as_str(), "()" | "Unit")
+            || managed_retain_callee(&expr.ty, ssa).is_some())
     {
-        end_instrs
-            .extend(ssa.release_discarded_owned_value(&target_operand, target_reml_ty.as_deref()));
+        end_instrs.extend(ssa.release_discarded_owned_value(
+            &target_operand,
+            target_reml_ty.as_deref().map(projected_owner_type),
+        ));
     }
     end_instrs.push(LlvmInstr::Load {
         result: result_value.clone(),
@@ -18059,6 +18066,9 @@ fn release_borrowed_call_temporary(
     if storage_loans::is_projection(expr) {
         return storage_loans::release_projection(operand, ssa);
     }
+    if is_shared_reference(&expr.ty) && aggregate_projection_is_owned(expr, expr_map, ssa) {
+        return ssa.release_discarded_owned_value(operand, Some(projected_owner_type(&expr.ty)));
+    }
     // 値で扱う構造体と番地は所有者を持たない。標準の型と同じ名前でも解放しない。
     if ssa.is_unboxed_value(&expr.ty) {
         return Vec::new();
@@ -20799,45 +20809,120 @@ fn aggregate_projection_is_owned(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> bool {
-    let target = match &expr.kind {
-        MirExprKind::TupleAccess { target, .. } => expr_map.get(target),
-        MirExprKind::Index { target, .. } => expr_map
-            .get(target)
-            .filter(|target| is_array_type_token(&target.ty) || is_list_type_token(&target.ty)),
-        MirExprKind::FieldAccess { target, field } if expr.std_api_id.is_none() => {
-            expr_map.get(target).filter(|record| {
-                ssa.is_user_record(&record.ty)
-                    || ssa.is_small_struct(&record.ty)
-                    || reads_temporary_standard_record(*target, field, expr_map, ssa)
-            })
-        }
-        _ => None,
-    };
-    target.is_some_and(|target| projection_owns_type(&expr.ty, target, expr_map, ssa))
+    // 取り出しの列を根元から1回だけたどる。長い列でも、調べる量が段数に比例する。
+    let mut steps = Vec::new();
+    let mut current = expr;
+    while let MirExprKind::TupleAccess { target, .. }
+    | MirExprKind::Index { target, .. }
+    | MirExprKind::FieldAccess { target, .. } = &current.kind
+    {
+        let Some(target) = expr_map.get(target) else {
+            break;
+        };
+        steps.push((current, *target));
+        current = target;
+    }
+    let mut temporary = storage_loans::makes_temporary(current, expr_map);
+    let mut owned = false;
+    for (step, target) in steps.into_iter().rev() {
+        owned = projection_step_is_owned(step, target, temporary, expr_map, ssa);
+        temporary = owned || storage_loans::makes_temporary(step, expr_map);
+    }
+    owned
 }
 
-/// 標準のレコードを返す式から、欄を直接読むか。
+/// 取り出し1段が、取り出し元とは別の所有者を持つ値を作るか。
+fn projection_step_is_owned(
+    expr: &MirExpr,
+    target: &MirExpr,
+    target_is_temporary: bool,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    let takes_apart = match &expr.kind {
+        MirExprKind::TupleAccess { .. } => true,
+        MirExprKind::Index { .. } => {
+            is_array_type_token(&target.ty) || is_list_type_token(&target.ty)
+        }
+        MirExprKind::FieldAccess { field, .. } if expr.std_api_id.is_none() => {
+            ssa.is_user_record(&target.ty)
+                || ssa.is_small_struct(&target.ty)
+                || target_is_temporary && reads_record_owner(target.id, field, expr_map, ssa)
+        }
+        _ => false,
+    };
+    takes_apart && projection_type_is_owned(&expr.ty, target, target_is_temporary, ssa)
+}
+
+/// 読んだ後に解放する値か。式が新しい値を作るか、取り出した時点で参照を増やしている。
+fn is_projection_temporary(
+    expr: &MirExpr,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    storage_loans::makes_temporary(expr, expr_map)
+        || aggregate_projection_is_owned(expr, expr_map, ssa)
+}
+
+/// 変数に入れていないレコードから、欄を直接読むか。
 ///
-/// 読み取った後に元のレコードを指すものがないので、欄を保持してから元を解放する。
-/// 変数に入れたレコードの欄は、変数がレコードを所有するので借用のまま読む。
-fn reads_temporary_standard_record(
+/// `f().a.b` の `b` のように、一時値から取り出したレコードの欄を続けて読む形を含む。
+fn reads_temporary_record(
     target: MirExprId,
     field: &str,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> bool {
-    expr_map.get(&target).is_some_and(|record| {
-        storage_loans::makes_temporary(record, expr_map)
-            && is_standard_record_type_token(&record.ty)
-            && !ssa.is_parse_result(&record.ty)
-            // 専用の関数で読む欄は、新しい値として返る。
-            && !(matches!(field, "unix_mode" | "windows_attributes")
-                && record.ty != "Permissions")
-            && url_projection_spec(target, field, expr_map, ssa).is_none()
-            && (ssa.uses_generic_refcount(&record.ty)
-                || type_lifecycle(&record.ty, ssa)
-                    .is_some_and(|lifecycle| lifecycle.is_declared_shared_pointer()))
-    })
+    reads_record_owner(target, field, expr_map, ssa)
+        && expr_map
+            .get(&target)
+            .is_some_and(|record| is_projection_temporary(record, expr_map, ssa))
+}
+
+/// 読み取りだけの借用 `&T` か。
+fn is_shared_reference(ty: &str) -> bool {
+    ty.strip_prefix('&')
+        .is_some_and(|target| !target.starts_with("write "))
+}
+
+/// 所有者を持つ値として見たときの型。続けて読む途中の欄は、型検査が `&T` と記録する。
+fn projected_owner_type(ty: &str) -> &str {
+    match ty.strip_prefix('&') {
+        Some(target) if is_shared_reference(ty) && !matches!(target, "Str" | "String") => target,
+        _ => ty,
+    }
+}
+
+/// 一時値なら、欄を読んだ後に解放するレコードか。
+///
+/// 読み取った後に元のレコードを指すものがないときは、欄を保持してから元を解放する。
+/// 変数に入れたレコードの欄は、変数がレコードを所有するので借用のまま読む。
+fn reads_record_owner(
+    target: MirExprId,
+    field: &str,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    let Some(record) = expr_map.get(&target) else {
+        return false;
+    };
+    // 続けて読む途中の欄の型は、借用か、項目を並べた構造型で記録される。
+    if is_shared_reference(&record.ty) || record.ty.starts_with('{') {
+        return matches!(
+            record.kind,
+            MirExprKind::FieldAccess { .. }
+                | MirExprKind::TupleAccess { .. }
+                | MirExprKind::Index { .. }
+        ) && ssa.uses_generic_refcount(projected_owner_type(&record.ty));
+    }
+    is_standard_record_type_token(&record.ty)
+        && !ssa.is_parse_result(&record.ty)
+        // 専用の関数で読む欄は、新しい値として返る。
+        && !(matches!(field, "unix_mode" | "windows_attributes") && record.ty != "Permissions")
+        && url_projection_spec(target, field, expr_map, ssa).is_none()
+        && (ssa.uses_generic_refcount(&record.ty)
+            || type_lifecycle(&record.ty, ssa)
+                .is_some_and(|lifecycle| lifecycle.is_declared_shared_pointer()))
 }
 
 /// 取り出した値が、取り出し元とは別の所有者を持つか。
@@ -20849,10 +20934,25 @@ fn projection_owns_type(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> bool {
+    projection_type_is_owned(
+        ty,
+        target,
+        is_projection_temporary(target, expr_map, ssa),
+        ssa,
+    )
+}
+
+fn projection_type_is_owned(
+    ty: &str,
+    target: &MirExpr,
+    target_is_temporary: bool,
+    ssa: &LlvmBuilder,
+) -> bool {
+    let borrowed = is_shared_reference(ty);
+    let ty = projected_owner_type(ty);
     matches!(ty, "Str" | "String")
-        || ssa.is_inline_owned_aggregate(ty)
-        || ((ssa.ctor_registry.owns_sync(&target.ty)
-            || storage_loans::makes_temporary(target, expr_map))
+        || ssa.is_inline_owned_aggregate(ty) && (!borrowed || target_is_temporary)
+        || ((ssa.ctor_registry.owns_sync(&target.ty) || target_is_temporary)
             && (ssa.uses_generic_refcount(ty)
                 || is_closure_type_token(ty)
                 || ssa.is_parse_parser(ty)
@@ -21510,7 +21610,11 @@ fn bind_let_pattern(
         && llvm_ty == ssa.pointer_type()
         && operand != "null"
         && !reads_module_binding(value, expr_map)
-        && value_reml_ty.is_some_and(|ty| ssa.uses_generic_refcount(ty)))
+        && value_reml_ty.is_some_and(|ty| {
+            ssa.uses_generic_refcount(ty)
+                || type_lifecycle(ty, ssa)
+                    .is_some_and(|lifecycle| lifecycle.is_declared_shared_pointer())
+        }))
     .then(|| operand.clone());
     let owns_sync = value_reml_ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty));
     let mut instrs = bind_pattern_operand_recursive(
@@ -21527,7 +21631,11 @@ fn bind_let_pattern(
         collect_pattern_binding_names(pattern, &mut names);
         // 型が分からない名前は集約の中身を借りているので、その場合は集約を残す。
         if owns_sync || names.iter().all(|name| binding_has_own_value(name, ssa)) {
-            instrs.push(release_inline_arc(aggregate, ssa));
+            if value_reml_ty.is_some_and(|ty| ssa.uses_generic_refcount(ty)) {
+                instrs.push(release_inline_arc(aggregate, ssa));
+            } else {
+                instrs.extend(ssa.release_discarded_owned_value(&aggregate, value_reml_ty));
+            }
         }
     }
     instrs
@@ -21786,6 +21894,15 @@ fn bind_pattern_operand_recursive(
                                     .map(|(_, ty)| ty.as_str())
                             })
                             .or_else(|| field_tys.get(field_type_index).map(String::as_str))
+                    })
+                    // 標準のレコードは型の名前しか持たないので、型検査が記録した項目の型を使う。
+                    // 型が分からないと、項目は元のレコードを借りたままになる。
+                    .or_else(|| {
+                        field
+                            .value
+                            .as_ref()
+                            .and_then(|pattern| pattern.ty.as_deref())
+                            .filter(|ty| !is_erased_type_variable(ty))
                     });
                 let field_llvm_ty = field_reml_ty
                     .and_then(|ty| map_boxed_payload_type_to_llvm(ty, ssa))
@@ -23893,17 +24010,15 @@ fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
     static RECORDS: std::sync::OnceLock<HashSet<Vec<String>>> = std::sync::OnceLock::new();
     RECORDS.get_or_init(|| {
         use reml_contracts::stdlib::v3::{
-            profile_audio_catalog_contract, profile_gpu_catalog_contract,
-            profile_gui_catalog_contract, profile_media_catalog_contract, SurfaceDeclaration,
-            TypeDeclarationKind,
+            gpu_catalog_contract, profile_audio_catalog_contract, profile_gui_catalog_contract,
+            SurfaceDeclaration, TypeDeclarationKind,
         };
 
-        // `MediaFormat` のように提供元と利用者の両方が作るレコードは、配置の一覧にない。
+        // `GuiMessage` のように提供元と利用者の両方が作るレコードは、配置の一覧にない。
         let profiles = [
             profile_audio_catalog_contract(),
-            profile_gpu_catalog_contract(),
+            gpu_catalog_contract(),
             profile_gui_catalog_contract(),
-            profile_media_catalog_contract(),
         ]
         .into_iter()
         .flat_map(|contract| contract.surfaces)
@@ -24409,6 +24524,11 @@ impl RecordBoundaryConversion {
         if nominal_name == reml_contracts::float_math::complex::TYPE_NAME {
             return None;
         }
+        // GPU のレコードは宣言順のまま読む。`GpuDeviceInfo` は値の番地で出どころを確かめるので、
+        // 並べ替えて別の値にすると開けなくなる。
+        if is_graphics_abi_record(nominal_name) {
+            return None;
+        }
         let (canonical_path, declaration) = reml_contracts::stdlib::v3::authored_contract_ref()
             .surfaces
             .iter()
@@ -24444,6 +24564,7 @@ impl RecordBoundaryConversion {
             .iter()
             .filter(|surface| {
                 surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME
+                    && !is_graphics_abi_record(&surface.canonical_path)
             })
             .filter_map(|surface| {
                 let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
@@ -24947,7 +25068,10 @@ fn authored_record_for_structural_type(ty: &str) -> Option<String> {
     let mut matches = reml_contracts::stdlib::v3::authored_contract_ref()
         .surfaces
         .iter()
-        .filter(|surface| surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME)
+        .filter(|surface| {
+            surface.canonical_path != reml_contracts::float_math::complex::TYPE_NAME
+                && !is_graphics_abi_record(&surface.canonical_path)
+        })
         .filter_map(|surface| {
             let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
                 return None;
@@ -25241,6 +25365,43 @@ fn collect_record_layouts(functions: &[MirFunction]) -> HashMap<String, Vec<Stri
     layouts
         .entry("SocketAddr".to_string())
         .or_insert_with(|| vec!["host".to_string(), "port".to_string()]);
+    // 利用者が標準の型と同じ名前で別の項目を持つ型を作ったときは、利用者の項目で読む。
+    for function in functions {
+        for expr in &function.exprs {
+            let (name, mut keys) = match &expr.kind {
+                MirExprKind::Record {
+                    fields,
+                    type_name: Some(name),
+                    ..
+                } => (
+                    name.clone(),
+                    fields.iter().map(|field| field.name.clone()).collect(),
+                ),
+                MirExprKind::Literal { summary } => match parse_literal_summary(summary) {
+                    LiteralSummary::Record {
+                        fields,
+                        type_name: Some(name),
+                    } => (
+                        name,
+                        fields
+                            .into_iter()
+                            .map(|field| field.key)
+                            .collect::<Vec<_>>(),
+                    ),
+                    _ => continue,
+                },
+                _ => continue,
+            };
+            let Some(layout) = layouts.get_mut(&name) else {
+                continue;
+            };
+            keys.sort();
+            keys.dedup();
+            if keys.len() != layout.len() || keys.iter().any(|key| !layout.contains(key)) {
+                *layout = keys;
+            }
+        }
+    }
     layouts
 }
 
@@ -25264,9 +25425,8 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         official_math_catalog_contract, official_parse_catalog_contract,
         official_testing_catalog_contract, official_text_catalog_contract,
         official_time_catalog_contract, profile_audio_catalog_contract,
-        profile_gpu_catalog_contract, profile_gui_catalog_contract, profile_host_catalog_contract,
-        profile_media_catalog_contract, profile_service_catalog_contract, RecordLayout,
-        SurfaceDeclaration, TypeDeclarationKind,
+        profile_gui_catalog_contract, profile_host_catalog_contract,
+        profile_service_catalog_contract, RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
     };
 
     let mut layouts = HashMap::new();
@@ -25285,10 +25445,8 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
         profile_service_catalog_contract(),
     ];
     let graphics_abi_records = [
-        profile_gpu_catalog_contract(),
         profile_gui_catalog_contract(),
         profile_audio_catalog_contract(),
-        profile_media_catalog_contract(),
     ]
     .into_iter()
     .flat_map(|contract| contract.surfaces)
@@ -25617,27 +25775,24 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
             | "AudioErrorKind"
             | "AudioEventKind"
             | "AudioTakeReason"
-            | "MediaErrorKind"
     ) {
         use reml_contracts::stdlib::v3::{
-            interop_declarations_catalog_contract, official_archive_catalog_contract,
-            profile_audio_catalog_contract, profile_gpu_catalog_contract,
+            gpu_catalog_contract, interop_declarations_catalog_contract,
+            official_archive_catalog_contract, profile_audio_catalog_contract,
             profile_gui_catalog_contract, profile_host_catalog_contract,
-            profile_media_catalog_contract, profile_service_catalog_contract,
-            profile_web_catalog_contract, SurfaceDeclaration,
+            profile_service_catalog_contract, profile_web_catalog_contract, SurfaceDeclaration,
         };
         let path = format!("{time_owner}::{ctor}");
         let contract = match time_owner {
             "HostErrorKind" => profile_host_catalog_contract(),
             "WebErrorKind" => profile_web_catalog_contract(),
-            "GpuErrorKind" => profile_gpu_catalog_contract(),
+            "GpuErrorKind" => gpu_catalog_contract(),
             "GuiErrorKind" | "GuiEvent" | "GuiMessageKind" | "GuiRenderer" => {
                 profile_gui_catalog_contract()
             }
             "AudioErrorKind" | "AudioEventKind" | "AudioTakeReason" => {
                 profile_audio_catalog_contract()
             }
-            "MediaErrorKind" => profile_media_catalog_contract(),
             "FfiErrorKind" => interop_declarations_catalog_contract(),
             "ResponseStatus" | "ServeReason" | "ServiceErrorKind" => {
                 profile_service_catalog_contract()
@@ -26784,6 +26939,10 @@ fn finish_record(
     let contract_layout: Option<Vec<String>> = type_name
         .filter(|name| ssa.type_mapping.c_struct(name).is_none())
         .and_then(|name| ssa.record_layouts.get(name))
+        // 利用者は標準の型と同じ名前で、別の項目を持つ型を作れる。その値は名前順に置く。
+        .filter(|layout| {
+            layout.len() == sorted.len() && sorted.iter().all(|field| layout.contains(&field.key))
+        })
         .cloned();
     if let Some(layout) = contract_layout {
         sorted.sort_by_key(|field| {
